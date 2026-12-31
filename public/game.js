@@ -40968,7 +40968,7 @@ void main(){if(uShP>.5){gl_FragColor=vec4(1.);return;}
   // \u0433\u0438\u0440\u043B\u044F\u043D\u0434\u044B \u0432 \u043E\u043A\u043D\u0430\u0445
   if(st<2.5&&r>.40&&r<.46&&fine>.2){float gi=smoothstep(.09,.03,length(vec2(fract(gp.x*5.)-.5,(gp.y-hw.y*.75+.12*abs(sin(gp.x*5.)))*5.)));vec3 gc=.5+.5*cos(6.28*(floor(gp.x*5.)*.31+vec3(0.,.33,.67))+floor(uTime*1.5+r*9.));inside+=gc*gi*3.*uNight;}
   if(gb>.5){float bl=r2>.45?step(hw.y*(1.-1.7*r3),gp.y):0.;inside*=mix(.34,.20,bl)*(1.-.25*bl*step(.5,fract(gp.y*14.))*mid);inside+=wcol*on*.55*smoothstep(.05,.02,abs(abs(gp.x)-hw.x*.5))*smoothstep(hw.y*.55,hw.y*.9,gp.y)*mid;}if(ground&&st>.5&&st<1.5&&on>.5)inside*=vec3(.62,.50,.36);if(ground&&st>6.5&&st<8.5&&on>.5)inside*=1.1;
-  vec3 R=reflect(-V,N);R.y=abs(R.y);float fre=.05+.95*pow(max(0.,1.-max(dot(N,V),0.)),5.);fre=mix(fre,.35,st>2.5&&st<3.5?.6:0.);vec3 R2=normalize(R+T*(h21(cell+3.)-.5)*.10+vec3(0.,(ns(vec2(u,y)*.05).r-.5)*.05,0.));vec3 rf=skyCol(R2)*1.05;{float az=atan(R2.z,R2.x)*9.+vP.x*.02+vP.z*.02;float hz=.10+.22*h21(vec2(floor(az),3.));float bk=1.-smoothstep(hz,hz+.02,R2.y);vec2 wq=fract(vec2(az*3.,R2.y*24.));float ww=.35*smoothstep(.2,.4,wq.x)*smoothstep(.8,.6,wq.x)*smoothstep(.2,.4,wq.y)*smoothstep(.85,.65,wq.y);vec3 bc=mix(vec3(.30,.27,.23),vec3(.42,.40,.37),h21(vec2(floor(az),9.)))*(uAmb*.55+uSun*.3)*(1.-.5*ww)+vec3(1.,.7,.4)*.10*ww*uNight;rf=mix(rf,bc,bk*.92);}rf+=uCity*.35+far*.12;if(gb>.5)rf*=mix(vec3(.62,.86,1.02),mix(vec3(.60,.92,.84),vec3(.90,.84,.72),step(.7,h21(vec2(seed,4.)))),step(.45,h21(vec2(seed,4.))));fre=max(fre,mix(.05,.24,1.-uNight));vec3 glass=vec3(.010,.013,.016)*(1.+min(amb,vec3(1.))*2.)+inside*(1.-fre)+rf*fre*(.9+.2*r3);
+  vec3 R=reflect(-V,N);R.y=abs(R.y);float fre=.05+.95*pow(max(0.,1.-max(dot(N,V),0.)),5.);fre=mix(fre,.35,st>2.5&&st<3.5?.6:0.);vec3 R2=normalize(R+T*(h21(cell+3.)-.5)*.10+vec3(0.,(ns(vec2(u,y)*.05).r-.5)*.05,0.));vec3 rf=skyCol(R2)*1.08;{float az=atan(R2.z,R2.x)*9.+vP.x*.02+vP.z*.02;float hz=.10+.22*h21(vec2(floor(az),3.));float bk=1.-smoothstep(hz,hz+.02,R2.y);vec2 wq=fract(vec2(az*3.,R2.y*24.));float ww=.35*smoothstep(.2,.4,wq.x)*smoothstep(.8,.6,wq.x)*smoothstep(.2,.4,wq.y)*smoothstep(.85,.65,wq.y);vec3 bc=mix(vec3(.30,.27,.23),vec3(.42,.40,.37),h21(vec2(floor(az),9.)))*(uAmb*.55+uSun*.3)*(1.-.5*ww)+vec3(1.,.7,.4)*.14*ww*uNight;rf=mix(rf,bc,bk*.92);}rf+=uCity*.35+far*.12;if(gb>.5)rf*=mix(vec3(.62,.86,1.02),mix(vec3(.60,.92,.84),vec3(.90,.84,.72),step(.7,h21(vec2(seed,4.)))),step(.45,h21(vec2(seed,4.))));fre=max(fre,mix(.06,.26,1.-uNight));vec3 sunSpec=uSun*vec3(1.,.92,.76)*pow(max(dot(R2,uSunD),0.),mix(72.,140.,gb))*(.42+.85*gb);vec3 glass=vec3(.010,.013,.016)*(1.+min(amb,vec3(1.))*2.)+inside*mix(1.,1.38,uNight)*(1.-fre)+rf*fre*(.92+.2*r3)+sunSpec;
   vec3 frc=(st>9.5?vec3(.055,.058,.062):st<1.5&&st>.5||r2>.35?vec3(.62,.60,.56):vec3(.22,.13,.08))*(amb+lamp+far+fl*.5)+lt*.10;if(st>2.5&&st<3.5)frc=vec3(.08)*(amb+lamp+far);
   glass*=mix(1.,.62+.38*smoothstep(0.,.22,hw.y-gp.y),mid);vec3 win=mix(glass,frc,fr);win=mix(win,reveal,rev);c=mix(wall,win,w);
   if(st>9.5&&!ground&&vF<.5){float rl=step(p.y,-hw.y+.95)*step(.27,wh.x);float rb=smoothstep(.03+px.y,.03,abs(p.y+hw.y-.95))*step(.27,wh.x);c=mix(c,c*vec3(.72,.80,.84)+skyCol(R)*.16,rl*w*.8*mid);c=mix(c,vec3(.10)*(amb+lamp),rb*w*mid);}
@@ -41256,7 +41256,7 @@ void main(){vec2 uv=vS.xy/vS.w*.5+.5;vec4 g=texture2D(uGround,uv);vec3 alb=g.rgb
  if(uNeon>.001){float cd=length(p-uCar.xz);vec3 ug=mix(vec3(.02,.85,1.),vec3(1.,.05,.55),.5+.5*sin(uTime*1.3));o+=ug*exp(-cd*cd*.13)*(.5+c*3.)*uNeon*step(abs(vY-uCar.y),3.);float mk=smoothstep(.30,.55,max(alb.r,max(alb.g,alb.b)))*asph;o+=nc(ns(p*.0021).r*3.1+.1)*mk*.9*uNeon;}
  if(s>.3){float sp=step(.996,h21(floor(p*42.)))*smoothstep(14.,3.,d);o+=sp*s*L.rgb*.8;}
  // \u043E\u0442\u0440\u0430\u0436\u0435\u043D\u0438\u044F
- float und=0.;if(d<60.){vec2 a=(uWk[0].xy+uWk[1].xy)*.5,b=(uWk[2].xy+uWk[3].xy)*.5,e=a-b;float L2=length(e);if(L2>.5){e/=L2;vec2 q=p-(a+b)*.5;float W2=length(uWk[0].xy-uWk[1].xy)*.5;und=smoothstep(.45,-.25,abs(dot(q,e))-L2*.5-.35)*smoothstep(.22,-.25,abs(dot(q,vec2(-e.y,e.x)))-W2-.05);}}vec3 rw=vec3(0.);if(sm>.05&&soft>.5&&d<45.)rw=ripw(p,uTime)*sm;float fr=.03+.97*pow(max(0.,1.-clamp(dot(normalize(vec3(-rw.x*.55,1.,-rw.y*.55)),V),0.,1.)),5.);float k=max(wet*mix(.62,1.,sm)*mix(1.,.8,pave),s*.02);
+ float und=0.;if(d<60.){vec2 a=(uWk[0].xy+uWk[1].xy)*.5,b=(uWk[2].xy+uWk[3].xy)*.5,e=a-b;float L2=length(e);if(L2>.5){e/=L2;vec2 q=p-(a+b)*.5;float W2=length(uWk[0].xy-uWk[1].xy)*.5;und=smoothstep(.45,-.25,abs(dot(q,e))-L2*.5-.35)*smoothstep(.22,-.25,abs(dot(q,vec2(-e.y,e.x)))-W2-.05);}}vec3 rw=vec3(0.);if(sm>.05&&soft>.5&&d<45.)rw=ripw(p,uTime)*sm;float fr=.03+.97*pow(max(0.,1.-clamp(dot(normalize(vec3(-rw.x*.55,1.,-rw.y*.55)),V),0.,1.)),5.);float drySheen=(asph*.14+pave*.08)*(1.-s)*smoothstep(.35,.95,fr);float k=max(max(wet*mix(.66,1.,sm)*mix(1.,.85,pave),drySheen),s*.02);
  if(k>.01){vec2 dir=normalize(vP.xz-uCam.xz+1e-4);vec2 ds=vec2(n3-.5,ns(p*.53+uTime*.004).g-.5);float rp=0.;if(uRain>.05&&d<40.){vec2 q=p*3.2;rp=(rip(q,uTime)+rip(q*1.37+4.1,uTime*1.13+.4))*uRain*(1.-uSnow)*smoothstep(40.,8.,d);}
   float ch=0.;if(sm>.05&&d<45.){for(int i=0;i<4;i++){vec4 q=uWk[i];if(q.z<.01)continue;vec2 e=p-q.xy;float l=length(e),w=q.z*sm;rp+=sin(l*17.-uTime*(9.+q.w))*exp(-l*mix(3.6,1.35,soft))*w*mix(.10,1.5,soft);ch+=w*mix(.22,1.,soft)*smoothstep(mix(.45,.52,soft),.15,l+(n3-.5)*.35);}ch=min(ch,1.);}
   if(soft>.5&&uSun>.01){vec3 hv=normalize(V+uSunD);o+=vec3(1.,.92,.8)*pow(max(dot(normalize(Ng+vec3(ds.x,0.,ds.y)*.5*(1.-pd)),hv),0.),mix(26.,300.,pd))*k*uSun*mix(.35,1.6,pd)*(1.-und)*(pd>.05?shd(vec3(vP.x,vY+dh,vP.z),vec3(0.,1.,0.),.06):1.);}vec2 wob=ds*mix(.55,.10,sm)*(.5+d*.03)+rp*.12+rw.xy*1.5+Ng.xz*1.2*step(.5,soft);if(water>.5)wob=(ns(p*.05+uTime*.008).rg-.5)*2.5+(ns(p*.21-uTime*.012).gb-.5)*.9;
@@ -55185,8 +55185,29 @@ metalnessFactor*=1.-snw;`,
       );
     })()),
       (n.own = [...n.body.children].filter(
-        (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX" && C.name !== "streetCarInteract" && C.name !== "streetRichCockpit",
+        (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX" && C.name !== "streetCarInteract" && C.name !== "streetRichCockpit" && C.name !== "streetVolBeams",
       )),
+      (() => {
+        if (e.id === "tractor") return;
+        let tub = new pt();
+        tub.name = "extCabinTub";
+        let dark = new jt.MeshStandardMaterial({ color: 0x101218, roughness: 0.92, metalness: 0.05 });
+        let seatM = new jt.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.85, metalness: 0.04 });
+        let floorM = new ye(new jt.BoxGeometry(1.72, 0.06, Math.max(1.16, (e.wid || 0.9) * 1.38)), dark);
+        floorM.position.set(-0.12, 0.30, 0);
+        tub.add(floorM);
+        let dashM = new ye(new jt.BoxGeometry(0.46, 0.38, Math.max(1.12, (e.wid || 0.9) * 1.32)), dark);
+        dashM.position.set(0.56, 0.64, 0);
+        tub.add(dashM);
+        for (let sz of [-0.34, 0.34]) {
+          let back = new ye(new jt.BoxGeometry(0.14, 0.56, 0.42), seatM);
+          back.position.set(-0.34, 0.66, sz);
+          back.rotation.z = -0.18;
+          tub.add(back);
+        }
+        tub.traverse((x) => { x.layers.enable(1); x.frustumCulled = !1; });
+        M.add(tub);
+      })(),
       LB(n, e, u));
     let q = 0;
     for (let C of o)
@@ -55631,14 +55652,49 @@ metalnessFactor*=1.-snw;`,
   }
   function pw(n, e) {
     let t = n.model;
-    if ((W4(t && !e ? n.lamps : null, n), !t)) return;
     let i = n.sp?.id === "tractor";
+    W4(t && !e ? n.lamps : null, n);
+    if (e && !i) {
+      // 1st-person cockpit mode: ALWAYS hide exterior GLB, ALL coachwork fallback shells, and ALL wheels (even before GLB loads!)
+      if (t) {
+        t.root.visible = !1;
+        for (let s of t.wheels) s.h.visible = !1;
+      }
+      if (n.own) {
+        for (let s of n.own) s.visible = !1;
+      } else if (n.body) {
+        for (let s of n.body.children) {
+          if (
+            s !== n.ck?.g &&
+            s !== n.blade &&
+            s.name !== "streetRichCockpit" &&
+            s.name !== "streetCarFX" &&
+            s.name !== "streetCarInteract" &&
+            s.name !== "streetVolBeams"
+          ) {
+            s.visible = !1;
+          }
+        }
+      }
+      if (n.kit) n.kit.visible = !1;
+      n.wheels.forEach((s) => (s.h.visible = !1));
+      return;
+    }
+    if (!t) {
+      if (n.body) {
+        for (let s of n.body.children) {
+          if (s.name !== "streetRichCockpit") s.visible = !0;
+        }
+      }
+      n.wheels.forEach((s) => (s.h.visible = !s.off));
+      return;
+    }
     if (((t.root.visible = !e || i), i))
       for (let s of t.root.children) s.userData.out && (s.visible = !e);
-    for (let s of n.own) (s !== n.drv || !e) && (s.visible = e && !i);
+    for (let s of n.own) (s !== n.drv || !e) && (s.visible = !1);
     if (n.kit) n.kit.visible = !1;
     // Always hide procedural fallback wheels once real GLB model is active
-    n.wheels.forEach((s) => (s.h.visible = e && !i && !s.off));
+    n.wheels.forEach((s) => (s.h.visible = !1));
     for (let s of t.wheels) s.h.visible = (!e || i) && !s.off;
     Street.applyCarTuning?.(n);
   }
@@ -64903,11 +64959,70 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
       constructor() {
         super(
           "GR",
-          "uniform float uT;uniform float uTint;void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){vec3 c=ic.rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,.93);c=mix(c,c*vec3(.95,.98,1.10)+vec3(.0,.002,.010),(1.-l)*.55*uTint);c=mix(c,c*vec3(1.05,1.0,.94),l*.6*uTint);c=max(c,0.);c=c*.985+vec3(.0022,.0024,.0042);float n=fract(sin(dot(uv*vec2(913.,711.)+uT,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.035*(sqrt(c)*.55+.012);o=vec4(c,ic.a);}",
+          `uniform float uT,uTint,uRayStr,uGrade,uWarmth,uNightMix,uSnowMix,uNos;
+uniform vec2 uSunPos;
+void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
+  vec3 c=ic.rgb;
+  // Subtle NOS speed radial chromatic dispersion
+  if(uNos>.01){
+    vec2 dir=(uv-.5)*(.0045*uNos);
+    c.r=texture2D(inputBuffer,clamp(uv+dir,0.001,0.999)).r;
+    c.b=texture2D(inputBuffer,clamp(uv-dir,0.001,0.999)).b;
+  }
+  // Volumetric Screen-Space Sun God-Rays (14-tap radial crepuscular light march)
+  if(uRayStr>.003){
+    vec2 delta=(uv-uSunPos)/14.*.84;
+    vec2 tc=uv;
+    float decay=1.;
+    vec3 shafts=vec3(0.);
+    float jit=fract(sin(dot(uv*vec2(531.,419.)+uT,vec2(12.9898,78.233)))*43758.5453);
+    tc-=delta*jit;
+    for(int i=0;i<14;i++){
+      tc-=delta;
+      vec3 sp=texture2D(inputBuffer,clamp(tc,0.001,0.999)).rgb;
+      float br=dot(sp,vec3(.299,.587,.114));
+      float mask=smoothstep(.66,1.08,br);
+      shafts+=sp*mask*decay;
+      decay*=.89;
+    }
+    vec3 rayCol=mix(vec3(1.,.95,.84),vec3(1.,.74,.40),clamp(uWarmth,0.,1.));
+    c+=shafts*(uRayStr/14.)*rayCol*2.1;
+  }
+  // Cinematic Mood-Aware Color Grading (Split-Tone Lift / Gamma / Gain + S-Curve)
+  if(uGrade>.01){
+    float l=dot(c,vec3(.2126,.7152,.0722));
+    // Rich micro-contrast S-curve preserving bright sky highlights
+    vec3 sc=c*c*(3.-2.*clamp(c,0.,1.));
+    vec3 graded=mix(c,sc,.16*uGrade);
+    // Adaptive saturation (vibrant day/golden, moody crisp night)
+    float sat=mix(1.10,1.04,uNightMix)-uSnowMix*.06+uWarmth*.06;
+    graded=mix(vec3(l),graded,sat);
+    // Split-tone shadows (cool slate/midnight teal) & highlights (warm gold/amber)
+    vec3 shTint=mix(vec3(.93,.97,1.08),vec3(.86,.95,1.14),uNightMix);
+    shTint=mix(shTint,vec3(.90,.96,1.12),uSnowMix);
+    vec3 hiTint=mix(vec3(1.04,1.01,.96),vec3(1.10,.96,.82),clamp(uWarmth,0.,1.));
+    hiTint=mix(hiTint,vec3(.96,1.02,1.08),uSnowMix*.65);
+    graded=mix(graded,graded*shTint+vec3(0.,.002,.008)*(1.+uNightMix),(1.-smoothstep(0.,.65,l))*.52*uTint);
+    graded=mix(graded,graded*hiTint,smoothstep(.35,1.,l)*.56*uTint);
+    c=mix(c,graded,uGrade);
+  }
+  c=max(c,0.);
+  float n=fract(sin(dot(uv*vec2(913.,711.)+uT,vec2(12.9898,78.233)))*43758.5453)-.5;
+  c+=n*.022*(sqrt(c)*.48+.010);
+  o=vec4(c,ic.a);
+}`,
           {
+            attributes: nr.CONVOLUTION,
             uniforms: new Map([
               ["uT", new Oe(0)],
               ["uTint", new Oe(1)],
+              ["uSunPos", new Oe(new G(0.5, 0.72))],
+              ["uRayStr", new Oe(0)],
+              ["uGrade", new Oe(1)],
+              ["uWarmth", new Oe(0.22)],
+              ["uNightMix", new Oe(0)],
+              ["uSnowMix", new Oe(0)],
+              ["uNos", new Oe(0)],
             ]),
           },
         );
@@ -65013,8 +65128,9 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
       (Kw = new S8({ mode: ss.ACES_FILMIC })),
       (um = new _A()),
       Br.addPass(
-        new Gp(_e, FA, Kw, um, new b8({ darkness: 0.46, offset: 0.28 })),
+        new Gp(_e, FA, Kw, new b8({ darkness: 0.42, offset: 0.30 })),
       ),
+      Br.addPass(new Gp(_e, um)),
       Br.addPass(new Gp(_e, new w8())),
       RP(),
       QP(),
@@ -66163,8 +66279,8 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
                         t.fp[r * 5 + 1],
                         t.fp[r * 5 + 2],
                         t.fp[r * 5 + 3],
-                        1.3,
-                        4,
+                        0.88,
+                        1,
                       )
                     : ci(
                         t.fp[r * 5],
@@ -78560,8 +78676,9 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       i = Math.sin,
       s = ie.ck,
       r = me.view === 1 && me.mode === "play";
+    if (r && e.id !== "tractor" && !ie.richCockpit) Street.buildCockpit?.(ie);
     if (
-      (nx(r ? 0.12 : 0.32),
+      (nx(r ? 0.10 : 0.32),
       (s.g.visible = r && !ie.richCockpit),
       NS(n, b, _e.position, me.view),
       LS(ie),
@@ -78617,7 +78734,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       (ie.root.updateMatrixWorld(!0),
         _n.set(...e.eye),
         ie.richCockpit
-          ? ((_n.x -= 0.22), (_n.y += 0.02), (_n.z += 0.22))
+          ? ((_n.x -= 0.22), (_n.y = Math.max(_n.y, 0.96) + 0.02), (_n.z += 0.22))
           : ie.ck.K?.draw==="flatSix" && (_n.x-=.108),
         ie.body.localToWorld(_n),
         _e.position.copy(_n),
@@ -78824,6 +78941,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     Street.updateCarFX?.(ie, b, n);
     Street.updateCarInteract?.(ie, b, n);
     Street.updateCockpit?.(ie, b, n);
+    Street.updateVolumetric?.(n);
     Street.updatePolice?.(b, n);
     Street.updateRussia?.(b, j);
     Street.updateMapHud?.();
@@ -80346,6 +80464,30 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.repair = s6;
   window.__g.W8 = W8;
   window.__g.bloom = FA;
+  window.__g.gradeEffect = um;
+  window.__g.camera = _e;
+  window.__g.getActiveLamps = (px, pz, maxR = 115, limit = 48) => {
+    let out = [], r2 = maxR * maxR;
+    for (let tile of Jn.values()) {
+      let la = tile.lamps;
+      if (!la?.length) continue;
+      for (let k = 0; k < la.length; k += 5) {
+        let c = la[k + 3];
+        if (c > 3) continue;
+        let lx = la[k], lz = la[k + 1];
+        let d2 = (lx - px) * (lx - px) + (lz - pz) * (lz - pz);
+        if (d2 > r2) continue;
+        let f = c < 2 ? 2.35 : 0.75;
+        let ang = la[k + 2];
+        let hx = lx + Math.cos(ang) * f;
+        let hz = lz + Math.sin(ang) * f;
+        let hy = (c < 2 ? 9.2 : 5.3) + la[k + 4] + Se.C.H(lx, lz);
+        out.push([hx, hy, hz, c < 2 ? 1.05 : 0.65, d2]);
+      }
+    }
+    out.sort((a, b) => a[4] - b[4]);
+    return out.slice(0, limit);
+  };
   Se.beforeMirror = () => {
     ie.ck.g.visible && ((ie.ck.g.visible = !1), (ie.ck.r = 1));
     ie.richCockpit?.group.visible && ((ie.richCockpit.group.visible = !1), (ie.richCockpit._mr = 1));

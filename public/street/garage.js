@@ -50,8 +50,8 @@ Street.init = () => {
 
     <header id="uTopbar">
       <div class="u-brand">
-        <div class="u-brand-main">PROJECT BELARUS</div>
-        <div class="u-brand-sub">UNDERGROUND EDITION · MINSK 1:1</div>
+        <div class="u-brand-main">ПРОЕКТ <em>СНГ</em> <span class="u-brand-ver">1:1</span></div>
+        <div class="u-brand-sub">БЕЛАРУСЬ · ТРАССА М1 · МОСКВА · ULTRA PBR EDITION</div>
       </div>
       <div class="u-top-pills">
         <button class="u-pill" data-wxquick="dawn"><span>🌅 Утро</span></button>
@@ -65,25 +65,32 @@ Street.init = () => {
     </header>
 
     <nav id="uHomePanel" aria-label="Главное меню">
-      <button class="u-nav-btn primary" data-cmd="play">
+      <div class="u-home-kicker">🏁 ВЫБЕРИТЕ РЕЖИМ · МИНСК — МОСКВА 1:1</div>
+      <button class="u-nav-btn primary" id="uDriveBtn" data-cmd="play">
         <span class="u-ico">🏁</span>
-        <div><b>Поездка в город</b><small id="uHomeSpot">Свободный заезд · Минск 1:1</small></div>
+        <div><b>Выезд в город</b><small id="uHomeSpot">Свободный заезд · Минск 1:1 (фокус)</small></div>
       </button>
+      <div class="u-quick-cities">
+        <button class="u-city-chip" data-quickcity="minsk">🇧🇾 Минск · Центр</button>
+        <button class="u-city-chip" data-quickcity="border">🛂 Граница М1</button>
+        <button class="u-city-chip" data-quickcity="moscow">🇷🇺 Москва · Кремль</button>
+        <button class="u-city-chip" data-quickcity="mcity">🏙 Москва-Сити</button>
+      </div>
       <button class="u-nav-btn" data-nav="fleet">
         <span class="u-ico">🏎</span>
-        <div><b>Выбор машины</b><small>19 авто · Весь Чёрный список MW &amp; U1/U2</small></div>
+        <div><b>Автопарк · 19 машин</b><small>Весь Чёрный список MW + салоны от 1-го лица</small></div>
       </button>
       <button class="u-nav-btn" data-nav="tune">
         <span class="u-ico">🔧</span>
-        <div><b>Тюнинг</b><small>Краска, винил, неон, фары, турбо, NOS</small></div>
+        <div><b>Тюнинг-ателье</b><small>Краска, винил, неон, фары, физика MW, NOS</small></div>
       </button>
       <button class="u-nav-btn" data-nav="route">
         <span class="u-ico">🗺</span>
-        <div><b>Карта, метро и погода</b><small>Аэропорт, Минск-Мир, 36 станций метро, вся Беларусь</small></div>
+        <div><b>Карта, метро и погода</b><small>Точные улицы, 36 ст. метро, транспорт, РФ и М1</small></div>
       </button>
       <button class="u-nav-btn" data-nav="online">
         <span class="u-ico">🌐</span>
-        <div><b>Онлайн-город</b><small>Мультиплеер по сети и на телефоне</small></div>
+        <div><b>Онлайн-город СНГ</b><small>Совместная езда с друзьями · ПК и телефон</small></div>
       </button>
     </nav>
 
@@ -391,6 +398,13 @@ Street.init = () => {
         <label><span>❄ Сугробы на дорогах: <b id="uDriftVal">0%</b></span><input id="uDriftRng" type="range" min="0" max="100" value="0"></label>
         <label><span>🌫 Плотность тумана / бликов: <b id="uFogVal">0%</b></span><input id="uFogRng" type="range" min="0" max="100" value="0"></label>
       </div>
+      <div class="uwx-sec">Графика ULTRA (PBR · Bloom · Объёмный свет)</div>
+      <div class="uwx-row">
+        <button data-fx="bloom" class="on">✨ Emissive Bloom</button>
+        <button data-fx="volumetric" class="on">☀ Объёмный свет</button>
+        <button data-fx="grading" class="on">🎨 Цветокоррекция</button>
+        <button data-fx="reflections" class="on">🪞 Отражения</button>
+      </div>
     </div>
 
     <div id="uCarPop">
@@ -482,6 +496,29 @@ Street.init = () => {
     if (bm) return Street.weather?.setMood(bm.dataset.mood)
     const bc = e.target.closest('[data-cond]')
     if (bc) return Street.weather?.setCondition(bc.dataset.cond)
+    const bf = e.target.closest('[data-fx]')
+    if (bf && Street.fx) {
+      const k = bf.dataset.fx
+      Street.fx[k] = !Street.fx[k]
+      bf.classList.toggle('on', !!Street.fx[k])
+      api.toast?.('Графика ULTRA', `${bf.textContent.trim()}: ${Street.fx[k] ? 'ВКЛ' : 'ВЫКЛ'}`, 1.4)
+    }
+  })
+
+  // Quick-launch city buttons right on the Main Menu!
+  menu.addEventListener('click', (e) => {
+    const qc = e.target.closest('[data-quickcity]')
+    if (!qc) return
+    const id = qc.dataset.quickcity
+    const spots = {
+      minsk:  ['Минск · Центр (Ворота Минска)', -660, 920, true, 1.9],
+      border: ['Граница РБ–РФ · Красная Горка', 223620, -86905, true, -0.25],
+      moscow: ['Москва · Кремль и Красная площадь', 659776, -206028, false, -1.1],
+      mcity:  ['Москва-Сити (ММДЦ)', 654286, -205539, false, 0.35],
+    }
+    const target = spots[id]
+    if (!target) return
+    api.travel(target[1], target[2], { name: target[0], snap: target[3], a: target[4] })
   })
   $('#uDriftRng').addEventListener('input', (e) => Street.weather?.setSnowdrifts(Number(e.target.value) / 100))
   $('#uFogRng').addEventListener('input', (e) => Street.weather?.setFog(Number(e.target.value) / 100))

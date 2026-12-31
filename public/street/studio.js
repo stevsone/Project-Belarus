@@ -111,18 +111,150 @@ Street.studio = function (canvas) {
       varying vec2 v;
       void main() {
         float d = length(pow(abs(v), vec2(2.6)));
-        float sh = 0.92 * (1.0 - smoothstep(0.08, 0.68, d));
-        float ng = uNeonOn * 0.58 * (1.0 - smoothstep(0.28, 0.95, d)) * smoothstep(0.18, 0.52, d);
-        vec3 col = mix(vec3(0.004, 0.008, 0.016), uNeon * 1.4, clamp(ng * 1.8, 0.0, 1.0));
-        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.95));
+        float sh = 0.88 * (1.0 - smoothstep(0.08, 0.68, d));
+        float ng = uNeonOn * 0.64 * (1.0 - smoothstep(0.28, 0.95, d)) * smoothstep(0.18, 0.52, d);
+        vec3 col = mix(vec3(0.004, 0.008, 0.016), uNeon * 1.45, clamp(ng * 1.8, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.92));
       }
     `,
   })
   const shadow = new T.Mesh(new T.PlaneGeometry(6.8, 3.6), shadowMat)
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = 0.005
-  shadow.renderOrder = 1
+  shadow.position.y = 0.006
+  shadow.renderOrder = 2
   scene.add(shadow)
+
+  // TRUE LIVE PLANAR REFLECTION MIRROR FLOOR (WebGLRenderTarget mirrored camera!)
+  const reflRT = new T.WebGLRenderTarget(768, 768, {
+    minFilter: T.LinearFilter,
+    magFilter: T.LinearFilter,
+  })
+  const reflCam = new T.PerspectiveCamera(32, 1, 0.1, 120)
+  const reflMatrix = new T.Matrix4()
+  const biasMatrix = new T.Matrix4().set(
+    0.5, 0, 0, 0.5,
+    0, 0.5, 0, 0.5,
+    0, 0, 0.5, 0.5,
+    0, 0, 0, 1,
+  )
+  const reflFloorMat = new T.ShaderMaterial({
+    uniforms: {
+      uRefl: { value: reflRT.texture },
+      uReflM: { value: reflMatrix },
+      uNeon: { value: new T.Color(0x00e8ff) },
+      uTime: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      uniform mat4 uReflM;
+      varying vec4 vReflUv;
+      varying vec3 vWorld;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        vReflUv = uReflM * wp;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uRefl;
+      uniform vec3 uNeon;
+      uniform float uTime;
+      varying vec4 vReflUv;
+      varying vec3 vWorld;
+      void main() {
+        float dist = length(vWorld.xz);
+        float fade = 1.0 - smoothstep(2.6, 10.5, dist);
+        if (fade < 0.004) discard;
+        vec2 uv = vReflUv.xy / max(vReflUv.w, 0.001);
+        // Subtle polished-epoxy 5-tap blur for hyper-realistic automotive showroom floor reflection
+        vec2 px = vec2(0.0032);
+        vec4 s0 = texture2D(uRefl, clamp(uv, 0.002, 0.998));
+        vec4 s1 = texture2D(uRefl, clamp(uv + vec2(px.x, px.y), 0.002, 0.998));
+        vec4 s2 = texture2D(uRefl, clamp(uv + vec2(-px.x, px.y), 0.002, 0.998));
+        vec4 s3 = texture2D(uRefl, clamp(uv + vec2(px.x, -px.y), 0.002, 0.998));
+        vec4 s4 = texture2D(uRefl, clamp(uv + vec2(-px.x, -px.y), 0.002, 0.998));
+        vec4 refl = s0 * 0.36 + (s1 + s2 + s3 + s4) * 0.16;
+        // Subtle brushed architectural showroom grid etched into epoxy
+        vec2 g = abs(fract(vWorld.xz * 0.65) - 0.5);
+        float grid = (1.0 - smoothstep(0.47, 0.50, max(g.x, g.y))) * 0.07;
+        vec3 baseFloor = vec3(0.014, 0.022, 0.042) + uNeon * grid * (0.65 + 0.35 * sin(uTime * 1.4));
+        vec3 col = mix(baseFloor, refl.rgb * 0.92 + baseFloor * 0.35, clamp(refl.a * 0.85, 0.0, 0.82));
+        float alpha = clamp(max(0.55 * fade, refl.a * 0.82 * fade), 0.0, 0.88);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  })
+  const reflFloor = new T.Mesh(new T.PlaneGeometry(24, 24), reflFloorMat)
+  reflFloor.rotation.x = -Math.PI / 2
+  reflFloor.position.y = -0.003
+  reflFloor.renderOrder = 0
+  scene.add(reflFloor)
+
+  // Volumetric Overhead Showroom Spotlight Cones (adds dramatic AAA studio atmosphere!)
+  const volBeamMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(0x8cd8ff) },
+      uTime: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        float along = smoothstep(0.0, 0.72, vUv.y) * smoothstep(1.0, 0.85, vUv.y);
+        float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.7);
+        float shimmer = 0.88 + 0.12 * sin(uTime * 0.9 + vUv.x * 6.28);
+        float a = along * edge * 0.075 * shimmer;
+        if (a < 0.002) discard;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+  })
+  const volBeams = new T.Group()
+  const beamGeo = new T.CylinderGeometry(0.45, 3.8, 7.6, 24, 1, true)
+  for (const [bx, bz, rx, rz] of [[-2.6, -2.2, 0.18, -0.18], [2.6, -2.2, 0.18, 0.18], [0, 2.8, -0.22, 0]]) {
+    const bm = new T.Mesh(beamGeo, volBeamMat)
+    bm.position.set(bx, 3.8, bz)
+    bm.rotation.set(rx, 0, rz)
+    bm.renderOrder = 5
+    volBeams.add(bm)
+  }
+  scene.add(volBeams)
+
+  // Floating Showroom Atmospheric Dust Motes
+  const motePos = new Float32Array(70 * 3)
+  for (let i = 0; i < 70; i++) {
+    motePos[i * 3] = (Math.random() - 0.5) * 10
+    motePos[i * 3 + 1] = 0.3 + Math.random() * 4.4
+    motePos[i * 3 + 2] = (Math.random() - 0.5) * 10
+  }
+  const moteGeo = new T.BufferGeometry()
+  moteGeo.setAttribute('position', new T.BufferAttribute(motePos, 3))
+  const motes = new T.Points(
+    moteGeo,
+    new T.PointsMaterial({ color: 0xb8ecff, size: 0.045, transparent: true, opacity: 0.45, blending: T.AdditiveBlending, depthWrite: false }),
+  )
+  scene.add(motes)
 
   const carContainer = new T.Group()
   scene.add(carContainer)
@@ -192,6 +324,8 @@ Street.studio = function (canvas) {
     shadowMat.uniforms.uNeon.value.setHex(neonHex)
     shadowMat.uniforms.uNeonOn.value = nc.hex ? 1.0 : 0.0
     ringMat.uniforms.uColor.value.setHex(nc.hex || 0x00e5ff)
+    reflFloorMat.uniforms.uNeon.value.setHex(nc.hex || 0x00e5ff)
+    volBeamMat.uniforms.uColor.value.setHex(nc.hex || 0x8cd8ff)
     hlSpriteMat.color.setHex(lc.hex)
 
     const drop = (setup.stance || 0) * 0.032
@@ -409,7 +543,11 @@ Street.studio = function (canvas) {
       cloneForShowroom(src)
     }
 
-    ringMat.uniforms.uTime.value = now * 0.001
+    const sec = now * 0.001
+    ringMat.uniforms.uTime.value = sec
+    reflFloorMat.uniforms.uTime.value = sec
+    volBeamMat.uniforms.uTime.value = sec
+    motes.rotation.y = sec * 0.035
     if (autoSpin && !drag) {
       angle += dt * (page === 'home' ? 0.18 : 0.12)
     }
@@ -421,6 +559,30 @@ Street.studio = function (canvas) {
     const rad = dist * Math.max(5.6, 8.6 / Math.max(0.7, camera.aspect)) * carLen
     camera.position.set(Math.cos(azimuth) * rad, 0.56 + height * rad, Math.sin(azimuth) * rad)
     camera.lookAt(0, 0.56, 0)
+    camera.updateMatrixWorld()
+
+    // PASS 1: Render REAL mirrored Planar Reflection of the 3D car onto reflRT!
+    reflCam.copy(camera)
+    reflCam.position.y = -camera.position.y
+    reflCam.up.set(0, -1, 0)
+    reflCam.lookAt(0, -0.56, 0)
+    reflCam.updateMatrixWorld()
+    reflMatrix.copy(biasMatrix).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse)
+    reflFloor.visible = false
+    shadow.visible = false
+    turntable.visible = false
+    volBeams.visible = false
+    renderer.setRenderTarget(reflRT)
+    renderer.setClearColor(0x000000, 0)
+    renderer.clear()
+    renderer.render(scene, reflCam)
+    renderer.setRenderTarget(null)
+    reflFloor.visible = true
+    shadow.visible = true
+    turntable.visible = true
+    volBeams.visible = true
+
+    // PASS 2: Render final Showroom frame with live floor reflection + volumetric beams!
     renderer.render(scene, camera)
   }
 

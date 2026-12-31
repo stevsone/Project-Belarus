@@ -274,11 +274,21 @@ const CUSTOM_LANDMARK_EXCLUSIONS = [
 
 Street.isMetroShell = (b, points, ox, oz) => {
   let sx = 0, sz = 0, n = points.length / 2;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < points.length; i += 2) {
-    sx += points[i];
-    sz += points[i + 1];
+    const px = points[i], pz = points[i + 1];
+    sx += px; sz += pz;
+    if (px < x0) x0 = px; if (px > x1) x1 = px;
+    if (pz < z0) z0 = pz; if (pz > z1) z1 = pz;
   }
   const cx = sx / (10 * n) + ox, cz = sz / (10 * n) + oz;
+  const bw = (x1 - x0) / 10, bd = (z1 - z0) / 10, bh = b[2] / 10, bMinH = b[3] / 10;
+
+  // Suppress stray wall-like unnamed OSM slivers & phantom floating plates inside Minsk!
+  if (Math.abs(cx) < 11500 && Math.abs(cz) < 9500) {
+    if (Math.min(bw, bd) < 2.2 && Math.max(bw, bd) > 7 && bh < 5.5 && !b[9]) return true;
+    if (bMinH >= 3.2 && (bh - bMinH) < 3.5 && !b[9]) return true;
+  }
 
   // Suppress generic OSM boxes strictly beneath our custom 1-to-1 3D landmarks (no duplicate buildings!)
   for (let i = 0; i < CUSTOM_LANDMARK_EXCLUSIONS.length; i++) {

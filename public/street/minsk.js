@@ -46,7 +46,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         'varying vec2 vUV;varying vec3 vPos;void main(){vUV=uv;vec4 p=modelMatrix*vec4(position,1.);vPos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader:
         shader +
-        'uniform sampler2D atlas;varying vec2 vUV;varying vec3 vPos;void main(){vec4 c=texture2D(atlas,vUV);if(c.a<.32)discard;vec3 col=pow(c.rgb,vec3(2.2))*(.82+uSun*.42+.62*uNight);gl_FragColor=vec4(fogged(col,vPos),1.);}',
+        'uniform sampler2D atlas;varying vec2 vUV;varying vec3 vPos;void main(){vec4 c=texture2D(atlas,vUV);if(c.a<.32)discard;vec3 col=pow(c.rgb,vec3(2.2))*(.84+uSun*.42+1.25*uNight);gl_FragColor=vec4(fogged(col,vPos),1.);}',
     })
     materials.set(key, mat)
     return mat
@@ -106,7 +106,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         'varying vec2 vUV;varying vec3 vPos;void main(){vUV=uv;vec4 p=modelMatrix*vec4(position,1.);vPos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader:
         shader +
-        'uniform sampler2D atlas;varying vec2 vUV;varying vec3 vPos;void main(){vec4 c=texture2D(atlas,vUV);if(c.a<.35)discard;vec3 col=pow(c.rgb,vec3(2.2))*(.86+uSun*.38+.78*uNight);gl_FragColor=vec4(fogged(col,vPos),1.);}',
+        'uniform sampler2D atlas;varying vec2 vUV;varying vec3 vPos;void main(){vec4 c=texture2D(atlas,vUV);if(c.a<.35)discard;vec3 col=pow(c.rgb,vec3(2.2))*(.88+uSun*.40+1.45*uNight);gl_FragColor=vec4(fogged(col,vPos),1.);}',
     })
     materials.set(key, mat)
     return mat

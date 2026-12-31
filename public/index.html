@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050814"><title>PROJECT BELARUS · Underground Edition</title><link rel="icon" href="data:,"><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050814"><title>ПРОЕКТ СНГ · 1:1 — Беларусь · М1 · Москва</title><link rel="icon" href="data:,"><style>
 @font-face{font-family:Unbounded;font-weight:700;src:url(fonts/unbounded-cyrillic-700-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Unbounded;font-weight:700;src:url(fonts/unbounded-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:Unbounded;font-weight:800;src:url(fonts/unbounded-cyrillic-800-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -34,14 +34,43 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <div id="hud" class="hide"><canvas id="mm" width="380" height="380"></canvas><div id="st" class="sh"><b></b><span></span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
 <div id="hint" class="sh"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>ехать</div><div><kbd>Пробел</kbd>дрифт / ручник</div><div><kbd>Shift</kbd>нитро (NOS)</div><div><kbd>B</kbd>/<kbd>Ctrl</kbd>Speedbreaker (слоу-мо)</div><div><kbd>F</kbd>дальний свет фар</div><div><kbd>V</kbd>вид из салона</div><div><kbd>C</kbd>камера сверху</div><div><kbd>E</kbd>снег&nbsp;&nbsp;<kbd>L</kbd>неон</div><div><kbd>T</kbd>время суток</div><div><kbd>M</kbd>карта</div><div><kbd>G</kbd>гараж</div><div><kbd>H</kbd>сигнал&nbsp;&nbsp;<kbd>X</kbd>ремонт</div><div><kbd>Bksp</kbd>на дорогу&nbsp;&nbsp;<kbd>F1</kbd>скрыть HUD</div></div><div id="osm">карта © участники OpenStreetMap</div><div id="fps"></div></div>
 <div id="pick" class="hide"><div class="inf"></div><div class="ln"><button class="ar pv">‹</button><div class="row"></div><button class="ar nx">›</button></div><div class="col"></div><button class="ok">Поехали</button><div class="hp"></div></div>
-<div id="map" class="pan hide"><canvas></canvas><div class="top"><b>PROJECT BELARUS</b><div class="srch"><input placeholder="Город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="lab">Нажмите на карту, чтобы переместиться. Колесо — масштаб, M — закрыть</div></div></div>
-<div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Глиномесы: лесная грязь рядом с городом</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
-<div id="trip" class="pan hide"><b></b><p>Подгружаю дома и улицы</p><div><i></i></div></div><div id="load" class="pan"><h1>PROJECT BELARUS</h1><p id="lt">Загружаю карту Беларуси 1:1</p><div id="lb"><i></i></div></div>
+<div id="map" class="pan hide"><canvas></canvas><div class="top"><b>ПРОЕКТ СНГ · 1:1</b><div class="srch"><input placeholder="Город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="lab">Нажмите на карту, чтобы переместиться. Колесо — масштаб, M — закрыть</div></div></div>
+<div id="menu" class="pan hide"><div class="t"><h1>ПРОЕКТ СНГ · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Глиномесы: лесная грязь рядом с городом</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
+<div id="trip" class="pan hide"><span class="cis-trip-badge">ПРОЕКТ СНГ · 1:1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
+<div id="load" class="pan">
+  <div class="cis-loader">
+    <div class="cis-ld-kicker">OPEN WORLD DRIVING ENGINE · 1:1 SCALE</div>
+    <h1 class="cis-ld-title">ПРОЕКТ <span>СНГ</span></h1>
+    <div class="cis-ld-sub">🇧🇾 БЕЛАРУСЬ · 🛣 ТРАССА М1 / Е30 · 🇷🇺 МОСКВА</div>
+    <svg class="cis-route-svg" viewBox="0 0 640 86" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="cisLine" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#00e8ff"/>
+          <stop offset="48%" stop-color="#a2ff00"/>
+          <stop offset="100%" stop-color="#ff8c1a"/>
+        </linearGradient>
+      </defs>
+      <path d="M52 44 C150 20, 200 58, 286 38 C365 20, 445 54, 588 34" stroke="rgba(255,255,255,0.14)" stroke-width="3" stroke-linecap="round"/>
+      <path class="cis-route-glow" d="M52 44 C150 20, 200 58, 286 38 C365 20, 445 54, 588 34" stroke="url(#cisLine)" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="52" cy="44" r="7" fill="#00e8ff"/><text x="52" y="72" fill="#e6f7ff" font-size="11" font-weight="800" text-anchor="middle" font-family="Unbounded,sans-serif">МИНСК</text>
+      <circle cx="230" cy="42" r="5" fill="#a2ff00"/><text x="230" y="72" fill="#9bb1d4" font-size="10" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif">КРАСНАЯ ГОРКА</text>
+      <circle cx="385" cy="36" r="5" fill="#ffd24a"/><text x="385" y="72" fill="#9bb1d4" font-size="10" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif">СМОЛЕНСК</text>
+      <circle cx="588" cy="34" r="7" fill="#ff7a18"/><text x="588" y="72" fill="#ffe6d0" font-size="11" font-weight="800" text-anchor="middle" font-family="Unbounded,sans-serif">МОСКВА</text>
+    </svg>
+    <p id="lt">Инициализация карты Беларуси 1:1 и PBR-шейдеров</p>
+    <div id="lb"><i></i></div>
+    <div class="cis-ld-tags">
+      <span>PBR-текстуры</span><span>Planar Reflections</span><span>Emissive Bloom</span><span>Объёмный свет</span><span>Цветокоррекция</span><span>19 авто Blacklist</span><span>36 ст. метро</span>
+    </div>
+  </div>
+</div>
 <script src="street/fleet.js"></script>
+<script src="street/pbr.js"></script>
 <script src="street/coachwork.js"></script>
 <script src="street/car-fx.js"></script>
 <script src="street/car-interact.js"></script>
 <script src="street/cockpit.js"></script>
+<script src="street/volumetric.js"></script>
 <script src="street/handling.js"></script>
 <script src="street/audio.js"></script>
 <script src="street/weather.js"></script>

@@ -68,6 +68,18 @@
     { id: 'polotsk',  cat: 'belarus', name: 'Полоцк · София',                 sub: 'Древнейший город Беларуси',      x: 75490,   z: -177158, a: -1.4 },
     { id: 'kurgan',   cat: 'belarus', name: 'Курган Славы',                   sub: 'По дороге в аэропорт MSQ',       x: 22077,   z: -13211,  a: -0.8 },
     { id: 'khatyn',   cat: 'belarus', name: 'Хатынь',                         sub: 'Мемориальный комплекс',          x: 24806,   z: -48436,  a: -0.7 },
+    // Major Minsk & Moscow Exact Streets / Avenues for instant 1:1 jump!
+    { id: 'st_nezav', cat: 'minsk',   name: 'пр. Независимости (Центр)',      sub: 'Минск · Главная магистраль',     x: -260,    z: 80,      a: -0.72 },
+    { id: 'st_pobed', cat: 'minsk',   name: 'пр. Победителей (Немига → Арена)',sub: 'Минск · Парадный проспект',     x: -1120,   z: -1340,   a: -2.42 },
+    { id: 'st_pryt',  cat: 'minsk',   name: 'ул. Притыцкого (Пушкинская → КГ)',sub: 'Минск · Западная магистраль',   x: -5400,   z: -950,    a: 3.05 },
+    { id: 'st_mash',  cat: 'minsk',   name: 'пр. Машерова',                   sub: 'Минск · От Красной до Стелы',    x: -420,    z: -1460,   a: -2.65 },
+    { id: 'st_kirov', cat: 'minsk',   name: 'ул. Кирова (Вокзал → Стадион)',  sub: 'Минск · Исторический центр',     x: -490,    z: 740,     a: -0.68 },
+    { id: 'st_bobr',  cat: 'minsk',   name: 'ул. Бобруйская (Вокзал / Galileo)',sub: 'Минск · Трамвай + Автовокзал', x: -610,    z: 1015,    a: 0.30 },
+    { id: 'st_mkad',  cat: 'minsk',   name: 'МКАД Минск (М9)',                sub: 'Минск · Кольцевая трасса',       x: -8850,   z: -740,    a: -1.55 },
+    { id: 'st_tver',  cat: 'moscow',  name: 'Тверская улица',                 sub: 'Москва · От Кремля к Белорусскому', x: 659340, z: -206920, a: -2.2 },
+    { id: 'st_kutuz', cat: 'moscow',  name: 'Кутузовский проспект',           sub: 'Москва · Арка → Москва-Сити',    x: 654920,  z: -204760, a: 0.32 },
+    { id: 'st_arbat', cat: 'moscow',  name: 'Новый Арбат',                    sub: 'Москва · Книжки → Кремль',       x: 658240,  z: -205620, a: 0.08 },
+    { id: 'st_sadov', cat: 'moscow',  name: 'Садовое кольцо',                 sub: 'Москва · Кольцевая магистраль',  x: 657520,  z: -204460, a: 0.45 },
   ]
 
   // Ordered Minsk Metro Lines (real topology!)
@@ -103,10 +115,15 @@
     if (tileCache.has(k)) return tileCache.get(k)
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    const entry = { img, ok: false, fail: false }
+    const entry = { img, ok: false, fail: false, ts: performance.now() }
     img.onload = () => { entry.ok = true; if (state.open) draw() }
-    img.onerror = () => { entry.fail = true }
+    img.onerror = () => { entry.fail = true; if (state.open) draw() }
     img.src = tileUrl(style, z, x, y)
+    if (style === 'yandex') {
+      setTimeout(() => {
+        if (!entry.ok) { entry.fail = true; if (state.open) draw() }
+      }, 2400)
+    }
     if (tileCache.size > 480) { const first = tileCache.keys().next().value; tileCache.delete(first) }
     tileCache.set(k, entry)
     return entry
@@ -211,7 +228,7 @@
         return r.num.toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || r.mode.includes(q)
       })
       listEl.innerHTML = routes.map((r) => {
-        const ico = r.mode === 'tram' ? '🚊' : r.mode === 'trolleybus' ? ' trolley' : '🚌'
+        const ico = r.mode === 'tram' ? '🚊' : r.mode === 'trolleybus' ? '🚎' : '🚌'
         const lbl = r.mode === 'tram' ? 'Трамвай' : r.mode === 'trolleybus' ? 'Троллейбус' : (r.vtype === 'e433' ? 'Электробус' : 'Автобус')
         const activeCls = state.selRoute === r.id ? 'active' : ''
         const sc = r.sched || { peak: 10, day: 14, eve: 18, first: '05:30', last: '00:00' }
@@ -230,10 +247,34 @@
       if (q && !(p.name.toLowerCase().includes(q) || (p.sub || '').toLowerCase().includes(q))) return false
       return true
     })
-    listEl.innerHTML = items.map((p) => {
+
+    // Live OSM Belarus exact street / address search via window.__g.find(query)!
+    let streetHits = []
+    if (q.length >= 2 && (state.tab === 'all' || state.tab === 'minsk' || state.tab === 'belarus') && window.__g?.find) {
+      try {
+        const res = window.__g.find(q) || []
+        streetHits = res
+          .filter((r) => r && r.n && Number.isFinite(r.x) && Number.isFinite(r.z))
+          .slice(0, 14)
+          .map((r, idx) => ({
+            id: `osm_${idx}_${Math.round(r.x)}_${Math.round(r.z)}`,
+            cat: 'street',
+            name: r.n,
+            sub: r.s || (r.w === 0 ? 'Улица · Беларусь OSM' : r.w === 1 ? 'Адрес · Беларусь OSM' : 'Беларусь · OSM'),
+            x: r.x,
+            z: r.z,
+            a: null,
+            _osm: r,
+          }))
+      } catch {}
+    }
+    state._streetHits = streetHits
+    const combined = [...streetHits, ...items]
+
+    listEl.innerHTML = combined.map((p) => {
       const distKm = hypot(p.x - pw.x, p.z - pw.z) / 1000
       const dStr = distKm < 1 ? `${Math.round(distKm * 1000)} м` : `${distKm.toFixed(distKm > 30 ? 0 : 1)} км`
-      const badge = p.cat === 'moscow' ? '🇷🇺' : p.cat === 'm1' ? '🛣' : p.cat === 'metro' ? 'Ⓜ' : p.cat === 'minsk' ? '🏙' : '🇧🇾'
+      const badge = p.cat === 'street' ? '🛣' : p.cat === 'moscow' ? '🇷🇺' : p.cat === 'm1' ? '🛣' : p.cat === 'metro' ? 'Ⓜ' : p.cat === 'minsk' ? '🏙' : '🇧🇾'
       const isActive = state.route && state.route.name === p.name
       return `
         <div class="wm-item ${isActive ? 'active' : ''}" data-pid="${p.id}">
@@ -263,7 +304,7 @@
       <canvas id="uWmCanvas"></canvas>
       <aside class="wm-side">
         <div class="wm-head">
-          <div><h2>ЯНДЕКС · НАВИГАТОР</h2><small>БЕЛАРУСЬ — М1 — МОСКВА · МЕТРО И ТРАНСПОРТ</small></div>
+          <div><h2>ПРОЕКТ СНГ · НАВИГАТОР</h2><small>БЕЛАРУСЬ — М1 — МОСКВА 1:1 · ЯНДЕКС + OSM</small></div>
           <button id="wmClose" class="u-back-btn">✕</button>
         </div>
         <div class="wm-search"><input id="wmSearch" placeholder="Улица, метро, маршрут, Москва..." spellcheck="false"></div>
@@ -340,13 +381,16 @@
       }
       const row = e.target.closest('[data-pid]')
       if (!row) return
-      const poi = allPOIs().find((p) => p.id === row.dataset.pid)
+      const poi = (state._streetHits || []).find((p) => p.id === row.dataset.pid) || allPOIs().find((p) => p.id === row.dataset.pid)
       if (!poi) return
       if (e.target.closest('[data-act="route"]')) setRoute(poi)
-      else if (e.target.closest('[data-act="go"]')) travelTo(poi)
+      else if (e.target.closest('[data-act="go"]')) {
+        if (poi._osm && window.__g?.goTo) { toggle(false); window.__g.goTo(poi._osm) }
+        else travelTo(poi)
+      }
       else {
         state.cx = poi.x; state.cz = poi.z
-        state.zoom = poi.cat === 'metro' ? 15.2 : poi.cat === 'minsk' ? 14.5 : poi.cat === 'moscow' ? 13.5 : 10
+        state.zoom = poi.cat === 'street' ? 15.8 : poi.cat === 'metro' ? 15.2 : poi.cat === 'minsk' ? 14.5 : poi.cat === 'moscow' ? 13.5 : 10
         draw()
       }
     })

@@ -396,6 +396,36 @@
       consoleMat: 'piano', topStripe: 0xd82028, badgeText: 'RX-8', modelText: 'ROTARY',
       clusterStyle: 'rx8_rotary', shifterStyle: 'chrome_ball', ventStyle: 'round_twin',
     },
+    corvette: {
+      theme: 'sport', dashLeather: 0x17191e, accentLeather: 0x6a161c, lowerTrim: 0x14161b, seatCol: 0x181a20, carpetCol: 0x0e1014,
+      consoleMat: 'carbon', topStripe: 0xe62028, badgeText: 'CORVETTE C6', modelText: 'LS2 V8',
+      clusterStyle: 'mustang_aqua', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome',
+    },
+    evo: {
+      theme: 'jdm', dashLeather: 0x17191e, accentLeather: 0x7c161c, lowerTrim: 0x15171c, seatCol: 0x181b22, carpetCol: 0x0e1014,
+      consoleMat: 'carbon', topStripe: 0xdc1e26, badgeText: 'LANCER EVO VIII', modelText: '4G63T',
+      clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', topPods: 3,
+    },
+    eclipse: {
+      theme: 'jdm', dashLeather: 0x191b22, lowerTrim: 0x16181e, seatCol: 0x1a1d24, carpetCol: 0x0f1116,
+      consoleMat: 'alu', topStripe: 0x00d8ff, badgeText: 'ECLIPSE GT', modelText: 'V6 GT',
+      clusterStyle: 'mustang_aqua', shifterStyle: 'chrome_ball', ventStyle: 'round_twin',
+    },
+    gti: {
+      theme: 'sport', dashLeather: 0x181a1f, accentLeather: 0x7a161c, lowerTrim: 0x15171c, seatCol: 0x191b20, carpetCol: 0x0f1115,
+      consoleMat: 'piano', topStripe: 0xdc1e26, badgeText: 'GOLF GTI', modelText: 'TFSI',
+      clusterStyle: 'slr_twin', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome',
+    },
+    is300: {
+      theme: 'sport', dashLeather: 0x1a1c22, lowerTrim: 0x17191e, seatCol: 0x1b1d24, carpetCol: 0x111318,
+      consoleMat: 'alu', topStripe: 0, badgeText: 'LEXUS IS300', modelText: '2JZ-GE',
+      clusterStyle: 'viper_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome',
+    },
+    c209: {
+      theme: 'aston', dashLeather: 0x1a1c21, lowerTrim: 0x17191e, seatCol: 0x1a1c22, carpetCol: 0x111318,
+      consoleMat: 'walnut', topStripe: 0, badgeText: 'CLK 500', modelText: 'V8',
+      clusterStyle: 'slr_twin', shifterStyle: 'aston_gate', ventStyle: 'rect_chrome',
+    },
   }
 
   function getProfile(spec) {
@@ -756,27 +786,42 @@
 
     const spec = car.sp
     const prof = getProfile(spec)
-    const [ex, ey, ez] = spec.eye || [-0.02, 1.0, -0.365]
+    const [ex, eyRaw, ez] = spec.eye || [-0.02, 1.0, -0.365]
+    // Clamp effective cabin eye height >= 0.96 so floorpan ALWAYS stays >= 0.30m above road on low supercars!
+    const ey = Math.max(eyRaw, 0.96)
     const env = window.__g?.scene?.environment || null
     const root = new T.Group()
     root.name = 'streetRichCockpit'
 
-    // Rich 512px PBR Material Palette (DoubleSide on tub liners so NEVER transparent from any angle!)
-    const mainL = getLeatherTex(T, prof.theme, prof.dashLeather, 18, false)
+    // Rich 512px PBR Material Palette with true Sobel Normal + Roughness maps (DoubleSide on tub liners!)
+    const P = Street.pbr
+    const mainPbr = P?.leather(T, prof.dashLeather, 18, false)
+    const mainL = mainPbr || getLeatherTex(T, prof.theme, prof.dashLeather, 18, false)
     const leatherMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: mainL.map, bumpMap: mainL.bump, bumpScale: 0.0042,
-      roughness: 0.68, metalness: 0.06, envMap: env, envMapIntensity: 0.72, side: T.DoubleSide,
+      color: 0xffffff, map: mainL.map,
+      normalMap: mainPbr ? mainPbr.normalMap : null, normalScale: new T.Vector2(0.75, 0.75),
+      bumpMap: mainPbr ? null : mainL.bump, bumpScale: 0.0042,
+      roughnessMap: mainPbr ? mainPbr.roughnessMap : null,
+      roughness: 0.72, metalness: 0.05, envMap: env, envMapIntensity: 0.68, side: T.DoubleSide,
     })
-    const suedeL = getLeatherTex(T, prof.theme + '_suede', prof.dashLeather, 28, true)
+    const suedePbr = P?.leather(T, prof.dashLeather, 28, true)
+    const suedeL = suedePbr || getLeatherTex(T, prof.theme + '_suede', prof.dashLeather, 28, true)
     const suedeMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: suedeL.map, bumpMap: suedeL.bump, bumpScale: 0.006,
-      roughness: 0.96, metalness: 0.02, envMap: env, envMapIntensity: 0.3, side: T.DoubleSide,
+      color: 0xffffff, map: suedeL.map,
+      normalMap: suedePbr ? suedePbr.normalMap : null, normalScale: new T.Vector2(0.55, 0.55),
+      bumpMap: suedePbr ? null : suedeL.bump, bumpScale: 0.006,
+      roughnessMap: suedePbr ? suedePbr.roughnessMap : null,
+      roughness: 0.96, metalness: 0.02, envMap: env, envMapIntensity: 0.28, side: T.DoubleSide,
     })
     const wheelRimMat = prof.suedeWheel ? suedeMat : leatherMat
-    const accL = getLeatherTex(T, prof.theme + '_acc', prof.accentLeather || prof.dashLeather, 17, false)
+    const accPbr = P?.leather(T, prof.accentLeather || prof.dashLeather, 17, false)
+    const accL = accPbr || getLeatherTex(T, prof.theme + '_acc', prof.accentLeather || prof.dashLeather, 17, false)
     const accentLeatherMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: accL.map, bumpMap: accL.bump, bumpScale: 0.0044,
-      roughness: 0.58, metalness: 0.09, envMap: env, envMapIntensity: 0.78, side: T.DoubleSide,
+      color: 0xffffff, map: accL.map,
+      normalMap: accPbr ? accPbr.normalMap : null, normalScale: new T.Vector2(0.72, 0.72),
+      bumpMap: accPbr ? null : accL.bump, bumpScale: 0.0044,
+      roughnessMap: accPbr ? accPbr.roughnessMap : null,
+      roughness: 0.62, metalness: 0.08, envMap: env, envMapIntensity: 0.76, side: T.DoubleSide,
     })
     const seatT = getPerfSeatTex(T, prof.seatCol || 0x181a1e)
     const seatMat = prof.theme === 'race_m3'
@@ -785,13 +830,19 @@
           color: 0xffffff, map: seatT.map, bumpMap: seatT.bump, bumpScale: 0.0055,
           roughness: 0.66, metalness: 0.06, envMap: env, envMapIntensity: 0.68,
         })
-    const aluT = getBrushedAluTex(T, '#ccd4de')
+    const aluPbr = P?.brushedAlu(T, '#c4ccd6')
+    const aluT = aluPbr || getBrushedAluTex(T, '#ccd4de')
     const aluMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: aluT.map, bumpMap: aluT.bump, bumpScale: 0.0032,
-      roughness: 0.24, metalness: 0.88, envMap: env, envMapIntensity: 1.5, side: T.DoubleSide,
+      color: 0xffffff, map: aluT.map,
+      normalMap: aluPbr ? aluPbr.normalMap : null, normalScale: new T.Vector2(0.45, 0.45),
+      bumpMap: aluPbr ? null : aluT.bump, bumpScale: 0.0032,
+      roughnessMap: aluPbr ? aluPbr.roughnessMap : null,
+      roughness: 0.28, metalness: 0.86, envMap: env, envMapIntensity: 1.4, side: T.DoubleSide,
     })
     const bareRaceAlu = new T.MeshStandardMaterial({
-      color: 0xaab2bc, map: aluT.map, bumpMap: aluT.bump, bumpScale: 0.004,
+      color: 0xaab2bc, map: aluT.map,
+      normalMap: aluPbr ? aluPbr.normalMap : null, normalScale: new T.Vector2(0.5, 0.5),
+      bumpMap: aluPbr ? null : aluT.bump, bumpScale: 0.004,
       roughness: 0.38, metalness: 0.82, envMap: env, envMapIntensity: 1.25, side: T.DoubleSide,
     })
     const carpetT = getCarpetTex(T, prof.carpetCol || 0x101216)
@@ -802,19 +853,29 @@
           roughness: 0.96, metalness: 0.02, side: T.DoubleSide,
         })
     const chromeMat = new T.MeshStandardMaterial({
-      color: 0xeff4fa, roughness: 0.09, metalness: 0.96, envMap: env, envMapIntensity: 1.85,
+      color: 0xcbd3de, roughness: 0.14, metalness: 0.94, envMap: env, envMapIntensity: 1.55,
+    })
+    const satinBezelMat = new T.MeshStandardMaterial({
+      color: 0x3b424d, roughness: 0.26, metalness: 0.78, envMap: env, envMapIntensity: 1.15,
     })
     const darkMetal = new T.MeshStandardMaterial({
-      color: 0x14171d, roughness: 0.42, metalness: 0.42, envMap: env, envMapIntensity: 0.72, side: T.DoubleSide,
+      color: 0x14171d, roughness: 0.44, metalness: 0.38, envMap: env, envMapIntensity: 0.65, side: T.DoubleSide,
     })
     const walnutT = getWalnutTex(T)
     const walnutMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: walnutT.map, roughness: 0.11, metalness: 0.10, envMap: env, envMapIntensity: 1.75,
+      color: 0xffffff, map: walnutT.map, roughness: 0.12, metalness: 0.10, envMap: env, envMapIntensity: 1.65,
     })
-    const carbonT = getCarbonTex(T)
+    const carbonPbr = P?.carbon(T, 5, 5)
+    const carbonT = carbonPbr || getCarbonTex(T)
     const carbonMat = new T.MeshStandardMaterial({
-      color: 0xffffff, map: carbonT.map, bumpMap: carbonT.bump, bumpScale: 0.0036,
-      roughness: 0.25, metalness: 0.42, envMap: env, envMapIntensity: 1.32,
+      color: 0xd0d6e0, map: carbonT.map,
+      normalMap: carbonPbr ? carbonPbr.normalMap : null, normalScale: new T.Vector2(0.75, 0.75),
+      bumpMap: carbonPbr ? null : carbonT.bump, bumpScale: 0.0036,
+      roughnessMap: carbonPbr ? carbonPbr.roughnessMap : null,
+      roughness: 0.32, metalness: 0.36, envMap: env, envMapIntensity: 1.05,
+    })
+    const pianoMat = new T.MeshStandardMaterial({
+      color: 0x0c0e13, roughness: 0.08, metalness: 0.24, envMap: env, envMapIntensity: 1.65,
     })
     const pedalMat = new T.MeshStandardMaterial({
       map: getPedalTex(T), roughness: 0.26, metalness: 0.84, envMap: env, envMapIntensity: 1.35,
@@ -847,22 +908,24 @@
       return m
     }
 
-    const addRoundVent = (x, y, z, r = 0.044, pitch = 0, yaw = 0) => {
+    const addRoundVent = (x, y, z, r = 0.038, pitch = 0, yaw = 0) => {
       const vg = new T.Group()
       vg.position.set(x, y, z); vg.rotation.set(0, yaw, pitch)
-      add(new T.CylinderGeometry(r, r * 0.96, 0.024, 28), darkMetal, 0, 0, 0, 0, 0, PI / 2, vg)
-      add(new T.TorusGeometry(r, 0.0056, 12, 32), chromeMat, -0.012, 0, 0, 0, PI / 2, 0, vg)
-      for (let i = -2; i <= 2; i++) add(new T.BoxGeometry(0.012, 0.0032, r * 1.66), darkMetal, -0.009, i * (r * 0.28), 0, 0, 0, 0, vg)
-      add(new T.BoxGeometry(0.015, 0.012, 0.013), chromeMat, -0.011, 0, 0, 0, 0, 0, vg)
+      const ringMat = (prof.theme === 'mustang' || prof.theme === 'slr') ? chromeMat : satinBezelMat
+      add(new T.CylinderGeometry(r * 0.96, r * 0.92, 0.022, 28), darkMetal, 0, 0, 0, 0, 0, PI / 2, vg)
+      add(new T.TorusGeometry(r, 0.0040, 12, 32), ringMat, -0.011, 0, 0, 0, PI / 2, 0, vg)
+      for (let i = -2; i <= 2; i++) add(new T.BoxGeometry(0.010, 0.0028, r * 1.62), darkMetal, -0.008, i * (r * 0.26), 0, 0, 0, 0, vg)
+      add(new T.BoxGeometry(0.012, 0.009, 0.010), satinBezelMat, -0.010, 0, 0, 0, 0, 0, vg)
       root.add(vg)
     }
 
-    const addRectVent = (x, y, z, w = 0.098, h = 0.048, pitch = 0) => {
+    const addRectVent = (x, y, z, w = 0.094, h = 0.044, pitch = 0) => {
       const vg = new T.Group()
       vg.position.set(x, y, z); vg.rotation.z = pitch
-      add(new T.BoxGeometry(0.020, h + 0.010, w + 0.010), chromeMat, 0, 0, 0, 0, 0, 0, vg)
-      add(new T.BoxGeometry(0.024, h, w), darkMetal, -0.002, 0, 0, 0, 0, 0, vg)
-      for (let i = -2; i <= 2; i++) add(new T.BoxGeometry(0.028, 0.0032, w - 0.008), aluMat, -0.004, i * (h * 0.18), 0, 0, 0, 0, vg)
+      const ringMat = (prof.theme === 'aston' || prof.theme === 'slr') ? chromeMat : satinBezelMat
+      add(new T.BoxGeometry(0.018, h + 0.008, w + 0.008), ringMat, 0, 0, 0, 0, 0, 0, vg)
+      add(new T.BoxGeometry(0.022, h, w), darkMetal, -0.002, 0, 0, 0, 0, 0, vg)
+      for (let i = -2; i <= 2; i++) add(new T.BoxGeometry(0.025, 0.0026, w - 0.008), satinBezelMat, -0.004, i * (h * 0.18), 0, 0, 0, 0, vg)
       root.add(vg)
     }
 
@@ -1006,31 +1069,39 @@
 
     // ===== 3. SCULPTED CENTER WATERFALL CONSOLE + PHYSICAL 3D BUTTONS & KNOBS =====
     const conMat = prof.consoleMat === 'walnut' ? walnutMat
-      : prof.consoleMat === 'slr_alu' ? aluMat
-        : prof.consoleMat === 'carbon' ? carbonMat : leatherMat
+      : prof.consoleMat === 'slr_alu' || prof.consoleMat === 'alu' ? aluMat
+        : prof.consoleMat === 'piano' ? pianoMat
+          : prof.consoleMat === 'carbon' ? carbonMat : leatherMat
 
     const wfShape = new T.Shape()
     wfShape.moveTo(0.0, 0.0)
-    wfShape.lineTo(0.078, 0.0)
-    wfShape.lineTo(0.02, -0.35)
+    wfShape.lineTo(0.072, 0.0)
+    wfShape.lineTo(0.018, -0.35)
     wfShape.lineTo(-0.48, -0.39)
     wfShape.lineTo(-0.48, -0.45)
     wfShape.lineTo(0.08, -0.42)
     wfShape.lineTo(0.145, 0.0)
     wfShape.closePath()
-    const wfGeo = new T.ExtrudeGeometry(wfShape, { depth: 0.28, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 3 })
-    wfGeo.translate(0, 0, -0.14)
+    const wfGeo = new T.ExtrudeGeometry(wfShape, { depth: 0.275, bevelEnabled: true, bevelSize: 0.009, bevelThickness: 0.009, bevelSegments: 4 })
+    wfGeo.translate(0, 0, -0.1375)
     const wf = new T.Mesh(wfGeo, conMat)
-    wf.position.set(conX - 0.02, yTop - 0.032, conZ)
+    wf.position.set(conX - 0.004, yTop - 0.044, conZ)
     wf.layers.enable(1); wf.frustumCulled = false
     root.add(wf)
 
-    if (prof.theme === 'aston' || prof.theme === 'slr') {
+    // Leather side bolsters framing center waterfall seamlessly into lower dash on EVERY street car!
+    if (prof.theme !== 'race_m3') {
       const sideMat = prof.theme === 'slr' ? accentLeatherMat : leatherMat
-      for (const s of [-0.158, 0.158]) {
-        barBetween([conX + 0.01, yTop - 0.04, conZ + s], [conX - 0.04, yTop - 0.39, conZ + s], 0.020, 0.020, sideMat, 14)
-        barBetween([conX - 0.04, yTop - 0.39, conZ + s], [conX - 0.46, yTop - 0.42, conZ + s], 0.022, 0.022, sideMat, 14)
+      for (const s of [-0.154, 0.154]) {
+        barBetween([conX + 0.015, yTop - 0.04, conZ + s], [conX - 0.035, yTop - 0.39, conZ + s], 0.020, 0.020, sideMat, 14)
+        barBetween([conX - 0.035, yTop - 0.39, conZ + s], [conX - 0.46, yTop - 0.42, conZ + s], 0.022, 0.022, sideMat, 14)
       }
+      // Subtle ambient LED cabin accent line (lights up smoothly at dusk/night!)
+      const ledCol = prof.theme === 'slr' || prof.theme === 'sport' ? 0xff3b28 : prof.theme === 'aston' ? 0xffbe64 : 0x00d8ff
+      const ledMat = new T.MeshBasicMaterial({ color: ledCol, transparent: true, opacity: 0.0 })
+      const ledStrip = add(new T.BoxGeometry(0.004, 0.004, 0.56), ledMat, dx - 0.056, yTop - 0.072, 0.46)
+      root.userData.ambientLed = ledMat
+      void ledStrip
     }
 
     const faceCv = document.createElement('canvas')
@@ -1321,6 +1392,9 @@
     ck.skyFill.intensity = 0.36 + (1 - night) * 0.55 + sun * 0.16
     ck.skyFill.color.setHex(night > 0.6 ? 0xc2d6ee : sun > 0.5 ? 0xfff4e0 : 0xffe4c2)
     ck.footFill.intensity = 0.20 + (1 - night) * 0.26
+    if (ck.group.userData.ambientLed) {
+      ck.group.userData.ambientLed.opacity = night * 0.72 + (api.U?.uNeon?.value ?? 0) * 0.28
+    }
 
     const paintHex = car.sp.id === 'e46' && car.sp.setup?.vinyl === 3 ? 0xe8edf4 : (car.sp.color || 0x222834)
     ck.hoodPaintMat.color.setHex(paintHex)
