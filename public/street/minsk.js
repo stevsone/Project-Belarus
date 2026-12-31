@@ -1214,101 +1214,169 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     2200,
   )
 
-  // ===== 7D. ЗАВЕРШЁННЫЙ ЖК «ГУЛЛИВЕР» (ВСЕ 6 ДОМОВ!) У РАКОВСКОГО КИРМАША / ПУШКИНСКОЙ =====
-  // 2 × 19-этажные монолитно-каркасные дома (керамогранит 1–4 эт., кирпичный пояс 5–13 эт., светлый верх + оранжевые входы!)
-  // + 4 × 16–19-этажные крупнопанельные дома серии М-111-90 «МАПИД» (окна на все 4 стороны!) + благоустроенный двор!
+  // ===== 7D. ЖК «ГУЛЛИВЕР» (АКТУАЛЬНЫЙ МАСТЕР-ПЛАН 2025–2026: 1 СДАННЫЙ 19-ЭТ. + 1 РЕАЛИСТИЧНАЯ СТРОЙКА С БАШЕННЫМ КРАНОМ + 4 МАПИД!) =====
   near(
     -4660,
     -815,
     (ctx) => {
       const { box, sign, solid, g, finish } = kit(ctx, -4660, -815, -0.06)
-      // Helper: build 19-story monolithic comfort-class tower matching exact ЖК «Гулливер» renders
+      // Helper: completed 19-story monolithic-frame flagship tower (exact 2025/2026 Onlíner/Realt spec!)
       const monoTower = (ox, oz, w, d, h) => {
-        // Lower 4 floors: dark graphite/light-grey ventilated porcelain stoneware
-        box(0x6e757e, ox, 6.5, oz, w, 13, d, 56)
-        // Floors 5–13: warm terracotta/reddish-brown brick facade
-        box(0xa86c52, ox, 25.5, oz, w - 0.3, 25, d - 0.3, 56)
-        // Floors 14–19: clean white/light-grey ventilated facade + rooftop crown
-        box(0xeaecef, ox, 48.0, oz, w, 20, d, 56)
-        box(0x40464e, ox, h + 1.0, oz, w * 0.55, 2.8, d * 0.55)
-        // Dark glazed panoramic loggia window ribbons on ALL 4 facades!
-        for (let fl = 0; fl < 16; fl++) {
-          const fy = 5.2 + fl * 3.15
-          box(0x203244, ox, fy, oz + d * 0.506, w * 0.86, 1.45, 0.25, 168)
-          box(0x203244, ox, fy, oz - d * 0.506, w * 0.86, 1.45, 0.25, 168)
-          box(0x203244, ox + w * 0.506, fy, oz, 0.25, 1.45, d * 0.80, 168)
-          box(0x203244, ox - w * 0.506, fy, oz, 0.25, 1.45, d * 0.80, 168)
+        // 1–4F: dark graphite ventilated porcelain stoneware + glazed ground-floor retail
+        box(0x3a4048, ox, 6.5, oz, w, 13, d, 56)
+        for (const sg of [-1, 1]) box(0x1f354a, ox, 2.2, oz + sg * (d * 0.506), w * 0.86, 3.8, 0.2, 168)
+        // 5–13F: warm reddish-brown clinker brick bays
+        box(0x9e5d44, ox, 25.5, oz, w - 0.2, 25, d - 0.2, 56)
+        // 14–19F: dazzling crisp off-white ventilated upper crown
+        box(0xf4f5f7, ox, 48.0, oz, w, 20, d, 56)
+        box(0x32373e, ox, h + 1.4, oz, w * 0.52, 2.8, d * 0.52)
+        // Recessed panoramic glazed loggia ribbons on all 4 facades
+        for (let fl = 1; fl < 18; fl++) {
+          const fy = 4.6 + fl * 3.05
+          for (const sg of [-1, 1]) {
+            box(0x1d3145, ox, fy, oz + sg * (d * 0.507), w * 0.84, 1.42, 0.22, 168)
+            box(0x1d3145, ox + sg * (w * 0.507), fy, oz, 0.22, 1.42, d * 0.78, 168)
+          }
         }
-        // Signature bright ORANGE accent entrance canopy!
-        box(0xe86418, ox, 2.3, oz + d * 0.5 + 1.6, 8.5, 4.6, 3.2, 56)
-        box(0xf07824, ox, 4.8, oz + d * 0.5 + 2.6, 9.6, 0.45, 4.8, 56)
+        // Signature bright ORANGE accent entrance portal & lobby canopy
+        box(0xf06414, ox, 2.5, oz - d * 0.5 - 1.5, 9.2, 5.0, 3.0, 56)
+        box(0xf87a2a, ox, 5.1, oz - d * 0.5 - 2.4, 10.6, 0.45, 4.6, 56)
         solid(ox, oz, Math.min(w, d) * 0.52)
       }
-      // Helper: build 16–19-story MAPID M-111-90 modern residential panel tower with 4-sided glazing!
+      // Helper: realistic active construction site tower (NO «колхоз» — proper concrete core, slabs, safety mesh, fence & 68m yellow tower crane!)
+      const activeConstruction = (ox, oz, w, d) => {
+        // Corrugated blue/white perimeter site fence with warning gate
+        const fw = w + 16, fd = d + 14
+        for (const sg of [-1, 1]) {
+          box(0x1c5c9e, ox, 1.35, oz + sg * (fd * 0.5), fw, 2.7, 0.25, 56)
+          box(0xf0f4f8, ox, 2.55, oz + sg * (fd * 0.5), fw, 0.35, 0.28, 56)
+          box(0x1c5c9e, ox + sg * (fw * 0.5), 1.35, oz, 0.25, 2.7, fd, 56)
+          box(0xf0f4f8, ox + sg * (fw * 0.5), 2.55, oz, 0.28, 0.35, fd, 56)
+        }
+        // Concrete staging pad & modular white site-office trailer cabins
+        box(0x7c8085, ox, 0.14, oz, fw, 0.28, fd, 56)
+        box(0xe6ebf0, ox + w * 0.5 + 4.2, 1.4, oz + 2, 3.2, 2.8, 7.6, 56)
+        box(0xe6ebf0, ox + w * 0.5 + 4.2, 4.2, oz + 2, 3.2, 2.8, 7.6, 56)
+        box(0x1c5c9e, ox + w * 0.5 + 4.2, 5.7, oz + 2, 3.3, 0.28, 7.8, 56)
+        // Exposed raw monolithic concrete floor slabs (14 floors erected!) & central elevator shear core
+        box(0x8a8e94, ox, 21.5, oz, w * 0.34, 43, d * 0.42, 56)
+        for (let fl = 0; fl < 13; fl++) {
+          const fy = 0.6 + fl * 3.1
+          box(0x9a9ea4, ox, fy + 2.8, oz, w, 0.36, d, 56)
+          if (fl < 8) {
+            // Lower floors wrapped with sleek emerald-green construction safety scaffolding net
+            box(0x286c4a, ox, fy + 1.4, oz - d * 0.505, w + 0.3, 2.75, 0.18, 56)
+            box(0x286c4a, ox, fy + 1.4, oz + d * 0.505, w + 0.3, 2.75, 0.18, 56)
+          }
+          for (const px of [-w * 0.45, -w * 0.15, w * 0.15, w * 0.45]) {
+            for (const pz of [-d * 0.42, d * 0.42]) box(0x84888e, ox + px, fy + 1.4, oz + pz, 0.55, 2.8, 0.55, 56)
+          }
+        }
+        // TALL 68m YELLOW TOWER CRANE (Башенный кран — exact Minsk skyline silhouette!)
+        const kx = ox - w * 0.5 - 3.8, kz = oz + 1.5
+        box(0xf2b818, kx, 34, kz, 1.55, 68, 1.55, 56) // yellow steel lattice mast
+        for (let y = 4; y < 66; y += 6) box(0x26292e, kx, y, kz, 1.72, 0.24, 1.72) // truss collars
+        box(0xf8fcff, kx + 1.8, 66.5, kz + 0.6, 1.9, 2.4, 1.8, 56) // operator cab
+        box(0xf2b818, kx + 11.5, 68.5, kz, 38, 1.35, 1.45, 56) // main forward jib
+        box(0xf2b818, kx - 9.0, 68.5, kz, 11, 1.25, 1.45, 56) // counter-jib
+        box(0x6e7278, kx - 12.2, 68.6, kz, 3.6, 2.4, 2.4, 56) // concrete counterweight block
+        box(0xf2b818, kx, 71.8, kz, 1.2, 6.2, 1.2, 56) // tower peak A-frame
+        g.bar({ c: 0x383c42 }, [kx, 74.8, kz], [kx + 24, 69.2, kz], 0.08, 6)
+        g.bar({ c: 0x383c42 }, [kx, 74.8, kz], [kx - 12.5, 69.2, kz], 0.08, 6)
+        g.bar({ c: 0x262a30 }, [kx + 19, 68.0, kz], [kx + 19, 46.5, kz], 0.07, 6) // hoist cable
+        box(0xf0a818, kx + 19, 45.8, kz, 1.1, 1.2, 0.7, 56) // crane hook block
+        // Palletized red brick / concrete blocks staging stack
+        for (let i = 0; i < 4; i++) box(0xa64e38, ox - w * 0.3 + i * 3.2, 0.9, oz - d * 0.5 - 3.6, 2.2, 1.2, 1.4, 56)
+        solid(ox, oz, Math.min(w, d) * 0.52)
+      }
+      // Helper: MAPID M-111-90 clean modern panel residential tower (4-sided windows!)
       const mapidTower = (ox, oz, w, d, h, accentCol) => {
-        box(0xe4e0d8, ox, h * 0.5, oz, w, h, d, 56)
-        box(accentCol, ox, h * 0.5, oz + d * 0.5 + 0.14, w * 0.34, h, 0.32, 56)
-        box(accentCol, ox, h * 0.5, oz - d * 0.5 - 0.14, w * 0.34, h, 0.32, 56)
-        box(accentCol, ox + w * 0.5 + 0.14, h * 0.5, oz, 0.32, h, d * 0.30, 56)
-        box(accentCol, ox - w * 0.5 - 0.14, h * 0.5, oz, 0.32, h, d * 0.30, 56)
-        box(0x7c828a, ox, 2.2, oz, w + 0.4, 4.4, d + 0.4, 56)
+        box(0xeae6de, ox, h * 0.5, oz, w, h, d, 56)
+        for (const sg of [-1, 1]) {
+          box(accentCol, ox, h * 0.5, oz + sg * (d * 0.5 + 0.14), w * 0.30, h, 0.3, 56)
+          box(accentCol, ox + sg * (w * 0.5 + 0.14), h * 0.5, oz, 0.3, h, d * 0.28, 56)
+        }
+        box(0x5c626a, ox, 2.2, oz, w + 0.4, 4.4, d + 0.4, 56)
         for (let fl = 1; fl < Math.floor(h / 3.1); fl++) {
           const fy = 2.5 + fl * 3.1
-          box(0x284056, ox, fy, oz + d * 0.508, w * 0.80, 1.38, 0.24, 168)
-          box(0x284056, ox, fy, oz - d * 0.508, w * 0.80, 1.38, 0.24, 168)
-          box(0x284056, ox + w * 0.508, fy, oz, 0.24, 1.38, d * 0.80, 168)
-          box(0x284056, ox - w * 0.508, fy, oz, 0.24, 1.38, d * 0.80, 168)
+          for (const sg of [-1, 1]) {
+            box(0x22384e, ox, fy, oz + sg * (d * 0.508), w * 0.80, 1.38, 0.24, 168)
+            box(0x22384e, ox + sg * (w * 0.508), fy, oz, 0.24, 1.38, d * 0.80, 168)
+          }
         }
-        // Rooftop elevator penthouse
         box(0xd6d2ca, ox, h + 1.6, oz, w * 0.38, 3.2, d * 0.42, 56)
-        box(0xe86418, ox, 2.6, oz + d * 0.5 + 1.1, 6.2, 0.45, 2.6, 56)
+        box(0xf06414, ox, 2.6, oz - d * 0.5 - 1.1, 6.2, 0.45, 2.6, 56)
         solid(ox, oz, Math.min(w, d) * 0.5)
       }
 
-      // 2 Monolithic 19-story comfort towers (along Pritytskogo / north edge of Gulliver lot!)
-      monoTower(-24, -44, 34, 16, 58)
-      monoTower(24, -44, 34, 16, 58)
-      // 4 Completed MAPID M-111-90 towers cleanly inside the empty dirt lot!
-      mapidTower(-34, 6, 20, 20, 50, 0xd98a50)
-      mapidTower(32, 6, 20, 20, 50, 0x5c809c)
-      mapidTower(-22, 42, 22, 18, 54, 0x5c809c)
-      mapidTower(22, 42, 22, 18, 54, 0xd98a50)
+      // Clean perimeter layout (ZERO overlaps! Pritytskogo north front = finished tower + active crane construction!)
+      monoTower(-30, -56, 36, 17, 58)          // Completed 19-story Tower #1 (Притыцкого 25Б)
+      activeConstruction(30, -56, 36, 17)      // Tower #2 active finishing + 68m yellow tower crane!
+      mapidTower(-34, 4, 21, 20, 50, 0xd98a50) // 4 MAPID M-111-90 towers cleanly framing courtyard
+      mapidTower(34, 4, 21, 20, 50, 0x5c809c)
+      mapidTower(-28, 52, 22, 18, 54, 0x5c809c)
+      mapidTower(28, 52, 22, 18, 54, 0xd98a50)
 
-      // Landscaped courtyard ground slab, walkways, parking pad & streetlamps
-      box(0x5c646a, 0, 0.14, 0, 106, 0.28, 120)
-      box(0x467242, 0, 0.28, 6, 46, 0.22, 48)
-      box(0xc8a468, -6, 0.40, 12, 16, 0.18, 16)
-      box(0xe86418, -6, 1.4, 12, 3.2, 2.2, 3.2)
-      for (const [lx, lz] of [[-16, -12], [16, -12], [-16, 24], [16, 24]]) {
-        g.cyl({ c: 0x383e46 }, lx, 2.8, lz, 0.12, 0.18, 5.6, 'y', 8)
+      // Landscaped courtyard lawn, paved walkways, playground & streetlamps
+      box(0x527a46, 0, 0.12, 26, 44, 0.22, 58, 56)
+      box(0xbec2c6, 0, 0.15, -18, 86, 0.18, 12, 56)
+      for (const [lx, lz] of [[-16, -24], [16, -24], [-16, 28], [16, 28]]) {
+        g.cyl({ c: 0x32373e }, lx, 2.8, lz, 0.12, 0.18, 5.6, 'y', 8)
         box(0xfff0c4, lx, 5.6, lz, 0.7, 0.35, 0.7, 110)
       }
-      sign('ЖК «ГУЛЛІВЕР»', 0, 8.2, -53, 24, 3.0, '#ffffff', '#e86418')
+      sign('ЖК «ГУЛЛІВЕР»', -30, 8.2, -66.5, 22, 2.8, '#ffffff', '#f06414', PI)
       finish()
     },
     1800,
   )
 
-  // ===== 7E. ОТКРЫТЫЙ РЫНОК «РАКОВСКИЙ КИРМАШ» — ТОРГОВЫЕ РЯДЫ И ПАВИЛЬОНЫ =====
+  // ===== 7E. ТЦ «РАКОВСКИЙ КИРМАШ» + «СОСЕДИ» — ЧИСТЫЙ СОВРЕМЕННЫЙ ФАСАД (БЕЗ ПЛАСТИКОВОГО СИНЕГО ЗАБОРА И БЕЗ КИОСКОВ НА ПАРКОВКЕ!) =====
   near(
-    -4568,
-    -832,
+    -4525,
+    -783,
     (ctx) => {
-      const { box, sign, finish } = kit(ctx, -4568, -832, -0.06)
-      const awnings = [0xc92e2e, 0x1c78c8, 0x1d8a4e, 0xe08e1c]
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 5; col++) {
-          const sx = -18 + col * 9, sz = -10 + row * 10
-          box(0xeae6dc, sx, 1.4, sz, 6.8, 2.8, 4.2, 56)
-          box(0x3a5468, sx, 1.3, sz + 2.15, 5.4, 1.8, 0.15, 168)
-          box(awnings[(row + col) % 4], sx, 2.95, sz + 0.6, 7.2, 0.42, 5.2, 56, 0.12)
-        }
-      }
-      sign('РЫНАК · РАКАЎСКІ КІРМАШ', 0, 4.8, -16, 22, 2.0, '#ffffff', '#b82824')
+      const { box, sign, solid, finish } = kit(ctx, -4525, -783, -0.06)
+      const base = ctx.H(-4525, -783)
+      // Clean anthracite steel upper fascia, warm wood soffit & recessed dark-glass shopping gallery (replaces sky-blue plastic wall!)
+      box(0x282d34, 0, 8.2, -48.5, 86, 1.8, 2.2, 56)
+      box(0x9a6d42, 0, 6.2, -49.5, 36, 0.65, 5.0, 56) // warm architectural wood-slat canopy soffit
+      pane(ctx, -4525, base + 3.8, -783 - 48.8, 82, 6.4, -0.06, galileoGlass)
+      // Clean dark-frame vertical glass mullions across storefront
+      for (let mx = -38; mx <= 38; mx += 6.2) box(0x22262c, mx, 3.8, -49.0, 0.28, 6.8, 0.38)
+      // Ground-floor glowing warm entry doors
+      for (const dx of [-5, 0, 5]) box(0xf2d99a, dx, 1.8, -48.6, 3.2, 3.2, 0.16, 110)
+      // Properly positioned, readable signage (NOT clipped behind top HUD bar!)
+      sign('РАКОВСКИЙ КИРМАШ', 0, 8.4, -49.8, 30, 2.3, '#ffffff', '#b82824', PI)
+      sign('СОСЕДИ', -24, 8.4, -49.8, 13, 2.1, '#ffffff', '#e43824', PI)
+      sign('АПТЕКА', 24, 8.4, -49.8, 12, 2.1, '#ffffff', '#1979ac', PI)
+      // Rooftop skylight monitor & HVAC units (eliminates flat empty black roof!)
+      box(0x3a4048, 0, 9.2, 0, 28, 1.4, 38, 56)
+      box(0x8cb8d8, 0, 10.0, 0, 24, 0.3, 34, 168)
+      for (const [hx, hz] of [[-24, -18], [24, -18], [-24, 18], [24, 18]]) box(0xbac2ca, hx, 8.8, hz, 6.4, 1.5, 4.2, 56)
+      // Covered modern market pavilion tucked cleanly on east side (NEVER blocking parking lot!)
+      box(0x2a3038, 49, 4.4, -10, 10, 0.5, 44, 56)
+      box(0xc82c26, 49, 4.7, -10, 10.4, 0.3, 44.4, 56)
+      for (const pz of [-28, -16, -4, 8]) box(0xc0c6ce, 45, 2.2, pz, 0.45, 4.4, 0.45, 56)
+      sign('РЫНАК', 44.2, 4.6, -10, 12, 1.6, '#ffffff', '#b82824', -PI / 2)
+      solid(0, -10, 32)
       finish()
     },
-    1000,
+    1100,
   )
+
+  // ===== 7F. ФЛАГМАНСКИЕ ВЫВЕСКИ У КЛЮЧЕВЫХ СТАНЦИЙ МЕТРО (ЦУМ / DANA MALL / ГУМ) =====
+  near(1468, -1712, (ctx) => {
+    const { box, sign, finish } = kit(ctx, 1468, -1712, -0.78)
+    box(0x1f364e, 0, 12.2, 0, 38, 2.6, 0.8, 56)
+    sign('ЦУМ МІНСК', 0, 12.2, -0.5, 24, 2.4, '#ffe270', '#163868', PI)
+    finish()
+  }, 1200)
+  near(5825, -3725, (ctx) => {
+    const { box, sign, finish } = kit(ctx, 5825, -3725, -0.45)
+    box(0x1d2c3e, 0, 14.5, 0, 32, 3.0, 0.8, 56)
+    sign('DANA MALL', 0, 14.5, -0.5, 28, 2.8, '#ffffff', '#10345a', PI)
+    finish()
+  }, 1400)
 
   // ===== 8. ОБЛИЦОВКА И ВЫВЕСКИ ТЦ (АВИА МОЛЛ, GREEN, РАКОВСКИЙ КИРМАШ, ОРБИТА, КИНОТЕАТРЫ) =====
   function facade(X, Z, name, style, dx, dz) {
@@ -1436,19 +1504,14 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
                     )
                   }
                 if (rak && idx === 0) {
+                  // Sleek modern glass entrance trim & cornice (replaces opaque sky-blue plastic wall!)
                   for (const d of [-1, 1])
-                    box(white, 4.15 * d, h + 0.55, 4.35, 10.6, 1.2, 1.32, 56, -d * 0.61)
-                  for (let j = -7; j <= 7; j++)
-                    box(0x567984, j, 5.35 + (7 - abs(j)) * 0.346, 4.26, 0.96, 2 + (7 - abs(j)) * 0.692, 0.15, 168)
-                  box(0xc5b6a1, 0, h - 1.6, 3.95, 29, 3.6, 0.3, 56)
-                  box(steel, 0, 4.43, 4.42, 16, 0.23, 2.1)
-                  for (let j = -3; j <= 3; j++) {
-                    box(0x567984, j * 1.76, 2.1, 4.12, 1.71, 4.2, 0.11, 168)
-                    box(silver, j * 1.76 + 0.84, 2.1, 4.2, 0.076, 4.2, 0.077)
-                  }
-                  sign('РАКОВСКИЙ КИРМАШ', 0, 4.98, 4.46, 13.2, 1.19, '#fff', '#763632')
-                  sign('СОСЕДИ', -10, h + 1.1, 4.33, 7.8, 2.2, '#e43824')
-                  sign('АПТЕКА', 16, h + 1.2, 4.33, 9, 2.6, '#f9ffff', '#1979ac')
+                    box(0xeaecef, 4.15 * d, h + 0.55, 4.35, 10.6, 1.0, 1.12, 56, -d * 0.61)
+                  box(0x28323e, 0, h - 1.6, 3.95, 29, 3.4, 0.3, 56)
+                  box(0x1f252e, 0, 4.43, 4.42, 16, 0.25, 2.2)
+                  sign('РАКОВСКИЙ КИРМАШ', 0, 4.98, 4.52, 13.8, 1.24, '#fff', '#b82824')
+                  sign('СОСЕДИ', -10, h + 0.8, 4.38, 8.2, 1.9, '#ffffff', '#e43824')
+                  sign('АПТЕКА', 12, h + 0.8, 4.38, 8.2, 1.9, '#f9ffff', '#1979ac')
                 }
               }
             }

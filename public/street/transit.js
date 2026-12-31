@@ -8,7 +8,7 @@
   const LAT0 = 53.90005, LON0 = 27.56148, KY = 111320.0, KX = 111320.0 * Math.cos((53.9 * Math.PI) / 180)
   const gps = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
 
-  const ROUTES = [
+  const FALLBACK_ROUTES = [
     {
       num: '100', type: 'maz203', title: 'ДС СЛАВІНСКАГА — МІНСК-ПАЎДНЁВЫ',
       color: 0xf2c81c, accent: 0x161a20, count: 4, fleet: '2041',
@@ -377,7 +377,46 @@
     transitGroup.name = 'minsktransFleet'
     api.scene.add(transitGroup)
 
-    for (const route of ROUTES) {
+    const srcRoutes = (Street.transitRoutes && Street.transitRoutes.length) ? Street.transitRoutes : null
+    if (srcRoutes) {
+      for (const sr of srcRoutes) {
+        if (!sr.pts || sr.pts.length < 10) continue
+        const type = sr.vtype || (sr.mode === 'tram' ? 'tram' : sr.mode === 'trolleybus' ? 'bkm433' : 'maz203')
+        const color = type === 'tram' ? 0x26b2be : type === 'bkm433' ? 0xaed4b0 : type === 'e433' ? 0xf4c918 : type === 'maz303' ? 0xb0d892 : 0xf2c81c
+        const fleetNum = type === 'tram' ? '124' : type === 'bkm433' ? '3676' : type === 'e433' ? '4331' : '3032'
+        const routeObj = { num: sr.num, type, title: sr.title || '', color, accent: 0x15191f, fleet: fleetNum, sched: sr.sched, id: sr.id }
+        // Exact one-way stitched road-following centerline (ZERO diagonal building clipping!)
+        const nodes = sr.pts.map(([x, z]) => ({ pt: [x, z], stop: false }))
+        const segLens = []; let totalLen = 0
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const a = nodes[i].pt, b = nodes[i + 1].pt
+          const d = Math.hypot(b[0] - a[0], b[1] - a[1])
+          segLens.push(d); totalLen += d
+        }
+        // Mark real OSM stops onto nearest route vertex
+        for (const [sx, sz, sname] of (sr.stops || [])) {
+          let bi = 0, bd = 999
+          for (let i = 0; i < nodes.length; i++) {
+            const d = Math.hypot(nodes[i].pt[0] - sx, nodes[i].pt[1] - sz)
+            if (d < bd) { bd = d; bi = i }
+          }
+          if (bd < 45) { nodes[bi].stop = sname || true }
+        }
+        routeObj._nodes = nodes; routeObj._segLens = segLens; routeObj._total = Math.max(100, totalLen)
+        routeObj._oneWay = true
+        // Scale live fleet density by real Minsktrans peak headway interval!
+        const peakMin = sr.sched?.peak || 12
+        const cnt = Math.max(1, Math.min(3, Math.round(24 / peakMin)))
+        for (let k = 0; k < cnt; k++) {
+          const vis = buildVehicleOrWrap(T, routeObj)
+          transitGroup.add(vis.group)
+          fleet.push({ route: routeObj, vis, dist: (routeObj._total * k) / cnt, speed: 10.5, stopTimer: 0, lastStopIdx: -1, x: 0, y: 0, z: 0, a: 0 })
+        }
+      }
+      Street.transitFleet = fleet
+      return
+    }
+    for (const route of FALLBACK_ROUTES) {
       const fwd = route.pts.map(([lat, lon, stop]) => ({ pt: gps(lat, lon), stop }))
       const rev = [...fwd].reverse().slice(1, -1)
       const nodes = [...fwd, ...rev]
@@ -404,9 +443,10 @@
     const nodes = route._nodes, lens = route._segLens
     let idx = 0
     while (idx < lens.length - 1 && d > lens[idx]) { d -= lens[idx]; idx++ }
-    const a = nodes[idx].pt, b = nodes[(idx + 1) % nodes.length].pt
-    const len = lens[idx] || 1, t = d / len, ang = Math.atan2(b[1] - a[1], b[0] - a[0])
-    const rx = -Math.sin(ang) * 3.6, rz = Math.cos(ang) * 3.6
+    const a = nodes[idx].pt, b = nodes[Math.min(idx + 1, nodes.length - 1)].pt
+    const len = lens[idx] || 1, t = Math.min(1, d / len), ang = Math.atan2(b[1] - a[1], b[0] - a[0])
+    const off = route._oneWay ? (route.type === 'tram' ? 0 : 2.8) : 3.6
+    const rx = -Math.sin(ang) * off, rz = Math.cos(ang) * off
     return { x: a[0] + (b[0] - a[0]) * t + rx, z: a[1] + (b[1] - a[1]) * t + rz, a: ang, idx, nearStop: d < 10 && nodes[idx].stop }
   }
 
