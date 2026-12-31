@@ -78518,7 +78518,9 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     if (((it.h = 0), r)) {
       (ie.root.updateMatrixWorld(!0),
         _n.set(...e.eye),
-        ie.ck.K?.draw==="flatSix" && (_n.x-=.108),
+        ie.richCockpit
+          ? ((_n.x -= 0.22), (_n.y += 0.02), (_n.z += 0.22))
+          : ie.ck.K?.draw==="flatSix" && (_n.x-=.108),
         ie.body.localToWorld(_n),
         _e.position.copy(_n),
         (_e.position.y +=
@@ -78526,9 +78528,9 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
           0.0012 *
           Math.min(1, Math.abs(b.v) * 0.1 + 0.3)));
       let d = us && wg[e.id] ? 1 : 0,
-        p = b.a + it.yaw + b.st * 0.18 + d * 0.2,
+        p = b.a + it.yaw + b.st * 0.14 + d * 0.2,
         v =
-          (e.id === "tractor" ? -0.21 : ie.ck.K?.draw==="flatSix"?-.30:-0.235) +
+          (ie.richCockpit ? -0.145 : e.id === "tractor" ? -0.21 : ie.ck.K?.draw==="flatSix"?-.30:-0.235) +
           it.pit +
           (b.sl || 0) * Math.cos(it.yaw);
       (_e.lookAt(
@@ -78537,7 +78539,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         _n.z + i(p) * t(v) * 5,
       ),
         _e.rotateZ(-b.roll * 0.5),
-        Zx(e.id === "tractor" ? 68 : ie.ck.K?.draw==="flatSix"?80:d ? 77 : 73),
+        Zx(ie.richCockpit ? 72 : e.id === "tractor" ? 68 : ie.ck.K?.draw==="flatSix"?80:d ? 77 : 73),
         (it.init = !1),
         Se.vel.value.set(b.vx, 0, b.vz));
       return;

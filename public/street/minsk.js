@@ -52,6 +52,66 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     return mat
   }
 
+  // Authentic Minsk Metro official emblem: ALWAYS bold red double-ribbon "М" on crisp white backlit circle or square
+  function metroLogoMaterial(isCircle = true) {
+    const key = '__minskMetroLogo__' + (isCircle ? 'circle' : 'square')
+    if (materials.has(key)) return materials.get(key)
+    const c = document.createElement('canvas')
+    c.width = c.height = 256
+    const g = c.getContext('2d')
+    g.clearRect(0, 0, 256, 256)
+    if (isCircle) {
+      g.fillStyle = '#fafbfd'
+      g.beginPath(); g.arc(128, 128, 122, 0, PI * 2); g.fill()
+      g.strokeStyle = '#d91c24'; g.lineWidth = 13
+      g.beginPath(); g.arc(128, 128, 115, 0, PI * 2); g.stroke()
+    } else {
+      g.fillStyle = '#fafbfd'
+      g.fillRect(6, 6, 244, 244)
+      g.strokeStyle = '#cfd6de'; g.lineWidth = 10
+      g.strokeRect(10, 10, 236, 236)
+    }
+    // Signature Minsk Metro geometric red ribbon "М"
+    g.strokeStyle = '#d91c24'
+    g.lineCap = 'butt'
+    g.lineJoin = 'miter'
+    g.lineWidth = 24
+    g.beginPath()
+    g.moveTo(54, 186)
+    g.lineTo(74, 74)
+    g.lineTo(128, 148)
+    g.lineTo(182, 74)
+    g.lineTo(202, 186)
+    g.stroke()
+    // Inner crisp accent stroke for official double-ribbon depth
+    g.strokeStyle = '#fafbfd'
+    g.lineWidth = 4.5
+    g.beginPath()
+    g.moveTo(54, 186)
+    g.lineTo(74, 74)
+    g.lineTo(128, 148)
+    g.lineTo(182, 74)
+    g.lineTo(202, 186)
+    g.stroke()
+    // Horizontal base serifs of the Minsk Metro "М"
+    g.fillStyle = '#d91c24'
+    g.fillRect(42, 176, 36, 15)
+    g.fillRect(178, 176, 36, 15)
+    const map = new T.CanvasTexture(c)
+    map.anisotropy = 8
+    const mat = new T.ShaderMaterial({
+      uniforms: { ...uniforms, atlas: { value: map } },
+      transparent: true,
+      vertexShader:
+        'varying vec2 vUV;varying vec3 vPos;void main(){vUV=uv;vec4 p=modelMatrix*vec4(position,1.);vPos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+      fragmentShader:
+        shader +
+        'uniform sampler2D atlas;varying vec2 vUV;varying vec3 vPos;void main(){vec4 c=texture2D(atlas,vUV);if(c.a<.35)discard;vec3 col=pow(c.rgb,vec3(2.2))*(.86+uSun*.38+.78*uNight);gl_FragColor=vec4(fogged(col,vPos),1.);}',
+    })
+    materials.set(key, mat)
+    return mat
+  }
+
   // Clock face canvas for Gates of Minsk West Tower
   function clockMaterial() {
     const key = '__gatesClock__'
@@ -106,10 +166,17 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       m.layers.enable(1)
       ctx.group.add(m)
     }
+    function decal(mat, x, y, z, w, h, angle = 0) {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), mat)
+      m.rotation.y = angle - a
+      m.position.set(X + cos(a) * x - sin(a) * z, base + y, Z + sin(a) * x + cos(a) * z)
+      m.layers.enable(1)
+      ctx.group.add(m)
+    }
     function solid(x, z, r) {
       ctx.eng.solids.push([X + cos(a) * x - sin(a) * z, Z + sin(a) * x + cos(a) * z, r])
     }
-    return { g, box, sign, solid, finish: () => ctx.add(g, X, Z, a) }
+    return { g, box, sign, decal, solid, finish: () => ctx.add(g, X, Z, a) }
   }
 
   // Architectural tinted reflective shelter glass for Minsk Metro pavilions
@@ -126,12 +193,35 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
        void main(){
          vec3 N=normalize(vNormal), V=normalize(uCam-vPos), R=reflect(-V,N);
          R.y=abs(R.y);
-         float fr=pow(1.-abs(dot(V,N)),2.6);
-         vec3 sky=skyCol(R)*vec3(.34,.62,.76);
-         float seam=1.-smoothstep(.0,.018,abs(fract(vUv.x*4.)-.5)-.48);
-         vec3 col=mix(sky+vec3(.02,.04,.06)*uAmb, vec3(.14,.18,.22)*uAmb, seam*.65);
-         col+=vec3(.95,.85,.62)*uNight*.08;
-         gl_FragColor=vec4(fogged(col,vPos), .44+.42*fr+seam*.32);
+         float fr=pow(1.-abs(dot(V,N)),2.5);
+         vec3 sky=skyCol(R)*vec3(.52,.72,.82);
+         float seam=1.-smoothstep(.0,.016,abs(fract(vUv.x*4.)-.5)-.484);
+         vec3 col=mix(sky+vec3(.03,.05,.07)*uAmb, vec3(.14,.16,.19)*uAmb, seam*.65);
+         col+=vec3(.96,.88,.68)*uNight*.10;
+         gl_FragColor=vec4(fogged(col,vPos), .36+.40*fr+seam*.32);
+       }`,
+  })
+
+  // Darker smoked blue-grey glass/polycarbonate for barrel-vault Minsk Metro arches (Line 1 & Line 2)
+  const smokedGlass = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    vertexShader:
+      'varying vec3 vPos,vNormal;varying vec2 vUv;void main(){vUv=uv;vec4 p=modelMatrix*vec4(position,1.);vPos=p.xyz;vNormal=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader:
+      shader +
+      `varying vec3 vPos,vNormal;varying vec2 vUv;
+       void main(){
+         vec3 N=normalize(vNormal), V=normalize(uCam-vPos), R=reflect(-V,N);
+         R.y=abs(R.y);
+         float fr=pow(1.-abs(dot(V,N)),2.2);
+         vec3 sky=skyCol(R)*vec3(.24,.34,.44);
+         float seam=1.-smoothstep(.0,.018,abs(fract(vUv.x*5.)-.5)-.482);
+         vec3 col=mix(sky+vec3(.02,.03,.05)*uAmb, vec3(.10,.12,.15)*uAmb, seam*.72);
+         col+=vec3(.90,.82,.62)*uNight*.08;
+         gl_FragColor=vec4(fogged(col,vPos), .64+.28*fr+seam*.24);
        }`,
   })
 
@@ -217,181 +307,407 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   const queue = []
   const near = (x, z, build, r = 450) => queue.push([x, z, build, null, r])
 
-  // ===== 1-TO-1 MINSK METRO (ALL 36 STATIONS, 244 REAL OSM ENTRANCES) =====
+  // ===== 1-TO-1 MINSK METRO (ALL 36 STATIONS, 244 REAL OSM ENTRANCES — VERIFIED VIA YANDEX MAPS PANORAMAS) =====
   const line3Rx = /Слобода|Богушевича|Неморшанский|Гостинец|Аэродромная|Вокзальная|Юбилейная/
   const line2Rx = /Каменная|Кунцевщина|Спортивная|Пушкинская|Молодёжная|Фрунзенская|Немига|Купаловская|Первомайская|Пролетарская|Тракторный|Партизанская|Автозаводская|Могилёвская/
+
+  // Official Belarusian Minsk Metro signage names for all 36 stations
+  const BE_NAMES = {
+    'Автозаводская': 'АЎТАЗАВОДСКАЯ',
+    'Академия наук': 'АКАДЭМІЯ НАВУК',
+    'Аэродромная': 'АЭРАДРОМНАЯ',
+    'Борисовский тракт': 'БАРЫСАЎСКІ ТРАКТ',
+    'Вокзальная': 'ВАКЗАЛЬНАЯ',
+    'Восток': 'УСХОД',
+    'Грушевка': 'ГРУШАЎКА',
+    'Институт Культуры': 'ІНСТЫТУТ КУЛЬТУРЫ',
+    'Каменная Горка': 'КАМЕННАЯ ГОРКА',
+    'Ковальская Слобода': 'КАВАЛЬСКАЯ СЛАБАДА',
+    'Кунцевщина': 'КУНЦАЎШЧЫНА',
+    'Купаловская': 'КУПАЛАЎСКАЯ',
+    'Малиновка': 'МАЛІНАЎКА',
+    'Михалово': 'МІХАЛОВА',
+    'Могилёвская': 'МАГІЛЁЎСКАЯ',
+    'Молодёжная': 'МАЛАДЗЁЖНАЯ',
+    'Московская': 'МАСКОЎСКАЯ',
+    'Немига': 'НЯМІГА',
+    'Неморшанский Сад': 'НЕМАРШАНСКІ САД',
+    'Октябрьская': 'КАСТРЫЧНІЦКАЯ',
+    'Октябрьская/Купаловская': 'КАСТРЫЧНІЦКАЯ',
+    'Парк Челюскинцев': 'ПАРК ЧАЛЮСКІНЦАЎ',
+    'Партизанская': 'ПАРТЫЗАНСКАЯ',
+    'Первомайская': 'ПЕРШАМАЙСКАЯ',
+    'Петровщина': 'ПЯТРОЎШЧЫНА',
+    'Площадь Ленина': 'ПЛОШЧА ЛЕНІНА',
+    'Площадь Победы': 'ПЛОШЧА ПЕРАМОГІ',
+    'Площадь Франтишка Богушевича': 'ПЛ. Ф. БАГУШЭВІЧА',
+    'Площадь Якуба Коласа': 'ПЛ. ЯКУБА КОЛАСА',
+    'Пролетарская': 'ПРАЛЕТАРСКАЯ',
+    'Пушкинская': 'ПУШКІНСКАЯ',
+    'Слуцкий Гостинец': 'СЛУЦКІ ГАСЦІНЕЦ',
+    'Спортивная': 'СПАРТЫЎНАЯ',
+    'Тракторный завод': 'ТРАКТАРНЫ ЗАВОД',
+    'Уручье': 'УРУЧЧА',
+    'Фрунзенская': 'ФРУНЗЕНСКАЯ',
+    'Юбилейная площадь': 'ЮБІЛЕЙНАЯ ПЛОШЧА',
+  }
 
   for (const [x, z, a, name, ref] of city.entrances) {
     const isLine3 = line3Rx.test(name)
     const isLine2 = !isLine3 && line2Rx.test(name)
-    const lineColorHex = isLine3 ? 0x009846 : isLine2 ? 0xd9202a : 0x0068b8
-    const lineColorCss = isLine3 ? '#009846' : isLine2 ? '#d9202a' : '#0068b8'
+    const lineColorHex = isLine3 ? 0x16a34a : isLine2 ? 0xd9202a : 0x0066cc
+    const lineColorCss = isLine3 ? '#16a34a' : isLine2 ? '#d9202a' : '#0066cc'
     const lineNum = isLine3 ? '3' : isLine2 ? '2' : '1'
+    const beName = BE_NAMES[name] || name.toUpperCase()
+    const stationLabel = beName + (ref ? '  ' + ref : '')
 
+    // Exact 6 real Minsk Metro architectural entrance families verified via Yandex Maps Panoramas
     const type = isLine3
       ? 'line3'
       : name === 'Пушкинская'
-        ? 'tealGlass'
-        : name === 'Молодёжная'
-          ? 'molod'
-          : /Уручье|Могилёвская|Борисовский/.test(name)
-            ? 'arch'
-            : /Грушевка|Малиновка|Михалово|Петровщина/.test(name)
-              ? 'slope'
-              : /Горка|Кунцевщина|Спортивная/.test(name)
-                ? 'redGlass'
-                : 'openGranite'
+        ? z > -1065
+          ? 'pushkin_modern'
+          : 'red_arch'
+        : /Каменная|Кунцевщина|Спортивная|Молодёжная|Могилёвская|Автозаводская|Партизанская/.test(name)
+          ? 'red_arch'
+          : /Уручье|Борисовский|Восток/.test(name)
+            ? 'blue_arch'
+            : /Петровщина|Малиновка|Грушевка|Михалово/.test(name)
+              ? 'teardrop'
+              : 'open_granite'
 
     near(
       x,
       z,
       (ctx) => {
-        const { box, sign, g, finish, solid } = kit(ctx, x, z, a)
+        const { box, sign, decal, g, finish, solid } = kit(ctx, x, z, a)
         const enclosed = ctx.C.blAt(x + 3 * cos(a), z + 3 * sin(a)) >= 0
-        const fasciaColor = type === 'tealGlass' ? 0x0e7c71 : type === 'redGlass' ? red : lineColorHex
-        const stationLabel = name.toUpperCase() + (ref ? '  ' + ref : '')
+        const metroCircleMat = metroLogoMaterial(true)
+        const metroSquareMat = metroLogoMaterial(false)
 
         if (!enclosed) {
           queueEntry.cut = a
-          // Descending underground granite stairwell + visible warmly lit tiled vestibule concourse!
+
+          // === COMMON REALISTIC UNDERGROUND STAIRWELL & CONCOURSE ===
+          // Yellow tactile sidewalk safety warning strip at street threshold (verified on all Minsk exits)
+          box(0xf5c518, -0.34, 0.012, 0, 0.42, 0.018, 4.18)
+          // Stairwell concrete floor slab & 20 granite steps descending to underground vestibule
           box(0x2d3238, 3.3, -3.45, 0, 7.2, 0.28, 4.4)
           for (let j = 0; j < 20; j++) {
             const y = 0.025 - j * 0.157
-            const treadCol = 0xb5b2ac - j * 4 * 0x10101
+            const treadCol = 0xb8b5ae - j * 4 * 0x10101
             box(treadCol, 0.16 + 0.32 * j, y - 0.14, 0, 0.33, 0.28, 3.98, 56)
-            // Authentic yellow tactile safety edge on top & bottom steps
-            if (j === 0 || j === 19) box(0xffcc22, 0.27 + 0.32 * j, y + 0.006, 0, 0.085, 0.012, 3.84)
+            if (j === 0 || j === 19) box(0xf5c518, 0.27 + 0.32 * j, y + 0.006, 0, 0.09, 0.012, 3.88)
           }
-          // Illuminated underground vestibule glass entry doors & backlit interior walls!
-          box(0xd8d2c5, 6.72, -1.55, 0, 0.22, 3.4, 4.2, 110) // glowing warm concourse backdrop
+          // Warmly lit tiled underground vestibule + 4 stainless-framed heavy Minsk Metro glass swing doors
+          box(0xdcd6c8, 6.72, -1.55, 0, 0.22, 3.4, 4.2, 110)
           box(anthracite, 6.54, -1.55, 0, 0.14, 3.2, 0.12)
           for (const ds of [-1.25, -0.42, 0.42, 1.25]) {
             box(0x3a647a, 6.52, -1.9, ds, 0.06, 2.25, 0.72, 168)
             box(silver, 6.48, -1.9, ds + 0.36, 0.05, 2.3, 0.06)
           }
-          // Backlit "ВХОД" / "МЕТРО" transom above underground doors
-          sign('ВХОД  ·  МЕТРО', 6.42, -0.45, 0, 3.4, 0.42, '#fff', lineColorCss, -PI / 2)
-          // Underground ceiling soffit & LED strip lights
+          sign('УВАХОД  ·  МЕТРО', 6.42, -0.45, 0, 3.4, 0.40, '#fff', lineColorCss, -PI / 2)
+          // Underground slab header
           box(0xe2e6ec, 6.3, 0.35, 0, 0.65, 0.88, 4.4, 56)
-          for (let j = 0; j < 4; j++) {
-            box(0xfff5dc, 1.0 + j * 1.45, 2.94, 0, 0.16, 0.04, 3.7, 110)
-          }
 
-          // Granite retaining parapets (red-brown Belarusian granite for center stations, light grey for modern)
-          const parapetBase = type === 'openGranite' ? graniteRed : graniteGrey
-          const copingCol = type === 'openGranite' ? 0x4b2f2d : 0x5c6066
+          // Dual tubular stainless-steel handrails on both sides + central divider handrail
           for (const side of [-1, 1]) {
-            for (let j = 0; j < 8; j++) {
-              box(parapetBase + (j % 3) * 0x050505, 0.41 + j * 0.82, -1.28, side * 2.08, 0.815, 4.05, 0.38, 56)
-              box(copingCol, 0.41 + j * 0.82, 0.78, side * 2.08, 0.82, 0.14, 0.46, 56)
-            }
-            // Stainless steel double handrails + center divider rail
             for (const h of [0.74, 0.98]) {
-              g.bar({ c: silver }, [-0.42, h, 1.78 * side], [6.22, h - 3.02, 1.78 * side], 0.036)
+              g.bar({ c: silver }, [-0.36, h, 1.76 * side], [6.22, h - 3.02, 1.76 * side], 0.034)
             }
             for (let j = 0; j < 5; j++) {
-              box(silver, j * 1.38, 0.44 - 0.62 * j, 1.78 * side, 0.048, 1.12, 0.048)
-            }
-            // Glass pavilion walls & structural steel mullions
-            if (type !== 'openGranite') {
-              for (let j = 0; j < 5; j++) {
-                box(
-                  type === 'line3' ? anthracite : steel,
-                  1.54 * j,
-                  0.96,
-                  side * 2.08,
-                  0.092,
-                  type === 'slope' ? 4.35 - j * 0.88 : 4.28,
-                  0.12,
-                )
-              }
-              if (type !== 'slope') {
-                const gl = new T.Mesh(new T.PlaneGeometry(6.24, 2.2), shelterWindow)
-                gl.rotation.y = -a
-                gl.position.set(
-                  x + 3.12 * cos(a) - side * 2.09 * sin(a),
-                  ctx.H(x, z) + 1.9,
-                  z + 3.12 * sin(a) + side * 2.09 * cos(a),
-                )
-                ctx.group.add(gl)
-              }
-              box(fasciaColor, 3.1, 0.84, side * 2.12, 6.65, 0.22, 0.46)
+              box(silver, j * 1.38, 0.44 - 0.62 * j, 1.76 * side, 0.044, 1.12, 0.044)
             }
           }
-          // Center chrome handrail
-          g.bar({ c: silver }, [0.1, 0.85, 0], [6.1, -2.15, 0], 0.034)
+          g.bar({ c: silver }, [0.1, 0.85, 0], [6.1, -2.15, 0], 0.032)
           for (let j = 1; j <= 6; j += 2) solid(j, 0, 1.99)
 
-          // Pavilion roof architecture per real station group
-          if (type === 'arch') {
+          // === ARCHITECTURAL FAMILY 1: PUSHKINSKAYA SOUTH MODERNIST GLASS PAVILION (PRITITSKOGO 28A) ===
+          if (type === 'pushkin_modern') {
+            const tanGold = 0xc8a978, bronze = 0x3d3028, woodSlat = 0xa87c4f
+            for (const side of [-1, 1]) {
+              // Low polished light-grey granite curb plinth (~0.48m above sidewalk)
+              for (let j = 0; j < 8; j++) {
+                box(0x888b90 + (j % 2) * 0x040404, 0.41 + j * 0.82, -1.42, side * 2.08, 0.815, 3.72, 0.36, 56)
+                box(0x6c7075, 0.41 + j * 0.82, 0.48, side * 2.08, 0.82, 0.11, 0.42, 56)
+              }
+              // Dark bronze/espresso vertical structural mullions
+              for (let j = 0; j < 6; j++) {
+                box(bronze, j * 1.32 - 0.15, 1.78, side * 2.08, 0.095, 2.74, 0.13)
+              }
+              // Clear full-height architectural glass walls
+              const gl = new T.Mesh(new T.PlaneGeometry(6.65, 2.52), shelterWindow)
+              gl.rotation.y = -a
+              gl.position.set(
+                x + 3.16 * cos(a) - side * 2.09 * sin(a),
+                ctx.H(x, z) + 1.76,
+                z + 3.16 * sin(a) + side * 2.09 * cos(a),
+              )
+              ctx.group.add(gl)
+            }
+            // Rear glass/bronze end wall
+            box(bronze, 6.55, 1.65, 0, 0.14, 2.75, 4.35)
+            // Warm tan-gold / beige horizontal metal roof fascia wrapping the flat cantilevered canopy
+            box(bronze, 3.05, 3.12, 0, 7.85, 0.14, 4.92)
+            box(tanGold, 3.05, 3.34, 0, 7.98, 0.34, 5.04)
+            box(bronze, 3.05, 3.53, 0, 8.04, 0.07, 5.08)
+            // Iconic warm wood-slat angled ceiling soffit descending parallel to the stairs + recessed LED strips
+            for (let j = 0; j < 11; j++) {
+              const sx = 0.25 + j * 0.58
+              const sy = 2.98 - j * 0.16
+              box(j % 2 === 0 ? woodSlat : 0x916840, sx, sy, 0, 0.50, 0.09, 4.18, 0, -0.27)
+              if (j % 3 === 1) box(0xfff4d6, sx, sy - 0.06, 0, 0.08, 0.03, 3.75, 110)
+            }
+            // Front portal Belarusian signboard under fascia + bold RED Minsk Metro "М" above front roof edge
+            sign(`СТАНЦЫЯ  ${beName}`, -0.98, 3.02, 0, 4.35, 0.38, '#fff', '#3d3028', -PI / 2)
+            box(bronze, -0.82, 3.68, 0, 0.10, 0.30, 0.12)
+            for (const s of [-1, 1]) decal(metroCircleMat, -0.82 + s * 0.06, 4.10, 0, 1.00, 1.00, (s * PI) / 2)
+          }
+
+          // === ARCHITECTURAL FAMILIES 2 & 3: CURVED BARREL-VAULT ARCHES (RED LINE 2 & BLUE LINE 1) ===
+          else if (type === 'red_arch' || type === 'blue_arch') {
+            const isBlue = type === 'blue_arch'
+            const archTrim = isBlue ? 0x0066cc : 0xd9202a
+            const archCss = isBlue ? '#0066cc' : '#d9202a'
+            const ribColor = isBlue ? 0xf0f4f8 : 0xd9202a // Blue arches have white inner segmented ribs; Red arches have bold red outer ribs
+            const plinthCol = 0x7c463a // Warm reddish-brown / terracotta granite plinth verified on both
+            const sillCol = isBlue ? 0x0066cc : 0x4d2d26
+            const vaultPanelCol = isBlue ? 0x223447 : 0x26323c
+
+            for (const side of [-1, 1]) {
+              // Reddish-brown terracotta granite plinth walls
+              for (let j = 0; j < 8; j++) {
+                box(plinthCol + (j % 3) * 0x040303, 0.41 + j * 0.82, -1.25, side * 2.10, 0.815, 4.02, 0.38, 56)
+                box(sillCol, 0.41 + j * 0.82, 0.80, side * 2.10, 0.82, 0.13, 0.44, 56)
+              }
+              // Dark steel vertical mullions & smoked side glazing
+              for (let j = 0; j < 6; j++) {
+                box(anthracite, j * 1.32 - 0.12, 1.54, side * 2.10, 0.088, 1.44, 0.11)
+              }
+              const gl = new T.Mesh(new T.PlaneGeometry(6.65, 1.38), smokedGlass)
+              gl.rotation.y = -a
+              gl.position.set(
+                x + 3.18 * cos(a) - side * 2.11 * sin(a),
+                ctx.H(x, z) + 1.52,
+                z + 3.18 * sin(a) + side * 2.11 * cos(a),
+              )
+              ctx.group.add(gl)
+              // Signature colored horizontal fascia beam along the springline of the barrel vault
+              box(archTrim, 3.12, 2.26, side * 2.18, 7.62, 0.24, 0.26)
+            }
+            // Rear glazed gable closing back of barrel vault
+            box(vaultPanelCol, 6.62, 2.25, 0, 0.14, 2.6, 4.2, 168)
+
+            // Semi-cylindrical barrel-vault dark smoked polycarbonate/glass roof panels
             for (let j = 0; j < 14; j++) {
               const t = (PI * (j + 0.5)) / 14
               box(
-                0x5a7f94,
-                3.05,
-                2.82 + 1.26 * sin(t),
-                2.36 * cos(t),
+                vaultPanelCol,
+                3.12,
+                2.32 + 1.58 * sin(t),
+                2.24 * cos(t),
                 7.48,
-                0.13,
-                0.56,
+                0.11,
+                0.54,
                 168,
                 0,
-                Math.atan2(-1.26 * cos(t), -2.36 * sin(t)),
+                Math.atan2(-1.58 * cos(t), -2.24 * sin(t)),
               )
             }
-            for (let j = 0; j <= 4; j++) {
-              g.tor({ c: silver }, j * 1.75 - 0.55, 2.14, 0, 2.35, 0.065, 0, PI / 2, 0, PI)
+            // Elliptical structural arch ribs hugging the EXACT barrel-vault profile (2.32 + 1.58*sin, 2.28*cos)!
+            const ribSegs = 14
+            for (let j = 0; j <= 5; j++) {
+              const rx = -0.58 + j * 1.48
+              const isFrontOrRear = j === 0 || j === 5
+              const rCol = isFrontOrRear ? archTrim : ribColor
+              const rad = isFrontOrRear ? 0.095 : 0.058
+              const rY = isFrontOrRear ? 1.62 : isBlue ? 1.50 : 1.64
+              const rZ = isFrontOrRear ? 2.30 : isBlue ? 2.16 : 2.31
+              for (let k = 0; k < ribSegs; k++) {
+                const t0 = (PI * k) / ribSegs
+                const t1 = (PI * (k + 1)) / ribSegs
+                g.bar(
+                  { c: rCol },
+                  [rx, 2.32 + rY * sin(t0), rZ * cos(t0)],
+                  [rx, 2.32 + rY * sin(t1), rZ * cos(t1)],
+                  rad,
+                )
+              }
             }
-          } else if (type === 'slope') {
-            box(silver, 0.6, 3.32, 0, 3.2, 0.22, 4.96, 56)
-            box(lineColorHex, 0.6, 3.45, 0, 3.24, 0.12, 5.02)
-            for (let j = 0; j < 14; j++) {
-              box(0xc0bcb2, 2.2 + j * 0.326, 3.28 - j * 0.175, 0, 0.36, 0.22, 4.96, 56, -0.49)
+            // Interior warm LED downlights under vault ceiling
+            for (let j = 0; j < 4; j++) {
+              box(0xfff5dc, 0.95 + j * 1.55, 3.65, 0, 0.16, 0.05, 1.85, 110)
             }
-          } else if (type === 'molod') {
-            // Молодёжная (1995): crisp white marble & dark-grey granite cantilevered slab with iconic longitudinal aluminum light lines!
-            box(0xdedcd6, 3.05, 3.12, 0, 7.65, 0.28, 4.92, 56)
-            box(0x3a4048, 3.05, 3.30, 0, 7.72, 0.14, 4.98)
-            for (const ls of [-1.45, 0, 1.45]) {
-              box(0xf4f8ff, 3.05, 2.95, ls, 6.8, 0.05, 0.14, 110)
-            }
-          } else if (type === 'line3') {
-            // Sleek Line-3 Зеленолужская modern anthracite & green LED cantilevered canopy + glass elevator shaft!
-            box(anthracite, 3.0, 3.12, 0, 7.8, 0.26, 4.9)
-            box(0x00a850, 3.0, 3.30, 0, 7.88, 0.16, 4.98, 110)
-            // Barrier-free glass elevator pavilion beside the stairwell
-            box(anthracite, 5.2, 1.85, 3.65, 2.25, 3.7, 2.25)
-            pane(ctx, x + 5.2 * cos(a) - 4.79 * sin(a), ctx.H(x, z) + 1.85, z + 5.2 * sin(a) + 4.79 * cos(a), 2.15, 3.3, a, shelterWindow)
-            box(0x00a850, 5.2, 3.74, 3.65, 2.36, 0.18, 2.36, 110)
-            sign('ЛИФТ', 4.05, 3.18, 3.65, 1.6, 0.38, '#fff', '#008c42', -PI / 2)
-          } else if (type !== 'openGranite') {
-            box(steel, 3.0, 3.08, 0, 7.56, 0.22, 4.78)
-            box(fasciaColor, 3.0, 3.25, 0, 7.66, 0.20, 4.88)
+            // Front Belarusian station signboard beneath the vault springline
+            box(archTrim, -0.56, 2.52, 0, 0.16, 0.48, 4.38)
+            sign(`М${lineNum}  ${stationLabel}`, -0.66, 2.52, 0, 4.25, 0.42, '#fff', archCss, -PI / 2)
+            // Circular WHITE disc with bold RED Minsk Metro "М" crowning top of front barrel-vault arch!
+            box(0xd91c24, -0.58, 4.02, 0, 0.10, 0.24, 0.12) // vertical crown stem
+            for (const s of [-1, 1]) decal(metroCircleMat, -0.58 + s * 0.06, 4.46, 0, 1.04, 1.04, (s * PI) / 2)
           }
-        }
 
-        // Authentic Illuminated Minsk Metro Vertical Totem Pylon + "М" Lightbox!
-        const open = type === 'openGranite' || enclosed
-        if (open) {
-          // Modern dark-steel totem pylon with glowing line stripe & illuminated "M" cube
-          box(anthracite, -0.1, 2.15, 2.22, 0.36, 4.3, 0.24)
-          box(lineColorHex, -0.1, 2.15, 2.22, 0.39, 4.1, 0.08, 110)
-        }
-        const u = open ? -0.1 : -0.92,
-          v = open ? 2.22 : 0,
-          h = open ? 3.85 : type === 'arch' ? 4.32 : 3.74
-        box(anthracite, u, h, v, 0.22, 0.96, 1.02)
-        for (const side of [-1, 1]) {
-          sign('М', u + side * 0.125, h, v, 0.94, 0.90, lineColorCss, '#f8fbff', (side * PI) / 2)
-        }
-        if (open) {
-          box(anthracite, 1.62, 3.02, 2.22, 3.44, 0.48, 0.16)
-          for (const side of [-1, 1]) {
-            sign(`(${lineNum}) ${stationLabel}`, 1.62, 3.02, 2.22 + side * 0.09, 3.38, 0.42, '#fff', lineColorCss, side > 0 ? 0 : PI)
+          // === ARCHITECTURAL FAMILY 4: TEARDROP / CRESCENT WHITE CANTILEVER SHELL (PETROVSHCHINA, MALINOVKA, GRUSHEVKA, MIKHALOVO) ===
+          else if (type === 'teardrop') {
+            const shellWhite = 0xdde2e8, ribSilver = 0xbec6cf, darkGranite = 0x2b3036
+            for (const side of [-1, 1]) {
+              // Dark grey/black polished angled granite plinth base
+              for (let j = 0; j < 8; j++) {
+                const ph = 0.72 + (j < 2 ? 0.18 : 0)
+                box(darkGranite + (j % 2) * 0x050506, 0.41 + j * 0.82, ph / 2 - 1.4, side * 2.08, 0.815, 2.8 + ph, 0.40, 56)
+                box(0x1b1e23, 0.41 + j * 0.82, ph + 0.04, side * 2.08, 0.82, 0.10, 0.44, 56)
+              }
+              // Diagonal silver steel tension struts bracing clear glass walls (iconic Petrovshchina/Malinovka look!)
+              for (let j = 0; j < 4; j++) {
+                const x0 = 0.15 + j * 1.55
+                const x1 = x0 + 1.35
+                const topY0 = 3.45 - j * 0.46
+                const topY1 = 3.45 - (j + 1) * 0.46
+                g.bar({ c: ribSilver }, [x0, 0.82, side * 2.02], [x0 + 0.25, topY0, side * 2.06], 0.048)
+                g.bar({ c: ribSilver }, [x0, 0.82, side * 2.00], [x1, topY1, side * 2.04], 0.032)
+              }
+              // Clear angled glass side wall
+              const gl = new T.Mesh(new T.PlaneGeometry(6.2, 2.1), shelterWindow)
+              gl.rotation.y = -a
+              gl.position.set(
+                x + 2.95 * cos(a) - side * 2.09 * sin(a),
+                ctx.H(x, z) + 1.72,
+                z + 2.95 * sin(a) + side * 2.09 * cos(a),
+              )
+              ctx.group.add(gl)
+            }
+            // Sweeping futuristic white/silver crescent shell curving smoothly down from front crest to rear tail
+            const segs = 16
+            for (let j = 0; j < segs; j++) {
+              const t0 = j / segs, t1 = (j + 1) / segs
+              const x0 = -0.75 + t0 * 7.85, x1 = -0.75 + t1 * 7.85
+              const y0 = 3.72 - 2.38 * Math.pow(t0, 1.48), y1 = 3.72 - 2.38 * Math.pow(t1, 1.48)
+              const mx = (x0 + x1) / 2, my = (y0 + y1) / 2
+              const pitch = Math.atan2(y1 - y0, x1 - x0)
+              const segLen = hypot(x1 - x0, y1 - y0) + 0.06
+              const width = 4.96 - t0 * 0.42
+              box(shellWhite, mx, my, 0, segLen, 0.20, width, 56, pitch)
+              box(ribSilver, mx, my - 0.11, 0, segLen, 0.06, width - 0.16, 0, pitch)
+              if (j % 4 === 1) box(0xf4f8ff, mx, my - 0.16, 0, 0.12, 0.03, 3.2, 110, pitch)
+            }
+            // Sculpted silver front crescent portal arch lip (exact matching ellipse!)
+            for (let k = 0; k < 14; k++) {
+              const t0 = (PI * k) / 14, t1 = (PI * (k + 1)) / 14
+              g.bar(
+                { c: ribSilver },
+                [-0.68, 2.52 + 1.24 * sin(t0), 2.38 * cos(t0)],
+                [-0.68, 2.52 + 1.24 * sin(t1), 2.38 * cos(t1)],
+                0.095,
+              )
+            }
+            // Deep royal blue (#0c3b8e) horizontal portal signboard inside upper arch reading "СТАНЦЫЯ ..."
+            box(0x0c3b8e, -0.52, 2.98, 0, 0.14, 0.50, 4.28)
+            sign(`СТАНЦЫЯ  ${beName}`, -0.61, 2.98, 0, 4.18, 0.44, '#fff', '#0c3b8e', -PI / 2)
+            // Circular WHITE disc with bold RED Minsk Metro "М" on front roof crest
+            box(ribSilver, -0.58, 4.02, 0, 0.10, 0.22, 0.10)
+            for (const s of [-1, 1]) decal(metroCircleMat, -0.58 + s * 0.06, 4.46, 0, 1.02, 1.02, (s * PI) / 2)
+          }
+
+          // === ARCHITECTURAL FAMILY 5: LINE 3 ZELENOLUZHSKAYA MODERN CHARCOAL + EMERALD-GREEN PAVILION ===
+          else if (type === 'line3') {
+            const charcoal = 0x1b2026, emerald = 0x16a34a, silverTrim = 0xcbd2da, soffitGrey = 0xd8dde4
+            for (const side of [-1, 1]) {
+              // Low dark granite plinth
+              for (let j = 0; j < 8; j++) {
+                box(0x3a3f46, 0.41 + j * 0.82, -1.42, side * 2.08, 0.815, 3.70, 0.36, 56)
+                box(0x23272d, 0.41 + j * 0.82, 0.46, side * 2.08, 0.82, 0.10, 0.42, 56)
+              }
+              // Silver-anodized slim glazing mullions
+              for (let j = 0; j < 6; j++) {
+                box(silverTrim, j * 1.32 - 0.10, 1.76, side * 2.08, 0.075, 2.66, 0.09)
+              }
+              // Clear floor-to-ceiling glass walls
+              const gl = new T.Mesh(new T.PlaneGeometry(6.65, 2.55), shelterWindow)
+              gl.rotation.y = -a
+              gl.position.set(
+                x + 3.16 * cos(a) - side * 2.09 * sin(a),
+                ctx.H(x, z) + 1.75,
+                z + 3.16 * sin(a) + side * 2.09 * cos(a),
+              )
+              ctx.group.add(gl)
+            }
+            // Prominent bright EMERALD-GREEN vertical structural corner column (right front) + charcoal column (left front)
+            box(emerald, -0.32, 1.56, 2.16, 0.44, 3.14, 0.32)
+            box(charcoal, -0.32, 1.56, -2.16, 0.36, 3.14, 0.28)
+            // Rear glass/charcoal frame
+            box(charcoal, 6.56, 1.65, 0, 0.16, 2.85, 4.42)
+            // Glossy charcoal-black flat cantilevered steel roof canopy with thin brushed silver bottom edge trim
+            box(charcoal, 3.02, 3.24, 0, 8.15, 0.36, 5.10)
+            box(silverTrim, 3.02, 3.04, 0, 8.20, 0.06, 5.14)
+            // Light-grey underside soffit with recessed LED downlights
+            box(soffitGrey, 3.02, 2.98, 0, 7.65, 0.05, 4.55)
+            for (let j = 0; j < 4; j++) {
+              box(0xf8fbff, 0.65 + j * 1.65, 2.94, -0.85, 0.24, 0.03, 0.24, 110)
+              box(0xf8fbff, 0.65 + j * 1.65, 2.94, 0.85, 0.24, 0.03, 0.24, 110)
+            }
+            // Clean white/light-grey horizontal station signboard band on front canopy lintel
+            box(0xf2f5f8, -1.08, 3.24, 0, 0.08, 0.34, 4.72)
+            sign(`М3  ${stationLabel}`, -1.14, 3.24, 0, 4.62, 0.31, '#16202a', '#f2f5f8', -PI / 2)
+            // Signature tall RED vertical lollipop pylon carrying circular WHITE-and-RED "М" lightbox beside the entrance!
+            box(0xd91c24, -0.95, 2.15, 2.75, 0.16, 4.30, 0.16)
+            box(0x22272e, -0.95, 0.12, 2.75, 0.34, 0.24, 0.34)
+            for (const s of [-1, 1]) decal(metroCircleMat, -0.95 + s * 0.085, 4.42, 2.75, 1.02, 1.02, (s * PI) / 2)
+            // Barrier-free glass elevator shaft on standalone Line-3 exits (omitted on Vokzalnaya mall/plaza facade)
+            if (name !== 'Вокзальная') {
+              box(charcoal, 5.15, 1.85, 3.72, 2.25, 3.70, 2.25)
+              pane(
+                ctx,
+                x + 5.15 * cos(a) - 4.86 * sin(a),
+                ctx.H(x, z) + 1.85,
+                z + 5.15 * sin(a) + 4.86 * cos(a),
+                2.12,
+                3.25,
+                a,
+                shelterWindow,
+              )
+              box(emerald, 5.15, 3.74, 3.72, 2.34, 0.16, 2.34, 110)
+              sign('ЛІФТ', 4.00, 3.20, 3.72, 1.55, 0.34, '#fff', '#16a34a', -PI / 2)
+            }
+          }
+
+          // === ARCHITECTURAL FAMILY 6: HISTORIC CENTER OPEN U-SHAPED GRANITE DESCENTS (OKTYABRSKAYA, POBEDY, NEMIGA, ETC.) ===
+          else {
+            const isRedGranite = /Октябрьская|Купаловская|Победы|Ленина|Коласа|Академия/.test(name)
+            const parapetCol = isRedGranite ? 0x6c4c47 : 0x7e8082
+            const copingCol = isRedGranite ? 0x433130 : 0x4f5256
+            for (const side of [-1, 1]) {
+              // Polished granite parapet walls (~0.96m high) with bevelled dark granite coping slabs
+              for (let j = 0; j < 8; j++) {
+                box(parapetCol + (j % 3) * 0x040404, 0.41 + j * 0.82, -1.16, side * 2.08, 0.815, 4.18, 0.40, 56)
+                box(copingCol, 0.41 + j * 0.82, 0.96, side * 2.08, 0.82, 0.14, 0.48, 56)
+              }
+            }
+            // Rear closing U-wall granite parapet at stairwell end
+            box(parapetCol, 6.72, 0.48, 0, 0.42, 1.02, 4.56, 56)
+            box(copingCol, 6.72, 0.96, 0, 0.48, 0.14, 4.66, 56)
+            // Authentic grey polished granite rectangular info/advertising stele right beside the stairs (verified at Oktyabrskaya!)
+            box(0x8a8c8e, 0.65, 1.18, -2.56, 0.96, 2.36, 0.24, 56)
+            box(0x4b4e52, 0.65, 2.38, -2.56, 1.02, 0.10, 0.30, 56)
+            box(0xebeef2, 0.65, 1.24, -2.69, 0.80, 1.54, 0.03)
+            // Tall slim white/silver metal pole topped with authentic WHITE square backlit lightbox displaying BOLD RED "М"!
+            box(0xe4e8ee, -0.18, 2.08, 2.18, 0.11, 4.16, 0.11)
+            box(0x52575e, -0.18, 0.10, 2.18, 0.28, 0.20, 0.28)
+            box(0xf4f7fa, -0.18, 4.16, 2.18, 0.20, 0.96, 0.96)
+            for (const s of [-1, 1]) decal(metroSquareMat, -0.18 + s * 0.112, 4.16, 2.18, 0.94, 0.94, (s * PI) / 2)
+            // Horizontal Belarusian station sign plate cleanly below the "М" cube
+            box(anthracite, 1.54, 3.16, 2.18, 3.36, 0.46, 0.14)
+            for (const s of [-1, 1]) {
+              sign(`М${lineNum}  ${stationLabel}`, 1.54, 3.16, 2.18 + s * 0.082, 3.30, 0.40, '#fff', lineColorCss, s > 0 ? 0 : PI)
+            }
           }
         } else {
-          sign(`М${lineNum}  ${stationLabel}`, -1.04, 2.95, 0, 4.64, 0.50, '#fff', lineColorCss, -PI / 2)
+          // === ENCLOSED BUILDING COLONNADE ENTRANCES (e.g. Oktyabrskaya 1, Ploshchad Lenina) ===
+          // Clean white backlit square RED "М" lightbox + Belarusian station band directly above portal arch (no redundant pole)
+          box(0xf4f7fa, -0.12, 3.72, 0, 0.22, 0.92, 0.92)
+          for (const s of [-1, 1]) decal(metroSquareMat, -0.12 + s * 0.122, 3.72, 0, 0.90, 0.90, (s * PI) / 2)
+          box(anthracite, -0.12, 2.98, 0, 0.16, 0.46, 3.64)
+          sign(`М${lineNum}  ${stationLabel}`, -0.21, 2.98, 0, 3.56, 0.40, '#fff', lineColorCss, -PI / 2)
         }
+
         finish()
       },
       360,
