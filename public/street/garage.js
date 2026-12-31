@@ -107,6 +107,13 @@ Street.init = () => {
         <div id="uNeonSwatches"></div>
         <div class="u-sec-label">Детали и апгрейды</div>
         <div id="uKitList"></div>
+        <div class="u-sec-label">Тонкая настройка NFS: Most Wanted (физика!)</div>
+        <div id="uMwSliders"></div>
+        <div class="u-mw-assists">
+          <button class="u-mini-btn" id="uMwTcs">TCS: ВКЛ</button>
+          <button class="u-mini-btn" id="uMwAbs">ABS: ВКЛ</button>
+          <button class="u-mini-btn" id="uMwReset">↺ Сброс MW</button>
+        </div>
         <button class="u-mini-btn" id="uResetStock" style="margin-top:6px">Сбросить в заводской Blacklist</button>
       </div>
     </aside>
@@ -289,6 +296,58 @@ Street.init = () => {
     )
     .join('')
 
+  // Populate NFS: Most Wanted Performance Tuning Sliders (-5 .. +5)
+  const mwDefs = [
+    ['steering', 'Рулевое', 'Плавный', 'Резкий'],
+    ['handling', 'Управляемость', 'Дрифт', 'Держак'],
+    ['brakes', 'Баланс тормозов', 'Зад (дрифт)', 'Перед (стоп)'],
+    ['rideHeight', 'Клиренс / Подвеска', 'Низкий', 'Высокий'],
+    ['aero', 'Аэродинамика', 'Скорость', 'Прижим'],
+    ['turbo', 'Турбо / Наддув', 'Низы', 'Верхи'],
+    ['nitrous', 'Нитро (NOS)', 'Долгий', 'Мощный'],
+    ['trans', 'КПП (передачи)', 'Разгон', 'Макс. км/ч'],
+  ]
+  const mwBox = $('#uMwSliders')
+  if (mwBox) {
+    const syncMwUI = () => {
+      const mw = Street.mwTune || {}
+      mwDefs.forEach(([k]) => {
+        const inp = mwBox.querySelector(`[data-mw="${k}"]`)
+        const val = mwBox.querySelector(`[data-mwv="${k}"]`)
+        if (inp) inp.value = String(mw[k] ?? 0)
+        if (val) val.textContent = (mw[k] > 0 ? '+' : '') + (mw[k] ?? 0)
+      })
+      if ($('#uMwTcs')) {
+        $('#uMwTcs').textContent = `TCS: ${mw.tcs ? 'ВКЛ' : 'ВЫКЛ'}`
+        $('#uMwTcs').classList.toggle('go', !!mw.tcs)
+      }
+      if ($('#uMwAbs')) {
+        $('#uMwAbs').textContent = `ABS: ${mw.abs ? 'ВКЛ' : 'ВЫКЛ'}`
+        $('#uMwAbs').classList.toggle('go', !!mw.abs)
+      }
+    }
+    mwBox.innerHTML = mwDefs
+      .map(
+        ([k, name, lo, hi]) => `
+        <div class="u-mw-row">
+          <div class="u-mw-top"><b>${name}</b><span data-mwv="${k}">0</span></div>
+          <input type="range" min="-5" max="5" step="1" value="0" data-mw="${k}" aria-label="${name}">
+          <div class="u-mw-ends"><span>${lo}</span><span>${hi}</span></div>
+        </div>`,
+      )
+      .join('')
+    mwBox.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-mw]')
+      if (!inp) return
+      Street.setMwTune?.(inp.dataset.mw, Number(inp.value))
+      syncMwUI()
+    })
+    $('#uMwTcs').onclick = () => { Street.setMwTune?.('tcs', !Street.mwTune?.tcs); syncMwUI() }
+    $('#uMwAbs').onclick = () => { Street.setMwTune?.('abs', !Street.mwTune?.abs); syncMwUI() }
+    $('#uMwReset').onclick = () => { Street.resetMwTune?.(); syncMwUI() }
+    syncMwUI()
+  }
+
   // In-game Quick Top HUD Action Bar + Full Weather/Snowdrifts Panel + Car Doors/Optics + NFS Radio + Online Chat
   const hud = $('#hud')
   hud.insertAdjacentHTML(
@@ -341,6 +400,7 @@ Street.init = () => {
         <button data-part="trunk">⚡ Багажник / NOS [8]</button>
         <button data-part="doors">🚪 Двери [9]</button>
         <button id="uPopRepair">✨ Ремонт [X]</button>
+        <button id="uPopCop">🚨 Погоня ДАІ</button>
       </div>
       <div class="uwx-sec">Оптика и сигналы</div>
       <div class="uwx-row">
@@ -435,6 +495,16 @@ Street.init = () => {
   $('#uPopRepair').onclick = () => {
     api.repair?.()
     api.toast?.('Ремонт выполнен', 'Кузов и фары как новые!', 1.5)
+  }
+  $('#uPopCop').onclick = () => {
+    if (Street.police?.active) {
+      Street.stopPursuit?.(false)
+      api.toast?.('Погоня остановлена', 'ДАІ отозвана', 1.4)
+    } else {
+      Street.setPoliceEnabled?.(true)
+      Street.startPursuit?.(1)
+    }
+    closePopovers()
   }
   $('#uBtnBeam').onclick = () => {
     Street.highBeam = !Street.highBeam

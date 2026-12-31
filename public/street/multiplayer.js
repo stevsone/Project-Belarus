@@ -380,11 +380,16 @@
         }
       }
     }
-    // Auto-connect silently if hosted via HTTP(S) server
-    if (/^https?:/.test(location.protocol)) {
+    // Auto-connect silently ONLY when hosted on a WebSocket-capable local/tunnel HTTP server (skip on static GitHub Pages unless ?ws= is passed!)
+    const hasCustomWs = new URLSearchParams(location.search).has('ws')
+    const isStaticPages = /\.github\.io$/i.test(location.hostname)
+    if (/^https?:/.test(location.protocol) && (!isStaticPages || hasCustomWs)) {
       setTimeout(() => {
         if (!connected && !ws) connect()
       }, 1500)
+    } else if (isStaticPages) {
+      const st = document.querySelector('#uNetStatus')
+      if (st) st.textContent = 'Автономный режим (GitHub Pages) — чтобы играть с друзьями, добавьте ?ws=wss://... или запустите «Онлайн с другом.command».'
     }
   }
 

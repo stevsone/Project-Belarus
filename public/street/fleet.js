@@ -454,12 +454,13 @@ window.Street = (() => {
     const o = c.setup,
       s = c.stock,
       k = o.motor * 0.075 + o.turbo * 0.095
+    const mw = globalThis.__mwTune || {}
     c.acc = s.acc * (1 + k * 0.85)
     c.hp = Math.round(s.hp * (1 + k))
     c.max = Math.round(s.max * (1 + k * 0.28))
-    c.grip = s.grip + o.tires * 1.05 + o.wing * 0.18 + (o.stance || 0) * 0.25
-    c.steer = s.steer + o.tires * 0.02
-    c.brake = s.brake + o.brakes * 2.5
+    c.grip = s.grip + o.tires * 1.05 + o.wing * 0.18 + (o.stance || 0) * 0.25 + (mw.handling || 0) * 0.14
+    c.steer = s.steer + o.tires * 0.02 + (mw.steering || 0) * 0.012
+    c.brake = s.brake + o.brakes * 2.5 + (mw.brakes || 0) * 0.75
     c.color = paints[o.paint]
   }
 

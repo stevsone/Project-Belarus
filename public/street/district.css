@@ -1049,6 +1049,76 @@ body.touch-ui #hud #osm { display: none; }
   background: rgba(255,255,255,0.1); color: #fff; font: 700 13px Manrope, sans-serif;
   border: 1px solid rgba(255,255,255,0.16);
 }
+
+/* ===== PHASE 4: UNDERGROUND 1/2 POLISH, MW TUNING SLIDERS & BELARUS POLICE PURSUIT HUD ===== */
+.u-mw-row {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(8, 16, 36, 0.72);
+  border: 1px solid rgba(0, 232, 255, 0.16);
+  margin-bottom: 6px;
+}
+.u-mw-top { display: flex; justify-content: space-between; font-size: 12px; color: #eef6ff; margin-bottom: 4px; }
+.u-mw-top span { font-family: Unbounded, sans-serif; color: var(--u-lime); font-size: 11px; }
+.u-mw-row input[type="range"] { width: 100%; accent-color: var(--u-cyan); cursor: pointer; height: 18px; }
+.u-mw-ends { display: flex; justify-content: space-between; font-size: 10px; color: var(--u-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+.u-mw-assists { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+.u-mw-assists .u-mini-btn { flex: 1; padding: 8px 8px; font-size: 11px; }
+
+/* Underground 1 / 2 Angled HUD Bar Polish */
+#uHudBar {
+  border: 1px solid rgba(0, 232, 255, 0.42) !important;
+  background: linear-gradient(95deg, rgba(4, 9, 22, 0.90), rgba(10, 22, 46, 0.86)) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 232, 255, 0.16) !important;
+  transform: translateX(-50%) skewX(-8deg);
+}
+#uHudBar button {
+  transform: skewX(8deg);
+  transition: background 0.14s, color 0.14s, transform 0.12s;
+}
+#uHudBar button:hover, #uHudBar button.on {
+  background: linear-gradient(90deg, var(--u-cyan), var(--u-lime)) !important;
+  color: #050a18 !important;
+}
+
+/* NFS: Most Wanted Belarus Police (ДАІ) Pursuit Banner HUD */
+#uPursuitHud {
+  position: fixed;
+  left: 50%;
+  top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+  transform: translateX(-50%) translateY(-20px) skewX(-8deg);
+  z-index: 39;
+  width: min(390px, 88vw);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(16, 4, 8, 0.94), rgba(6, 14, 34, 0.94));
+  border-left: 4px solid #ff2028;
+  border-right: 4px solid #1e8aff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 32, 40, 0.35), 0 0 24px rgba(30, 138, 255, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.28s cubic-bezier(.22,1,.36,1);
+}
+#uPursuitHud.open {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) skewX(-8deg);
+  animation: uCopPulse 0.85s infinite alternate;
+}
+#uPursuitHud > * { transform: skewX(8deg); }
+@keyframes uCopPulse {
+  from { box-shadow: 0 10px 30px rgba(0,0,0,0.65), 0 0 26px rgba(255, 32, 40, 0.58), 0 0 12px rgba(30, 138, 255, 0.20); }
+  to   { box-shadow: 0 10px 30px rgba(0,0,0,0.65), 0 0 12px rgba(255, 32, 40, 0.20), 0 0 28px rgba(30, 138, 255, 0.62); }
+}
+.up-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.up-siren { font: 800 12px Unbounded, sans-serif; color: #fff; letter-spacing: 0.06em; }
+.up-heat { font: 900 12px Unbounded, sans-serif; color: #ffcf28; }
+.up-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 5px; }
+.up-bar { position: relative; height: 14px; border-radius: 7px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.up-bar i { display: block; height: 100%; width: 0%; transition: width 0.12s linear; }
+.up-bar.evade i { background: linear-gradient(90deg, #18d8ff, #a2ff00); }
+.up-bar.bust i  { background: linear-gradient(90deg, #ff7018, #ff1e24); }
+.up-bar span { position: absolute; inset: 0; font: 800 8.5px/14px Unbounded, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 3px #000; letter-spacing: 0.08em; }
+.up-meta { display: flex; justify-content: space-between; font: 700 11px Manrope, sans-serif; color: #cfe2ff; }
 #uFootPrompt button.primary, #uFootPrompt button.on {
   background: linear-gradient(90deg, var(--u-cyan), var(--u-lime)); color: #050a18; border-color: transparent; font-weight: 800;
 }

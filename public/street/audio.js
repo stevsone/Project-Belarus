@@ -34,9 +34,9 @@
   })
 
   Street.voices = {
-    p60:      profile(8, 1080, 8250, 86, 0.15, { whine: 1.05, crackle: 1.05, vol: 0.58, grit: 0.72 }),  // BMW M3 GTR P60B40 V8
-    v8muscle: profile(8, 660,  6400, 50, 0.36, { sc: 0.95, crackle: 1.05, vol: 0.60, grit: 0.85, subMult: 0.5 }), // Mustang GT V8
-    slrV8:    profile(8, 720,  7000, 56, 0.32, { sc: 1.18, crackle: 1.12, vol: 0.62, grit: 0.92, subMult: 0.5 }), // SLR McLaren 5.4 Kompressor V8
+    p60:      profile(8, 1080, 8250, 86, 0.14, { whine: 1.55, crackle: 1.25, vol: 0.64, grit: 0.88 }),  // BMW M3 GTR P60B40 V8 + Iconic Straight-Cut Dogbox!
+    v8muscle: profile(8, 660,  6400, 50, 0.36, { sc: 1.20, crackle: 1.22, vol: 0.66, grit: 0.94, subMult: 0.5 }), // Razor Mustang GT V8 Supercharged
+    slrV8:    profile(8, 720,  7000, 56, 0.32, { sc: 1.48, crackle: 1.32, vol: 0.68, grit: 0.98, subMult: 0.5 }), // SLR McLaren 5.4 Kompressor V8
     v12aston: profile(12, 840, 7600, 108, 0.12, { whine: 0.16, crackle: 0.95, vol: 0.58, grit: 0.68 }), // Aston Martin DB9 6.0 V12
     v10:      profile(10, 740, 6200, 56, 0.32, { crackle: 1.15, vol: 0.62, grit: 0.88 }),               // Dodge Viper 8.3L V10
     v8ls:     profile(8, 700,  6600, 58, 0.30, { crackle: 0.98, vol: 0.58, grit: 0.80 }),               // Corvette C6 LS2 V8
@@ -238,9 +238,9 @@
       nodes.gearOsc2.frequency.setTargetAtTime(freq * 1.502, t, 0.04)
       nodes.gearFilter.frequency.setTargetAtTime(freq * 1.15, t, 0.05)
       const gAmt = voice.whine
-        ? clamp(speed / 24, 0, 1) * (0.35 + 0.65 * load) * 0.024 * voice.whine
-        : load * r * 0.022 * voice.sc
-      nodes.gearGain.gain.setTargetAtTime(mix * gAmt * (live ? 1 : 0.45), t, 0.045)
+        ? clamp(speed / 18, 0, 1) * (0.45 + 0.55 * load) * 0.036 * voice.whine
+        : load * r * 0.028 * voice.sc
+      nodes.gearGain.gain.setTargetAtTime(mix * gAmt * (live ? 1 : 0.55), t, 0.04)
     } else {
       nodes.gearGain.gain.setTargetAtTime(0, t, 0.08)
     }
@@ -274,6 +274,24 @@
     // 8. Exhaust backfire pops on upshift, downshift, or high-RPM decel
     if (upshift || downshift || (prevLoad > 0.65 && load < 0.15 && r > 0.62)) {
       triggerPop(ctx, out, mix, voice.crackle || 0.8)
+    }
+
+    // 9. Belarusian ГАИ Police Siren Synth (live two-tone wail modulated by closest cruiser distance!)
+    if (Street._sirenLevel > 0.01 && s.mode === 'play') {
+      if (!nodes.sirenOsc) {
+        const so = ctx.createOscillator(), sg = ctx.createGain(), sf = ctx.createBiquadFilter()
+        so.type = 'sawtooth'; sf.type = 'bandpass'; sf.frequency.value = 980; sf.Q.value = 1.6
+        sg.gain.value = 0; so.connect(sf).connect(sg).connect(out); so.start()
+        nodes.sirenOsc = so; nodes.sirenGain = sg; nodes.sirenFilter = sf
+      }
+      const wail = Street._heat >= 3
+        ? (Math.sin(t * 9.5) > 0 ? 790 : 1060)
+        : 620 + 380 * (0.5 + 0.5 * Math.sin(t * 3.8))
+      nodes.sirenOsc.frequency.setTargetAtTime(wail * pitchScale, t, 0.04)
+      nodes.sirenFilter.frequency.setTargetAtTime(wail * 1.1, t, 0.05)
+      nodes.sirenGain.gain.setTargetAtTime(clamp(Street._sirenLevel, 0, 1) * 0.055, t, 0.08)
+    } else if (nodes.sirenGain) {
+      nodes.sirenGain.gain.setTargetAtTime(0, t, 0.12)
     }
 
     prevGear = curGear

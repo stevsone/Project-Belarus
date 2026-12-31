@@ -138,6 +138,31 @@
 
   Street.highBeam = false
 
+  // Exact per-car 3D exhaust pipe outlets measured directly from loaded GLB models (+X forward, +Y up, +Z right)
+  // Format: [[x, y, z, yawRad, scale], ...] where yaw=0 shoots straight backward (-X); yaw=-PI/2 shoots RIGHT (+Z)!
+  const EXHAUST_PIPES = {
+    e46:      [[-0.68, 0.21, 0.94, -1.28, 0.86], [-0.54, 0.21, 0.94, -1.28, 0.86]], // BMW M3 GTR ALMS: twin RIGHT side-exit!
+    slr:      [[0.46, 0.25, -0.96, 1.32, 0.78], [0.58, 0.25, -0.96, 1.32, 0.78], [0.46, 0.25, 0.96, -1.32, 0.78], [0.58, 0.25, 0.96, -1.32, 0.78]], // SLR McLaren: twin side-exits behind front wheels!
+    viper:    [[-0.58, 0.17, -0.96, 1.24, 0.92], [-0.58, 0.17, 0.96, -1.24, 0.92]],  // Viper SRT-10: BOTH side sills!
+    jewels:   [[-0.63, 0.29, -0.92, 1.22, 0.86], [-0.63, 0.29, 0.92, -1.22, 0.86]],  // Jewels Mustang GT: side-exit KIT05!
+    mustang:  [[-2.28, 0.24, -0.52, 0, 1.0], [-2.28, 0.24, 0.52, 0, 1.0]],           // Razor Mustang GT: dual rear!
+    r34:      [[-2.27, 0.27, -0.44, 0, 1.08]],                                       // Skyline R34: LEFT twin cannon ONLY!
+    c209:     [[-2.23, 0.31, -0.46, 0, 0.72], [-2.23, 0.31, -0.35, 0, 0.72], [-2.23, 0.31, 0.35, 0, 0.72], [-2.23, 0.31, 0.46, 0, 0.72]], // CLK 500: quad rear!
+    corvette: [[-2.23, 0.30, -0.14, 0, 0.78], [-2.23, 0.30, 0.14, 0, 0.78]],         // Corvette C6: CENTER quad!
+    cayman:   [[-2.14, 0.30, -0.10, 0, 0.84], [-2.14, 0.30, 0.10, 0, 0.84]],         // Cayman S: CENTER dual!
+    evo:      [[-2.19, 0.40, -0.42, 0, 0.92], [-2.19, 0.40, 0.42, 0, 0.92]],         // Evo VIII KIT04: wide dual rear!
+    eclipse:  [[-2.04, 0.25, -0.72, 0, 0.88], [-2.04, 0.25, 0.72, 0, 0.88]],         // Eclipse GT KIT05: wide dual rear!
+    z350:     [[-2.20, 0.24, -0.46, 0, 0.95], [-2.20, 0.24, 0.46, 0, 0.95]],         // Nissan 350Z: dual rear!
+    db9:      [[-2.28, 0.28, -0.52, 0, 0.94], [-2.28, 0.28, 0.52, 0, 0.94]],         // Aston DB9: dual rear!
+    gallardo: [[-2.10, 0.38, -0.58, 0, 0.95], [-2.10, 0.38, 0.58, 0, 0.95]],         // Gallardo V10: dual rear!
+    p997:     [[-2.18, 0.28, -0.48, 0, 0.92], [-2.18, 0.28, 0.48, 0, 0.92]],         // Porsche 911 997: dual rear!
+    se3p:     [[-2.18, 0.29, -0.52, 0, 0.94], [-2.18, 0.29, 0.52, 0, 0.94]],         // Mazda RX-8: dual rear!
+    a80:      [[-2.22, 0.26, 0.50, 0, 1.12]],                                        // Toyota Supra RZ: SINGLE right cannon!
+    is300:    [[-2.18, 0.25, 0.48, 0, 1.02]],                                        // Lexus IS 300: SINGLE right pipe!
+    gti:      [[-2.06, 0.26, -0.44, 0, 0.92]],                                       // VW Golf GTI Mk5: SINGLE left twin!
+  }
+  Street.EXHAUST_PIPES = EXHAUST_PIPES
+
   Street.attachCarFX = (car) => {
     const api = window.__g
     if (!api?.THREE || !car?.body) return null
@@ -266,15 +291,21 @@
     neonMesh.frustumCulled = false
     group.add(neonMesh)
 
-    // 6. Dual NOS & Backfire Exhaust Flames
+    // 6. Exact Per-Car Exhaust NOS & Backfire Flames (measured directly from GLB pipes!)
     const flameMat = makeFlameMaterial(T)
-    const flameGeo = new T.ConeGeometry(0.115, 1.35, 12, 1, true)
-    flameGeo.translate(0, -0.675, 0)
+    const flameGeo = new T.ConeGeometry(0.095, 1.25, 12, 1, true)
+    flameGeo.translate(0, -0.625, 0)
     flameGeo.rotateZ(-Math.PI / 2)
+    const pipeDefs = EXHAUST_PIPES[spec.id] || [
+      [spec.len[1] - 0.04, 0.26, -Math.min(0.54, spec.wid * 0.5), 0, 1],
+      [spec.len[1] - 0.04, 0.26, Math.min(0.54, spec.wid * 0.5), 0, 1],
+    ]
     const flames = []
-    for (const side of [-1, 1]) {
+    for (const [px, py, pz, pyaw, pscale = 1] of pipeDefs) {
       const fl = new T.Mesh(flameGeo, flameMat)
-      fl.position.set(spec.len[1] - 0.04, 0.27, side * Math.min(0.58, spec.wid * 0.52))
+      fl.position.set(px, py, pz)
+      fl.rotation.y = pyaw || 0
+      fl.userData.baseScale = pscale
       fl.renderOrder = 14
       fl.frustumCulled = false
       fl.visible = false
@@ -306,8 +337,9 @@
       if (car.kit) car.kit.visible = false
       if (car.own) for (const m of car.own) m.visible = false
       for (const w of car.wheels) w.h.visible = false
-      const drop = (setup.stance || 0) * 0.032
-      car.model.root.position.y = -drop
+      const mwDrop = (Street.mwTune?.rideHeight ?? 0) * 0.01
+      const drop = (setup.stance || 0) * 0.032 - mwDrop
+      car.model.root.position.y = Math.max(-0.14, Math.min(0.08, -drop))
 
       const vinylMode = setup.vinyl ?? 3
       const col = new T.Color(spec.color)
@@ -395,13 +427,14 @@
       sp.scale.set(0.92 * cScale, 0.58 * cScale, 1)
     }
 
-    // 2. Brake & Tail Light Halos + Rear Lightmap Projection
+    // 2. Deep Ruby Brake & Tail Light Halos (clean & tight in daylight, bright crimson flare on braking!)
     const braking = p.br ? 1.0 : 0.0
-    fx.tailGlowMat.opacity = Math.min(0.99, 0.24 + night * 0.44 + braking * 0.62)
-    const tailScale = (braking ? 1.32 : 0.82) * (1 + fogBoost * 0.28)
+    fx.tailGlowMat.color.setHex(0xd80b08)
+    fx.tailGlowMat.opacity = Math.min(0.85, 0.06 + night * 0.34 + braking * 0.54)
+    const tailScale = (braking ? 1.08 : 0.56) * (1 + fogBoost * 0.24)
     for (const sp of fx.tailCoronas) {
-      sp.visible = !inCockpit
-      sp.scale.set(0.84 * tailScale, 0.46 * tailScale, 1)
+      sp.visible = !inCockpit && (night > 0.1 || braking > 0)
+      sp.scale.set(0.76 * tailScale, 0.40 * tailScale, 1)
     }
 
     // 3. White Reverse Lights when in Gear 'R'
@@ -425,16 +458,17 @@
       api.li.add(p.x - a * lat * 1.4, p.z + r * lat * 1.4, p.a, 4.2, 3.5, 0, 1.4, 0.65, 0.06)
     }
 
-    // 5. NFS Underground 2 Underglow Neon
+    // 5. NFS Underground 2 Underglow Neon (subtle/off in bright noon daylight so contact shadows stay crisp!)
     const neonCfg = Street.neons[car.sp.setup.neon || 0]
-    const neonOn = neonCfg && neonCfg.hex !== 0 && !inCockpit
+    const neonVis = Math.max(night * 0.96, rain * 0.30, fogBoost * 0.22)
+    const neonOn = neonCfg && neonCfg.hex !== 0 && !inCockpit && neonVis > 0.08
     fx.neonMesh.visible = neonOn
     if (neonOn) {
       fx.neonMat.uniforms.uTime.value = t
-      fx.neonMat.uniforms.uOpacity.value = 0.42 + night * 0.54 + rain * 0.14
-      if (api.li && api.S.mode === 'play') {
+      fx.neonMat.uniforms.uOpacity.value = Math.min(0.92, 0.06 + night * 0.72 + rain * 0.16)
+      if (api.li && api.S.mode === 'play' && night > 0.15) {
         const c = fx.neonMat.uniforms.uColor.value
-        const str = 0.85 + night * 1.45
+        const str = 0.25 + night * 1.45
         api.li.add(p.x, p.z, p.a, car.sp.body.L * 0.85, car.sp.body.W * 1.25, 0, c.r * str, c.g * str, c.b * str)
       }
     }
@@ -467,8 +501,9 @@
     for (const fl of fx.flames) {
       fl.visible = !inCockpit && flamePow > 0.05 && api.S.mode === 'play'
       if (fl.visible) {
-        const stretch = 0.65 + flamePow * (isNos ? 1.15 : 0.72) + Math.sin(t * 95) * 0.14
-        fl.scale.set(stretch, 0.8 + flamePow * 0.45, 0.8 + flamePow * 0.45)
+        const bs = fl.userData.baseScale || 1
+        const stretch = (0.58 + flamePow * (isNos ? 1.05 : 0.68) + Math.sin(t * 95) * 0.12) * bs
+        fl.scale.set(stretch, (0.72 + flamePow * 0.38) * bs, (0.72 + flamePow * 0.38) * bs)
       }
     }
   }

@@ -41420,13 +41420,13 @@ transformed=whR(transformed,false);
               .replace(
                 "#include <emissivemap_fragment>",
                 `float E=floor(vM.w*255.+.5);vec3 ee=vec3(0.);float lk=E<15.?(vO.z>0.?iLd.x:iLd.y):E<35.?(vO.z>0.?iLd.z:iLd.w):1.;
- if(E>9.5&&E<10.5)ee=vec3(1.,.93,.80)*5.5*vI.x;else if(E>19.5&&E<20.5)ee=vec3(1.,.035,.02)*(.8*vI.x+5.*vI.y);else if(E>29.5&&E<30.5)ee=vec3(1.,.42,.05)*5.*vI.z*step(.5,fract(uTime*1.4));else if(E>39.5&&E<40.5)ee=vCo*2.6*uNight;else if(E>49.5&&E<50.5)ee=vCo*mix(.10,1.1,uNight);else if(E>59.5&&E<60.5)ee=vec3(1.,.45,.05)*(1.+6.*pow(max(0.,sin(uTime*7.)),8.));else if(E>69.5&&E<70.5)ee=vCo*.35*uNight;else if(E>79.5&&E<80.5)ee=vCo*(1.5+1.5*sin(uTime*2.+vWP.x*8.));totalEmissiveRadiance+=ee*lk;`,
+ if(E>9.5&&E<10.5)ee=vec3(1.,.93,.80)*(1.8+2.6*uNight)*vI.x;else if(E>19.5&&E<20.5)ee=vec3(.95,.012,.008)*((.32+.45*uNight)*vI.x+1.95*vI.y);else if(E>29.5&&E<30.5)ee=vec3(1.,.38,.02)*3.2*vI.z*step(.5,fract(uTime*1.4));else if(E>39.5&&E<40.5)ee=vCo*2.2*uNight;else if(E>49.5&&E<50.5)ee=vCo*mix(.10,1.0,uNight);else if(E>59.5&&E<60.5)ee=vec3(1.,.45,.05)*(1.+5.*pow(max(0.,sin(uTime*7.)),8.));else if(E>69.5&&E<70.5)ee=vCo*.32*uNight;else if(E>79.5&&E<80.5)ee=vCo*(1.4+1.3*sin(uTime*2.+vWP.x*8.));totalEmissiveRadiance+=ee*lk;`,
               )
               .replace(
                 "#include <lights_fragment_end>",
                 `#include <lights_fragment_end>
  vec3 wN=normalize(vWN);vec4 LL=lightAt(vWP.xz+wN.xz*.5);float dn2=.35+.65*clamp(wN.y*.7+.4,0.,1.);vec3 SL2=sunL(vec3(vWP.x,vA,vWP.z),wN,.07);vec3 lam=LL.rgb*exp(-max(vWP.y-5.,0.)*.2)*dn2;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*(mix(uAmbG,uAmb,wN.y*.5+.5)+lam+SL2);if(uSun>.01){vec3 h2=normalize(normalize(uCam-vWP)+uSunD);reflectedLight.directSpecular+=SL2*pow(max(dot(wN,h2),0.),mix(420.,14.,roughnessFactor))*mix(2.6,.10,roughnessFactor)*(1.-snw);}
- vec3 vv=normalize(uCam-vWP),hh=normalize(vv+vec3(0.,1.,0.));float sp=pow(max(dot(wN,hh),0.),mix(220.,12.,roughnessFactor))*(1.-roughnessFactor);{vec3 RR=reflect(-vv,wN);float nv=max(dot(wN,vv),0.);float fz=(.045+.955*pow(max(0.,1.-nv),5.))*(1.-smoothstep(.15,.6,roughnessFactor))*(1.-metalnessFactor);vec3 rc=skyCol(vec3(RR.x,max(RR.y,.02),RR.z))*1.6;float az=atan(RR.z,RR.x);float hs=.16+.16*ns(vec2(az*.35,.3)).r;float bl=smoothstep(hs+.14,hs-.10,RR.y)*step(0.,RR.y+.02);vec3 wl=mix(uAmb*.4,vec3(1.,.72,.40)*(.45+.5*smoothstep(.25,.8,ns(vec2(az*.8,.5)).g)),uNight)*(.25+min(LL.g,1.));rc=mix(rc,wl,bl);float lp=smoothstep(.985,.999,cos(az*7.+vWP.x*.23+vWP.z*.23))*smoothstep(.06,.0,abs(RR.y-.42));rc+=vec3(1.,.85,.6)*lp*6.*uNight*min(LL.g*2.,1.);if(RR.y<0.)rc=mix(rc,uAmbG*.4+LL.rgb*.06,smoothstep(0.,-.1,RR.y));reflectedLight.directSpecular+=rc*fz*1.15*(1.-snw);}
+ vec3 vv=normalize(uCam-vWP),hh=normalize(vv+vec3(0.,1.,0.));float sp=pow(max(dot(wN,hh),0.),mix(260.,14.,roughnessFactor))*(1.-roughnessFactor);{vec3 RR=reflect(-vv,wN);float nv=max(dot(wN,vv),0.);float fz=(.055+.945*pow(max(0.,1.-nv),4.6))*(1.-smoothstep(.12,.58,roughnessFactor))*(1.-metalnessFactor);vec3 rc=skyCol(vec3(RR.x,max(RR.y,.02),RR.z))*1.65;float az=atan(RR.z,RR.x);float hs=.16+.16*ns(vec2(az*.35,.3)).r;float bl=smoothstep(hs+.14,hs-.10,RR.y)*step(0.,RR.y+.02);vec3 wl=mix(uAmb*.4,vec3(1.,.72,.40)*(.45+.5*smoothstep(.25,.8,ns(vec2(az*.8,.5)).g)),uNight)*(.25+min(LL.g,1.));rc=mix(rc,wl,bl);float lp=smoothstep(.985,.999,cos(az*7.+vWP.x*.23+vWP.z*.23))*smoothstep(.06,.0,abs(RR.y-.42));rc+=vec3(1.,.85,.6)*lp*6.*uNight*min(LL.g*2.,1.);if(RR.y<0.)rc=mix(rc,uAmbG*.4+LL.rgb*.06,smoothstep(0.,-.1,RR.y));reflectedLight.directSpecular+=rc*fz*1.42*(1.-snw);}
  reflectedLight.directSpecular+=min(LL.rgb,vec3(1.5))*sp*.16;`,
               )
               .replace(
@@ -54774,10 +54774,10 @@ metalnessFactor*=1.-snw;`,
     let w = (C) =>
       /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
         ? 0
-        : /head.?l|drl|front.?l(ight|amp)|fara|faro(?!_tras)|faros|foquito/i.test(C) && !/tras|brake|rear|tail/i.test(C)
-          ? 10
-          : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro_tras|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002")
-            ? 20
+        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002") || (e.id === "mustang" && /tras|rojo/i.test(C))
+          ? 20
+          : /head.?l|drl|front.?l(ight|amp)|fara|foquito/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro/i.test(C)
+            ? 10
             : /turn|indicator|blinker/i.test(C) || (e.id === "slr" && C === "Material.005")
               ? 30
               : 0;
@@ -54796,6 +54796,10 @@ metalnessFactor*=1.-snw;`,
           L = C.uuid + B + I;
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
+          if (e.id === "r34" && B === 20) {
+            F.color.setRGB(0.85, 0.04, 0.03);
+            F.map = null;
+          }
           if (I) {
             F.userData.whl = 1.05;
             let O = F.color;
@@ -54818,7 +54822,22 @@ metalnessFactor*=1.-snw;`,
           }
           let isCustomPaint =
             (e.id === "slr" && mn === "Material.001") ||
-            (e.id === "db9" && mn === "blinn3");
+            (e.id === "db9" && mn === "blinn3") ||
+            (e.id === "mustang" && /^(material|KIT00_BODY)/i.test(mn));
+          if (e.id === "slr" && (mn === "Material.006" || /glass|window/i.test(mn))) {
+            F.opacity = 0.78;
+            F.roughness = 0.05;
+            F.color.setRGB(0.012, 0.016, 0.022);
+          }
+          if (e.id === "c209" && /^placa$/i.test(mn)) {
+            F.color.setRGB(0.04, 0.045, 0.05);
+            F.map = null;
+          }
+          if (isCustomPaint) {
+            F.roughness = Math.min(F.roughness ?? 0.2, 0.13);
+            F.metalness = Math.max(F.metalness ?? 0.3, 0.42);
+            F.envMapIntensity = 2.25;
+          }
           (E.set(L, F),
             (isCustomPaint ||
               (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
@@ -78726,6 +78745,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     Street.updateCarFX?.(ie, b, n);
     Street.updateCarInteract?.(ie, b, n);
     Street.updateCockpit?.(ie, b, n);
+    Street.updatePolice?.(b, n);
     let c = b.en ?? 1;
     const bench=me.mode==="menu"&&(b.revTest||0)>0;
     b.revTest=Math.max(0,(b.revTest||0)-n);

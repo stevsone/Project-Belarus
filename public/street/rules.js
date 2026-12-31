@@ -178,6 +178,13 @@
             </div>
             <button id="uTogPdd" class="uh-sw">ВЫКЛ</button>
           </div>
+          <div class="uh-toggle-row">
+            <div>
+              <b>🚨 Полиция / ДАІ (Погоня NFS Most Wanted)</b>
+              <small>Патрульные перехватчики с мигалками и сиреной (Heat ×1–×5), включается на скорости &gt;145 км/ч или при ДТП</small>
+            </div>
+            <button id="uTogCop" class="uh-sw">ВКЛ</button>
+          </div>
         </div>
 
         <div class="uh-grid">
@@ -225,12 +232,14 @@
     })
     modal.querySelector('#uTogDamage').onclick = () => Street.setDamageMode(!Street.realism.damage)
     modal.querySelector('#uTogPdd').onclick = () => Street.setPddMode(!Street.realism.pdd)
+    modal.querySelector('#uTogCop').onclick = () => { Street.setPoliceEnabled?.(!Street.police?.enabled); syncRulesModal() }
     return modal
   }
 
   function syncRulesModal() {
     const td = document.getElementById('uTogDamage')
     const tp = document.getElementById('uTogPdd')
+    const tc = document.getElementById('uTogCop')
     if (td) {
       td.textContent = Street.realism.damage ? 'ВКЛ' : 'ВЫКЛ'
       td.classList.toggle('on', Street.realism.damage)
@@ -238,6 +247,11 @@
     if (tp) {
       tp.textContent = Street.realism.pdd ? 'ВКЛ' : 'ВЫКЛ'
       tp.classList.toggle('on', Street.realism.pdd)
+    }
+    if (tc) {
+      const on = !!Street.police?.enabled
+      tc.textContent = on ? 'ВКЛ' : 'ВЫКЛ'
+      tc.classList.toggle('on', on)
     }
     document.getElementById('uBtnHelp')?.classList.toggle('on', Street.realism.pdd)
   }
