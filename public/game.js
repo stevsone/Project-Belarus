@@ -80466,6 +80466,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.bloom = FA;
   window.__g.gradeEffect = um;
   window.__g.camera = _e;
+  window.__g.renderVectorMap = Px;
+  window.__g.stepMapCache = Bx;
   window.__g.getActiveLamps = (px, pz, maxR = 115, limit = 48) => {
     let out = [], r2 = maxR * maxR;
     for (let tile of Jn.values()) {

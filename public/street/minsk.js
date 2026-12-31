@@ -471,12 +471,13 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
           // === ARCHITECTURAL FAMILIES 2 & 3: CURVED BARREL-VAULT ARCHES (RED LINE 2 & BLUE LINE 1) ===
           else if (type === 'red_arch' || type === 'blue_arch') {
             const isBlue = type === 'blue_arch'
-            const archTrim = isBlue ? 0x0066cc : 0xd9202a
-            const archCss = isBlue ? '#0066cc' : '#d9202a'
-            const ribColor = isBlue ? 0xf0f4f8 : 0xd9202a // Blue arches have white inner segmented ribs; Red arches have bold red outer ribs
-            const plinthCol = 0x7c463a // Warm reddish-brown / terracotta granite plinth verified on both
-            const sillCol = isBlue ? 0x0066cc : 0x4d2d26
-            const vaultPanelCol = isBlue ? 0x223447 : 0x26323c
+            const isSport = name === 'Спортивная' || name === 'Кунцевщина' || name === 'Каменная Горка'
+            const archTrim = isBlue ? 0x0066cc : 0xd13228
+            const archCss = isBlue ? '#0066cc' : '#d13228'
+            const ribColor = isBlue ? 0xf0f4f8 : 0xd13228 // Blue arches have white inner ribs; Red arches (Sportivnaya!) have bright red structural ribs
+            const plinthCol = isSport ? 0xa6a9a8 : 0x7c463a // Sportivnaya 2026: light-grey tiled concrete parapets (#A6A9A8)!
+            const sillCol = isBlue ? 0x0066cc : isSport ? 0x6f7376 : 0x4d2d26
+            const vaultPanelCol = isBlue ? 0x223447 : isSport ? 0x2d5070 : 0x26323c // Sportivnaya 2026: curved blue-tinted glass barrel vault!
 
             for (const side of [-1, 1]) {
               // Reddish-brown terracotta granite plinth walls
@@ -1075,293 +1076,594 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     2200,
   )
 
-  // ===== 7C. МИНСК-ПАССАЖИРСКИЙ ВОКЗАЛ (1-В-1 ПО ПАНОРАМАМ ЯНДЕКСА: ЯНТАРНО-ЗОЛОТИСТОЕ СТЕКЛО, ПИРАМИДА, БАШНЯ БЖД СЛЕВА!) =====
+  // ===== 7C. МИНСК-ПАССАЖИРСКИЙ ВОКЗАЛ + ПРЫГАРАДНЫ ВАКЗАЛ 5А + ДОРОРС + STADLER + БЖД/ЭКСПРЕСС (1-В-1 ПО ЯНДЕКС 2026!) =====
   near(
     -704,
     1028,
     (ctx) => {
-      const a = 0.31 // Local -Z faces straight up Kirova street between the two Gates of Minsk towers!
+      const a = 0.31 // Local -Z faces Kirova & Ворота Минска; +X faces БЖД/Galileo; -X faces Прыгарадны вакзал & ДОР ОРС
       const { box, sign, solid, g, finish } = kit(ctx, -704, 1028, a)
       const base = ctx.H(-704, 1028)
       const toW = (lx, lz) => [-704 + cos(a) * lx - sin(a) * lz, 1028 + sin(a) * lx + cos(a) * lz]
-      const concrete = 0xc9c6bc, darkGranite = 0x52565c, bronze = 0x6e5032, goldTxt = '#ffd966'
+      const bronze = 0x5c492b, tanClad = 0xb4a488, roofGrey = 0x9ea2a6, goldTxt = '#ffd966'
 
-      // Ground light-gray granite esplanade plinth
-      box(0xd4d2ca, 0, 1.2, 0, 128, 2.4, 48, 56)
-      // Main passenger hall core — warm bronze-amber tone (NOT dark navy-blue!)
-      box(0x886238, 0, 10.2, 2, 118, 16.0, 36, 56)
-      // Full-width panoramic AMBER-GOLD reflective glass facades facing Привокзальная пл. (-Z) and tracks (+Z)
-      const [fx, fz] = toW(0, -16.4)
-      pane(ctx, fx, base + 10.4, fz, 114, 14.2, a, vokzalGlass)
-      const [bx, bz] = toW(0, 20.4)
-      pane(ctx, bx, base + 10.4, bz, 114, 14.2, a, vokzalGlass)
-      // Side glass flanks (Bobruyskaya view!)
-      const [lx0, lz0] = toW(-59.3, 2)
-      pane(ctx, lx0, base + 10.4, lz0, 35, 14.2, a + PI / 2, vokzalGlass)
-      const [rx0, rz0] = toW(59.3, 2)
-      pane(ctx, rx0, base + 10.4, rz0, 35, 14.2, a - PI / 2, vokzalGlass)
+      // 1. Geometric Terracotta-Reddish (#9E786E) & Warm Tan-Grey (#ACA597) Plaza Paver Apron (step_98_shot_1!)
+      box(0xaca597, -14, 0.14, -27, 178, 0.24, 24, 56)
+      for (let bx0 = -90; bx0 <= 62; bx0 += 14) box(0x9e786e, bx0, 0.16, -34, 6.2, 0.24, 10.5, 56)
+      // Tall grey cylindrical plaza floodlight masts with circular top light rings (step_98_shot_1!)
+      for (const [mx, mz] of [[-78, -26], [-26, -29], [28, -29]]) {
+        g.cyl({ c: 0x7c8084 }, mx, 9.5, mz, 0.22, 0.34, 19.0, 'y', 10)
+        g.tor({ c: 0x6c7074 }, mx, 18.8, mz, 1.35, 0.16, PI / 2, 0, 0, PI * 2, 16)
+        box(0xfff2c8, mx, 18.6, mz, 2.2, 0.22, 2.2, 110)
+      }
 
-      // Signature warm light-bronze structural columns & horizontal floor cornice framing the glass gallery
+      // 2. Ground Light-Grey Granite Esplanade Plinth & Warm Bronze-Amber Main Hall Core
+      box(0xc8c5bc, 0, 0.9, 2, 124, 1.8, 44, 56)
+      box(0x6e5432, 0, 9.8, 3, 116, 16.0, 34, 56)
+
+      // Full-width panoramic AMBER-BRONZE reflective glass facades facing Привокзальная пл. (-Z) & tracks (+Z)
+      const [fx, fz] = toW(0, -14.3)
+      pane(ctx, fx, base + 10.0, fz, 112, 14.4, a, vokzalGlass)
+      const [bx, bz] = toW(0, 20.3)
+      pane(ctx, bx, base + 10.0, bz, 112, 14.4, a, vokzalGlass)
+      const [rx0, rz0] = toW(58.3, 3)
+      pane(ctx, rx0, base + 10.0, rz0, 33, 14.4, a - PI / 2, vokzalGlass)
+
+      // Dark anodized curtain-wall grid mullions & warm interior backlit ground arcade (ДОРОРС / Беларусбанк / ДомУют)
       for (let i = -9; i <= 9; i++) {
-        box(0xb5a894, i * 6.0, 10.2, -16.8, 0.72, 16.2, 0.85, 56)
-        box(0xc4b8a4, i * 6.0, 6.2, -17.2, 0.45, 0.45, 1.4, 56)
+        box(0x2a2c2e, i * 6.0, 10.0, -14.6, 0.38, 15.8, 0.55)
+        box(0x8c785c, i * 6.0, 5.2, -14.9, 0.52, 0.52, 1.1, 56)
       }
-      box(bronze, 0, 6.8, -16.9, 118, 0.9, 0.9, 56)
-      box(0x3a322a, 0, 2.6, -17.4, 24, 5.2, 1.6, 56) // Main glass entry doors vestibule
-      for (const ds of [-9, -3, 3, 9]) box(0xd8c49a, ds, 2.5, -18.25, 3.6, 3.6, 0.14, 110) // Warm lit interior doors!
-      // Wide silver/light-gray cantilevered overhang canopy roof (exact Yandex Photo 1 & 3 silhouette!)
-      box(0xd6dadf, 0, 18.8, -2, 128, 2.1, 48, 56)
-      box(0xa6aeb8, 0, 17.6, -26.2, 128, 0.7, 0.8, 56)
+      box(0x3a322a, 0, 2.4, -15.2, 112, 4.6, 0.9, 56)
+      for (let dx = -48; dx <= 48; dx += 8) box(0xd8b882, dx, 2.3, -15.75, 5.6, 3.3, 0.14, 110)
 
-      // Iconic CENTRAL TRIANGULAR GLASS PYRAMID PEAK crowning the main entrance!
-      for (let step = 0; step < 9; step++) {
-        const sw = 24 - step * 2.5
-        box(step % 2 === 0 ? 0x8f6b3c : 0xc6b492, 0, 19.8 + step * 1.15, -16.5, sw, 1.15, 22 - step * 2.0, 56)
+      // 3. SIGNATURE SYMMETRIC DIAGONAL ESCALATOR GALLERY ARMS (step_6_shot_1_pano_a_1_station.png!)
+      // Seamless angled warm tan-bronze enclosed escalator ramps rising cleanly toward the central upper concourse!
+      for (const sd of [-1, 1]) {
+        // Horizontal lower landing wing (lx = ±34..±57, y = 7.4)
+        box(tanClad, sd * 46, 7.2, -17.4, 24, 3.2, 5.2, 56)
+        box(0x524026, sd * 46, 9.7, -17.5, 23.4, 2.1, 4.4, 168)
+        // Single seamless diagonal ascending escalator beam (from lx=±35,y=7.2 up to lx=±11,y=13.2!)
+        box(tanClad, sd * 23, 10.2, -17.5, 25.5, 3.1, 5.3, 56, sd * -0.245)
+        box(0x4a3822, sd * 23, 12.6, -17.6, 25.2, 2.0, 4.4, 168, sd * -0.245)
+        box(0xc8ba9e, sd * 23, 8.5, -19.8, 25.5, 0.38, 0.85, 56, sd * -0.245)
+        // Columns supporting the cantilevered escalator gallery
+        for (const cx0 of [22, 34, 46, 54]) box(0x888680, sd * cx0, 2.4, -18.5, 0.72, 8.0, 0.72, 56)
       }
-      const peakM = new T.Mesh(new T.ConeGeometry(12.2, 9.5, 4), vokzalGlass)
-      const [px0, pz0] = toW(0, -16.5)
-      peakM.position.set(px0, base + 23.8, pz0)
+      // Central projecting recessed entrance porch underneath pyramid
+      box(0x28221c, 0, 3.2, -17.2, 22, 6.2, 4.4, 56)
+      for (const ds of [-7.5, -2.5, 2.5, 7.5]) box(0xf0d69a, ds, 2.4, -19.5, 3.4, 3.6, 0.14, 110)
+
+      // 4. WESTERN ROUNDED BRONZE-GLASS VERTICAL STAIR DRUM (step_98_shot_1.png!)
+      const drumX = -59.5, drumZ = -6.5
+      g.cyl({ c: 0x5c492b }, drumX, 8.6, drumZ, 7.4, 7.4, 19.6, 'y', 20)
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * PI * 2
+        box(0x2a2c2e, drumX + cos(ang) * 7.5, 8.6, drumZ + sin(ang) * 7.5, 0.28, 19.4, 0.28)
+      }
+      g.cyl({ c: roofGrey }, drumX, 18.8, drumZ, 8.2, 8.2, 1.5, 'y', 20)
+
+      // 5. GENTLY ARCHED SWEEPING CANTILEVERED GREY CANOPY ROOF (#9EA2A6 — step_6_shot_1!)
+      // Stepped subtly higher in the center (y=20.4) and sloping gracefully down toward the flanks (y=17.4)
+      for (let seg = -6; seg <= 6; seg++) {
+        const sx = seg * 10.2
+        const drop = (seg * seg) * 0.082
+        const tilt = seg * -0.025
+        box(roofGrey, sx, 19.6 - drop, -1.5, 10.8, 2.5, 47, 56, tilt)
+        box(0x7c8288, sx, 18.2 - drop, -25.1, 10.8, 0.65, 0.9, 56, tilt)
+      }
+
+      // 6. ICONIC CENTRAL TRIANGULAR GLASS-AND-BRONZE PYRAMID SKYLIGHT PEAK (sleek glass prism, NO ziggurat steps — step_6_shot_1!)
+      const peakM = new T.Mesh(new T.ConeGeometry(13.8, 10.8, 4), vokzalGlass)
+      const [px0, pz0] = toW(0, -14.8)
+      peakM.position.set(px0, base + 25.4, pz0)
       peakM.rotation.y = PI / 4 - a
       peakM.layers.enable(1)
       ctx.group.add(peakM)
-      // Golden Belarusian roof lettering «ЧЫГУНАЧНЫ ВАКЗАЛ» on left & right wings (matching Photo 1 & 3!)
-      sign('ЧЫГУНАЧНЫ ВАКЗАЛ', -32, 20.9, -24.5, 28, 2.6, goldTxt, '#544a3e', PI)
-      sign('ЧЫГУНАЧНЫ ВАКЗАЛ', 32, 20.9, -24.5, 28, 2.6, goldTxt, '#544a3e', PI)
-      sign('МІНСК-ПАСАЖЫРСКІ', 0, 16.0, -25.4, 34, 2.2, '#ffffff', '#3e3830', PI)
+      // Crisp dark-bronze structural pyramid corner ribs & gold apex finial framing the glass pyramid!
+      const pBaseY = 20.0, pTopY = 30.9, pR = 9.8
+      for (const [cx0, cz0] of [[-pR, -pR], [pR, -pR], [-pR, pR], [pR, pR]]) {
+        g.bar({ c: 0x3b332a }, [cx0, pBaseY, -14.8 + cz0], [0, pTopY, -14.8], 0.24, 6)
+      }
+      g.bar({ c: 0xb59c6c }, [-pR, pBaseY, -14.8 - pR], [pR, pBaseY, -14.8 - pR], 0.28, 6)
+      g.bar({ c: 0xb59c6c }, [-pR * 0.5, 25.4, -14.8 - pR * 0.5], [pR * 0.5, 25.4, -14.8 - pR * 0.5], 0.20, 6)
+
+      // Raised 3D Golden Rooftop Lettering «ЧЫГУНАЧНЫ ВАКЗАЛ» on BOTH wings (step_98_shot_1 & step_6_shot_1!)
+      for (const sx of [-42, 44]) {
+        for (const px of [-10, 0, 10]) box(0x3a3c40, sx + px, 19.8, -22.2, 0.25, 2.8, 0.25)
+        sign('ЧЫГУНАЧНЫ ВАКЗАЛ', sx, 21.8, -22.5, 26, 2.8, goldTxt, '#2b2824', PI)
+      }
+      sign('МІНСК-ПАСАЖЫРСКІ', 0, 15.8, -24.5, 32, 2.1, '#ffffff', '#3a342c', PI)
 
       // Wide silver pedestrian concourse bridge over rail tracks (+Z)
-      box(concrete, 0, 11.4, 30, 38, 6.2, 32, 56)
-      for (const px of [-14, 0, 14]) box(darkGranite, px, 4.4, 42, 2.4, 8.8, 2.4)
+      box(0xbec2c6, 0, 11.4, 30, 38, 6.2, 32, 56)
+      for (const px of [-14, 0, 14]) box(0x52565c, px, 4.4, 42, 2.4, 8.8, 2.4)
 
-      // AUTHENTIC 13-STORY LIGHT-GRAY CONCRETE БЖД TOWER ON THE LEFT (+X, EAST SIDE — Photo 1 & 3!)
-      const tx = 66, tz = 4
-      box(concrete, tx, 24.5, tz, 26, 49, 28, 56)
-      for (let fl = 0; fl < 11; fl++) {
-        box(0x4a545e, tx, 6.5 + fl * 3.8, tz - 14.1, 22, 1.9, 0.28, 168)
-        box(0x4a545e, tx, 6.5 + fl * 3.8, tz + 14.1, 22, 1.9, 0.28, 168)
-        box(0x4a545e, tx + 13.1, 6.5 + fl * 3.8, tz, 0.28, 1.9, 22, 168)
-        box(0x4a545e, tx - 13.1, 6.5 + fl * 3.8, tz, 0.28, 1.9, 22, 168)
+      // Elevated 2nd-floor concrete skybridge connecting Vokzal east wing (+X) to BZhD / «Экспресс» Tower (step_6_shot_1 left!)
+      box(0xb6b2a6, 74, 11.2, -11, 32, 5.2, 11, 56)
+      for (const cx of [64, 74, 84]) box(0x9a968c, cx, 4.3, -11, 1.3, 8.6, 8.5, 56)
+      box(0x3e4852, 74, 11.4, -16.6, 30, 2.2, 0.25, 168)
+
+      // 7. «ПРЫГАРАДНЫ ВАКЗАЛ» (5А) — Low 1-Story Golden-Ochre Pavilion West of Main Terminal (step_98_shot_1!)
+      const subX = -86, subZ = -8
+      box(0xb59b5e, subX, 4.3, subZ, 26, 1.65, 16, 56) // thick overhanging golden-ochre frieze canopy
+      box(0x463d30, subX, 2.1, subZ + 1.2, 22, 4.0, 12.5, 56)
+      for (const dx of [-6.5, -2.2, 2.2, 6.5]) box(0x283844, subX + dx, 1.9, subZ - 5.2, 3.4, 3.4, 0.16, 168)
+      sign('ПРЫГАРАДНЫ ВАКЗАЛ', subX, 4.35, subZ - 8.2, 22, 1.25, '#ffe078', '#8a723c', PI)
+      sign('ПРАДУКТЫ', subX, 2.75, subZ - 5.5, 9.5, 0.72, '#f5e8c8', '#3a3228', PI)
+
+      // 8. HISTORIC 2-STORY PALE CREAM NEOCLASSICAL «ДОРОРС» BUILDING (West Corner, step_98_shot_1!)
+      const dorX = -118, dorZ = -12
+      box(0xded9cc, dorX, 5.4, dorZ, 28, 10.8, 18, 56)
+      box(0xcbc5b6, dorX, 11.2, dorZ, 29.2, 0.9, 19.2, 56) // classical cornice
+      box(0xd6d1c4, dorX, 12.1, dorZ - 8.8, 28.4, 1.0, 0.65, 56) // parapet balustrade
+      for (let i = -3; i <= 3; i++) {
+        box(0xe6e2d6, dorX + i * 3.8, 5.4, dorZ - 9.2, 0.75, 10.2, 0.55, 56) // classical pilasters
+        if (i < 3) {
+          box(0x283640, dorX + i * 3.8 + 1.9, 2.8, dorZ - 9.15, 2.2, 4.2, 0.2, 168) // tall ground arch windows
+          box(0x283640, dorX + i * 3.8 + 1.9, 7.6, dorZ - 9.15, 2.0, 2.5, 0.2, 168) // 2F windows
+        }
       }
-      box(0xaea99f, tx, 49.8, tz, 27.5, 1.6, 29.5, 56)
-      // Iconic blue railway emblem box crowning the BZhD tower!
-      box(0xd2cfc6, tx, 53.2, tz, 11.5, 6.2, 11.5, 56)
-      box(0x0c4c96, tx, 53.2, tz - 5.9, 8.5, 4.2, 0.35, 110)
-      sign('БЧ', tx, 53.2, tz - 6.15, 7.6, 3.6, '#ffffff', '#0c4c96', PI)
+      sign('ДОРОРС', dorX, 5.2, dorZ - 9.45, 9.2, 1.05, '#3a342c', '#ded9cc', PI)
+
+      // 9. PARKED BELARUSIAN STADLER ELECTRIC TRAIN (ЭПг/ЭПр, Red & White — visible behind 5А in step_98_shot_1!)
+      for (let car = 0; car < 3; car++) {
+        const tx = -72 - car * 18.6, tz = 18
+        box(0xc8242c, tx, 2.2, tz, 18.0, 3.3, 3.1, 56) // signature Belarusian crimson Stadler body
+        box(0xf4f6f8, tx, 3.55, tz, 18.1, 0.62, 3.16, 56) // crisp white roof stripe
+        box(0x1a2634, tx, 2.45, tz - 1.58, 16.2, 1.25, 0.14, 168) // dark smoked panoramic train windows
+        box(0x22262c, tx, 0.55, tz, 16.5, 0.9, 2.6) // bogies
+        if (car === 0) box(0xfff4d0, tx + 9.05, 1.55, tz, 0.16, 0.45, 1.8, 110) // nose LED headlights
+      }
 
       solid(0, 0, 22)
-      solid(tx, tz, 14)
+      solid(subX, subZ, 12)
+      solid(dorX, dorZ, 13)
       finish()
     },
     2200,
   )
 
-  // ===== 7C-2. ТРЦ «GALILEO» (УЛ. БОБРУЙСКАЯ 6) + АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» (1-В-1, БЕЗ ПАРЯЩЕЙ ПЛИТЫ!) =====
+  // ===== 7C-1B. SINGLE 1:1 БАШНЯ БЖД / ГОСТИНИЦА «ЭКСПРЕСС» ON EXACT REAL OSM FOOTPRINT (-599, 1047) — ZERO DUPLICATE! =====
   near(
-    -460,
-    1088,
+    -599,
+    1047,
     (ctx) => {
       const a = 0.31
-      const { box, sign, solid, g, finish } = kit(ctx, -460, 1088, a)
-      const base = ctx.H(-460, 1088)
-      const toW = (lx, lz) => [-460 + cos(a) * lx - sin(a) * lz, 1088 + sin(a) * lx + cos(a) * lz]
-      // Main modern glass & silver/graphite shopping mall body (Galileo, 7 floors!)
-      box(0x28303a, -18, 13.5, 2, 92, 27, 46, 56)
-      // Panoramic sleek silver-blue glass curtain wall along ul. Bobruyskaya (-Z) & plaza (-X)
-      const [fx, fz] = toW(-18, -21.2)
-      pane(ctx, fx, base + 14.5, fz, 88, 22, a, galileoGlass)
-      const [lx, lz] = toW(-64.2, 2)
-      pane(ctx, lx, base + 14.5, lz, 44, 22, a + PI / 2, galileoGlass)
-      // Crisp anodized aluminum mullion fins & graphite horizontal spandrels
-      for (let i = -8; i <= 8; i++) box(0xbec6ce, -18 + i * 5.2, 14.5, -21.5, 0.35, 23, 0.6, 56)
-      for (let fl = 1; fl <= 4; fl++) box(0x3a424c, -18, fl * 5.5, -21.6, 93, 0.85, 0.9, 56)
-      // Iconic warm LED entrance canopy & bright red-white «GALILEO» rooftop/facade signs
-      box(0x1f252e, -18, 27.6, 2, 94, 1.4, 48, 56)
-      box(0xe83b2c, -48, 29.8, -21.6, 24, 3.6, 0.5, 110)
-      sign('GALILEO', -48, 29.8, -21.95, 22.5, 3.2, '#ffffff', '#e83b2c', PI)
-      sign('GALILEO  ТРЦ', -18, 7.2, -22.2, 24, 2.8, '#ffffff', '#1b222c', PI)
-      box(0x1e242c, -18, 4.4, -24.5, 34, 0.7, 6.2, 56)
-      for (const px of [-32, -22, -14, -4]) box(0xbac2ca, px, 2.2, -26.8, 0.45, 4.4, 0.45, 56)
-
-      // АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» — modern glazed terminal hall + structured bus bay platforms (replaces naked gray sticks!)
-      box(0xd6dbe0, 48, 1.1, 2, 62, 2.2, 48, 56) // raised granite bus boarding deck
-      box(0x2a3542, 48, 6.8, -10, 56, 10.6, 20, 56)
-      const [ax, az] = toW(48, -20.2)
-      pane(ctx, ax, base + 6.8, az, 54, 9.2, a, galileoGlass)
-      box(0xe6eaef, 48, 12.6, -2, 64, 1.1, 52, 56) // sleek overhanging bus-station roof canopy
-      box(0x168a44, 48, 12.6, -28.1, 64, 0.35, 0.25, 110)
-      sign('АЎТАВАКЗАЛ «ЦЭНТРАЛЬНЫ»', 48, 14.4, -27.5, 36, 2.6, '#ffffff', '#126a34', PI)
-      // Tapered silver steel canopy columns + numbered boarding bay glass windbreaks (bays 1–6)
-      for (let b0 = 0; b0 < 6; b0++) {
-        const bx0 = 24 + b0 * 9.5
-        box(0xc2cad2, bx0, 6.2, 20, 0.55, 12.4, 0.55, 56)
-        box(0x2a343e, bx0, 1.8, 14, 4.4, 2.6, 0.14, 168)
-        sign(`${b0 + 1}`, bx0, 3.3, 13.8, 1.4, 0.9, '#ffdc4a', '#168a44', PI)
-      }
-      // 2 Parked Authentic Yellow МАЗ-203 Intercity/City Buses waiting right at the Avtovokzal bays!
-      for (const bx0 of [33.5, 52.5]) {
-        box(0xf0c618, bx0, 1.35, 11.5, 2.55, 1.4, 11.2, 56)
-        box(0x18222e, bx0, 2.45, 11.5, 2.48, 1.1, 10.6, 168)
-        box(0xe8edf2, bx0, 3.12, 11.5, 2.4, 0.24, 10.8, 56)
-        for (const wz of [8.2, 14.8]) {
-          g.cyl({ c: 0x16181c }, bx0 - 1.28, 0.55, wz, 0.48, 0.48, 0.34, 'x', 12)
-          g.cyl({ c: 0x16181c }, bx0 + 1.28, 0.55, wz, 0.48, 0.48, 0.34, 'x', 12)
+      const { box, sign, solid, g, finish } = kit(ctx, -599, 1047, a)
+      const precast = 0xa9a497, ribCol = 0xb8b2a4
+      // 13-story Beige-Grey Precast Vertical-Ribbed Tower (exact step_6_shot_1 left tower — 34x34x44m!)
+      box(precast, 0, 22.0, 0, 32, 44, 34, 56)
+      // Dense vertical precast fins & narrow vertical recessed dark window slits on ALL 4 facades!
+      for (let i = -7; i <= 7; i++) {
+        const p = i * 2.15
+        box(ribCol, p, 22.0, -17.25, 0.72, 44.2, 0.65, 56)
+        box(ribCol, p, 22.0, 17.25, 0.72, 44.2, 0.65, 56)
+        box(ribCol, -16.25, 22.0, p, 0.65, 44.2, 0.72, 56)
+        box(ribCol, 16.25, 22.0, p, 0.65, 44.2, 0.72, 56)
+        if (i < 7) {
+          box(0x3a444e, p + 1.08, 22.5, -17.12, 1.15, 38.5, 0.18, 168)
+          box(0x3a444e, p + 1.08, 22.5, 17.12, 1.15, 38.5, 0.18, 168)
+          box(0x3a444e, -16.12, 22.5, p + 1.08, 0.18, 38.5, 1.15, 168)
+          box(0x3a444e, 16.12, 22.5, p + 1.08, 0.18, 38.5, 1.15, 168)
         }
       }
-      solid(-18, 2, 26)
-      solid(48, -10, 16)
+      // Subtle horizontal floor spandrels inside the window channels
+      for (let fl = 1; fl <= 12; fl++) {
+        box(0x9a9588, 0, fl * 3.4, 0, 32.6, 0.65, 34.6, 56)
+      }
+      // Stepped roof crown & iconic tall square dark-blue/grey BZhD emblem box + flagpole (h = 54m!)
+      box(0x9e998d, 0, 44.8, 0, 33.4, 1.6, 35.4, 56)
+      box(0xc4bfb4, 0, 48.2, 0, 14.2, 5.8, 14.2, 56)
+      box(0xb8b3a8, 0, 52.8, 0, 9.6, 5.6, 9.6, 56)
+      box(0x0c4c96, 0, 52.8, -4.95, 7.2, 3.8, 0.35, 110)
+      sign('БЧ', 0, 52.8, -5.2, 6.4, 3.2, '#ffffff', '#0c4c96', PI)
+      g.cyl({ c: 0xd8dce0 }, 0, 58.6, 0, 0.12, 0.18, 6.4, 'y', 6)
+      // Lower podium arcade + red/white «Экспресс» hotel signboard
+      box(0x2d3238, 0, 2.2, -17.4, 24, 4.4, 1.4, 56)
+      sign('ГАСЦІНІЦА «ЭКСПРЭС»', 0, 5.4, -18.1, 20, 1.75, '#ffffff', '#c82428', PI)
+      solid(0, 0, 17)
       finish()
     },
     2200,
   )
 
-  // ===== 7D. ЖК «ГУЛЛИВЕР» (АКТУАЛЬНЫЙ МАСТЕР-ПЛАН 2025–2026: 1 СДАННЫЙ 19-ЭТ. + 1 РЕАЛИСТИЧНАЯ СТРОЙКА С БАШЕННЫМ КРАНОМ + 4 МАПИД!) =====
+  // ===== 7C-2. ТРЦ «GALILEO» (УЛ. БОБРУЙСКАЯ 6) + ВСТРОЕННЫЙ АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» (1-В-1 ПО ЯНДЕКС 2026: ОКРУГЛЫЙ СИНИЙ АТРИУМ, ЧЁРНЫЙ БАРАБАН, ОХРА НАД АВТОБУСАМИ!) =====
   near(
-    -4660,
-    -815,
+    -472,
+    1094,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -4660, -815, -0.06)
-      // Helper: completed 19-story monolithic-frame flagship tower (exact 2025/2026 Onlíner/Realt spec!)
-      const monoTower = (ox, oz, w, d, h) => {
-        // 1–4F: dark graphite ventilated porcelain stoneware + glazed ground-floor retail
-        box(0x3a4048, ox, 6.5, oz, w, 13, d, 56)
-        for (const sg of [-1, 1]) box(0x1f354a, ox, 2.2, oz + sg * (d * 0.506), w * 0.86, 3.8, 0.2, 168)
-        // 5–13F: warm reddish-brown clinker brick bays
-        box(0x9e5d44, ox, 25.5, oz, w - 0.2, 25, d - 0.2, 56)
-        // 14–19F: dazzling crisp off-white ventilated upper crown
-        box(0xf4f5f7, ox, 48.0, oz, w, 20, d, 56)
-        box(0x32373e, ox, h + 1.4, oz, w * 0.52, 2.8, d * 0.52)
-        // Recessed panoramic glazed loggia ribbons on all 4 facades
-        for (let fl = 1; fl < 18; fl++) {
-          const fy = 4.6 + fl * 3.05
-          for (const sg of [-1, 1]) {
-            box(0x1d3145, ox, fy, oz + sg * (d * 0.507), w * 0.84, 1.42, 0.22, 168)
-            box(0x1d3145, ox + sg * (w * 0.507), fy, oz, 0.22, 1.42, d * 0.78, 168)
-          }
-        }
-        // Signature bright ORANGE accent entrance portal & lobby canopy
-        box(0xf06414, ox, 2.5, oz - d * 0.5 - 1.5, 9.2, 5.0, 3.0, 56)
-        box(0xf87a2a, ox, 5.1, oz - d * 0.5 - 2.4, 10.6, 0.45, 4.6, 56)
-        solid(ox, oz, Math.min(w, d) * 0.52)
-      }
-      // Helper: realistic active construction site tower (NO «колхоз» — proper concrete core, slabs, safety mesh, fence & 68m yellow tower crane!)
-      const activeConstruction = (ox, oz, w, d) => {
-        // Corrugated blue/white perimeter site fence with warning gate
-        const fw = w + 16, fd = d + 14
-        for (const sg of [-1, 1]) {
-          box(0x1c5c9e, ox, 1.35, oz + sg * (fd * 0.5), fw, 2.7, 0.25, 56)
-          box(0xf0f4f8, ox, 2.55, oz + sg * (fd * 0.5), fw, 0.35, 0.28, 56)
-          box(0x1c5c9e, ox + sg * (fw * 0.5), 1.35, oz, 0.25, 2.7, fd, 56)
-          box(0xf0f4f8, ox + sg * (fw * 0.5), 2.55, oz, 0.28, 0.35, fd, 56)
-        }
-        // Concrete staging pad & modular white site-office trailer cabins
-        box(0x7c8085, ox, 0.14, oz, fw, 0.28, fd, 56)
-        box(0xe6ebf0, ox + w * 0.5 + 4.2, 1.4, oz + 2, 3.2, 2.8, 7.6, 56)
-        box(0xe6ebf0, ox + w * 0.5 + 4.2, 4.2, oz + 2, 3.2, 2.8, 7.6, 56)
-        box(0x1c5c9e, ox + w * 0.5 + 4.2, 5.7, oz + 2, 3.3, 0.28, 7.8, 56)
-        // Exposed raw monolithic concrete floor slabs (14 floors erected!) & central elevator shear core
-        box(0x8a8e94, ox, 21.5, oz, w * 0.34, 43, d * 0.42, 56)
-        for (let fl = 0; fl < 13; fl++) {
-          const fy = 0.6 + fl * 3.1
-          box(0x9a9ea4, ox, fy + 2.8, oz, w, 0.36, d, 56)
-          if (fl < 8) {
-            // Lower floors wrapped with sleek emerald-green construction safety scaffolding net
-            box(0x286c4a, ox, fy + 1.4, oz - d * 0.505, w + 0.3, 2.75, 0.18, 56)
-            box(0x286c4a, ox, fy + 1.4, oz + d * 0.505, w + 0.3, 2.75, 0.18, 56)
-          }
-          for (const px of [-w * 0.45, -w * 0.15, w * 0.15, w * 0.45]) {
-            for (const pz of [-d * 0.42, d * 0.42]) box(0x84888e, ox + px, fy + 1.4, oz + pz, 0.55, 2.8, 0.55, 56)
-          }
-        }
-        // TALL 68m YELLOW TOWER CRANE (Башенный кран — exact Minsk skyline silhouette!)
-        const kx = ox - w * 0.5 - 3.8, kz = oz + 1.5
-        box(0xf2b818, kx, 34, kz, 1.55, 68, 1.55, 56) // yellow steel lattice mast
-        for (let y = 4; y < 66; y += 6) box(0x26292e, kx, y, kz, 1.72, 0.24, 1.72) // truss collars
-        box(0xf8fcff, kx + 1.8, 66.5, kz + 0.6, 1.9, 2.4, 1.8, 56) // operator cab
-        box(0xf2b818, kx + 11.5, 68.5, kz, 38, 1.35, 1.45, 56) // main forward jib
-        box(0xf2b818, kx - 9.0, 68.5, kz, 11, 1.25, 1.45, 56) // counter-jib
-        box(0x6e7278, kx - 12.2, 68.6, kz, 3.6, 2.4, 2.4, 56) // concrete counterweight block
-        box(0xf2b818, kx, 71.8, kz, 1.2, 6.2, 1.2, 56) // tower peak A-frame
-        g.bar({ c: 0x383c42 }, [kx, 74.8, kz], [kx + 24, 69.2, kz], 0.08, 6)
-        g.bar({ c: 0x383c42 }, [kx, 74.8, kz], [kx - 12.5, 69.2, kz], 0.08, 6)
-        g.bar({ c: 0x262a30 }, [kx + 19, 68.0, kz], [kx + 19, 46.5, kz], 0.07, 6) // hoist cable
-        box(0xf0a818, kx + 19, 45.8, kz, 1.1, 1.2, 0.7, 56) // crane hook block
-        // Palletized red brick / concrete blocks staging stack
-        for (let i = 0; i < 4; i++) box(0xa64e38, ox - w * 0.3 + i * 3.2, 0.9, oz - d * 0.5 - 3.6, 2.2, 1.2, 1.4, 56)
-        solid(ox, oz, Math.min(w, d) * 0.52)
-      }
-      // Helper: MAPID M-111-90 clean modern panel residential tower (4-sided windows!)
-      const mapidTower = (ox, oz, w, d, h, accentCol) => {
-        box(0xeae6de, ox, h * 0.5, oz, w, h, d, 56)
-        for (const sg of [-1, 1]) {
-          box(accentCol, ox, h * 0.5, oz + sg * (d * 0.5 + 0.14), w * 0.30, h, 0.3, 56)
-          box(accentCol, ox + sg * (w * 0.5 + 0.14), h * 0.5, oz, 0.3, h, d * 0.28, 56)
-        }
-        box(0x5c626a, ox, 2.2, oz, w + 0.4, 4.4, d + 0.4, 56)
-        for (let fl = 1; fl < Math.floor(h / 3.1); fl++) {
-          const fy = 2.5 + fl * 3.1
-          for (const sg of [-1, 1]) {
-            box(0x22384e, ox, fy, oz + sg * (d * 0.508), w * 0.80, 1.38, 0.24, 168)
-            box(0x22384e, ox + sg * (w * 0.508), fy, oz, 0.24, 1.38, d * 0.80, 168)
-          }
-        }
-        box(0xd6d2ca, ox, h + 1.6, oz, w * 0.38, 3.2, d * 0.42, 56)
-        box(0xf06414, ox, 2.6, oz - d * 0.5 - 1.1, 6.2, 0.45, 2.6, 56)
-        solid(ox, oz, Math.min(w, d) * 0.5)
+      const a = 0.31 // Local -Z = north facing Bobruyskaya; -X = west corner toward Vokzal; +X = east toward Avtovokzal & Sverdlova
+      const { box, sign, solid, g, finish } = kit(ctx, -472, 1094, a)
+      const base = ctx.H(-472, 1094)
+      const toW = (lx, lz) => [-472 + cos(a) * lx - sin(a) * lz, 1094 + sin(a) * lx + cos(a) * lz]
+      const tanOchre = 0xc4995e, charcoal = 0x1e2024, taupe = 0xc8c4bc, silverTrim = 0xa4aab0
+
+      // 1. NW ROUNDED 3-STORY BLUE-TINTED GLASS ATRIUM + CURVED SILVER CORNICE (grounded to y=-3m on sloped Bobruyskaya!)
+      const ax0 = -36, az0 = -4, radA = 20.5
+      // Ground dark charcoal commercial base (Mak.by / Xistore / Lapelle — extends cleanly to y=-3m so ZERO floating gap!)
+      g.cyl({ c: 0x22262c }, ax0, 0.8, az0, radA + 0.4, radA + 0.4, 7.6, 'y', 24)
+      // 3-story curved panoramic blue glass drum (#3A586E) with silver curved mullions & tan-ochre horizontal belt!
+      const glCyl = new T.Mesh(new T.CylinderGeometry(radA, radA, 12.2, 24, 1, false), galileoGlass)
+      const [gwx, gwz] = toW(ax0, az0)
+      glCyl.position.set(gwx, base + 10.6, gwz); glCyl.layers.enable(1); ctx.group.add(glCyl)
+      // Signature warm tan-ochre horizontal trim band mid-atrium + sweeping silver-grey curved cornice roof!
+      g.cyl({ c: tanOchre }, ax0, 12.2, az0, radA + 0.35, radA + 0.35, 0.85, 'y', 24)
+      g.cyl({ c: silverTrim }, ax0, 17.1, az0, radA + 1.35, radA + 1.35, 1.35, 'y', 24)
+      g.cyl({ c: 0x2e343c }, ax0, 18.0, az0, radA + 0.5, radA + 0.5, 0.8, 'y', 24)
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * PI * 2
+        box(silverTrim, ax0 + cos(ang) * (radA + 0.2), 10.6, az0 + sin(ang) * (radA + 0.2), 0.26, 12.4, 0.26)
       }
 
-      // Clean perimeter layout (ZERO overlaps! Pritytskogo north front = finished tower + active crane construction!)
-      monoTower(-30, -56, 36, 17, 58)          // Completed 19-story Tower #1 (Притыцкого 25Б)
-      activeConstruction(30, -56, 36, 17)      // Tower #2 active finishing + 68m yellow tower crane!
-      mapidTower(-34, 4, 21, 20, 50, 0xd98a50) // 4 MAPID M-111-90 towers cleanly framing courtyard
-      mapidTower(34, 4, 21, 20, 50, 0x5c809c)
-      mapidTower(-28, 52, 22, 18, 54, 0x5c809c)
-      mapidTower(28, 52, 22, 18, 54, 0xd98a50)
+      // 2. 2-LEVEL DARK LOUVERED CURVED MULTI-STORY PARKING DECK + MATTE-BLACK «Galileo» CROWN DRUM (h = 34m!)
+      const drX = -32, drZ = 0, radD = 17.5
+      g.cyl({ c: 0x2a2d32 }, drX, 23.2, drZ, radD, radD, 9.6, 'y', 24) // 2-level curved parking deck
+      for (const ly of [20.4, 23.2, 26.0]) g.cyl({ c: 0x16181c }, drX, ly, drZ, radD + 0.25, radD + 0.25, 0.65, 'y', 24) // dark louvers
+      // Iconic Matte-Black Circular Rooftop Crown Drum (#1E2024) with RED-ORANGE «Galileo» + «ТОРГОВО-РАЗВЛЕКАТЕЛЬНЫЙ ЦЕНТР»!
+      g.cyl({ c: charcoal }, drX, 30.8, drZ, radD + 0.8, radD + 0.8, 5.8, 'y', 24)
+      box(0xd93829, drX - 8, 31.2, drZ - radD - 0.8, 19.5, 4.1, 0.55, 110)
+      sign('Galileo', drX - 8, 31.2, drZ - radD - 1.15, 18.8, 3.8, '#ffffff', '#d93829', PI)
+      sign('ТОРГОВО-РАЗВЛЕКАТЕЛЬНЫЙ ЦЕНТР', drX + 12, 31.2, drZ - radD - 0.6, 18.5, 1.85, '#f2f4f8', '#1e2024', PI)
+      // Vertical black tenant pylon stack facing Vokzal (-X, grounded to y=-3m!)
+      box(charcoal, ax0 - radA - 0.6, 14.0, az0 + 3.5, 2.2, 28.6, 9.8, 56)
+      sign('Mak.by', ax0 - radA - 1.8, 25.2, az0 + 3.5, 6.2, 3.4, '#ffd224', '#16181c', -PI / 2)
+      sign('SKYLINE CINEMA', ax0 - radA - 1.8, 19.8, az0 + 3.5, 8.6, 2.6, '#d98a2b', '#16181c', -PI / 2)
+      sign('MF · GJ · LETOILE', ax0 - radA - 1.8, 13.5, az0 + 3.5, 8.8, 3.2, '#f0f4f8', '#16181c', -PI / 2)
+      sign('ПАРКИНГ  ВЪЕЗД', ax0 - radA - 1.8, 6.4, az0 + 3.5, 8.6, 2.1, '#ffffff', '#22262c', -PI / 2)
 
-      // Landscaped courtyard lawn, paved walkways, playground & streetlamps
-      box(0x527a46, 0, 0.12, 26, 44, 0.22, 58, 56)
-      box(0xbec2c6, 0, 0.15, -18, 86, 0.18, 12, 56)
-      for (const [lx, lz] of [[-16, -24], [16, -24], [-16, 28], [16, 28]]) {
-        g.cyl({ c: 0x32373e }, lx, 2.8, lz, 0.12, 0.18, 5.6, 'y', 8)
-        box(0xfff0c4, lx, 5.6, lz, 0.7, 0.35, 0.7, 110)
+      // 3. CENTRAL & EAST TAN-OCHRE OVERHANGING WING (#C4995E) CANTILEVERED OVER COVERED АВТОВОКЗАЛ BUS BAYS (step_12_shot_1!)
+      // Main rear volume & upper floors 2-5 (y = 6.4..24.5m) cantilevered out to Bobruyskaya (-Z = -22)!
+      box(tanOchre, 6, 15.5, -4, 62, 18.2, 36, 56)
+      box(0x22262c, 6, 25.2, -4, 63, 1.4, 37, 56) // crisp dark parapet roof cap
+      // Square dark-glass upper window grid across the warm tan-ochre cassette facade (step_12_shot_1!)
+      for (let row = 0; row < 3; row++) {
+        const wy = 10.6 + row * 4.8
+        for (let wx = -20; wx <= 32; wx += 5.4) {
+          box(0x1f2832, wx, wy, -22.25, 2.7, 2.8, 0.28, 168)
+          box(0xa8824c, wx, wy - 1.55, -22.2, 5.2, 0.16, 0.16)
+        }
       }
-      sign('ЖК «ГУЛЛІВЕР»', -30, 8.2, -66.5, 22, 2.8, '#ffffff', '#f06414', PI)
+      // Signature metallic tension bar suspended beneath 2nd-floor windows (step_12_shot_1!)
+      box(0x6e7278, 6, 9.2, -23.4, 58, 0.26, 0.26)
+      for (let sx = -18; sx <= 30; sx += 8) box(0x6e7278, sx, 9.2, -22.8, 0.18, 0.18, 1.3)
+
+      // OPEN COVERED АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» UNDERCROFT (y = -3..6.4m beneath the cantilevered tan-ochre wing!)
+      box(0x202328, 6, 6.2, -8, 61, 0.65, 28, 56) // dark charcoal waffle-grid ceiling soffit!
+      box(0x2c3036, 6, 1.7, 10, 60, 9.4, 8, 56)   // recessed rear boarding-hall wall grounded to y=-3m
+      for (let gx = -16; gx <= 28; gx += 7.4) box(0x3a5264, gx, 3.0, 5.8, 5.2, 4.4, 0.18, 168)
+      // Thick TAN-OCHRE VERTICALLY RIBBED CYLINDRICAL COLUMNS grounded cleanly to y=-3m!
+      for (let cx = -18; cx <= 30; cx += 9.6) {
+        g.cyl({ c: 0xb8935a }, cx, 1.6, -20.5, 0.72, 0.72, 9.2, 'y', 14)
+        box(0x888c92, cx, 6.0, -20.5, 1.85, 0.55, 1.85, 56) // grey concrete column capital
+        box(0xf0c618, cx, 3.5, -21.25, 0.55, 0.85, 0.08, 110) // yellow gate number badge
+      }
+      // Metal sidewalk crowd barrier rail along Bobruyskaya
+      for (let rx = -20; rx <= 32; rx += 6) box(0x7c8288, rx, 0.65, -22.2, 5.4, 0.95, 0.12)
+      // 3 Realistic Intercity Coaches & Buses parked RIGHT UNDER the cantilevered overhang (step_12_shot_1!)
+      const coaches = [
+        { x: -10, z: -13.5, body: 0xf2f4f6, stripe: 0xd93028, win: 0x16202c }, // White/red Eurolines Business Class coach!
+        { x: 6, z: -13.5, body: 0x1ea4b8, stripe: 0xf4f6f8, win: 0x16202c },   // Turquoise Belarusian intercity coach!
+        { x: 22, z: -13.5, body: 0xf0c618, stripe: 0x22262c, win: 0x16202c },  // Yellow MAZ-203 Minsktrans bus!
+      ]
+      for (const cb of coaches) {
+        box(cb.body, cb.x, 1.65, cb.z, 11.4, 1.9, 2.55, 56)
+        box(cb.stripe, cb.x, 2.75, cb.z, 11.45, 0.45, 2.6, 56)
+        box(cb.win, cb.x, 2.45, cb.z - 1.3, 10.4, 1.15, 0.12, 168)
+        box(0xe8ecf0, cb.x, 3.35, cb.z, 11.2, 0.25, 2.48, 56)
+        for (const wx of [-3.4, 3.4]) {
+          g.cyl({ c: 0x16181c }, cb.x + wx, 0.52, cb.z - 1.25, 0.48, 0.48, 0.34, 'z', 10)
+          g.cyl({ c: 0x16181c }, cb.x + wx, 0.52, cb.z + 1.25, 0.48, 0.48, 0.34, 'z', 10)
+        }
+      }
+
+      // 4. FAR EAST TAUPE-GREY OFFICE WING (#C8C4BC) & «АВТОВОКЗАЛ ЦЕНТРАЛЬНЫЙ / КАССЫ» COLONNADE (step_18_shot_2!)
+      box(taupe, 52, 13.5, -2, 32, 22.0, 32, 56)
+      // Horizontal ribbon office windows on floors 2-5
+      for (let fl = 1; fl <= 4; fl++) {
+        box(0x283846, 52, 6.2 + fl * 4.1, -18.2, 29.5, 2.1, 0.25, 168)
+        box(0xdedad2, 52, 8.2 + fl * 4.1, -18.25, 30.2, 0.45, 0.35, 56)
+      }
+      // Ground-level recessed dark-charcoal Avtovokzal entrance colonnade + champagne-gold cylindrical columns + YELLOW PLANTERS!
+      box(0x1f242c, 52, 2.7, -14.2, 30, 5.4, 6.8, 56)
+      const [avx, avz] = toW(52, -17.65)
+      pane(ctx, avx, base + 2.7, avz, 26, 4.4, a, galileoGlass)
+      sign('АЎТАВАКЗАЛ «ЦЭНТРАЛЬНЫ» · КАСЫ', 52, 5.8, -18.4, 24, 1.8, '#ffffff', '#126a34', PI)
+      for (let cx = 39; cx <= 65; cx += 6.5) {
+        g.cyl({ c: 0xb4a484 }, cx, 2.7, -19.2, 0.56, 0.56, 5.4, 'y', 12) // champagne-gold column
+        g.cyl({ c: 0xe8c620 }, cx + 3.2, 0.45, -20.2, 0.58, 0.44, 0.72, 'y', 10) // bright yellow sidewalk planters!
+        g.sph({ c: 0x3a7038 }, cx + 3.2, 0.98, -20.2, 0.56, [1, 0.65, 1])
+      }
+
+      solid(-34, -2, 21)
+      solid(6, 4, 20)
+      solid(52, -2, 16)
+      finish()
+    },
+    2200,
+  )
+
+  // ===== 7D. ЖК «ГУЛЛИВЕР» — ТОЧНОЕ СОСТОЯНИЕ СТРОЙКИ 2026 НА РЕАЛЬНОМ УЧАСТКЕ ПРИТЫЦКОГО 25А / 25Б (-4745, -912) ПО ЯНДЕКС-ПАНОРАМАМ! =====
+  near(
+    -4745,
+    -912,
+    (ctx) => {
+      const a = -0.09 // Parallel to ul. Pritytskogo: local -Z = North (Pritytskogo), +Z = South (Dunina-Martsinkevicha), -X = West (25B), +X = East (25A)
+      const { box, sign, solid, g, finish } = kit(ctx, -4745, -912, a)
+      const concrete = 0x7e8182, concreteDark = 0x6b6e70, craneOrg = 0xd4882a, fenceGrey = 0x9a9ea2
+
+      // Helper: Authentic Orange-Yellow Lattice Tower Crane (#D4882A — step_38_shot_1 & step_81_shot_1!)
+      const towerCrane = (kx, kz, h, jibYaw = 0) => {
+        box(craneOrg, kx, h * 0.5, kz, 1.55, h, 1.55, 56)
+        for (let y = 4; y < h - 2; y += 5.5) box(0x282b30, kx, y, kz, 1.72, 0.24, 1.72)
+        const cJ = cos(jibYaw), sJ = sin(jibYaw)
+        box(0xf4f6f8, kx + cJ * 1.9, h - 1.5, kz + sJ * 1.9, 1.9, 2.3, 1.8, 56, 0, jibYaw) // white cab
+        box(craneOrg, kx + cJ * 11, h + 0.6, kz + sJ * 11, 36, 1.3, 1.35, 56, 0, jibYaw) // main jib
+        box(craneOrg, kx - cJ * 9, h + 0.6, kz - sJ * 9, 11, 1.2, 1.35, 56, 0, jibYaw) // counter-jib
+        box(0x6c7076, kx - cJ * 12.5, h + 0.7, kz - sJ * 12.5, 3.4, 2.3, 2.2, 56, 0, jibYaw) // counterweight
+        box(craneOrg, kx, h + 3.8, kz, 1.15, 6.2, 1.15, 56) // A-frame apex
+        g.bar({ c: 0x383c42 }, [kx, h + 6.8, kz], [kx + cJ * 24, h + 1.2, kz + sJ * 24], 0.08, 6)
+        g.bar({ c: 0x383c42 }, [kx, h + 6.8, kz], [kx - cJ * 12.5, h + 1.2, kz - sJ * 12.5], 0.08, 6)
+        g.bar({ c: 0x262a30 }, [kx + cJ * 18, h, kz + sJ * 18], [kx + cJ * 18, h - 22, kz + sJ * 18], 0.07, 6)
+        box(0xe89c22, kx + cJ * 18, h - 22.8, kz + sJ * 18, 1.0, 1.1, 0.7, 56)
+      }
+
+      // 1. CONTINUOUS GREY CORRUGATED PERIMETER SITE FENCE (#9A9EA2, grounded to y=-1m!) + WHITE «МИНСКПРОМСТРОЙ» BANNERS
+      const fx0 = -64, fx1 = 68, fz0 = -60, fz1 = 78
+      const fw = fx1 - fx0, fd = fz1 - fz0, fcx = (fx0 + fx1) * 0.5, fcz = (fz0 + fz1) * 0.5
+      box(fenceGrey, fcx, 0.85, fz0, fw, 3.7, 0.25, 56) // North fence along ul. Pritytskogo
+      box(fenceGrey, fcx, 0.85, fz1, fw, 3.7, 0.25, 56) // South fence along Dunina-Martsinkevicha
+      box(fenceGrey, fx0, 0.85, fcz, 0.25, 3.7, fd, 56) // West fence (beside white sports dome)
+      box(fenceGrey, fx1, 0.85, fcz, 0.25, 3.7, fd, 56) // East fence (beside Avrora / parking lot)
+      // White «МИНСКПРОМСТРОЙ» vinyl banners with red diamond accent along Pritytskogo (step_38_shot_1!)
+      for (let bx = -50; bx <= 54; bx += 20) {
+        box(0xf0f2f4, bx, 1.45, fz0 - 0.18, 16.5, 2.15, 0.08)
+        sign('МИНСКПРОМСТРОЙ', bx, 1.45, fz0 - 0.26, 15.2, 1.65, '#c42428', '#f0f2f4', PI)
+      }
+      // Site staging pad, white modular cabins & material stacks
+      box(0x888b8e, fcx, 0.14, fcz, fw - 1, 0.24, fd - 1, 56)
+      box(0xe2e6ea, 56, 1.4, -40, 3.4, 2.8, 8.2, 56)
+      box(0xe2e6ea, 56, 4.2, -40, 3.4, 2.8, 8.2, 56)
+
+      // 2. WEST FRONT TOWER (Притыцкого 25Б — COMPLETED 2026 EXTERIOR: WHITE/LIGHT-GREY PANELS + DARK CHARCOAL BALCONY BANDS!)
+      const wX = -32, wZ = -18, wW = 34, wD = 22, wH = 60
+      box(0xecedee, wX, wH * 0.5, wZ, wW, wH, wD, 56) // crisp white/light-grey ventilated facade!
+      // Dark charcoal/black stepped lower commercial wing along Pritytskogo
+      box(0x2b2e33, wX, 3.6, wZ - 3.0, wW + 4, 7.2, wD + 5, 56)
+      box(0x203448, wX, 2.4, wZ - wD * 0.5 - 5.6, wW, 4.2, 0.2, 168)
+      // Bold dark charcoal horizontal balcony/spandrel stripes & glazed windows across all 19 upper floors (step_38_shot_1 right!)
+      for (let fl = 2; fl < 19; fl++) {
+        const fy = 4.0 + fl * 3.0
+        box(0x2b2e33, wX, fy, wZ, wW + 0.5, 0.72, wD + 0.5, 56)
+        for (const sg of [-1, 1]) {
+          box(0x1f3040, wX, fy + 1.35, wZ + sg * (wD * 0.508), wW * 0.86, 1.55, 0.22, 168)
+          box(0x1f3040, wX + sg * (wW * 0.508), fy + 1.35, wZ, 0.22, 1.55, wD * 0.80, 168)
+        }
+      }
+      box(0x2b2e33, wX, wH + 1.4, wZ, wW * 0.54, 2.8, wD * 0.56, 56)
+      solid(wX, wZ, 18)
+
+      // 3. EAST FRONT TOWER (Притыцкого 25А — ACTIVE 2026 TWIN-WING MONOLITHIC CONCRETE CONSTRUCTION + 2 CRANES! step_38_shot_1!)
+      const eX = 28, eZ = -20, eW = 42, eD = 22, eFloors = 19
+      // Central elevator core
+      box(concreteDark, eX, 30.5, eZ, eW * 0.28, 61, eD * 0.44, 56)
+      // Twin-wing monolithic concrete frame (floors 0..18, h = 58m!)
+      for (let fl = 0; fl < eFloors; fl++) {
+        const fy = 0.6 + fl * 3.05
+        // Concrete floor slab & perimeter beams
+        box(concrete, eX, fy + 2.85, eZ, eW, 0.38, eD, 56)
+        // Exposed exterior vertical columns
+        for (let cx0 = -eW * 0.48; cx0 <= eW * 0.48 + 0.1; cx0 += eW / 7) {
+          box(concreteDark, eX + cx0, fy + 1.45, eZ - eD * 0.48, 0.65, 2.95, 0.65, 56)
+          box(concreteDark, eX + cx0, fy + 1.45, eZ + eD * 0.48, 0.65, 2.95, 0.65, 56)
+        }
+        // Floors 1..15 already have white-framed double-glazed windows installed (step_38_shot_1!)
+        if (fl >= 1 && fl <= 15) {
+          for (const sg of [-1, 1]) {
+            box(0x888c8e, eX, fy + 1.35, eZ + sg * (eD * 0.46), eW - 0.8, 2.65, 0.35, 56)
+            box(0xd8e0e8, eX, fy + 1.45, eZ + sg * (eD * 0.48), eW * 0.88, 1.55, 0.18) // white PVC frames
+            box(0x283a4c, eX, fy + 1.45, eZ + sg * (eD * 0.486), eW * 0.84, 1.32, 0.14, 168) // glass panes
+          }
+          for (const sg of [-1, 1]) {
+            box(0x888c8e, eX + sg * (eW * 0.47), fy + 1.35, eZ, 0.35, 2.65, eD - 1.2, 56)
+            box(0x283a4c, eX + sg * (eW * 0.484), fy + 1.45, eZ, 0.16, 1.32, eD * 0.78, 168)
+          }
+        }
+        // Bright orange protruding formwork & safety platforms on active upper levels (step_38_shot_1!)
+        if (fl === 14 || fl === 16 || fl === 17) {
+          box(0xe86a1a, eX + (fl % 2 ? 12 : -10), fy + 0.6, eZ - eD * 0.56, 7.5, 1.15, 2.6, 56)
+        }
+      }
+      // 2 Tall Orange-Yellow Lattice Tower Cranes soaring dramatically above Tower 25A (step_38_shot_1 & step_81_shot_1!)
+      towerCrane(eX - 18, eZ - 14.5, 80, 0.35)
+      towerCrane(eX + 24, eZ + 4.5, 74, -2.4)
+      solid(eX, eZ, 19)
+
+      // 4. SOUTH REAR TOWER (Facing ul. Dunina-Martsinkevicha — 13-14F BARE CONCRETE FRAME w/ CHAMFERED OPEN BALCONIES + 1 CRANE! step_81_shot_1!)
+      const sX = -22, sZ = 44, sW = 28, sD = 22, sFloors = 13
+      box(concreteDark, sX, 21.5, sZ, sW * 0.34, 43, sD * 0.38, 56) // protruding concrete elevator core
+      for (let fl = 0; fl < sFloors; fl++) {
+        const fy = 0.5 + fl * 3.05
+        box(concrete, sX, fy + 2.85, sZ, sW, 0.36, sD, 56)
+        // Exposed concrete shear walls with hollow unglazed window openings (NO windows installed yet!)
+        for (let wx = -sW * 0.44; wx <= sW * 0.44 + 0.1; wx += 4.2) {
+          box(concrete, sX + wx, fy + 1.45, sZ + sD * 0.48, 1.45, 2.8, 0.55, 56)
+          box(concrete, sX + wx, fy + 1.45, sZ - sD * 0.48, 1.45, 2.8, 0.55, 56)
+        }
+        for (let wz = -sD * 0.42; wz <= sD * 0.42 + 0.1; wz += 4.4) {
+          box(concrete, sX - sW * 0.48, fy + 1.45, sZ + wz, 0.55, 2.8, 1.45, 56)
+          box(concrete, sX + sW * 0.48, fy + 1.45, sZ + wz, 0.55, 2.8, 1.45, 56)
+        }
+        // Signature chamfered open corner balconies (step_81_shot_1 left!)
+        box(0x8a8d8f, sX + sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
+        box(0x8a8d8f, sX - sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
+      }
+      towerCrane(sX + 16.5, sZ - 4, 62, -0.8)
+      solid(sX, sZ, 14)
       finish()
     },
     1800,
   )
 
-  // ===== 7E. ТЦ «РАКОВСКИЙ КИРМАШ» + «СОСЕДИ» — ЧИСТЫЙ СОВРЕМЕННЫЙ ФАСАД (БЕЗ ПЛАСТИКОВОГО СИНЕГО ЗАБОРА И БЕЗ КИОСКОВ НА ПАРКОВКЕ!) =====
+  // ===== 7E. ТЦ «РАКОВСКИЙ КИРМАШ» — КРОВЛЯ (АРОЧНЫЙ ФОНАРЬ + ТЁМНО-ЗЕЛЁНЫЕ ФРОНТОНЫ + КИОСКИ У ЗАПАДНОГО КРАЯ, step_92_shot_1!) =====
   near(
     -4525,
     -783,
     (ctx) => {
-      const { box, sign, solid, finish } = kit(ctx, -4525, -783, -0.06)
-      const base = ctx.H(-4525, -783)
-      // Clean anthracite steel upper fascia, warm wood soffit & recessed dark-glass shopping gallery (replaces sky-blue plastic wall!)
-      box(0x282d34, 0, 8.2, -48.5, 86, 1.8, 2.2, 56)
-      box(0x9a6d42, 0, 6.2, -49.5, 36, 0.65, 5.0, 56) // warm architectural wood-slat canopy soffit
-      pane(ctx, -4525, base + 3.8, -783 - 48.8, 82, 6.4, -0.06, galileoGlass)
-      // Clean dark-frame vertical glass mullions across storefront
-      for (let mx = -38; mx <= 38; mx += 6.2) box(0x22262c, mx, 3.8, -49.0, 0.28, 6.8, 0.38)
-      // Ground-floor glowing warm entry doors
-      for (const dx of [-5, 0, 5]) box(0xf2d99a, dx, 1.8, -48.6, 3.2, 3.2, 0.16, 110)
-      // Properly positioned, readable signage (NOT clipped behind top HUD bar!)
-      sign('РАКОВСКИЙ КИРМАШ', 0, 8.4, -49.8, 30, 2.3, '#ffffff', '#b82824', PI)
-      sign('СОСЕДИ', -24, 8.4, -49.8, 13, 2.1, '#ffffff', '#e43824', PI)
-      sign('АПТЕКА', 24, 8.4, -49.8, 12, 2.1, '#ffffff', '#1979ac', PI)
-      // Rooftop skylight monitor & HVAC units (eliminates flat empty black roof!)
-      box(0x3a4048, 0, 9.2, 0, 28, 1.4, 38, 56)
-      box(0x8cb8d8, 0, 10.0, 0, 24, 0.3, 34, 168)
-      for (const [hx, hz] of [[-24, -18], [24, -18], [-24, 18], [24, 18]]) box(0xbac2ca, hx, 8.8, hz, 6.4, 1.5, 4.2, 56)
-      // Covered modern market pavilion tucked cleanly on east side (NEVER blocking parking lot!)
-      box(0x2a3038, 49, 4.4, -10, 10, 0.5, 44, 56)
-      box(0xc82c26, 49, 4.7, -10, 10.4, 0.3, 44.4, 56)
-      for (const pz of [-28, -16, -4, 8]) box(0xc0c6ce, 45, 2.2, pz, 0.45, 4.4, 0.45, 56)
-      sign('РЫНАК', 44.2, 4.6, -10, 12, 1.6, '#ffffff', '#b82824', -PI / 2)
-      solid(0, -10, 32)
+      const { box, sign, solid, g, finish } = kit(ctx, -4525, -783, -0.06)
+      // Dark-green pitched metal rear gable roofs (#385A45) flanking the central vaulted skylight atrium (step_92_shot_1!)
+      box(0x385a45, -18, 11.4, -12, 34, 4.2, 32, 56, 0.18)
+      box(0x385a45, 18, 11.4, -12, 34, 4.2, 32, 56, -0.18)
+      // Central arched vaulted glass skylight atrium ridge (#394A4A / #7A9498)
+      g.cyl({ c: 0x526e74 }, 0, 12.2, 8, 8.6, 8.6, 38, 'z', 14)
+      box(0xb8bcbf, 0, 12.8, 27.5, 18.5, 7.6, 1.2, 56) // light-grey corrugated pediment frame
+      // Compact dark-charcoal street-food kiosks tucked neatly along the western edge facing Gulliver (step_92_shot_1 left!)
+      for (const kz of [10, 22, 34]) {
+        box(0x24272b, -46, 1.75, kz, 6.2, 3.3, 9.2, 56)
+        box(0x1b2b36, -42.8, 1.8, kz, 0.16, 1.9, 6.8, 168)
+        box(0xe86e25, -46, 3.45, kz, 6.5, 0.28, 9.5, 110)
+      }
+      // Rooftop authentic brand logos facing ul. Dunina-Martsinkevicha (+Z, step_92_shot_1!)
+      sign('KFC', -22, 12.4, 34.5, 9.6, 2.5, '#d62828', '#ffffff')
+      sign('ТРИ ЦЕНЫ', -4, 12.4, 34.5, 12.2, 2.5, '#1e883e', '#ffffff')
+      sign('Fix Price', 12, 12.4, 34.5, 11.0, 2.5, '#1468b4', '#ffffff')
+      sign('KFC', 32, 12.4, 34.5, 9.6, 2.5, '#d62828', '#ffffff')
+      solid(-46, 22, 5)
       finish()
     },
     1100,
+  )
+
+  // ===== 7E-2. БЕЛЫЙ НАДУВНОЙ КУПОЛ SPORT CONTINENT (-4842,-849) + ЛЕДОВЫЙ ДВОРЕЦ СПОРТА (-4915,-842) + ТРЦ «ТИВАЛИ» & БЦ «ФОРТУНА» (1-В-1 ПО ЯНДЕКС 2026!) =====
+  // 1. White Inflatable Air-Supported Sports Dome (Sport Continent — right between Gulliver 25B and Ice Palace 27!)
+  near(
+    -4842,
+    -849,
+    (ctx) => {
+      const a = -0.09
+      const { box, solid, g, finish } = kit(ctx, -4842, -849, a)
+      const base = ctx.H(-4842, -849)
+      const domeMat = new T.MeshStandardMaterial({ color: 0xf0f2f4, roughness: 0.56, metalness: 0.02 })
+      // Smooth pressurized elliptical white air-dome shell (#F0F2F4 — NO unscaled wire ribs sticking above!)
+      const dGeo = new T.SphereGeometry(17.5, 28, 16, 0, PI * 2, 0, PI * 0.52)
+      const dMesh = new T.Mesh(dGeo, domeMat)
+      dMesh.position.set(-4842, base + 0.1, -849)
+      dMesh.scale.set(0.95, 0.72, 1.12)
+      dMesh.rotation.y = -a
+      dMesh.layers.enable(1)
+      ctx.group.add(dMesh)
+      // White airlock entrance box + green mesh perimeter fence
+      box(0xd6d8da, 0, 2.2, -18.8, 7.6, 4.4, 5.2, 56)
+      box(0x283846, 0, 1.8, -21.5, 3.6, 2.8, 0.18, 168)
+      for (const sg of [-1, 1]) {
+        box(0x2e6b3e, 0, 1.2, sg * 22.5, 38, 2.4, 0.16)
+        box(0x2e6b3e, sg * 19, 1.2, 0, 0.16, 2.4, 45)
+      }
+      solid(0, 0, 17)
+      finish()
+    },
+    1400,
+  )
+
+  // 2. ЛЕДОВЫЙ ДВОРЕЦ СПОРТА МИНСКОЙ ОБЛАСТИ (Притыцкого 27 — 1-в-1: белое крыло, синяя вывеска, бирюзовое изогнутое стекло, арочная крыша!)
+  near(
+    -4915,
+    -842,
+    (ctx) => {
+      const a = -0.09 // Local -Z faces Pritytskogo!
+      const { box, sign, solid, g, finish } = kit(ctx, -4915, -842, a)
+      const base = ctx.H(-4915, -842)
+      const toW = (lx, lz) => [-4915 + cos(a) * lx - sin(a) * lz, -842 + sin(a) * lx + cos(a) * lz]
+      // Concrete terrace & wide grey entrance steps facing Pritytskogo (-Z)
+      box(0x9ca0a4, 0, 0.9, -24, 68, 1.8, 14, 56)
+      for (let st = 0; st < 4; st++) box(0xadb1b5, 0, 0.25 + st * 0.35, -31.8 + st * 1.1, 46, 0.36, 1.2, 56)
+      // Main Ice Arena Hall & Brushed-Aluminum Curved Barrel Roof (#BDC3C8)
+      box(0xd8dcde, 0, 7.6, 6, 78, 13.4, 54, 56)
+      for (let seg = -6; seg <= 6; seg++) {
+        const t = seg / 6
+        const rz = 6 + t * 26
+        const ry = 17.8 - t * t * 3.8
+        box(0xbdc3c8, 0, ry, rz, 80, 1.1, 5.2, 56, 0, t * 0.26)
+      }
+      // East White Vertical-Panel Administrative Wing (#E6E8E8) + Blue Roof Sign «ЛЕДОВЫЙ ДВОРЕЦ СПОРТА» (#1D639E)!
+      box(0xe6e8e8, 24, 7.8, -16, 32, 13.8, 18, 56)
+      for (let wx = 10; wx <= 38; wx += 4.2) {
+        box(0xc8ccce, wx, 7.8, -25.15, 0.28, 13.8, 0.25)
+        box(0x2b6878, wx + 2.1, 9.6, -25.1, 2.8, 2.4, 0.18, 168)
+      }
+      sign('ЛЕДОВЫЙ ДВОРЕЦ СПОРТА', 22, 16.4, -24.8, 32, 2.4, '#ffffff', '#1d639e', PI)
+      // Signature Curved Teal-Blue Panoramic Glass Curtain Wall (#2B6878) wrapping the main entrance atrium!
+      const glM = new T.Mesh(new T.CylinderGeometry(19.5, 19.5, 11.4, 18, 1, false, PI * 0.72, PI * 0.56), galileoGlass)
+      const [gwx, gwz] = toW(-14, -14)
+      glM.position.set(gwx, base + 7.2, gwz); glM.rotation.y = -a; glM.layers.enable(1); ctx.group.add(glM)
+      box(0x2b6878, -14, 7.2, -23.5, 36, 11.4, 14, 56)
+      box(0xd6dade, -14, 13.6, -26.5, 42, 1.35, 14, 56) // crisp metallic eyebrow canopy over curved glass
+      for (const px of [-26, -18, -10, -2]) box(0xc0c5ca, px, 6.8, -32.2, 0.55, 12.6, 0.55, 56)
+      solid(0, 0, 28)
+      finish()
+    },
+    1800,
+  )
+
+  // 3. ТРЦ «ТИВАЛИ» (Притыцкого 29 — красная/белая вывеска «Тивали» + изогнутый стеклянный фасад, step_52_shot_1!) & БЦ «ФОРТУНА» (-4995,-879)
+  near(
+    -5035,
+    -856,
+    (ctx) => {
+      const a = -0.09
+      const { box, sign, finish } = kit(ctx, -5035, -856, a)
+      const base = ctx.H(-5035, -856)
+      const toW = (lx, lz) => [-5035 + cos(a) * lx - sin(a) * lz, -856 + sin(a) * lx + cos(a) * lz]
+      // Sleek curved teal-blue glass front bay + crisp silver horizontal mall bands flush on Tivali north edge
+      const [tx, tz] = toW(0, -56.5)
+      pane(ctx, tx, base + 8.5, tz, 68, 12.0, a, galileoGlass)
+      box(0xc8ced4, 0, 14.8, -56.0, 74, 1.25, 2.2, 56)
+      // Signature bold red-white rooftop sign «Тивали» (#D63329 / #FFFFFF — exact step_52_shot_1!)
+      sign('Тивали', 0, 17.6, -56.4, 22, 3.6, '#d63329', '#f4f6f8', PI)
+      finish()
+    },
+    1600,
+  )
+  near(
+    -4995,
+    -879,
+    (ctx) => {
+      const a = -0.09
+      const { box, finish } = kit(ctx, -4995, -879, a)
+      const base = ctx.H(-4995, -879)
+      const toW = (lx, lz) => [-4995 + cos(a) * lx - sin(a) * lz, -879 + sin(a) * lx + cos(a) * lz]
+      // Sleek 17-story dark blue-teal reflective glass curtain wall & dark parapet crown on БЦ «Фортуна» (step_52_shot_1!)
+      const [fx, fz] = toW(0, -16.4)
+      pane(ctx, fx, base + 31.0, fz, 25.5, 58, a, darkBlueGlass)
+      box(0x28323c, 0, 62.6, 0, 28.4, 2.4, 33.4, 56)
+      finish()
+    },
+    1600,
+  )
+
+  // 4. к/т «АВРОРА» (Притыцкого 23 — ступенчатый советский модернистский фронтон с вывеской «АВРОРА» + голубые ели, step_114.png!)
+  near(
+    -4514,
+    -961,
+    (ctx) => {
+      const a = -0.09
+      const { box, sign, g, finish } = kit(ctx, -4514, -961, a)
+      const base = ctx.H(-4514, -961)
+      const toW = (lx, lz) => [-4514 + cos(a) * lx - sin(a) * lz, -961 + sin(a) * lx + cos(a) * lz]
+      // Iconic stepped cream-beige trapezoidal roof crown fin facing ul. Pritytskogo (-Z)
+      box(0xdcd6c8, 0, 14.5, -24.5, 34, 5.2, 3.6, 56)
+      box(0xe2dcd0, 0, 18.6, -24.5, 19, 3.6, 3.2, 56)
+      sign('АВРОРА', 0, 18.6, -26.3, 16.5, 2.8, '#d42e28', '#e6e0d4', PI)
+      // Conical dark blue spruces flanking cinema entrance along grassy slope (step_114.png!)
+      for (const sx of [-24, -18, 18, 24]) {
+        g.cyl({ c: 0x3b2c22 }, sx, 1.8, -32, 0.22, 0.34, 3.6, 'y', 6)
+        const sp = new T.Mesh(new T.ConeGeometry(2.6, 7.8, 9), new T.MeshStandardMaterial({ color: 0x2d4840, roughness: 0.92 }))
+        const [wx, wz] = toW(sx, -32)
+        sp.position.set(wx, base + 6.4, wz); sp.layers.enable(1); ctx.group.add(sp)
+      }
+      finish()
+    },
+    1200,
   )
 
   // ===== 7F. ФЛАГМАНСКИЕ ВЫВЕСКИ У КЛЮЧЕВЫХ СТАНЦИЙ МЕТРО (ЦУМ / DANA MALL / ГУМ) =====
@@ -1458,24 +1760,32 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
               sign('АВИА МОЛЛ', -w * 0.27, h + 2.1, 0.86, min(34, w * 0.41), 4.9, '#00e6f2')
             }
           } else if (style === 'hotel') {
-            box(0xe4ddca, 0, h * 0.5, 0.34, w, h, 0.51, 56)
+            // г-ца «Орбита» (step_114.png: white vertical panel tower + 4-yellow-squares top gable emblem + dark charcoal GYM24/Хит! podium!)
+            box(0xebebea, 0, h * 0.5, 0.34, w, h, 0.51, 56)
+            box(0x24282e, 0, 2.8, 0.46, w + 0.6, 5.6, 0.9, 56) // dark charcoal commercial podium
             if (w > 12) {
-              pane(ctx, x - sin(a) * 0.65, base + h * 0.5, z + cos(a) * 0.65, w - 0.7, h - 1, a)
-              for (let j = 1; j < 13; j++) box(white, 0, (j * h) / 13, 0.88, w, 0.82, 0.67)
-              for (let j = 0; j <= 21; j++) box(silver, (j / 21 - 0.5) * w, h * 0.5, 0.84, 0.19, h, 0.42)
-              sign('ОРБИТА', 0, h + 1.45, 0.95, 21, 3.65, '#ed3c36')
+              pane(ctx, x - sin(a) * 0.65, base + h * 0.55, z + cos(a) * 0.65, w - 0.8, h * 0.84, a)
+              for (let j = 2; j < 14; j++) box(0xf2f2f0, 0, (j * h) / 14, 0.88, w, 0.72, 0.65)
+              for (let j = 0; j <= 18; j++) box(0xd8dcd8, (j / 18 - 0.5) * w, h * 0.55, 0.84, 0.24, h * 0.88, 0.42)
+              sign('ОРБИТА', 0, h + 1.55, 0.95, 21, 3.65, '#ed3c36')
+              sign('GYM24  ·  ХИТ!', 0, 4.5, 1.02, 16, 1.45, '#f2c624', '#22262c')
+              // Signature 4-yellow-squares Orbita emblem on upper gable!
+              for (const [qx, qy] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) {
+                box(0xf0c224, w * 0.36 + qx, h - 3.6 + qy, 1.02, 1.65, 1.65, 0.14, 110)
+              }
             }
           } else {
             const cinema = style === 'cinema',
               rak = style === 'rak'
-            box(rak ? 0xcabab0 : cinema ? 0xe0d4bc : 0x5b625b, 0, h * 0.49, 0.32, w, h * 1.04, 0.38, 56)
-            box(steel, 0, h, 0.55, w, 0.31, 0.7)
+            // Rakovsky Kirmash 2026: light-grey corrugated metal (#B8BCBF) + dark grey-green reflective curtain glass (#394A4A)!
+            box(rak ? 0xb8bcbf : cinema ? 0xdcd5c6 : 0x5b625b, 0, h * 0.49, 0.32, w, h * 1.04, 0.38, 56)
+            box(rak ? 0x8e9498 : steel, 0, h, 0.55, w, 0.31, 0.7)
             if (w > 7) {
-              const fh = min(h * 0.68, 5.5)
-              pane(ctx, x - sin(a) * 0.58, base + fh * 0.5, z + cos(a) * 0.58, w - 0.45, fh, a)
-              for (let j = 0; j < w / 2; j++)
-                box(silver, j * 2 - w * 0.5 + 0.35, fh * 0.5, 0.69, 0.095, fh, 0.19)
-              box(silver, 0, fh, 0.87, w, 0.27, 1.47)
+              const fh = rak ? min(h * 0.82, 7.6) : min(h * 0.68, 5.5)
+              pane(ctx, x - sin(a) * 0.58, base + fh * 0.5, z + cos(a) * 0.58, w - 0.45, fh, a, rak ? smokedGlass : curtain)
+              for (let j = 0; j < w / 2.2; j++)
+                box(rak ? 0x394a4a : silver, j * 2.2 - w * 0.5 + 0.35, fh * 0.5, 0.69, 0.12, fh, 0.22)
+              box(rak ? 0x9aa0a4 : silver, 0, fh, 0.87, w, 0.27, 1.47)
               if (!idx || w > 21) {
                 const fg = style === 'green' ? '#009550' : rak ? '#c73b32' : '#ffe6a4'
                 if (!rak)
@@ -1504,14 +1814,17 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
                     )
                   }
                 if (rak && idx === 0) {
-                  // Sleek modern glass entrance trim & cornice (replaces opaque sky-blue plastic wall!)
-                  for (const d of [-1, 1])
-                    box(0xeaecef, 4.15 * d, h + 0.55, 4.35, 10.6, 1.0, 1.12, 56, -d * 0.61)
-                  box(0x28323e, 0, h - 1.6, 3.95, 29, 3.4, 0.3, 56)
-                  box(0x1f252e, 0, 4.43, 4.42, 16, 0.25, 2.2)
-                  sign('РАКОВСКИЙ КИРМАШ', 0, 4.98, 4.52, 13.8, 1.24, '#fff', '#b82824')
-                  sign('СОСЕДИ', -10, h + 0.8, 4.38, 8.2, 1.9, '#ffffff', '#e43824')
-                  sign('АПТЕКА', 12, h + 0.8, 4.38, 8.2, 1.9, '#f9ffff', '#1979ac')
+                  // 1-to-1 Rakovsky Kirmash 2026 South Entrance facing Dunina-Martsinkevicha (step_92_shot_1.png!)
+                  // Curved translucent steel-and-polycarbonate vaulted canopy centered over main entrance (no sign collision!)
+                  for (let k = -4; k <= 4; k++) {
+                    const angC = (k / 4) * 0.65
+                    box(0xd8e4ea, k * 2.1, 5.2 + cos(angC) * 1.45, 3.8, 2.25, 0.18, 6.2, 168, 0, 0)
+                  }
+                  for (const px of [-7.8, 7.8]) box(0xbac0c6, px, 2.8, 6.2, 0.34, 5.6, 0.34, 56)
+                  // Exact 2026 storefronts: warm orange «СОСЕДИ 24» left, «ТРИ ЦЕНЫ» center-left, «ДЕТМИР» right (zero collision with OSM sign!)
+                  sign('СОСЕДИ  24', -min(w * 0.32, 18), h * 0.56, 0.92, 12.5, 5.2, '#e86e25', '#eaebe8')
+                  sign('ТРИ ЦЕНЫ', -min(w * 0.08, 4), h * 0.56, 0.92, 11.5, 5.2, '#1e883e', '#f2f4f0')
+                  sign('ДЕТМИР · АПТЕКА', min(w * 0.24, 15), h * 0.35, 0.92, 11.0, 2.0, '#ffffff', '#1979ac')
                 }
               }
             }
@@ -1530,100 +1843,312 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   city.cinemas.push([-4514, -961, 'Аврора'], [-910, -1080, 'Москва'], [-1222, -559, 'Беларусь'])
   for (const [x, z, n] of city.cinemas) facade(x, z, n, 'cinema')
 
-  // ===== 9. СТЕЛА «МИНСК — ГОРОД-ГЕРОЙ» (45м, 3D-ЗВЕЗДА ГЕРОЯ, «РОДИНА-МАТЬ») + МУЗЕЙ ИСТОРИИ ВОВ =====
+  // ===== 9. СТЕЛА «МИНСК — ГОРОД-ГЕРОЙ» (1-В-1 ПО ПАНОРАМАМ ЯНДЕКСА 2026: СКОШЕННЫЙ ШПИЛЬ 45м, РИФЛЁНЫЙ ГРАНИТ, ГРАМОТА, РОДИНА-МАТЬ) =====
   near(
     -1534,
     -1771,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -1534, -1771, -0.6)
-      // Stepped ceremonial granite esplanade podium
-      for (let j = 0; j < 6; j++) box(0xc0bbb2, 0, j * 0.20 - 0.1, 0, 32 - j * 1.4, 0.30, 26 - j * 1.4, 56)
-      box(0x6e6860, 0, 1.5, 0, 10.6, 1.4, 9.6, 56)
-      // Iconic 45m sculpted white-granite victory banner obelisk with clean chamfered flutes
-      for (let j = 0; j < 4; j++) {
-        let w = 4.9 - j * 0.74
-        box(0xd6d2c8, (j - 1.5) * 1.57, 23.0 + j * 0.65, 0, 1.62, 43.8 + j * 1.32, w, 56)
-        box(0x7c766c, (j - 1.5) * 1.57 + 0.76, 23.0 + j * 0.65, w / 2, 0.06, 43.8 + j * 1.32, 0.07)
+      const a = -0.6
+      const { box, sign, solid, g, finish } = kit(ctx, -1534, -1771, a)
+      const base = ctx.H(-1534, -1771)
+      const toW = (lx, lz) => [-1534 + cos(a) * lx - sin(a) * lz, -1771 + sin(a) * lx + cos(a) * lz]
+
+      // Broad light-grey granite ceremonial plaza (#B6B9BC) + wide stepped staircase descending toward Pobediteley (+Z)
+      box(0xb4b7ba, 0, 0.28, 3.5, 42, 0.56, 34, 56)
+      for (let st = 0; st < 6; st++) {
+        box(0x9da1a4, 0, 0.05 - st * 0.20, 21.2 + st * 1.15, 28, 0.26, 1.35, 56)
       }
-      // Bronze/granite title plaque & gilded Cyrillic inscription
-      box(0x887c6c, 0, 7.6, 2.58, 7.2, 4.4, 0.72, 56)
-      sign('МІНСК', 0, 8.6, 2.98, 5.8, 1.45, '#f4dba0')
-      sign('ГОРАД-ГЕРОЙ', 0, 7.05, 2.98, 6.2, 0.90, '#f4dba0')
-      // True extruded 3D Golden Hero Star & ruby ribbon bar at top of 45m stele!
-      box(0xa82622, 0, 41.8, 2.58, 2.7, 1.55, 0.28)
+      // Flanking low grey granite stair cheek walls & tulip/salvia flowerbeds (#B32629)
+      for (const sd of [-1, 1]) {
+        box(0x7c8083, sd * 14.8, 0.45, 24.0, 1.5, 1.1, 8.2, 56)
+        box(0xb32629, sd * 11.2, 0.58, 17.5, 5.4, 0.32, 2.4, 56)
+        // Festive red-green tulip torch planters flanking the main steps
+        box(0x2e6f3e, sd * 6.4, 1.0, 19.6, 0.85, 1.2, 0.85, 56)
+        box(0xb8292f, sd * 6.4, 1.85, 19.6, 1.05, 0.95, 1.05, 56)
+      }
+      // Monolithic light-grey granite U-benches along the eastern terrace
+      for (const bz of [-4, 2, 8]) box(0xa8acb0, 17.5, 0.78, bz, 1.2, 0.52, 3.2, 56)
+
+      // 2-step mottled grey granite obelisk base plinth (#7C8083)
+      box(0x7c8083, 0, 0.82, 0, 12.6, 0.62, 11.6, 56)
+      box(0x727679, 0, 1.38, 0, 9.6, 0.56, 8.8, 56)
+
+      // Authentic 45m Cruciform/Ribbed Warm Cream-Beige Granite Obelisk (#C8C2B6) with SHARP BEVELED CHISEL APEX!
+      // Stacked dressed stone courses tapering gently upward, sloping down from rear (-Z, 45.2m) to front (+Z, 39.2m)
+      const courses = 18
+      for (let c = 0; c < courses; c++) {
+        const t0 = c / courses
+        const y0 = 1.65 + c * 2.15
+        const ch = 2.08
+        const s = 1 - t0 * 0.28
+        const col = c % 2 === 0 ? 0xc8c2b6 : 0xc0b9ac
+        // Central core + 3 vertical stepped ribs per primary face (deep vertical flutes!)
+        box(col, 0, y0 + ch * 0.5, 0, 4.4 * s, ch, 3.6 * s, 56)
+        box(0xb8b1a4, 0, y0 + ch * 0.5, 0, 5.2 * s, ch, 1.8 * s, 56)
+        box(0xcfc9bd, 0, y0 + ch * 0.5, 0, 2.2 * s, ch, 4.4 * s, 56)
+        // Crisp horizontal mortar course reveal line
+        box(0x8c857a, 0, y0 + ch, 0, 4.45 * s, 0.08, 3.65 * s)
+      }
+      // Sharp single-plane diagonal beveled chisel crown (highest at rear -Z = 45.4m, sloping steeply toward front +Z = 40.2m!)
+      for (let k = 0; k < 10; k++) {
+        const frac = k / 10
+        const dSlice = 3.2 * (1 - frac * 0.92)
+        const wSlice = 3.2 * (1 - frac * 0.14)
+        box(0xc8c2b6, 0, 40.4 + k * 0.52, -frac * 1.45, wSlice, 0.54, dSlice, 56)
+      }
+
+      // Cantilevered rectangular stone Decree Plaque at ~5.5m on front (+Z) face with 2 gold medallions & dark bronze decree lines!
+      box(0xc8c2b6, 0, 6.2, 2.45, 4.9, 3.85, 0.95, 56)
+      box(0x9b9488, 0, 6.2, 2.95, 4.4, 3.35, 0.08, 56)
+      // Two golden medallions (Order of Lenin + Hero Gold Star) at top of plaque
+      box(0xd9b032, -0.55, 7.55, 3.04, 0.44, 0.44, 0.12, 110)
+      box(0xd9b032, 0.55, 7.55, 3.04, 0.44, 0.44, 0.12, 110)
+      sign('МІНСК — ГОРАД-ГЕРОЙ', 0, 6.75, 3.03, 4.1, 0.65, '#2c2e2b', '#c8c2b6')
+      for (let ln = 0; ln < 7; ln++) box(0x2c2e2b, 0, 6.18 - ln * 0.24, 3.01, 3.4 - (ln === 6 ? 1.1 : 0), 0.08, 0.04)
+
+      // 3D Five-Pointed Golden Hero Star (#D9B032) mounted on projecting upper bracket just below beveled apex!
+      box(0xb89228, 0, 40.4, 1.85, 0.55, 0.55, 1.35)
       const starSh = new T.Shape()
       for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * PI * 2 + PI / 2, r = i % 2 ? 0.95 : 2.35
-        i ? starSh.lineTo(cos(a) * r, sin(a) * r) : starSh.moveTo(cos(a) * r, sin(a) * r)
+        const ang = (i / 10) * PI * 2 + PI / 2, r = i % 2 ? 0.85 : 2.15
+        i ? starSh.lineTo(cos(ang) * r, sin(ang) * r) : starSh.moveTo(cos(ang) * r, sin(ang) * r)
       }
-      const starGeo = new T.ExtrudeGeometry(starSh, { depth: 0.45, bevelEnabled: true, bevelSize: 0.10, bevelThickness: 0.12 })
+      const starGeo = new T.ExtrudeGeometry(starSh, { depth: 0.44, bevelEnabled: true, bevelSize: 0.10, bevelThickness: 0.12 })
       starGeo.translate(0, 0, -0.22)
-      const starMesh = new T.Mesh(starGeo, new T.MeshStandardMaterial({ color: 0xffd24a, metalness: 0.92, roughness: 0.18, emissive: 0x5c3a00, emissiveIntensity: 0.45 }))
-      starMesh.position.set(-1534 - sin(-0.6) * 2.8, ctx.H(-1534, -1771) + 38.6, -1771 + cos(-0.6) * 2.8)
-      starMesh.rotation.y = 0.6; starMesh.layers.enable(1); ctx.group.add(starMesh)
-      // Sculpted bronze "Motherland" holding golden fanfare trumpet beside stele
-      for (let j = 0; j < 10; j++) box(0x98938b, 8 + j * 1.45, 3, 0, 1.43, 5.42, 1.9, 56)
-      const bronze = { c: 0x524838 }
-      g.cyl(bronze, 12, 5.2, 1, 1.52, 0.68, 8.4)
-      g.sph(bronze, 12, 9.8, 1, 0.65, [0.82, 1.25, 1])
-      g.bar(bronze, [12, 8.4, 1], [9.2, 11.4, 1.35], 0.34)
-      g.bar(bronze, [12.2, 8.4, 1], [14.8, 7.6, 1.6], 0.34)
-      g.bar({ c: 0xe6be4e }, [9.2, 11.4, 1.35], [7.8, 12.6, 1.45], 0.18) // golden victory fanfare!
-      for (let i = 0; i < 13; i++)
-        box(0x4a4538, 9.1 - i * 0.47, 10.1 + sin(i * 0.28) * 0.9, 1.1 + sin(i * 0.7) * 0.4, 0.56, 2.95, 0.45, 56, -0.1)
-      // Ceremonial warm uplight bollards
-      for (const [bx, bz] of [[-11, 10], [11, 10], [-11, -10], [11, -10]]) {
-        box(0x282e36, bx, 0.8, bz, 0.5, 1.6, 0.5)
-        box(0xffdf9a, bx, 1.7, bz, 0.42, 0.24, 0.42, 110)
+      const starMesh = new T.Mesh(
+        starGeo,
+        new T.MeshStandardMaterial({ color: 0xe6c24a, metalness: 0.92, roughness: 0.18, emissive: 0x704800, emissiveIntensity: 0.55 }),
+      )
+      const [stx, stz] = toW(0, 2.35)
+      starMesh.position.set(stx, base + 40.6, stz)
+      starMesh.rotation.y = -a
+      starMesh.layers.enable(1)
+      ctx.group.add(starMesh)
+
+      // Sculpted Dark-Patinated Bronze «РОДИНА-МАТЬ» (front-right / east-southeast of obelisk — exact Yandex step_26/28 pose!)
+      const mx = 10.5, mz = 6.2
+      box(0x7c8083, mx, 1.05, mz, 5.4, 1.1, 4.6, 56) // 2-stepped grey granite base
+      box(0x6e7276, mx, 2.35, mz, 3.8, 1.5, 3.2, 56) // rectangular mottled grey pedestal
+      box(0x2e3032, mx, 3.25, mz, 3.2, 0.36, 2.6, 56) // dark charcoal granite plinth beneath feet
+      const br = { c: 0x2c2e2b }
+      // Flowing vertically draped bronze gown (5.6m tall monumental figure)
+      g.cyl(br, mx, 5.45, mz, 0.62, 1.18, 4.1, 'y', 14)
+      g.cyl(br, mx, 7.65, mz, 0.52, 0.68, 1.15, 'y', 12) // torso
+      g.sph(br, mx, 8.65, mz, 0.44, [0.88, 1.18, 0.95]) // head
+      // Left arm raised straight up skyward holding vertical bronze/gold trumpet («горн»)!
+      g.bar(br, [mx + 0.42, 7.9, mz], [mx + 0.62, 10.55, mz + 0.12], 0.22, 8)
+      g.bar({ c: 0x4b4d48 }, [mx + 0.62, 10.35, mz + 0.12], [mx + 0.68, 12.6, mz + 0.22], 0.14, 8) // trumpet shaft
+      g.cyl({ c: 0x5c5848 }, mx + 0.70, 12.75, mz + 0.24, 0.34, 0.12, 0.55, 'y', 10) // trumpet bell
+      // Dramatic sweeping curved bronze banner/drapery arching behind her left shoulder!
+      for (let i = 0; i < 10; i++) {
+        const ang = i * 0.28
+        box(0x323431, mx + 1.05 + sin(ang) * 1.15, 8.4 + cos(ang) * 1.55, mz - 0.55 - i * 0.08, 0.45, 1.25, 0.24, 56, -0.35)
       }
-      solid(0, 0, 5.5)
+      // Right arm outstretched horizontally to her right (viewer's left) proclaiming victory!
+      g.bar(br, [mx - 0.42, 7.85, mz], [mx - 2.35, 8.25, mz + 0.25], 0.20, 8)
+      box(0x4b4d48, mx - 2.55, 8.28, mz + 0.28, 0.65, 0.28, 0.22) // scroll/laurel element
+
+      // Uplights around monument
+      for (const [bx, bz] of [[-12, 12], [12, 12], [-12, -10], [16, 12]]) {
+        box(0x282e36, bx, 0.9, bz, 0.45, 1.5, 0.45)
+        box(0xffe09a, bx, 1.72, bz, 0.40, 0.22, 0.40, 110)
+      }
+      solid(0, 0, 5.8)
+      solid(mx, mz, 3.0)
       finish()
     },
     1800,
   )
 
-  // ===== 9B. ОБЕЛИСК ПОБЕДЫ (ПЛ. ПОБЕДЫ) — ПОДСВЕТКА ВЕЧНОГО ОГНЯ И БРОНЗОВОГО ОРДЕНА ПОБЕДЫ =====
+  // ===== 9B. ОБЕЛИСК ПОБЕДЫ (ПЛОЩАДЬ ПОБЕДЫ — 1-В-1 ПО ПАНОРАМАМ ЯНДЕКСА 2026: 38м ГРАНИТНЫЙ ОБЕЛИСК, 4 ВЕНКА, МЕЧ, ВЕЧНЫЙ ОГОНЬ, 12 КАПСУЛ, «ПОДВИГ НАРОДА БЕССМЕРТЕН»!) =====
   near(
     890.4,
     -965.2,
     (ctx) => {
-      const { box, g, finish } = kit(ctx, 890.4, -965.2, -0.85)
-      // Polished granite wreath ring & warm goldenEternal Flame glow beacon
-      g.tor({ c: 0x3a2e28 }, 0, 1.45, 8.8, 1.8, 0.24, PI / 2, 0, 0, PI * 2, 24)
-      box(0xff6a18, 0, 2.15, 8.8, 0.58, 1.25, 0.58, 110)
-      box(0xffd244, 0, 2.45, 8.8, 0.34, 0.95, 0.34, 110)
-      // Crisp gilded bronze victory crown ring right below the 38m star
-      g.tor({ c: 0xe6b842 }, 0, 34.4, 0, 1.45, 0.22, PI / 2, 0, 0, PI * 2, 20)
+      const a = -0.82 // Local +Z faces SW along Nezavisimosti Ave toward Eternal Flame & sunken underpass!
+      const { box, sign, solid, g, finish } = kit(ctx, 890.4, -965.2, a)
+      const base = ctx.H(890.4, -965.2)
+      const toW = (lx, lz) => [890.4 + cos(a) * lx - sin(a) * lz, -965.2 + sin(a) * lx + cos(a) * lz]
+
+      // 1. Circular ceremonial island: light-grey granite plaza (#A9ADB0) + outer green lawn ring (#4C7334) + red flower stripes (#B32629)
+      g.cyl({ c: 0x7a7d80 }, 0, 0.14, 0, 34.5, 34.8, 0.28, 'y', 36) // outer granite curb
+      g.cyl({ c: 0x4c7334 }, 0, 0.18, 0, 33.8, 33.8, 0.22, 'y', 36) // manicured lawn ring
+      g.cyl({ c: 0xa9adb0 }, 0, 0.24, 0, 26.5, 26.5, 0.22, 'y', 36) // inner granite paved plaza
+      // Diagonal red flower stripes on SE/SW lawn ring (exact Yandex final_step_81!)
+      for (const angF of [-0.55, -0.25, 0.05, 0.35, 0.65, 2.55, 2.85]) {
+        box(0xb32629, sin(angF) * 29.5, 0.34, cos(angF) * 29.5, 1.35, 0.16, 6.2, 56, 0, 0)
+      }
+
+      // 2. 6-Stepped Octagonal Grey Granite Terrace (#8F9396)
+      for (let st = 0; st < 6; st++) {
+        g.cyl({ c: st % 2 ? 0x8a8e92 : 0x94989c }, 0, 0.36 + st * 0.24, 0, 13.8 - st * 0.65, 14.1 - st * 0.65, 0.26, 'y', 8)
+      }
+
+      // 3. 4 Diagonal Corner Polished Dark-Charcoal Pedestals (#232528) crowned by massive horizontal bronze laurel wreaths (#433D35)!
+      for (const [cx, cz] of [[-7.6, -7.6], [7.6, -7.6], [-7.6, 7.6], [7.6, 7.6]]) {
+        box(0x232528, cx, 2.35, cz, 3.1, 1.85, 3.1, 56)
+        box(0x2d3034, cx, 3.35, cz, 3.35, 0.24, 3.35, 56)
+        g.tor({ c: 0x433d35 }, cx, 3.68, cz, 1.18, 0.32, PI / 2, 0, 0, PI * 2, 18)
+      }
+
+      // 4. Wide Sloped Dark-Black Granite Glacis Base (#2A2C2F) + Horizontal Bronze Sword & Wreath on SW face!
+      for (let sl = 0; sl < 5; sl++) {
+        const sw = 10.6 - sl * 0.95
+        box(0x2a2c2f, 0, 2.0 + sl * 0.42, 0, sw, 0.46, sw, 56)
+      }
+      // Bronze sword encircled by wreath mounted on SW sloped glacis (+Z face)
+      box(0x4b453b, 0, 2.85, 4.75, 4.2, 0.22, 0.34)
+      g.tor({ c: 0x433d35 }, 0, 2.85, 4.78, 0.85, 0.16, 0, 0, 0, PI * 2, 16)
+
+      // 5. Square Pedestal clad with 4 Dark Bronze High-Relief Sculptural Panels (#2A2826) + 3-Tier Dark Granite Cornice
+      box(0x25272a, 0, 6.2, 0, 5.6, 4.6, 5.6, 56)
+      for (const sd of [-1, 1]) {
+        box(0x3a3630, 0, 6.1, sd * 2.84, 4.4, 3.3, 0.18, 56) // bronze relief N/S
+        box(0x3a3630, sd * 2.84, 6.1, 0, 0.18, 3.3, 4.4, 56) // bronze relief E/W
+      }
+      box(0x2b2e32, 0, 8.75, 0, 6.3, 0.55, 6.3, 56)
+      box(0x232528, 0, 9.25, 0, 5.5, 0.48, 5.5, 56)
+      box(0x2d3034, 0, 9.68, 0, 4.8, 0.42, 4.8, 56)
+
+      // 6. REAL 38-METER TAPERED MEDIUM-GREY GRANITE OBELISK SHAFT (#7D8082) WITH CHAMFERED RIBS & CARVED ORNAMENT BANDS!
+      const segs = 12
+      for (let s0 = 0; s0 < segs; s0++) {
+        const t0 = s0 / segs
+        const y0 = 9.9 + s0 * 2.12
+        const w = 3.85 * (1 - t0 * 0.46)
+        box(0x7d8082, 0, y0 + 1.04, 0, w, 2.08, w, 56)
+        // Chamfered corner vertical ribs
+        box(0x6e7174, 0, y0 + 1.04, 0, w * 1.06, 2.08, w * 0.62, 56)
+        box(0x6e7174, 0, y0 + 1.04, 0, w * 0.62, 2.08, w * 1.06, 56)
+        // Horizontal carved Belarusian national ornament band every 2 courses (~4.2m)
+        if (s0 % 2 === 1) box(0x5c5f62, 0, y0 + 2.08, 0, w * 1.08, 0.36, w * 1.08, 56)
+      }
+      // Dark bronze cartouche shield emblem at base of SW shaft (+Z)
+      box(0x2d2b29, 0, 12.2, 1.98, 1.75, 2.25, 0.24, 56)
+      // Carved «1941–1945» upper frieze band beneath pyramidion
+      box(0x676a6c, 0, 34.4, 0, 2.38, 1.15, 2.38, 56)
+      sign('1941-1945', 0, 34.4, 1.24, 2.1, 0.62, '#e4e6e8', '#5c5f62')
+      sign('1941-1945', 0, 34.4, -1.24, 2.1, 0.62, '#e4e6e8', '#5c5f62', PI)
+      // Steep 4-sided grey granite pyramidion cap + 3D Gilded Order of Victory Finial (38m!)
+      const cap = new T.Mesh(new T.ConeGeometry(1.58, 2.8, 4), new T.MeshStandardMaterial({ color: 0x7d8082, roughness: 0.72 }))
+      const [capX, capZ] = toW(0, 0)
+      cap.position.set(capX, base + 36.4, capZ); cap.rotation.y = PI / 4 - a; cap.layers.enable(1); ctx.group.add(cap)
+      g.cyl({ c: 0xd6ae36 }, 0, 38.4, 0, 0.14, 0.20, 1.8, 'y', 8)
+      const ordGeo = new T.OctahedronGeometry(1.15, 0)
+      const ordMesh = new T.Mesh(
+        ordGeo,
+        new T.MeshStandardMaterial({ color: 0xe4c14e, metalness: 0.92, roughness: 0.16, emissive: 0x8a5800, emissiveIntensity: 0.75 }),
+      )
+      ordMesh.position.set(capX, base + 39.4, capZ); ordMesh.scale.set(1.1, 1.1, 0.36); ordMesh.rotation.y = -a; ordMesh.layers.enable(1); ctx.group.add(ordMesh)
+
+      // 7. ETERNAL FLAME («Вечный огонь») centered SW (+Z = 15.2) on stepped burgundy-red polished granite plinth (#7A322A)!
+      box(0x7a322a, 0, 0.44, 15.2, 5.2, 0.24, 5.2, 56)
+      box(0x6e2c26, 0, 0.64, 15.2, 4.1, 0.22, 4.1, 56)
+      box(0x242220, 0, 0.78, 15.2, 1.65, 0.12, 1.65, 56) // dark bronze burner grate
+      box(0xff6a14, 0, 1.38, 15.2, 0.56, 1.25, 0.56, 110) // bright glowing Eternal Flame!
+      box(0xffdc48, 0, 1.68, 15.2, 0.32, 0.95, 0.32, 110)
+
+      // 8. 12 Hero-City Polished Dark Charcoal Granite Capsules (two curved rows of 6) + Conical Blue Spruces flanking sides/back (leaving SW Eternal Flame sightline wide open!)
+      for (let side of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+          const angC = side * (0.68 + i * 0.25)
+          const cx = sin(angC) * 20.8, cz = cos(angC) * 20.8
+          box(0x222426, cx, 0.85, cz, 1.55, 1.25, 1.35, 56)
+          box(0xd6ae36, cx, 1.50, cz, 0.68, 0.08, 0.52, 110)
+          // Conical Blue Spruces (#37524A) placed cleanly at flanks/back (i>=2) so the Eternal Flame & Obelisk are 100% unobstructed from SW!
+          if (i >= 2 && i % 2 === 0) {
+            const tx = sin(angC) * 26.2, tz = cos(angC) * 26.2
+            g.cyl({ c: 0x3b2c22 }, tx, 1.6, tz, 0.18, 0.28, 3.2, 'y', 6)
+            const sp1 = new T.Mesh(new T.ConeGeometry(2.2, 6.0, 9), new T.MeshStandardMaterial({ color: 0x37524a, roughness: 0.92 }))
+            const [wxT, wzT] = toW(tx, tz)
+            sp1.position.set(wxT, base + 5.1, wzT); sp1.layers.enable(1); ctx.group.add(sp1)
+          }
+        }
+      }
+
+      // 9. Open Sunken SW Metro Underpass Parapet (#242D2A dark green-black granite + stainless handrails, NO glass canopy!)
+      for (const sd of [-1, 1]) box(0x242d2a, sd * 4.6, 0.68, 22.8, 0.55, 0.92, 6.8, 56)
+      box(0x242d2a, 0, 0.68, 19.6, 9.7, 0.92, 0.55, 56)
+      box(0x161c1a, 0, 0.20, 22.8, 8.6, 0.22, 6.0)
+
+      // 10. Signature Victory Square Perimeter Star-Ring Lamp Posts (white fluted cast-iron base + top star ring!)
+      for (let i = 0; i < 8; i++) {
+        const angL = (i / 8) * PI * 2 + 0.35
+        const lx = sin(angL) * 24.8, lz = cos(angL) * 24.8
+        g.cyl({ c: 0xd2d5d8 }, lx, 1.1, lz, 0.32, 0.46, 2.0, 'y', 10)
+        g.cyl({ c: 0x9da1a5 }, lx, 5.5, lz, 0.14, 0.24, 9.0, 'y', 8)
+        g.tor({ c: 0x36302e }, lx, 9.8, lz, 0.68, 0.10, 0, angL, 0, PI * 2, 12)
+        box(0xfff0c8, lx, 10.5, lz, 0.58, 0.52, 0.58, 110)
+      }
+
+      solid(0, 0, 10.5)
       finish()
     },
-    1400,
+    1800,
   )
 
-  // Museum of the Great Patriotic War (11 gleaming angled steel victory salute rays + mirror-glass dome!)
+  // Giant Illuminated Rooftop Lettering «ПОДВИГ НАРОДА» (Nezavisimosti 37) & «БЕССМЕРТЕН» (Nezavisimosti 40) framing Victory Square!
+  near(890, -1058, (ctx) => {
+    const { box, sign, finish } = kit(ctx, 890, -1058, -0.05)
+    box(0xa82428, 0, 20.6, 27.6, 48, 3.1, 0.55, 110)
+    sign('ПОДВИГ НАРОДА', 0, 20.6, 28.0, 46, 2.8, '#f5f5f2', '#a82428')
+    finish()
+  }, 1800)
+  near(975, -964, (ctx) => {
+    const { box, sign, finish } = kit(ctx, 975, -964, -1.52)
+    box(0xa82428, 0, 20.6, 25.8, 44, 3.1, 0.55, 110)
+    sign('БЕССМЕРТЕН', 0, 20.6, 26.2, 42, 2.8, '#f5f5f2', '#a82428')
+    finish()
+  }, 1800)
+
+  // Музей истории Великой Отечественной войны (1-в-1 по панорамам Яндекса 2026: 11 стальных лучей Салюта Победы с золотыми гранями, бронзовые барельефы, купол с белым каркасом и флагом РБ!)
   near(
     -1540,
     -1854,
     (ctx) => {
-      const { box, solid, g, finish } = kit(ctx, -1540, -1854, -0.6)
+      const a = -0.6
+      const { box, solid, g, finish } = kit(ctx, -1540, -1854, a)
       const base = ctx.H(-1540, -1854)
-      // Grand ceremonial white-granite steps + lower podium
-      box(0x8a8c90, 0, 1.4, 6, 62, 2.8, 28, 56)
-      // 11 iconic angled stainless-steel victory salute rays radiating forward!
+      // Grand ceremonial light-grey granite podium + steps
+      box(0x9ea2a6, 0, 1.4, 8, 72, 2.8, 34, 56)
+      // Recessed dark glazed museum hall core (pushed cleanly back to z=-6 so ALL 11 gleaming stainless-steel & gold salute rays shine out in front!)
+      box(0x232a32, 0, 10.5, -7, 54, 18.5, 18, 168)
+      // 11 iconic radiating tapered brushed stainless-steel «Rays of Victory» (#C8CDD2) with anodized GOLD side strips (#C9A43B)!
       for (let i = -5; i <= 5; i++) {
-        box(0xe2e7ee, i * 5.2, 12.2, 0, 3.25, 24.4, 19.5, 56, i * 0.045)
-        box(0x1f3a56, i * 5.2 + 2.6, 11.2, 9.2, 2.1, 21.5, 0.6, 168)
+        const rx = i * 5.25
+        const leanZ = i * 0.085 // fan outward dynamically like step_28.png!
+        const pitchX = -0.28 // angled forward over the ceremonial plaza!
+        // Main stainless steel fin face (prominent in front of z=-7 core!)
+        box(0xd2d7dc, rx, 13.8, 7.6 - abs(i) * 0.65, 3.45, 25.5, 3.2, 56, leanZ, pitchX)
+        // Warm anodized gold metallic side strips along each ray!
+        box(0xd4ad3c, rx - 1.82, 13.8, 7.5 - abs(i) * 0.65, 0.42, 25.2, 3.4, 56, leanZ, pitchX)
+        box(0xd4ad3c, rx + 1.82, 13.8, 7.5 - abs(i) * 0.65, 0.42, 25.2, 3.4, 56, leanZ, pitchX)
+        // Continuous band of dark bronze sculptural battle reliefs (#3D3A36) spanning across the inner/central rays!
+        if (abs(i) <= 3) {
+          box(0x3d3a36, rx, 7.8, 11.2 - abs(i) * 0.65, 4.4, 3.8, 0.65, 56, leanZ * 0.5, pitchX)
+        }
       }
-      // Panoramic mirror-glass Victory Hall dome with white structural ribs
-      const dome = new T.Mesh(new T.SphereGeometry(16.2, 28, 16, 0, PI * 2, 0, PI * 0.52), ifcGlass)
-      dome.position.set(-1540, base + 21.2, -1854); dome.layers.enable(1); ctx.group.add(dome)
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * PI
-        g.tor({ c: white }, 0, 21.2, 0, 16.4, 0.28, 0, a, 0, PI, 24)
+      // Flanking sloped trapezoidal light-grey stone wings (#C9C6BE) with recessed dark bronze-grey glazed triangles
+      for (const sd of [-1, 1]) {
+        box(0xc9c6be, sd * 39, 9.5, -2, 22, 18.5, 24, 56, sd * 0.16)
+        box(0x2b3033, sd * 38, 8.8, 10.2, 15, 14.5, 0.6, 168)
       }
-      // Belarusian flag spire atop the glass dome
-      g.cyl({ c: silver }, 0, 44, 0, 0.18, 0.34, 14, 'y', 8)
-      box(0xc8232c, 4.2, 48.2, 0, 7.6, 2.6, 0.18)
-      box(0x008b46, 4.2, 46.2, 0, 7.6, 1.4, 0.18)
+      // Hemispherical faceted dark-tinted glass Victory Hall dome (#4A5E68) with bright silver space-frame ribs (#D5D9DC)!
+      const dome = new T.Mesh(new T.SphereGeometry(16.6, 28, 16, 0, PI * 2, 0, PI * 0.52), ifcGlass)
+      dome.position.set(-1540, base + 21.6, -1854); dome.layers.enable(1); ctx.group.add(dome)
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * PI
+        g.tor({ c: 0xd5d9dc }, 0, 21.6, 0, 16.8, 0.24, 0, ang, 0, PI, 24)
+      }
+      for (const latY of [26.5, 31.8, 35.8]) {
+        const rL = Math.sqrt(Math.max(1, 16.8 * 16.8 - (latY - 21.6) * (latY - 21.6)))
+        g.tor({ c: 0xd5d9dc }, 0, latY, 0, rL, 0.20, PI / 2, 0, 0, PI * 2, 28)
+      }
+      // Tall flagpole flying the red-and-green Belarusian national flag atop the Victory Hall dome
+      g.cyl({ c: 0xd5d9dc }, 0, 44.5, 0, 0.16, 0.30, 13.5, 'y', 8)
+      box(0xc8232c, 4.1, 49.0, 0, 7.6, 2.4, 0.18)
+      box(0x007a3d, 4.1, 47.0, 0, 7.6, 1.35, 0.18)
+      box(0xf4f4f0, 0.65, 48.2, 0, 0.95, 3.75, 0.20) // white-red hoist ornament strip
       solid(0, 0, 26)
       finish()
     },
