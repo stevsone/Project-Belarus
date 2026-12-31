@@ -1,0 +1,38 @@
+{
+  "files": [
+    "blacklist/e46.glb",
+    "blacklist/mustang.glb",
+    "blacklist/viper.glb",
+    "blacklist/corvette.glb",
+    "blacklist/gallardo.glb",
+    "blacklist/c209.glb",
+    "blacklist/p997.glb",
+    "blacklist/evo.glb",
+    "blacklist/cayman.glb",
+    "blacklist/eclipse.glb",
+    "blacklist/se3p.glb",
+    "blacklist/a80.glb",
+    "blacklist/is300.glb",
+    "blacklist/gti.glb",
+    "blacklist/r34.glb",
+    "blacklist/z350.glb"
+  ],
+  "conf": {
+    "e46":      { "turn": 0, "tint": true, "len": 4.55 },
+    "mustang":  { "turn": 0, "tint": true, "len": 4.76 },
+    "viper":    { "turn": 0, "tint": true, "len": 4.46 },
+    "corvette": { "turn": 0, "tint": true, "len": 4.44 },
+    "gallardo": { "turn": 0, "tint": true, "len": 4.30 },
+    "c209":     { "turn": 0, "tint": true, "len": 4.64 },
+    "p997":     { "turn": 0, "tint": true, "len": 4.43 },
+    "evo":      { "turn": 0, "tint": true, "len": 4.49 },
+    "cayman":   { "turn": 0, "tint": true, "len": 4.38 },
+    "eclipse":  { "turn": 0, "tint": true, "len": 4.56 },
+    "se3p":     { "turn": 0, "tint": true, "len": 4.44 },
+    "a80":      { "turn": 0, "tint": true, "len": 4.52 },
+    "is300":    { "turn": 0, "tint": true, "len": 4.48 },
+    "gti":      { "turn": 0, "tint": true, "len": 4.22 },
+    "r34":      { "turn": 0, "tint": true, "len": 4.60 },
+    "z350":     { "turn": 0, "tint": true, "len": 4.32 }
+  }
+}

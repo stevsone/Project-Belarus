@@ -1,0 +1,427 @@
+// NFS Underground 2 Cyber-Garage 3D Showroom — renders the REAL GLB car models with PBR clearcoat,
+// PMREM studio reflections, glowing xenon headlights, underglow neon, and wet reflective floor!
+Street.studio = function (canvas) {
+  const { THREE: T } = window.__g
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    powerPreference: 'high-performance',
+  })
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.24
+  renderer.outputColorSpace = T.SRGBColorSpace
+
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(32, 1, 0.1, 120)
+
+  // Procedural neon cyber-garage environment map for crisp automotive clearcoat & chrome reflections!
+  function buildStudioEnv() {
+    const envScene = new T.Scene()
+    envScene.background = new T.Color(0x060b16)
+    const addPanel = (color, pos, size, rot = [0, 0, 0]) => {
+      const m = new T.Mesh(
+        new T.PlaneGeometry(size[0], size[1]),
+        new T.MeshBasicMaterial({ color, side: T.DoubleSide }),
+      )
+      m.position.set(...pos)
+      m.rotation.set(...rot)
+      envScene.add(m)
+    }
+    // Overhead LED lightbars (signature NFSU2 showroom ceiling strips)
+    addPanel(0xeef6ff, [0, 6.2, 0], [14, 1.4], [Math.PI / 2, 0, 0])
+    addPanel(0x00d8ff, [0, 5.8, -4.5], [16, 0.7], [Math.PI / 2, 0, 0])
+    addPanel(0x00d8ff, [0, 5.8, 4.5], [16, 0.7], [Math.PI / 2, 0, 0])
+    addPanel(0xaaff22, [-7.5, 3.2, 0], [8, 0.55], [0, Math.PI / 2, 0])
+    addPanel(0xff2a88, [7.5, 3.0, -2.5], [7, 0.5], [0, -Math.PI / 2, 0])
+    addPanel(0xffc966, [5.5, 4.2, 5.5], [5, 1.6], [0, -Math.PI * 0.75, 0])
+    addPanel(0x162440, [0, -1.5, 0], [24, 24], [-Math.PI / 2, 0, 0])
+
+    const pmrem = new T.PMREMGenerator(renderer)
+    pmrem.compileEquirectangularShader()
+    const rt = pmrem.fromScene(envScene, 0.02)
+    pmrem.dispose()
+    return rt.texture
+  }
+  const studioEnv = buildStudioEnv()
+  scene.environment = studioEnv
+
+  // Dramatic 3-point + neon rim studio lighting
+  const hemi = new T.HemisphereLight(0xaad8ff, 0x10182a, 0.85)
+  scene.add(hemi)
+  const keyLight = new T.DirectionalLight(0xfff6ea, 2.35)
+  keyLight.position.set(5.5, 8.2, 6.0)
+  scene.add(keyLight)
+  const cyanRim = new T.DirectionalLight(0x00e5ff, 1.55)
+  cyanRim.position.set(-7.0, 4.2, -5.5)
+  scene.add(cyanRim)
+  const warmFill = new T.DirectionalLight(0xff8c38, 0.95)
+  warmFill.position.set(6.5, 2.5, -6.5)
+  scene.add(warmFill)
+  const underLight = new T.PointLight(0x00e8ff, 2.2, 6.5, 1.8)
+  underLight.position.set(0, 0.22, 0)
+  scene.add(underLight)
+
+  // Glowing NFS Underground 2 holographic turntable ring on garage floor
+  const ringMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(0x00e8ff) },
+      uTime: { value: 0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float r = length(vUv);
+        float a = atan(vUv.y, vUv.x);
+        float outer = smoothstep(0.96, 0.93, r) * smoothstep(0.88, 0.91, r);
+        float inner = smoothstep(0.76, 0.74, r) * smoothstep(0.71, 0.73, r) * 0.45;
+        float sweep = 0.55 + 0.45 * sin(a * 3.0 - uTime * 2.2);
+        float ticks = step(0.55, sin(a * 36.0)) * smoothstep(0.88, 0.85, r) * smoothstep(0.79, 0.82, r) * 0.35;
+        float disc = (1.0 - smoothstep(0.0, 0.92, r)) * 0.14;
+        float alpha = (outer * sweep + inner + ticks + disc);
+        if (alpha < 0.004) discard;
+        gl_FragColor = vec4(uColor * (1.2 + outer * 0.8), alpha * 0.85);
+      }
+    `,
+  })
+  const turntable = new T.Mesh(new T.PlaneGeometry(6.6, 6.6), ringMat)
+  turntable.rotation.x = -Math.PI / 2
+  turntable.position.y = 0.012
+  turntable.renderOrder = 2
+  scene.add(turntable)
+
+  // Ground contact shadow + underglow pool
+  const shadowMat = new T.ShaderMaterial({
+    uniforms: {
+      uNeon: { value: new T.Color(0x00e8ff) },
+      uNeonOn: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `
+      uniform vec3 uNeon;
+      uniform float uNeonOn;
+      varying vec2 v;
+      void main() {
+        float d = length(pow(abs(v), vec2(2.6)));
+        float sh = 0.92 * (1.0 - smoothstep(0.08, 0.68, d));
+        float ng = uNeonOn * 0.58 * (1.0 - smoothstep(0.28, 0.95, d)) * smoothstep(0.18, 0.52, d);
+        vec3 col = mix(vec3(0.004, 0.008, 0.016), uNeon * 1.4, clamp(ng * 1.8, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.95));
+      }
+    `,
+  })
+  const shadow = new T.Mesh(new T.PlaneGeometry(6.8, 3.6), shadowMat)
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = 0.005
+  shadow.renderOrder = 1
+  scene.add(shadow)
+
+  const carContainer = new T.Group()
+  scene.add(carContainer)
+
+  // Headlight glow sprites in showroom
+  const glowCanvas = document.createElement('canvas')
+  glowCanvas.width = glowCanvas.height = 128
+  const gctx = glowCanvas.getContext('2d')
+  const ggrad = gctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  ggrad.addColorStop(0, 'rgba(255,255,255,1)')
+  ggrad.addColorStop(0.25, 'rgba(210,242,255,0.75)')
+  ggrad.addColorStop(0.6, 'rgba(90,195,255,0.2)')
+  ggrad.addColorStop(1, 'rgba(0,0,0,0)')
+  gctx.fillStyle = ggrad
+  gctx.fillRect(0, 0, 128, 128)
+  const glowTex = new T.CanvasTexture(glowCanvas)
+
+  const hlSpriteMat = new T.SpriteMaterial({
+    map: glowTex,
+    color: 0xdcf0ff,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    opacity: 0.85,
+  })
+  const hlSprites = [-1, 1].map(() => {
+    const s = new T.Sprite(hlSpriteMat)
+    s.scale.set(0.95, 0.52, 1)
+    s.renderOrder = 10
+    scene.add(s)
+    return s
+  })
+
+  // Fallback material when GLB is still loading (~100ms)
+  const fallbackMat = new T.MeshStandardMaterial({
+    color: 0x00d4ff,
+    roughness: 0.2,
+    metalness: 0.5,
+    envMap: studioEnv,
+    envMapIntensity: 1.4,
+  })
+
+  let transition = 0,
+    angle = -0.68,
+    height = 0.14,
+    dist = 1.18,
+    drag = null,
+    autoSpin = true,
+    lastCar = null,
+    lastModel = null,
+    lastTime = performance.now()
+
+  function cloneForShowroom(src) {
+    carContainer.clear()
+    const spec = src.sp
+    const setup = spec.setup
+    const paintCol = new T.Color(spec.color)
+    const vinylMode = setup.vinyl ?? 3
+    const rimHex = [0xd4dae2, 0x2c3038, 0xc48b35, 0xf8f6ec][setup.rim || 0]
+    const lc = Street.lampColors[setup.lamps || 0] || Street.lampColors[0]
+    const nc = Street.neons[setup.neon || 0] || Street.neons[0]
+
+    // Update showroom neon & lamp lighting colors
+    const neonHex = nc.hex || 0x00e8ff
+    underLight.color.setHex(neonHex)
+    underLight.intensity = nc.hex ? 3.2 : 0.8
+    shadowMat.uniforms.uNeon.value.setHex(neonHex)
+    shadowMat.uniforms.uNeonOn.value = nc.hex ? 1.0 : 0.0
+    ringMat.uniforms.uColor.value.setHex(nc.hex || 0x00e5ff)
+    hlSpriteMat.color.setHex(lc.hex)
+
+    const drop = (setup.stance || 0) * 0.032
+
+    if (src.model) {
+      // Render REAL high-detail GLB model with clean studio PBR materials!
+      const matMap = new Map()
+      const makeStudioMat = (origMat) => {
+        if (matMap.has(origMat)) return matMap.get(origMat)
+        const name = origMat.name || ''
+        const nl = name.toLowerCase()
+        const isGlass = /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)
+        const isHead = /head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) && !/tras|brake|rear|tail/i.test(nl)
+        const isTail = /tail|rear.?l|brake.?l|stop.?l|faro_tras|luz_caj/i.test(nl)
+        const isPaint = (src.model.paint || []).includes(origMat)
+        const isRim = (src.model.rimMats || []).includes(origMat)
+        const isChrome = /chrome|cromo|espejo|mirror/i.test(nl)
+
+        const m = new T.MeshStandardMaterial({
+          color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
+          map: origMat.map || null,
+          normalMap: origMat.normalMap || null,
+          roughnessMap: origMat.roughnessMap || null,
+          metalnessMap: origMat.metalnessMap || null,
+          roughness: origMat.roughness ?? 0.35,
+          metalness: origMat.metalness ?? 0.15,
+          transparent: origMat.transparent || isGlass,
+          opacity: isGlass ? 0.52 : (origMat.opacity ?? 1.0),
+          side: T.DoubleSide,
+          envMap: studioEnv,
+          envMapIntensity: 1.75,
+        })
+
+        if (isGlass) {
+          m.color.setHex(0x0c1420)
+          m.roughness = 0.05
+          m.metalness = 0.2
+          m.envMapIntensity = 2.6
+          m.depthWrite = false
+        } else if (isHead) {
+          m.emissive = new T.Color(lc.hex)
+          m.emissiveIntensity = 2.8
+          m.roughness = 0.08
+        } else if (isTail) {
+          m.emissive = new T.Color(0xff1a12)
+          m.emissiveIntensity = 2.2
+          m.roughness = 0.12
+        } else if (isChrome) {
+          m.metalness = 0.94
+          m.roughness = 0.07
+          m.envMapIntensity = 2.4
+        } else if (isPaint) {
+          const origMap = origMat._origMap !== undefined ? origMat._origMap : origMat.map
+          if (vinylMode === 3 && origMap) {
+            m.map = origMap
+            m.color.setHex(0xffffff)
+            m.roughness = 0.13
+            m.metalness = 0.22
+            m.envMapIntensity = 2.1
+          } else if (vinylMode === 2) {
+            m.map = null
+            m.color.copy(paintCol)
+            m.roughness = 0.55
+            m.metalness = 0.3
+            m.envMapIntensity = 0.85
+          } else if (vinylMode === 1) {
+            m.map = null
+            m.color.copy(paintCol)
+            m.roughness = 0.07
+            m.metalness = 0.72
+            m.envMapIntensity = 2.6
+          } else {
+            m.map = null
+            m.color.copy(paintCol)
+            m.roughness = 0.14
+            m.metalness = 0.36
+            m.envMapIntensity = 2.2
+          }
+        } else if (isRim) {
+          if (setup.rim > 0) m.color.setHex(rimHex)
+          m.metalness = 0.82
+          m.roughness = 0.18
+          m.envMapIntensity = 2.2
+        }
+
+        matMap.set(origMat, m)
+        return m
+      }
+
+      const bodyGroup = new T.Group()
+      bodyGroup.position.copy(src.model.root.position)
+      bodyGroup.position.y = -drop
+      src.model.root.traverse((obj) => {
+        if (!obj.isMesh || !obj.geometry) return
+        if (obj.geometry.type === 'PlaneGeometry') return // skip license plate custom ShaderMaterial in studio
+        const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
+        mesh.position.copy(obj.position)
+        mesh.rotation.copy(obj.rotation)
+        mesh.scale.copy(obj.scale)
+        bodyGroup.add(mesh)
+      })
+      carContainer.add(bodyGroup)
+
+      for (const w of src.model.wheels) {
+        const wg = new T.Group()
+        wg.position.copy(w.h.position)
+        w.m.traverse((obj) => {
+          if (!obj.isMesh || !obj.geometry) return
+          const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
+          mesh.position.copy(obj.position)
+          mesh.rotation.copy(obj.rotation)
+          mesh.scale.copy(obj.scale)
+          wg.add(mesh)
+        })
+        carContainer.add(wg)
+      }
+    } else {
+      // Quick placeholder while GLB finishes downloading (~100ms)
+      fallbackMat.color.copy(paintCol)
+      for (const node of src.body.children) {
+        if (node.isMesh && node.geometry?.attributes?.position && node !== src.kit) {
+          carContainer.add(new T.Mesh(node.geometry, fallbackMat))
+        }
+      }
+      for (const w of src.wheels) {
+        const mesh = new T.Mesh(w.m.geometry, fallbackMat)
+        mesh.position.set(w.x, w.r, w.z)
+        carContainer.add(mesh)
+      }
+    }
+
+    // Position headlight glow coronas
+    const lamps = src.lamps || { h: [spec.len[0] - 0.12, 0.65, spec.wid * 0.68] }
+    hlSprites[0].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), Math.max(0.42, lamps.h[2]))
+    hlSprites[1].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), -Math.max(0.42, lamps.h[2]))
+    shadow.scale.set(spec.body.L / 4.5, spec.body.W / 1.9, 1)
+    lastCar = src
+    lastModel = src.model || null
+  }
+
+  function update() {
+    const src = window.__g.car()
+    if (!src) return
+    cloneForShowroom(src)
+  }
+
+  function size() {
+    const w = canvas.clientWidth || 1,
+      h = canvas.clientHeight || 1
+    renderer.setPixelRatio(Math.min(1.8, devicePixelRatio))
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+  }
+  new ResizeObserver(size).observe(canvas)
+
+  let mode = '',
+    baseZoom = 1.18,
+    baseAngle = -0.68,
+    basePitch = 0.14
+
+  function draw() {
+    const now = performance.now()
+    const dt = Math.min(0.05, (now - lastTime) * 0.001)
+    lastTime = now
+    const page = canvas.parentElement?.dataset?.screen || 'home'
+    if (mode !== page) {
+      mode = page
+      autoSpin = page !== 'inspect'
+      baseAngle = page === 'home' ? -0.62 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.58 : -0.72
+      basePitch = page === 'home' ? 0.11 : page === 'tune' ? 0.15 : 0.13
+      baseZoom = page === 'home' ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.18
+      angle = baseAngle
+      height = basePitch
+      dist = baseZoom
+    }
+
+    const src = window.__g.car()
+    if (src && (lastCar !== src || lastModel !== (src.model || null))) {
+      cloneForShowroom(src)
+    }
+
+    ringMat.uniforms.uTime.value = now * 0.001
+    if (autoSpin && !drag) {
+      angle += dt * (page === 'home' ? 0.18 : 0.12)
+    }
+
+    const blend = Math.max(0, (transition - now) / 420) ** 3
+    if (!blend) transition = 0
+    const azimuth = angle - 0.45 * blend
+    const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
+    const rad = dist * Math.max(5.6, 8.6 / Math.max(0.7, camera.aspect)) * carLen
+    camera.position.set(Math.cos(azimuth) * rad, 0.56 + height * rad, Math.sin(azimuth) * rad)
+    camera.lookAt(0, 0.56, 0)
+    renderer.render(scene, camera)
+  }
+
+  canvas.onpointerdown = (e) => {
+    drag = [e.clientX, e.clientY]
+    autoSpin = false
+    canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove = (e) => {
+    if (!drag) return
+    angle += (e.clientX - drag[0]) * 0.0085
+    height = Math.min(0.62, Math.max(0.03, height + (e.clientY - drag[1]) * 0.003))
+    drag = [e.clientX, e.clientY]
+  }
+  canvas.onpointerup = canvas.onlostpointercapture = () => (drag = null)
+  canvas.onwheel = (e) => {
+    e.preventDefault()
+    dist = Math.max(0.72, Math.min(2.1, dist + e.deltaY * 0.0007))
+  }
+  canvas.ondblclick = () => {
+    angle = baseAngle
+    dist = baseZoom
+    height = basePitch
+    autoSpin = true
+  }
+
+  size()
+  update()
+  return {
+    update,
+    draw,
+    reveal() {
+      transition = performance.now() + 420
+    },
+    rotate(delta) {
+      angle += delta
+    },
+  }
+}

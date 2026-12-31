@@ -1,0 +1,101 @@
+﻿Карта: © участники OpenStreetMap, лицензия ODbL (openstreetmap.org/copyright).
+Рельеф: Terrain Tiles (registry.opendata.aws/terrain-tiles), данные SRTM и других открытых источников.
+Люди: Microsoft Rocketbox Avatar Library, лицензия MIT (github.com/microsoft/Microsoft-Rocketbox), изменены.
+3D-модели изменены (упрощены, перекрашены). Часть перечисленных ниже могла не войти в игру.
+Модель сидящего ретривера — только для некоммерческого использования.
+
+== Кабина
+Модели из открытого набора Objaverse (huggingface.co/datasets/allenai/objaverse). Лицензии указаны авторами.
+cat_sleepy.glb — «Sleepy Comfy Cat», автор leoskateman, лицензия BY, sketchfab.com/3d-models/2c2baa9563db4f20ba23f869ec3288dc
+cat_scan.glb — «Sleeping Cat On The Bed 1 - 3D scan», автор albentan2012, лицензия BY, sketchfab.com/3d-models/ae07a741be6944e8ba5e2657069d3aaf
+cat_my.glb — «My other cat», автор abby, лицензия BY, sketchfab.com/3d-models/188c5a603ca64993b89bdc57ae0e047d
+hand_rig.glb — «First Person hands rigged», автор davidfischer, лицензия BY, sketchfab.com/3d-models/547a45535f0c4fe787948f7a7a6a88db
+hand_arms.glb — «fps arms», автор bumstrum, лицензия BY, sketchfab.com/3d-models/08ec4403a47645d8ad80633abf13d39d
+hand_glove.glb — «Gloves for fps game», автор bobeer, лицензия BY, sketchfab.com/3d-models/3b321da343714e9597e3e86af8a0a7a6
+hand_arms2.glb — «Fps arms», автор bumstrum, лицензия BY, sketchfab.com/3d-models/9452ce4cddde4110a4fd73e555a8e412
+wh_zil.glb — «steering wheel Zil 131», автор Casper_B_A, лицензия BY, sketchfab.com/3d-models/0b98a124cd5c4f96ae702a8b5a0da70a
+wh_ley.glb — «Leyland Steering Wheel», автор ministephen, лицензия BY, sketchfab.com/3d-models/01e3c476a3cd4d1db9dc8ded131a6d13
+wh_a.glb — «steering wheel», автор Snowforge, лицензия BY, sketchfab.com/3d-models/0b77970f7f984ce8ac5c0a03ed1fa1a8
+wh_b.glb — «car bus truck steering wheel interior control», автор kopofx, лицензия BY, sketchfab.com/3d-models/bd3d964b2ba8425197ef1a76acf131f3
+phone.glb — «Apple iPhone 13 Pro Max», автор DatSketch, лицензия BY, sketchfab.com/3d-models/4328dea00e47497dbeac73c556121bc9
+tree_a.glb — «Christmas Tree», автор julialemke, лицензия BY, sketchfab.com/3d-models/f1c1e890de674fccabcad59e16e8e4d5
+tree_b.glb — «Christmas Tree 2», автор rhcreations, лицензия BY, sketchfab.com/3d-models/7529dc05f04847b798f2ee89bc4dd5ca
+tree_c.glb — «Choinka, Christmas tree», автор macgar, лицензия BY, sketchfab.com/3d-models/a17145104f5e4492b48c8dfd2c23677a
+stocking.glb — «Christmas Stocking», автор duz_vr, лицензия BY, sketchfab.com/3d-models/b42b0ebf61cc436e88f8cfdebc3b463e
+cat_orange.glb — «Sleepy orange cat», автор ivanlajara, лицензия BY, sketchfab.com/3d-models/bd3e86ee9da4404a9a56c83fc6ac50f3
+cat_s1.glb — «Sleeping Cat», автор 3rik, лицензия BY, sketchfab.com/3d-models/cdc2fa52cccf476fab8b64370455dd34
+cat_s2.glb — «Sleeping Cat Scan 3d», автор mustafasahinfb, лицензия BY, sketchfab.com/3d-models/fde417a3962547d9a15e71f55c1b90d8
+cat_table.glb — «Sleeping Cat On The Table - 3D Scan», автор albentan2012, лицензия BY, sketchfab.com/3d-models/d9c2ee02107a456eac00356bb43ea4bd
+cat_s3.glb — «Sleeping Cat», автор won1, лицензия BY, sketchfab.com/3d-models/e8eebcc02ba84bfeb52a78ce6c69dd7b
+
+== Машины
+Модели из открытого набора Objaverse (huggingface.co/datasets/allenai/objaverse). Лицензии указаны авторами.
+x5m.glb — «2020 BMW X5 M Competition», автор David_Holiday, лицензия BY, sketchfab.com/3d-models/9b211d525797457e988c903f67d0b753
+niva2121.glb — «2121», автор 1518vladimir, лицензия BY, sketchfab.com/3d-models/c711a9840d494535968e3cee0ec4588c
+vaz2107.glb — «Old Car - VAZ 2107», автор prephonat, лицензия BY, sketchfab.com/3d-models/91270dab9d1a47c7ba7ffaaf8c8b0beb
+vaz2104.glb — «VAZ 2104 // LADA 1500», автор rivcm, лицензия BY, sketchfab.com/3d-models/0bd8cb83013d4d0da36d2a985f9b1217
+logan.glb — «Renault Logan 2004», автор goooddenis, лицензия BY, sketchfab.com/3d-models/e4f9463f6e004b90bb977d12f6375b9c
+duster.glb — «Renault Duster», автор ANDREO12, лицензия BY, sketchfab.com/3d-models/a253d913f99d4611860e8dd955c476d7
+passat.glb — «Volkswagen Passat Variant R- Line2016», автор ANDREO12, лицензия BY, sketchfab.com/3d-models/f946c79a2e534137a5ffd30aa0173566
+gazelle.glb — «GAZelle Next [FREE]», автор lybnineg, лицензия BY, sketchfab.com/3d-models/6f5f115cb8fc4bb2933b317f505d5708
+sprinter.glb — «Mercedes Benz Sprinter 2006», автор Max-5532, лицензия BY, sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73
+golf2.glb — «VW Golf 2», автор glebchik20, лицензия BY, sketchfab.com/3d-models/7f8333eaf0f44ad88e1088fd4272d87a
+golf7.glb — «Golf GTI '13 (Low Poly and Stylized) (.blend)», автор Bandit.545, лицензия BY, sketchfab.com/3d-models/f0e75c7c84b94bc39b1b131ac2b1eec8
+belaz.glb — «Белаз», автор ZIKZAGis, лицензия BY, sketchfab.com/3d-models/214612fab04843599ef87e773ae64b9f
+cat797.glb — «Caterpillar 797F Mining Truck», автор tpersohn, лицензия BY, sketchfab.com/3d-models/dZM64cBYmcGvXfIPfctL7VYthzj
+tram605.glb — «USSR Tram 71-605 (hollow)», автор Darkkostas25, лицензия BY, sketchfab.com/3d-models/d35bc393ef41411184f5a4e50d1efd6b
+gensuv.glb — «Generic SUV - Low poly model», автор DanielZhabotinsky, лицензия BY, sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
+gensedan.glb — «Generic sedan 2010 - Low poly model», автор DanielZhabotinsky, лицензия BY, sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6
+genhatch.glb — «Modern Hatchback - Low Poly model», автор DanielZhabotinsky, лицензия BY, sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd
+mazda3.glb — «Mazda 3 Sedan  (.fbx)», автор Bandit.545, лицензия BY, sketchfab.com/3d-models/87208c2766804afea1466d9253d8a2f3
+luxsuv.glb — «Asian Aesthet Luxury SUV», автор ming_he, лицензия BY, sketchfab.com/3d-models/a1fedd42da054a4aa858885e6dbcce3a
+bus1.glb — «City Bus», автор polylabs1, лицензия BY, sketchfab.com/3d-models/dd99ebfc07e54d4fa674fd07b4bbef92
+bus2.glb — «автобус», автор anastasia.shurma, лицензия BY, sketchfab.com/3d-models/097dd41a8e92419a931edb0f1f9b6c92
+tr_zetor.glb — «Tractor Zetor», автор Klooney, лицензия BY, sketchfab.com/3d-models/16d799890d6c499a8762677449b9e179
+tr_a.glb — «Tractor», автор le0tard, лицензия BY, sketchfab.com/3d-models/278fc1e0516c401eba358d3aa2e55635
+tr_b.glb — «Tractor», автор Ashkelon, лицензия BY, sketchfab.com/3d-models/f09ddded553c4909bc2294b7f340b230
+tr_c.glb — «Tractor», автор sheldon.bean, лицензия BY, sketchfab.com/3d-models/e9e844f2f9364044a181ce8f38a83dc3
+mtz80.glb — «MTZ 80», автор tornear, лицензия BY, sketchfab.com/3d-models/e0d993974f054f0a838d43323de8140b
+tr_gally.glb — «Blue tractor from Gally», автор alban, лицензия BY, sketchfab.com/3d-models/f8599d7fbc264da2a27bba83571f5b98
+tr_jcb.glb — «JCB Backhoe Loader 3CX Tractor», автор chimeracreations, лицензия BY, sketchfab.com/3d-models/5b2d02e1c1c14deba0f9c8d75fff54b6
+m5cs.glb — «2021 Bmw M5cs», автор RADMATTER12, лицензия BY, sketchfab.com/3d-models/238f73474e984021ad598f483f197c1f
+m5e39.glb — «2002 BMW M5 E39 4.9», автор Poland, лицензия BY, sketchfab.com/3d-models/e36c10b0969945b99208089f0923dca5
+townbus.glb — «Generic Town Bus», автор own.guest, лицензия BY, sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd
+etalon.glb — «Etalon A079 bus low poly easy stylised», автор dzhusione, лицензия BY, sketchfab.com/3d-models/a1a4bc64ec224ba18208829f36a8d47d
+busxyz.glb — «Bus[XYZ Coursework]», автор Young_Rocker, лицензия BY, sketchfab.com/3d-models/330fdc30e0ec4b739e0f86b6af2edd2b
+tucson.glb — «2015 Hyundai Tucson», автор razor24, лицензия BY, sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589
+i20.glb — «Hyundai I20», автор ANDREO12, лицензия BY, sketchfab.com/3d-models/c1f8bb74d4ef4ec9aa56a6ad159476c3
+sylphy.glb — «Nissan Sylphy ev 2018», автор a0930582398, лицензия BY, sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88
+
+== Собаки
+shiba_anim.glb — «Animated Dog, Shiba Inu», автор quander, лицензия BY, sketchfab.com/3d-models/9abfce885a834399b2c3ccaed51cd474
+shiba_roll.glb — «Animated Dog Sits Rolls Over Shake Paw», автор LasquetiSpice, лицензия BY, sketchfab.com/3d-models/d9020159339145e6b9ecd5f3d830830f
+shiba_sit.glb — «Shiba Inu Dog - Sitting», автор rk8359041, лицензия BY, sketchfab.com/3d-models/a309c6da779e4d0382e857d27a8ad35a
+puppy_anim.glb — «Puppy dog», автор sidarthmenon, лицензия BY, sketchfab.com/3d-models/057dd0154cbc47549c73a092aa15199e
+golden_sit.glb — «Golden Retriever (Sitting)», автор dwigfor, лицензия BY-NC, sketchfab.com/3d-models/58088fde80bb449c9da4e595ef8ea0d6
+golden.glb — «Golden Retriever», автор pewcus-tunbek-4Buvso, лицензия BY, sketchfab.com/3d-models/db5d0f32c4b2406681c479f6b435494f
+lab_puppy.glb — «Labrador Retriever puppy», автор lopuh22721, лицензия BY, sketchfab.com/3d-models/1afaa69215604838911ccd3221e4a6d6
+akita.glb — «Akita», автор lixyco, лицензия BY, sketchfab.com/3d-models/13a7dc1139544fc584cbea143ece2985
+
+Звуки ударов (общественное достояние, CC0), OpenGameArt, автор rubberduck:
+100 CC0 metal and wood SFX — https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+75 CC0 breaking / falling / hit SFX — https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+
+
+== Машины Blacklist и NFS Underground (Objaverse 1.0 / Sketchfab, лицензия CC BY 4.0)
+e46.glb — «BMW M3 Need for speed Most Wanted», автор movartD, лицензия BY, sketchfab.com/3d-models/b6a04764e3ea42cc9021327fdccd45ab
+mustang.glb — «Razor's Mustang», автор movartD, лицензия BY, sketchfab.com/3d-models/b11721c333d34d0b838c0c2cc5acf977
+viper.glb — «JV'S Viper NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/ec0f00b7bd2b4a5d8a607e07dbf5e63d
+corvette.glb — «Webster Corvette NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/092e7fd1b6a248be9b4a0a457bff3dda
+gallardo.glb — «Lamborghini Gallardo NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/7ff042b6d9f040d8bafb183fa6e92fae
+c209.glb — «Kaze's CLK 500 NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/bcc4034c60ed4c31872815e7a1bbd4ff
+p997.glb — «Porsche 911», автор WoTiger, лицензия BY, sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313
+evo.glb — «Lancer Evo VIII NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/d0c64b4957d546cb99be983f656bdcce
+cayman.glb — «Baron's porsche cayman NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/8983e9a85222475d84e4524a57b3fb3d
+eclipse.glb — «Big Lou Eclipse GT NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/7bcf8626eaca40e592ffd0aed08aa30b
+se3p.glb — «Izzy Mazda RX-8 (NFSMW)», автор movartD, лицензия BY, sketchfab.com/3d-models/0741fd5bec5e4c6cb1cf2774763d1601
+a80.glb — «Vic Supra NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/c9b146788074404c88f3474f5e240ce3
+is300.glb — «Taz Lexus IS300 NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/3bf3acd29f7948cd817b6a43923d07cc
+gti.glb — «NFS MW Sonny Golf GTI», автор movartD, лицензия BY, sketchfab.com/3d-models/e0544293ddf14ce28147160be6b22d30
+r34.glb — «Eddie's Skyline R34», автор movartD, лицензия BY, sketchfab.com/3d-models/d66341be20c54ac982dbc24c1a6a492a
+z350.glb — «Rachel's 350z NFS U2», автор movartD, лицензия BY, sketchfab.com/3d-models/3f31920c10a546b3955ba311b9c6ded6
