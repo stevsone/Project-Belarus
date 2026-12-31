@@ -250,9 +250,37 @@ Street.minsk={"entrances":[[-64.7,-174.9,-2.241,"Октябрьская/Купа
 [-348.1,-3276.8,"Киев"],
 [-468.1,-132.4,"Победа"],
 [-5142.7,3990.4,"Берестье"]],"stations":["Автозаводская","Академия наук","Аэродромная","Борисовский тракт","Вокзальная","Восток","Грушевка","Институт Культуры","Каменная Горка","Ковальская Слобода","Кунцевщина","Купаловская","Малиновка","Михалово","Могилёвская","Молодёжная","Московская","Немига","Неморшанский Сад","Октябрьская","Парк Челюскинцев","Партизанская","Первомайская","Петровщина","Площадь Ленина","Площадь Победы","Площадь Франтишка Богушевича","Площадь Якуба Коласа","Пролетарская","Пушкинская","Слуцкий Гостинец","Спортивная","Тракторный завод","Уручье","Фрунзенская","Юбилейная площадь"]};
-// Exclude only the stock roof shells with an entrance inside the polygon.
-// Both tile decoders must produce the same building indices.
+// Exclude stock OSM roof shells overlapping custom 1-to-1 Minsk Metro entrances & custom 3D landmarks
+// so ZERO duplicate buildings ever appear. Both tile decoders (worker.js & game.js) call this identically.
+const CUSTOM_LANDMARK_EXCLUSIONS = [
+  [-910, 3772, 29],     // Минск-Мир МФЦ (Центральная башня 42 эт.)
+  [-971, 3779, 25],     // Минск-Мир МФЦ (Западная башня)
+  [-888, 3830, 25],     // Минск-Мир МФЦ (Южная башня)
+  [-1009, 3787, 24],    // Минск-Мир МФЦ (14 эт.)
+  [-876, 3869, 24],     // Минск-Мир МФЦ (14 эт.)
+  [-5216.3, -4057.6, 68], // Минск-Арена
+  [-3212.6, -3027.9, 64], // Дворец Независимости
+  [-808.7, -807.1, 26],   // Royal Plaza
+  [-1540, -1854, 40],     // Музей истории ВОВ
+  [30782, 1954, 130],     // Национальный аэропорт Минск (MSQ)
+];
+
 Street.isMetroShell = (b, points, ox, oz) => {
+  let sx = 0, sz = 0, n = points.length / 2;
+  for (let i = 0; i < points.length; i += 2) {
+    sx += points[i];
+    sz += points[i + 1];
+  }
+  const cx = sx / (10 * n) + ox, cz = sz / (10 * n) + oz;
+
+  // Suppress generic OSM boxes strictly beneath our custom 1-to-1 3D landmarks (no duplicate buildings!)
+  for (let i = 0; i < CUSTOM_LANDMARK_EXCLUSIONS.length; i++) {
+    const [lx, lz, lr] = CUSTOM_LANDMARK_EXCLUSIONS[i];
+    if (Math.abs(cx - lx) < lr && Math.abs(cz - lz) < lr && Math.hypot(cx - lx, cz - lz) < lr) {
+      return true;
+    }
+  }
+
   const x = points[0]/10 + ox, z = points[1]/10 + oz
   if (Math.abs(x)>11000 || Math.abs(z)>9000) return false
   // The mapped arch and its two rotundas are drawn with columns, not filled volumes.

@@ -230,15 +230,17 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
 
     const type = isLine3
       ? 'line3'
-      : name === 'Пушкинская' && x < -4200
+      : name === 'Пушкинская'
         ? 'tealGlass'
-        : /Уручье|Могилёвская|Борисовский/.test(name)
-          ? 'arch'
-          : /Грушевка|Малиновка|Михалово|Петровщина/.test(name)
-            ? 'slope'
-            : /Горка|Кунцевщина|Спортивная/.test(name)
-              ? 'redGlass'
-              : 'openGranite'
+        : name === 'Молодёжная'
+          ? 'molod'
+          : /Уручье|Могилёвская|Борисовский/.test(name)
+            ? 'arch'
+            : /Грушевка|Малиновка|Михалово|Петровщина/.test(name)
+              ? 'slope'
+              : /Горка|Кунцевщина|Спортивная/.test(name)
+                ? 'redGlass'
+                : 'openGranite'
 
     near(
       x,
@@ -345,6 +347,13 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
             box(lineColorHex, 0.6, 3.45, 0, 3.24, 0.12, 5.02)
             for (let j = 0; j < 14; j++) {
               box(0xc0bcb2, 2.2 + j * 0.326, 3.28 - j * 0.175, 0, 0.36, 0.22, 4.96, 56, -0.49)
+            }
+          } else if (type === 'molod') {
+            // Молодёжная (1995): crisp white marble & dark-grey granite cantilevered slab with iconic longitudinal aluminum light lines!
+            box(0xdedcd6, 3.05, 3.12, 0, 7.65, 0.28, 4.92, 56)
+            box(0x3a4048, 3.05, 3.30, 0, 7.72, 0.14, 4.98)
+            for (const ls of [-1.45, 0, 1.45]) {
+              box(0xf4f8ff, 3.05, 2.95, ls, 6.8, 0.05, 0.14, 110)
             }
           } else if (type === 'line3') {
             // Sleek Line-3 Зеленолужская modern anthracite & green LED cantilevered canopy + glass elevator shaft!
@@ -513,123 +522,76 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     near(x, z, (ctx) => buildMirrorTower(ctx, x, z, rx, rz, h, a, central), 2400)
   }
 
-  // ===== 2. ВОРОТА МИНСКА (ПРИВОКЗАЛЬНАЯ ПЛОЩАДЬ — 1-В-1 СТАЛИНСКИЕ БАШНИ С ЧАСАМИ И ГЕРБОМ) =====
-  function buildGateTower(ctx, x, z, a, isClockTower) {
-    const { box, sign, solid, g, finish } = kit(ctx, x, z, a)
-    const base = ctx.H(x, z)
-    // Rusticated limestone 11-story main tower (36m tall)
-    box(cream, 0, 18, 0, 18.5, 36, 18.5, 56)
-    // Dark granite 2-story plinth base
-    box(graniteGrey, 0, 3.6, 0, 19.4, 7.2, 19.4, 56)
-    // Classical corner pilasters & horizontal cornices
-    for (const sx of [-9.4, -4.2, 4.2, 9.4]) {
-      for (const sz of [-9.4, 9.4]) {
-        box(white, sx, 19, sz, 0.9, 29, 0.9, 56)
-        box(white, sz, 19, sx, 0.9, 29, 0.9, 56)
-      }
-    }
-    for (const y of [7.4, 24.5, 34.8, 36.2]) {
-      box(white, 0, y, 0, 20.2, 0.95, 20.2, 56)
-    }
-    // Deep recessed classical arched windows with warm night glow
-    for (let fl = 2; fl < 10; fl++) {
-      const fy = fl * 3.1 + 2.2
-      for (const pos of [-6.0, -2.0, 2.0, 6.0]) {
-        box(0x283546, pos, fy, 9.35, 1.8, 2.1, 0.2, 110)
-        box(0x283546, pos, fy, -9.35, 1.8, 2.1, 0.2, 110)
-        box(0x283546, 9.35, fy, pos, 0.2, 2.1, 1.8, 110)
-        box(0x283546, -9.35, fy, pos, 0.2, 2.1, 1.8, 110)
-      }
-    }
-    // Upper pediment & crowning turret lantern (43m total)
-    box(cream, 0, 39.2, 0, 12.2, 6.2, 12.2, 56)
-    box(white, 0, 42.6, 0, 13.0, 0.9, 13.0, 56)
-    // Iconic 4 rooftop corner sculptures (partisan, worker, kolkhoznitsa, engineer)
-    for (const sx of [-8.2, 8.2]) {
-      for (const sz of [-8.2, 8.2]) {
-        box(white, sx, 37.2, sz, 1.6, 1.8, 1.6, 56)
-        g.cyl({ c: 0xd9d2c2 }, sx, 39.6, sz, 0.55, 0.42, 3.4, 'y', 10)
-        g.sph({ c: 0xd9d2c2 }, sx, 41.6, sz, 0.36)
-      }
-    }
-    // Iconic 3.5m Clock (West Tower) or BSSR Wreath Emblem (East Tower) facing Privokzalnaya Square!
-    if (isClockTower) {
-      const m = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), clockMaterial())
-      m.position.set(x - sin(a) * 9.85, base + 31.0, z + cos(a) * 9.85)
-      m.rotation.y = -a
-      m.layers.enable(1)
-      ctx.group.add(m)
-      // Golden laurel ring frame
-      g.tor({ c: gold }, 0, 31.0, 9.7, 2.75, 0.24, 0, 0, 0, PI * 2, 24)
-    } else {
-      g.tor({ c: gold }, 0, 31.0, 9.7, 2.6, 0.34, 0, 0, 0, PI * 2, 24)
-      sign('★', 0, 31.0, 9.82, 4.2, 4.2, '#ffd86b', '#8e1b1e')
-    }
-    solid(0, 0, 10.5)
-    finish()
-  }
-  near(-710.3, 890.6, (ctx) => buildGateTower(ctx, -710.3, 890.6, 0.65, true), 1600)
-  near(-651.3, 946.2, (ctx) => buildGateTower(ctx, -651.3, 946.2, 0.65, false), 1600)
+  // ===== 2. ЧАСЫ НА ЗАПАДНОЙ БАШНЕ «ВОРОТ МИНСКА» (БЕЗ ДУБЛИРОВАНИЯ — РОДНАЯ БАШНЯ УЖЕ В ENGINE!) =====
+  // Native game.js RF() + CF() + Ib() already render Gates of Minsk, Victory Obelisk, Red Church & National Library!
+  // We only mount the gleaming authentic 3.5m illuminated clock face cleanly onto the existing West Gate Tower.
+  near(-682.8, 885.7, (ctx) => {
+    const base = ctx.H(-682.8, 885.7)
+    const ang = Math.atan2(-180, 57)
+    const m = new T.Mesh(new T.PlaneGeometry(4.4, 4.4), clockMaterial())
+    m.position.set(-682.8 - sin(ang) * 8.65, base + 31.2, 885.7 + cos(ang) * 8.65)
+    m.rotation.y = -ang
+    m.layers.enable(1)
+    ctx.group.add(m)
+  }, 1400)
 
-  // ===== 3. ОБЕЛИСК «ПЛОЩАДЬ ПОБЕДЫ» (38м ГРАНИТ + ОРДЕН ПОБЕДЫ + ВЕЧНЫЙ ОГОНЬ) =====
+  // ===== 3. НАЦИОНАЛЬНЫЙ АЭРОПОРТ МИНСК (MSQ) — 1-В-1 ДУГООБРАЗНЫЙ ТЕРМИНАЛ, КРЫЛЬЯ, ТЕЛЕТРАПЫ И ВЫШКА КДП =====
   near(
-    875.0,
-    -942.9,
+    30782,
+    1954,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, 875.0, -942.9, -0.75)
-      // Circular granite plaza podium
-      g.cyl({ c: graniteGrey }, 0, 0.35, 0, 16, 16.6, 0.7, 'y', 32)
-      // Stepped dark grey granite base pedestal
-      box(0x4c4e52, 0, 2.4, 0, 8.2, 4.2, 8.2, 56)
-      box(0x3a3b3e, 0, 5.2, 0, 6.4, 1.8, 6.4, 56)
-      // 4 Bronze Victory Bas-relief panels
-      for (const ang of [0, PI / 2, PI, -PI / 2]) {
-        box(0x5b4a33, sin(ang) * 4.18, 2.8, cos(ang) * 4.18, 4.4, 2.6, 0.25, 0, 0, 0)
+      const { box, sign, solid, g, finish } = kit(ctx, 30782, 1954, 0.28)
+      const base = ctx.H(30782, 1954)
+      const ang = 0.28
+      // Iconic soaring white Soviet-modernist curved crescent terminal (210m arc!)
+      const segs = 16
+      const rad = 115
+      for (let i = 0; i < segs; i++) {
+        const t = ((i + 0.5) / segs - 0.5) * 1.42 // sweeping crescent arc
+        const lx = sin(t) * rad
+        const lz = (cos(t) - 1) * rad * 0.55
+        const segW = 14.5
+        // Lower arrivals plinth + sweeping upper departure overhang roof
+        box(0xe6eaef, lx, 3.2, lz, segW, 6.4, 24, 56, 0, 0)
+        box(0x1a3048, lx, 10.6, lz, segW - 0.4, 8.6, 22, 168)
+        box(white, lx, 16.0, lz, segW + 0.6, 2.2, 29, 56) // cantilevered modernist canopy roof!
+        // Luminous cyan-blue airport terminal fascia ribbon
+        box(0x00a8e8, lx, 15.2, lz + 14.6, segW, 0.48, 0.32, 110)
+        // Telescopic boarding jetbridges (телетрапы) on the airside (-Z)!
+        if (i % 3 === 1 && i > 1 && i < segs - 2) {
+          box(0xd6dce4, lx, 7.6, lz - 24, 3.2, 3.2, 26, 56)
+          box(0x3a647a, lx, 7.6, lz - 24, 3.35, 1.4, 22, 168)
+          box(anthracite, lx, 3.2, lz - 34, 1.4, 6.4, 1.4)
+        }
       }
-      // 38-meter tapered grey granite obelisk shaft (with 4 corner bronze swords)
-      g.cyl({ c: 0xbcb9b0 }, 0, 22.0, 0, 1.65, 3.05, 32.0, 'y', 4)
-      // Crown Order of Victory golden star at top (38m!)
-      box(gold, 0, 38.6, 0, 1.6, 2.6, 1.6, 110)
-      for (const side of [-1, 1]) {
-        sign('★', 0, 40.4, side * 0.4, 4.4, 4.4, '#ffda5c', null, side > 0 ? 0 : PI)
+      // Panoramic mirror-glass central terminal atrium facade
+      pane(ctx, 30782 - sin(ang) * 12.6, base + 10.5, 1954 + cos(ang) * 12.6, 72, 9.2, ang, ifcGlass)
+      // Elevated Departure Road Viaduct (эстакада вылета) in front of terminal (+Z)
+      box(0xc8ccd2, 0, 4.4, 22, 130, 0.9, 10.5, 56)
+      for (let i = -5; i <= 5; i++) {
+        box(0x9ca2aa, i * 12, 2.2, 22, 1.2, 4.4, 1.2)
       }
-      // Eternal Flame bronze star pedestal in front of the obelisk
-      g.cyl({ c: 0x3b352e }, 0, 0.9, 9.6, 2.4, 2.8, 0.65, 'y', 8)
-      g.sph({ c: 0xff8818 }, 0, 1.55, 9.6, 0.68, [0.8, 1.6, 0.8], 12)
-      box(0xffcc44, 0, 1.7, 9.6, 0.55, 1.25, 0.55, 110)
-      solid(0, 0, 6.5)
+      // Iconic Illuminated Terminal Sign
+      sign('НАЦЫЯНАЛЬНЫ АЭРАПОРТ МІНСК · MSQ', 0, 18.6, 14.9, 48, 3.6, '#ffffff', '#0a3a7a')
+
+      // Tall Air Traffic Control Tower (КДП) with panoramic 360° green-tinted control cab & white radar dome!
+      const tx = 86, tz = -42
+      box(0xe2e6ec, tx, 21, tz, 9.5, 42, 9.5, 56)
+      box(0x224c66, tx, 45.5, tz, 13.5, 6.4, 13.5, 168)
+      box(white, tx, 49.4, tz, 15.0, 1.4, 15.0, 56)
+      g.sph({ c: 0xf4f7fa }, tx, 53.5, tz, 3.6, [1, 1, 1], 18) // radar radome
+      box(0xff2222, tx, 58.2, tz, 0.7, 2.4, 0.7, 110) // aviation red beacon!
+
+      // Glowing blue & amber runway approach beacons along apron
+      for (let i = -6; i <= 6; i++) {
+        box(0x00d8ff, i * 22, 0.6, -58, 0.5, 1.2, 0.5, 110)
+        box(0xffc844, i * 22, 0.6, -96, 0.5, 1.2, 0.5, 110)
+      }
+      solid(0, 0, 16)
+      solid(tx, tz, 7)
       finish()
     },
-    1600,
-  )
-
-  // ===== 4. КРАСНЫЙ КОСТЁЛ (КОСТЁЛ СВ. СИМЕОНА И ЕЛЕНЫ НА ПЛ. НЕЗАВИСИМОСТИ) =====
-  near(
-    -913.7,
-    395.2,
-    (ctx) => {
-      const { box, solid, g, finish } = kit(ctx, -913.7, 395.2, 0.35)
-      // Main neo-Romanesque red-brick nave
-      box(terracotta, 0, 9.5, 0, 22, 19, 34, 52)
-      // Pitched terracotta-copper roof
-      box(0x52312a, 0, 21.5, 0, 18, 6.2, 34.4, 24)
-      // Iconic 50-meter tall central bell tower with spire
-      box(terracotta, 0, 24.5, -14.5, 8.6, 49, 8.6, 52)
-      box(white, 0, 38.0, -14.5, 9.0, 1.0, 9.0, 56)
-      g.cyl({ c: 0x452d26 }, 0, 53.5, -14.5, 0.4, 5.4, 10.5, 'y', 4)
-      box(gold, 0, 59.5, -14.5, 0.35, 3.2, 0.35, 110)
-      // Twin smaller front corner towers (28m each)
-      for (const sx of [-9.2, 9.2]) {
-        box(terracotta, sx, 14.5, 15.2, 5.8, 29, 5.8, 52)
-        g.cyl({ c: 0x452d26 }, sx, 32.5, 15.2, 0.3, 3.8, 7.6, 'y', 4)
-      }
-      // Glowing stained-glass rose window on main facade
-      g.cyl({ c: 0xffc864 }, 0, 13.5, 17.2, 3.2, 3.2, 0.4, 'z', 20)
-      box(0xffd27a, 0, 13.5, 17.4, 4.4, 4.4, 0.15, 110)
-      solid(0, 0, 15)
-      finish()
-    },
-    1500,
+    2800,
   )
 
   // ===== 5. МИНСК-АРЕНА (ФУТУРИСТИЧНЫЙ ОВАЛЬНЫЙ ДВОРЕЦ СПОРТА НА ПР. ПОБЕДИТЕЛЕЙ) =====

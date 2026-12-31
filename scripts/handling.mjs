@@ -4,7 +4,7 @@ globalThis.localStorage = {}
 await import('../public/street/fleet.js')
 await import('../public/street/handling.js')
 const { cars, power, input, catchSlide, resetDrive, updateSpeedbreaker } = Street
-assert.equal(cars.length, 16)
+assert.equal(cars.length, 19)
 assert.equal(cars[0].id, 'e46')
 
 function pull(sp, hz, nos) {
@@ -55,4 +55,4 @@ updateSpeedbreaker(0.5, true, 40)
 assert.ok(Street.timeScale < 0.5, 'Speedbreaker slow-mo failed')
 updateSpeedbreaker(2.0, false, 40)
 assert.ok(Street.timeScale > 0.9, 'Speedbreaker recovery failed')
-console.log('ALL 16 CARS + SPEEDBREAKER PHYSICS PASS')
+console.log('ALL 19 CARS + SPEEDBREAKER PHYSICS PASS')

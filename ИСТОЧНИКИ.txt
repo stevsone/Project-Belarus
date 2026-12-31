@@ -99,3 +99,9 @@ is300.glb — «Taz Lexus IS300 NFSMW», автор movartD, лицензия BY
 gti.glb — «NFS MW Sonny Golf GTI», автор movartD, лицензия BY, sketchfab.com/3d-models/e0544293ddf14ce28147160be6b22d30
 r34.glb — «Eddie's Skyline R34», автор movartD, лицензия BY, sketchfab.com/3d-models/d66341be20c54ac982dbc24c1a6a492a
 z350.glb — «Rachel's 350z NFS U2», автор movartD, лицензия BY, sketchfab.com/3d-models/3f31920c10a546b3955ba311b9c6ded6
+slr.glb — «Mercedes SLR Mclaren 2003 Low Poly», автор iron_minecart2, лицензия BY, sketchfab.com/3d-models/263494ed4e1d4e5a8eff71a4f1486093
+db9.glb — «Aston Martin DBS», автор AlexanderChen394, лицензия BY, sketchfab.com/3d-models/0e75a0df3a284feb9fbc143febc0aec4
+jewels.glb — «Jewels Mustang GT NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/9a712d9e546e4151837f675e27d39f0a
+
+== Персонаж (пеший режим)
+player.glb — «Casual Male - Architectural and Mobile Games», автор manoeldarochadeoliveira, лицензия BY, sketchfab.com/3d-models/caac59c9b30c4c428a3116d3f7ec8748

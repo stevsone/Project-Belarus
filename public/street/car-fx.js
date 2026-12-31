@@ -1,6 +1,10 @@
-// Volumetric headlight beams, headlamp coronas, NFSU2 underglow neon, NOS flames & live GLB tuning.
+// Full Car Optics & Visual FX:
+// - Volumetric Xenon Headlight Cones (Low/High Beam + Fog Glare Boost)
+// - Working Left/Right Turn Signals & Hazard Lights (Front & Rear Amber Halos)
+// - Crisp Brake Light Intensification & Bright White Reverse Lights (Gear R)
+// - NFS Underground 2 Underglow Neon + Wet Asphalt Projection
+// - Dual NOS Cyan Jet Flames & Amber Decel Exhaust Backfire Pops
 ;(() => {
-  let beamMatCache = null
   let glowTex = null
 
   function getGlowTexture(T) {
@@ -48,7 +52,6 @@
         varying vec3 vNormalV;
         varying vec3 vViewPos;
         void main() {
-          // Cone tip is at vUv.y = 1, far base at vUv.y = 0
           float along = clamp(1.0 - vUv.y, 0.0, 1.0);
           float fadeDist = pow(1.0 - along, 1.75) * smoothstep(0.0, 0.06, along);
           vec3 V = normalize(vViewPos);
@@ -86,7 +89,6 @@
         varying vec2 vUv;
         void main() {
           vec2 p = vUv * 2.0 - 1.0;
-          // Soft rounded rectangle glow under car chassis
           vec2 q = abs(p) - vec2(0.42, 0.34);
           float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
           float core = 1.0 - smoothstep(-0.18, 0.56, d);
@@ -149,28 +151,31 @@
       h: [spec.len[0] - 0.12, 0.66, spec.wid * 0.68],
       t: [spec.len[1] + 0.1, 0.76, spec.wid * 0.68],
     }
+    const tex = getGlowTexture(T)
     const group = new T.Group()
     group.name = 'streetCarFX'
 
-    // 1. Volumetric 3D headlight cones (left & right)
+    // 1. Volumetric 3D Headlight Cones + Bright Xenon Coronas
     const beamMat = makeBeamMaterial(T)
-    const coneGeo = new T.ConeGeometry(2.35, 22.0, 22, 1, true)
-    // Shift tip to origin and point along +X with slight downward road pitch
-    coneGeo.translate(0, -11.0, 0)
+    const coneGeo = new T.ConeGeometry(2.45, 24.0, 22, 1, true)
+    coneGeo.translate(0, -12.0, 0)
     coneGeo.rotateZ(Math.PI / 2 - 0.055)
     const beams = []
     const coronas = []
     const glowMat = new T.SpriteMaterial({
-      map: getGlowTexture(T),
+      map: tex,
       color: 0xdcf0ff,
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-      opacity: 0.7,
+      opacity: 0.75,
     })
+    const hx = lamps.h[0] + 0.04, hy = Math.max(0.45, lamps.h[1]), hz = Math.max(0.45, lamps.h[2])
+    const tx = lamps.t[0] - 0.06, ty = Math.max(0.54, lamps.t[1]), tz = Math.max(0.45, lamps.t[2])
+
     for (const side of [-1, 1]) {
       const cone = new T.Mesh(coneGeo, beamMat)
-      cone.position.set(lamps.h[0] + 0.04, Math.max(0.45, lamps.h[1]), side * Math.max(0.45, lamps.h[2]))
+      cone.position.set(hx, hy, side * hz)
       cone.rotation.y = side * 0.035
       cone.renderOrder = 12
       cone.frustumCulled = false
@@ -178,33 +183,81 @@
       beams.push(cone)
 
       const sp = new T.Sprite(glowMat)
-      sp.position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1]), side * Math.max(0.45, lamps.h[2]))
-      sp.scale.set(0.88, 0.56, 1)
+      sp.position.set(hx + 0.04, hy, side * hz)
+      sp.scale.set(0.92, 0.58, 1)
       sp.renderOrder = 13
       group.add(sp)
       coronas.push(sp)
     }
 
-    // 2. Rear brake / tail halos
+    // 2. Rear Tail & Brake Light Halos (bright crimson flare under braking!)
     const tailGlowMat = new T.SpriteMaterial({
-      map: getGlowTexture(T),
-      color: 0xff1e16,
+      map: tex,
+      color: 0xff1a12,
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-      opacity: 0.5,
+      opacity: 0.55,
     })
     const tailCoronas = []
     for (const side of [-1, 1]) {
       const sp = new T.Sprite(tailGlowMat)
-      sp.position.set(lamps.t[0] - 0.08, Math.max(0.55, lamps.t[1]), side * Math.max(0.45, lamps.t[2]))
-      sp.scale.set(0.76, 0.42, 1)
+      sp.position.set(tx, ty, side * tz)
+      sp.scale.set(0.84, 0.46, 1)
       sp.renderOrder = 13
       group.add(sp)
       tailCoronas.push(sp)
     }
 
-    // 3. NFS Underground 2 Underglow Neon plane under chassis
+    // 3. Bright White Reverse Lights (active in Gear 'R'!)
+    const revMat = new T.SpriteMaterial({
+      map: tex,
+      color: 0xf4fbff,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      opacity: 0.92,
+    })
+    const revCoronas = []
+    for (const side of [-1, 1]) {
+      const sp = new T.Sprite(revMat)
+      sp.position.set(tx - 0.02, ty - 0.04, side * (tz * 0.68))
+      sp.scale.set(0.62, 0.36, 1)
+      sp.visible = false
+      sp.renderOrder = 14
+      group.add(sp)
+      revCoronas.push(sp)
+    }
+
+    // 4. Amber Turn Signal / Hazard Lights (Front & Rear Left/Right!)
+    // Note: in car local coords (+X forward, +Z right -> -Z is left, +Z is right)
+    const turnMatL = new T.SpriteMaterial({
+      map: tex, color: 0xff9812, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
+    })
+    const turnMatR = new T.SpriteMaterial({
+      map: tex, color: 0xff9812, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
+    })
+    const blinkL = [], blinkR = []
+    for (const [bx, by, bz] of [[hx + 0.02, hy - 0.02, -(hz + 0.09)], [tx - 0.02, ty, -(tz + 0.08)]]) {
+      const sp = new T.Sprite(turnMatL)
+      sp.position.set(bx, by, bz)
+      sp.scale.set(0.72, 0.48, 1)
+      sp.visible = false
+      sp.renderOrder = 15
+      group.add(sp)
+      blinkL.push(sp)
+    }
+    for (const [bx, by, bz] of [[hx + 0.02, hy - 0.02, hz + 0.09], [tx - 0.02, ty, tz + 0.08]]) {
+      const sp = new T.Sprite(turnMatR)
+      sp.position.set(bx, by, bz)
+      sp.scale.set(0.72, 0.48, 1)
+      sp.visible = false
+      sp.renderOrder = 15
+      group.add(sp)
+      blinkR.push(sp)
+    }
+
+    // 5. NFS Underground 2 Underglow Neon plane under chassis
     const neonMat = makeUnderglowMaterial(T)
     const neonMesh = new T.Mesh(new T.PlaneGeometry(spec.body.L * 1.56, spec.body.W * 2.05), neonMat)
     neonMesh.rotation.x = -Math.PI / 2
@@ -213,7 +266,7 @@
     neonMesh.frustumCulled = false
     group.add(neonMesh)
 
-    // 4. Dual NOS / Backfire exhaust flames
+    // 6. Dual NOS & Backfire Exhaust Flames
     const flameMat = makeFlameMaterial(T)
     const flameGeo = new T.ConeGeometry(0.115, 1.35, 12, 1, true)
     flameGeo.translate(0, -0.675, 0)
@@ -232,23 +285,16 @@
     car.body.add(group)
     car.fx = {
       group,
-      beamMat,
-      beams,
-      glowMat,
-      coronas,
-      tailGlowMat,
-      tailCoronas,
-      neonMat,
-      neonMesh,
-      flameMat,
-      flames,
-      lamps,
+      beamMat, beams, glowMat, coronas,
+      tailGlowMat, tailCoronas,
+      revCoronas, blinkL, blinkR,
+      neonMat, neonMesh,
+      flameMat, flames, lamps,
     }
     Street.applyCarTuning(car)
     return car.fx
   }
 
-  // Apply live paint/livery, metallic clearcoat, rim color, stance & FX colors to the loaded GLB car
   Street.applyCarTuning = (car) => {
     if (!car?.sp) return
     const spec = car.sp
@@ -256,16 +302,13 @@
     const T = window.__g?.THREE
     if (!T) return
 
-    // Hide procedural kit & procedural wheels when real 3D GLB model is active
     if (car.model) {
       if (car.kit) car.kit.visible = false
       if (car.own) for (const m of car.own) m.visible = false
       for (const w of car.wheels) w.h.visible = false
-      // Apply stance ride height drop cleanly
       const drop = (setup.stance || 0) * 0.032
       car.model.root.position.y = -drop
 
-      // Apply paint vs original Blacklist livery to detected paint materials
       const vinylMode = setup.vinyl ?? 3
       const col = new T.Color(spec.color)
       for (const mat of car.model.paint || []) {
@@ -276,28 +319,24 @@
           mat._origMetal = mat.metalness
         }
         if (vinylMode === 3 && mat._origMap) {
-          // Authentic Blacklist factory livery!
           mat.map = mat._origMap
           mat.color.setHex(0xffffff)
           mat.roughness = 0.14
           mat.metalness = 0.24
           mat.envMapIntensity = 1.95
         } else if (vinylMode === 2) {
-          // Stealth Matte / Satin Carbon tint
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.56
           mat.metalness = 0.32
           mat.envMapIntensity = 0.9
         } else if (vinylMode === 1) {
-          // Pearlescent / High-Chrome Gloss
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.08
           mat.metalness = 0.68
           mat.envMapIntensity = 2.4
         } else {
-          // Metallic Custom Paint
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.15
@@ -307,21 +346,16 @@
         mat.needsUpdate = true
       }
 
-      // Apply rim tint on detected rim/wheel metallic materials
       const rimHex = [0xd4dae2, 0x2c3038, 0xc48b35, 0xf8f6ec][setup.rim || 0]
       for (const mat of car.model.rimMats || []) {
-        if (setup.rim === 0 && mat._origColor) {
-          mat.color.copy(mat._origColor)
-        } else {
-          mat.color.setHex(rimHex)
-        }
+        if (setup.rim === 0 && mat._origColor) mat.color.copy(mat._origColor)
+        else mat.color.setHex(rimHex)
         mat.metalness = Math.max(0.72, mat.metalness)
         mat.roughness = Math.min(0.24, mat.roughness)
         mat.needsUpdate = true
       }
     }
 
-    // Update FX colors (headlight temperature & underglow neon)
     if (car.fx) {
       const lc = Street.lampColors[setup.lamps || 0] || Street.lampColors[0]
       car.fx.beamMat.uniforms.uColor.value.setHex(lc.hex)
@@ -340,38 +374,64 @@
     const night = api.U?.uNight?.value ?? 0
     const rain = api.U?.uRain?.value ?? 0
     const snow = api.U?.uSnow?.value ?? 0
+    const fog = api.U?.uFog?.value ?? 0.00035
+    const fogBoost = Math.min(1.8, Math.max(0, (fog - 0.0005) * 900))
     const t = api.U?.uTime?.value ?? performance.now() * 0.001
-    const inCockpit = api.S?.view === 1
-    const high = Street.highBeam ? 1.55 : 1.0
+    const inCockpit = api.S?.view === 1 && !Street.onFoot?.active
+    const high = Street.highBeam ? 1.6 : 1.0
     const lampHealth = car.hl ?? 1
 
-    // Volumetric headlight beams: visible in dusk/night/rain/fog, brighter with high beam
-    const beamVis = Math.max(night * 0.95, rain * 0.32, snow * 0.28, Street.highBeam ? 0.55 : 0.08) * lampHealth
-    fx.beamMat.uniforms.uIntensity.value = (inCockpit ? 0.16 : 0.34) * beamVis * high
+    // 1. Headlight Beams & Glare Coronas (amplified beautifully in Night + Fog!)
+    const beamVis = Math.max(night * 0.95, rain * 0.35, snow * 0.32, fogBoost * 0.65, Street.highBeam ? 0.58 : 0.1) * lampHealth
+    fx.beamMat.uniforms.uIntensity.value = (inCockpit ? 0.18 : 0.36 + fogBoost * 0.18) * beamVis * high
     for (const cone of fx.beams) {
       cone.visible = beamVis > 0.05 && api.S.mode === 'play'
-      cone.scale.set(high > 1 ? 1.45 : 1.0, high > 1 ? 1.15 : 1.0, high > 1 ? 1.15 : 1.0)
+      cone.scale.set(high > 1 ? 1.48 : 1.0, (high > 1 ? 1.18 : 1.0) + fogBoost * 0.25, (high > 1 ? 1.18 : 1.0) + fogBoost * 0.25)
     }
-    fx.glowMat.opacity = Math.min(0.95, (0.28 + night * 0.65) * high * lampHealth)
-    for (const sp of fx.coronas) sp.visible = !inCockpit && lampHealth > 0.2
+    fx.glowMat.opacity = Math.min(0.98, (0.30 + night * 0.65 + fogBoost * 0.25) * high * lampHealth)
+    const cScale = 1.0 + fogBoost * 0.55 + (Street.highBeam ? 0.25 : 0)
+    for (const sp of fx.coronas) {
+      sp.visible = !inCockpit && lampHealth > 0.2
+      sp.scale.set(0.92 * cScale, 0.58 * cScale, 1)
+    }
 
-    // Brake/tail light coronas
+    // 2. Brake & Tail Light Halos + Rear Lightmap Projection
     const braking = p.br ? 1.0 : 0.0
-    fx.tailGlowMat.opacity = Math.min(0.98, 0.22 + night * 0.42 + braking * 0.58)
-    const tailScale = braking ? 1.18 : 0.78
+    fx.tailGlowMat.opacity = Math.min(0.99, 0.24 + night * 0.44 + braking * 0.62)
+    const tailScale = (braking ? 1.32 : 0.82) * (1 + fogBoost * 0.28)
     for (const sp of fx.tailCoronas) {
       sp.visible = !inCockpit
-      sp.scale.set(0.76 * tailScale, 0.42 * tailScale, 1)
+      sp.scale.set(0.84 * tailScale, 0.46 * tailScale, 1)
     }
 
-    // NFS Underground 2 Underglow Neon
+    // 3. White Reverse Lights when in Gear 'R'
+    const reversing = p.gear === 'R' && api.S.mode === 'play'
+    for (const sp of fx.revCoronas) sp.visible = reversing && !inCockpit
+    if (reversing && api.li) {
+      const r = Math.cos(p.a), a = Math.sin(p.a)
+      api.li.add(p.x - r * (Math.abs(car.sp.len[1]) + 2.6), p.z - a * (Math.abs(car.sp.len[1]) + 2.6), p.a, 5.5, 3.2, 0, 1.35, 1.4, 1.5)
+    }
+
+    // 4. Blinking Left / Right Turn Signals & Hazard Lights!
+    const opt = Street.optics || {}
+    const blinkOn = Math.floor(performance.now() * 0.0026) % 2 === 0
+    const showL = !inCockpit && blinkOn && (opt.left || opt.hazard)
+    const showR = !inCockpit && blinkOn && (opt.right || opt.hazard)
+    for (const sp of fx.blinkL) sp.visible = showL
+    for (const sp of fx.blinkR) sp.visible = showR
+    if ((showL || showR) && api.li && api.S.mode === 'play') {
+      const r = Math.cos(p.a), a = Math.sin(p.a)
+      const lat = (showR ? 1 : 0) - (showL ? 1 : 0)
+      api.li.add(p.x - a * lat * 1.4, p.z + r * lat * 1.4, p.a, 4.2, 3.5, 0, 1.4, 0.65, 0.06)
+    }
+
+    // 5. NFS Underground 2 Underglow Neon
     const neonCfg = Street.neons[car.sp.setup.neon || 0]
     const neonOn = neonCfg && neonCfg.hex !== 0 && !inCockpit
     fx.neonMesh.visible = neonOn
     if (neonOn) {
       fx.neonMat.uniforms.uTime.value = t
       fx.neonMat.uniforms.uOpacity.value = 0.42 + night * 0.54 + rain * 0.14
-      // Inject underglow neon color directly onto wet Minsk asphalt lightmap!
       if (api.li && api.S.mode === 'play') {
         const c = fx.neonMat.uniforms.uColor.value
         const str = 0.85 + night * 1.45
@@ -379,19 +439,19 @@
       }
     }
 
-    // Extra focused Xenon road lightmap beam (long range + customizable lamp color!)
-    if (api.li && api.S.mode === 'play' && (night > 0.2 || Street.highBeam)) {
+    // 6. Long-Range Focused Xenon Road Lightmap
+    if (api.li && api.S.mode === 'play' && (night > 0.15 || Street.highBeam || fogBoost > 0.4)) {
       const lc = Street.lampColors[car.sp.setup.lamps || 0] || Street.lampColors[0]
       const r = Math.cos(p.a), a = Math.sin(p.a)
-      const reach = (Street.highBeam ? 72 : 52) * lampHealth
-      const gain = (0.85 + night * 1.05) * (Street.highBeam ? 1.45 : 1.0) * lampHealth
+      const reach = (Street.highBeam ? 78 : 56) * lampHealth
+      const gain = (0.9 + night * 1.15) * (Street.highBeam ? 1.5 : 1.0) * lampHealth
       const bx = p.x + r * (car.sp.len[0] + reach * 0.42)
       const bz = p.z + a * (car.sp.len[0] + reach * 0.42)
-      api.li.add(bx, bz, p.a, reach * 0.48, reach * 0.24, 1, lc.beam[0] * gain, lc.beam[1] * gain, lc.beam[2] * gain)
+      api.li.add(bx, bz, p.a, reach * 0.48, reach * 0.25, 1, lc.beam[0] * gain, lc.beam[1] * gain, lc.beam[2] * gain)
     }
 
-    // NOS flames & exhaust backfire pops
-    const backfire = Math.max(0, (p.backfire || 0))
+    // 7. NOS Cyan Jet Flames & Decel Backfire Pops
+    const backfire = Math.max(0, p.backfire || 0)
     if (p.backfire > 0) p.backfire = Math.max(0, p.backfire - dt * 5.2)
     const flamePow = Math.max(p.boost || 0, backfire)
     const isNos = (p.boost || 0) >= backfire

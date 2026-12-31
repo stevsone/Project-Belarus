@@ -54,11 +54,12 @@ Street.init = () => {
         <div class="u-brand-sub">UNDERGROUND EDITION · MINSK 1:1</div>
       </div>
       <div class="u-top-pills">
+        <button class="u-pill" data-wxquick="dawn"><span>🌅 Утро</span></button>
         <button class="u-pill" data-wxquick="day"><span>☀ День</span></button>
-        <button class="u-pill" data-wxquick="evening"><span>🌆 Закат</span></button>
-        <button class="u-pill" data-wxquick="night"><span>🌙 Ночь</span></button>
-        <button class="u-pill" data-wxquick="rain"><span>🌧 Дождь</span></button>
-        <button class="u-pill" data-wxquick="snow"><span>❄ Снег</span></button>
+        <button class="u-pill" data-wxquick="golden"><span>🌇 Закат</span></button>
+        <button class="u-pill" data-wxquick="nightFog"><span>🌫 Ночь+Туман</span></button>
+        <button class="u-pill" data-wxquick="blizzard"><span>❄ Сугробы</span></button>
+        <button class="u-pill" id="uTopHelp"><span>❓ Помощь / ПДД</span></button>
         <button class="u-pill" data-nav="online" id="uTopOnline"><span><i class="u-dot" id="uNetDot"></i><b id="uNetLbl">Онлайн</b></span></button>
       </div>
     </header>
@@ -70,7 +71,7 @@ Street.init = () => {
       </button>
       <button class="u-nav-btn" data-nav="fleet">
         <span class="u-ico">🏎</span>
-        <div><b>Выбор машины</b><small>16 авто Blacklist &amp; Underground</small></div>
+        <div><b>Выбор машины</b><small>19 авто · Весь Чёрный список MW &amp; U1/U2</small></div>
       </button>
       <button class="u-nav-btn" data-nav="tune">
         <span class="u-ico">🔧</span>
@@ -78,7 +79,7 @@ Street.init = () => {
       </button>
       <button class="u-nav-btn" data-nav="route">
         <span class="u-ico">🗺</span>
-        <div><b>Карта, метро и погода</b><small>Минск-Мир, 36 станций метро, вся Беларусь</small></div>
+        <div><b>Карта, метро и погода</b><small>Аэропорт, Минск-Мир, 36 станций метро, вся Беларусь</small></div>
       </button>
       <button class="u-nav-btn" data-nav="online">
         <span class="u-ico">🌐</span>
@@ -88,7 +89,7 @@ Street.init = () => {
 
     <aside id="uFleetPanel">
       <div class="u-panel-head">
-        <h2>Гараж · 16 авто</h2>
+        <h2>Гараж · 19 авто</h2>
         <button class="u-back-btn" data-nav="home">← Меню</button>
       </div>
       <div id="uCarList"></div>
@@ -166,6 +167,7 @@ Street.init = () => {
     ['Минск-Мир · МФЦ (Зеркальные башни)', -910, 3772, -1015, 3684],
     ['Минск-Мир · Авиа Молл', -811, 3592, -762, 3519],
     ['Национальная библиотека', 5546, -3489, 5401, -3599],
+    ['Национальный аэропорт Минск (MSQ)', 30782, 1954, 30610, 1895],
     ['Ворота Минска · Привокзальная', -680, 918, -600, 760],
     ['Минск-Арена · Победителей', -5216, -4058, -5090, -3980],
     ['Дворец Независимости', -3213, -3028, -3100, -2940],
@@ -286,29 +288,87 @@ Street.init = () => {
     )
     .join('')
 
-  // In-game Quick Top HUD Action Bar + Weather Switcher Popover + Online Chat
+  // In-game Quick Top HUD Action Bar + Full Weather/Snowdrifts Panel + Car Doors/Optics + NFS Radio + Online Chat
   const hud = $('#hud')
   hud.insertAdjacentHTML(
     'beforeend',
     `
     <div id="uHudBar">
-      <button id="uBtnWx">🌤 Погода</button>
-      <button id="uBtnBeam">💡 Фары</button>
+      <button id="uBtnWx">🌦 Погода</button>
+      <button id="uBtnCar">🔧 Авто</button>
+      <button id="uBtnFoot">🚶 Выйти</button>
+      <button id="uBtnRadio">🎵 Радио</button>
       <button id="uBtnCam">🎥 Вид</button>
+      <button id="uBtnHelp">❓ ПДД / Помощь</button>
       <button id="uBtnMap">🗺 Карта</button>
       <button id="uBtnGar">🏎 Гараж</button>
       <button id="uBtnChat">💬 Онлайн</button>
       <button id="uBtnTouch">📱 Руль</button>
     </div>
+
     <div id="uWxPop">
-      <button data-wxset="day">☀ Ясный день</button>
-      <button data-wxset="evening">🌆 Закат</button>
-      <button data-wxset="night">🌙 Ночь</button>
-      <button data-wxset="neon">💜 Неон-Ночь</button>
-      <button data-wxset="rain">🌧 Дождь</button>
-      <button data-wxset="snow">❄ Снег</button>
-      <button data-wxset="dry">✨ Сухо</button>
+      <div class="uwx-sec">Время суток и небо</div>
+      <div class="uwx-row">
+        <button data-mood="dawn">🌅 Утро</button>
+        <button data-mood="day">☀ Ясный день</button>
+        <button data-mood="golden">🌇 Золотой закат</button>
+        <button data-mood="evening">🌆 Сумерки</button>
+        <button data-mood="night">🌙 Ночь</button>
+        <button data-mood="nightFog">🌫 Ночь + Туман + Блики</button>
+        <button data-mood="neon">💜 Неон-Ночь</button>
+      </div>
+      <div class="uwx-sec">Погодные условия</div>
+      <div class="uwx-row">
+        <button data-cond="dry">✨ Сухо</button>
+        <button data-cond="cloudy">☁ Облачно</button>
+        <button data-cond="drizzle">🌦 Лёгкий дождь</button>
+        <button data-cond="storm">⛈ Ливень + Гроза</button>
+        <button data-cond="fog">🌫 Густой туман</button>
+        <button data-cond="snow">❄ Снегопад</button>
+        <button data-cond="blizzard">🌨 Метель + Сугробы</button>
+      </div>
+      <div class="uwx-sliders">
+        <label><span>❄ Сугробы на дорогах: <b id="uDriftVal">0%</b></span><input id="uDriftRng" type="range" min="0" max="100" value="0"></label>
+        <label><span>🌫 Плотность тумана / бликов: <b id="uFogVal">0%</b></span><input id="uFogRng" type="range" min="0" max="100" value="0"></label>
+      </div>
     </div>
+
+    <div id="uCarPop">
+      <div class="uwx-sec">Кузов и Осмотр (можно и пешком!)</div>
+      <div class="uwx-row">
+        <button data-part="hood">🔧 Капот / Мотор [7]</button>
+        <button data-part="trunk">⚡ Багажник / NOS [8]</button>
+        <button data-part="doors">🚪 Двери [9]</button>
+        <button id="uPopRepair">✨ Ремонт [X]</button>
+      </div>
+      <div class="uwx-sec">Оптика и сигналы</div>
+      <div class="uwx-row">
+        <button id="uBtnBeam">💡 Дальний [F]</button>
+        <button data-optic="left">◀ Левый [1]</button>
+        <button data-optic="hazard">⚠ Аварийка [2]</button>
+        <button data-optic="right">▶ Правый [3]</button>
+      </div>
+    </div>
+
+    <div id="uRadPop">
+      <div class="uwx-sec">EA TRAX · Радио NFS (MW / U1 / U2)</div>
+      <div class="ur-now">
+        <b id="uRadTitle">ROCKPORT PURSUIT (MW)</b>
+        <span id="uRadArtist">Project Belarus · Breakbeat Electro</span>
+      </div>
+      <div class="ur-ctrl">
+        <button id="uRadPrev">⏮</button>
+        <button id="uRadPlay" class="primary">▶ Играть</button>
+        <button id="uRadNext">⏭</button>
+        <input id="uRadVol" type="range" min="0" max="100" value="52" aria-label="Громкость музыки">
+      </div>
+      <label class="ur-upload">
+        📂 Добавить свои MP3 (NFS MW / U1 / U2)
+        <input id="uRadFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
+      </label>
+      <div id="uRadList"></div>
+    </div>
+
     <div id="uChatBox">
       <div id="uChatLog"></div>
       <form id="uChatForm"><input id="uChatIn" maxlength="90" placeholder="Сообщение в чат Минска..."><button type="submit">➤</button></form>
@@ -316,63 +376,97 @@ Street.init = () => {
     `,
   )
 
-  function applyWeatherQuick(mode) {
-    if (mode === 'day' || mode === 'evening' || mode === 'night') {
-      api.S.neon = 0
-      api.yf?.(mode)
-      api.toast?.('Время суток', mode === 'day' ? 'Ясный день' : mode === 'evening' ? 'Вечерний закат' : 'Ночной Минск', 1.6)
-    } else if (mode === 'neon') {
-      api.yf?.('night')
-      api.S.neon = 1
-      api.toast?.('Неон-Ночь', 'Режим Underground 2 включён', 1.8)
-    } else if (mode === 'rain') {
-      api.S.snowT = 0
-      api.S.rainT = 1
-      api.toast?.('Погода', 'Дождь и мокрый асфальт', 1.6)
-    } else if (mode === 'snow') {
-      api.S.rainT = 0
-      api.S.snowT = 1
-      api.toast?.('Погода', 'Снегопад в Беларуси', 1.6)
-    } else if (mode === 'dry') {
-      api.S.rainT = 0
-      api.S.snowT = 0
-      api.toast?.('Погода', 'Сухая ясная погода', 1.6)
+  function closePopovers(except = null) {
+    for (const id of ['#uWxPop', '#uCarPop', '#uRadPop']) {
+      if (id !== except) $(id)?.classList.remove('open')
     }
+  }
+
+  function applyWeatherQuick(mode) {
+    if (!Street.weather) return
+    if (Street.weather.MOODS[mode]) Street.weather.setMood(mode)
+    else if (Street.weather.CONDITIONS[mode]) Street.weather.setCondition(mode)
     api.d6?.wx?.()
     syncWeatherButtons()
   }
 
   function syncWeatherButtons() {
-    const mood = api.S.neon ? 'neon' : api.S.mood
-    const precip = api.S.snowT ? 'snow' : api.S.rainT ? 'rain' : 'dry'
-    document.querySelectorAll('[data-wxquick],[data-wxset]').forEach((b) => {
-      const k = b.dataset.wxquick || b.dataset.wxset
-      b.classList.toggle('active', k === mood || k === precip)
-      b.classList.toggle('on', k === mood || k === precip)
+    const ws = Street.weather?.state || { mood: api.S.mood, condition: 'dry', drifts: 0, fogManual: 0 }
+    document.querySelectorAll('[data-wxquick]').forEach((b) => {
+      const k = b.dataset.wxquick
+      b.classList.toggle('active', k === ws.mood || k === ws.condition)
     })
+    document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('on', b.dataset.mood === ws.mood))
+    document.querySelectorAll('[data-cond]').forEach((b) => b.classList.toggle('on', b.dataset.cond === ws.condition))
+    const dPct = Math.round((ws.drifts || 0) * 100)
+    const curFog = api.U?.uFog?.value || 0.00035
+    const fPct = Math.max(Math.round((ws.fogManual || 0) * 100), Math.min(100, Math.round(Math.max(0, curFog - 0.0004) / 0.0024 * 100)))
+    if ($('#uDriftRng')) $('#uDriftRng').value = String(dPct)
+    if ($('#uDriftVal')) $('#uDriftVal').textContent = dPct + '%'
+    if ($('#uFogRng')) $('#uFogRng').value = String(Math.round((ws.fogManual || 0) * 100))
+    if ($('#uFogVal')) $('#uFogVal').textContent = fPct + '%'
   }
+  Street.syncWeatherUI = syncWeatherButtons
 
-  // Wire HUD bar clicks
-  $('#uBtnWx').onclick = () => $('#uWxPop').classList.toggle('open')
+  // Wire HUD bar & popovers
+  $('#uBtnWx').onclick = () => { closePopovers('#uWxPop'); $('#uWxPop').classList.toggle('open'); syncWeatherButtons() }
+  $('#uBtnCar').onclick = () => { closePopovers('#uCarPop'); $('#uCarPop').classList.toggle('open') }
+  $('#uBtnRadio').onclick = () => { closePopovers('#uRadPop'); $('#uRadPop').classList.toggle('open'); Street.radio?.syncUI?.() }
+  $('#uBtnFoot').onclick = () => { closePopovers(); Street.onFoot?.toggle() }
+  $('#uBtnHelp').onclick = () => { closePopovers(); Street.openHelpModal?.() }
+  $('#uTopHelp').onclick = () => Street.openHelpModal?.()
+
   $('#uWxPop').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-wxset]')
-    if (!b) return
-    applyWeatherQuick(b.dataset.wxset)
-    $('#uWxPop').classList.remove('open')
+    const bm = e.target.closest('[data-mood]')
+    if (bm) return Street.weather?.setMood(bm.dataset.mood)
+    const bc = e.target.closest('[data-cond]')
+    if (bc) return Street.weather?.setCondition(bc.dataset.cond)
   })
+  $('#uDriftRng').addEventListener('input', (e) => Street.weather?.setSnowdrifts(Number(e.target.value) / 100))
+  $('#uFogRng').addEventListener('input', (e) => Street.weather?.setFog(Number(e.target.value) / 100))
+
+  $('#uCarPop').addEventListener('click', (e) => {
+    const bp = e.target.closest('[data-part]')
+    if (bp) return Street.toggleCarPart?.(bp.dataset.part)
+    const bo = e.target.closest('[data-optic]')
+    if (bo) return Street.toggleOptic?.(bo.dataset.optic)
+  })
+  $('#uPopRepair').onclick = () => {
+    api.repair?.()
+    api.toast?.('Ремонт выполнен', 'Кузов и фары как новые!', 1.5)
+  }
   $('#uBtnBeam').onclick = () => {
     Street.highBeam = !Street.highBeam
     $('#uBtnBeam').classList.toggle('on', Street.highBeam)
     api.toast?.(Street.highBeam ? 'Дальний свет' : 'Ближний свет', Street.highBeam ? 'Ксенон прожекторы ВКЛ' : 'Стандартный режим', 1.4)
   }
+
+  // Radio controls & local MP3 upload
+  $('#uRadPlay').onclick = () => Street.radio?.togglePlay()
+  $('#uRadPrev').onclick = () => Street.radio?.prev()
+  $('#uRadNext').onclick = () => Street.radio?.next()
+  $('#uRadVol').addEventListener('input', (e) => Street.radio?.setVolume(Number(e.target.value) / 100))
+  $('#uRadFiles').addEventListener('change', (e) => {
+    if (e.target.files?.length) Street.radio?.addLocalFiles(e.target.files)
+    e.target.value = ''
+  })
+  $('#uRadList').addEventListener('click', (e) => {
+    const bt = e.target.closest('[data-ridx]')
+    if (bt) Street.radio?.playIndex(+bt.dataset.ridx)
+  })
+
   $('#uBtnCam').onclick = () => {
+    if (Street.onFoot?.active) Street.onFoot.toggle()
     api.S.view = (api.S.view + 1) % 3
     api.toast?.('Камера', ['От 3-го лица', 'Вид из салона', 'Вид сверху'][api.S.view], 1.2)
   }
   $('#uBtnMap').onclick = () => {
+    closePopovers()
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))
   }
   $('#uBtnGar').onclick = () => {
+    closePopovers()
+    if (Street.onFoot?.active) Street.onFoot.toggle()
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG' }))
   }
   $('#uBtnChat').onclick = () => {
@@ -559,6 +653,9 @@ Street.init = () => {
         timer = 0
       }
       dial(p, 1)
+      Street.weather?.update(dt)
+      Street.onFoot?.update(dt)
+      Street.updatePDD?.(dt)
       Street.updateTransit?.(dt)
       Street.updateMultiplayer?.(dt)
     }

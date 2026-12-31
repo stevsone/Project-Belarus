@@ -110,7 +110,7 @@ window.Street = (() => {
       max,
       acc,
       grip,
-      brake: 14.5,
+      brake: opts.brake || 26.5,
       wb,
       mass: weight,
       wid: W / 2,
@@ -143,7 +143,7 @@ window.Street = (() => {
     cars.push(spec)
   }
 
-  // ===== NFS: MOST WANTED BLACKLIST + UNDERGROUND LEGENDS (16 REAL 3D GLB MODELS) =====
+  // ===== ALL 15 NFS: MOST WANTED BLACKLIST BOSSES + HERO M3 GTR + UNDERGROUND LEGENDS (19 REAL 3D GLB MODELS) =====
   coupe(
     'e46', 'BMW M3 GTR', '4.0 V8 P60B40', 'p60', 450, 'RWD', 328, 8.65, 14.8, 1.35, 0,
     4.55, 1.87, 1.30, 2.731,
@@ -152,7 +152,7 @@ window.Street = (() => {
     [[-0.445, -0.371], [-1.72, -1.34], [0.78, 1]],
     {
       badge: 'BMW', edition: 'M3 GTR', gen: 'E46 · Blacklist Hero',
-      blacklist: 'HERO #0', driver: 'Легенда Rockport', neon: 1,
+      blacklist: 'HERO #0', driver: 'Легенда Rockport', neon: 1, brake: 28.5,
       radius: 0.332, ax: [1.46, -1.271], seams: [0.81, -0.59], belt: 0.87, tum: 0.705,
       track: [0.803, 0.809], lights: 0.15, bulge: 0.051, tail: 0.135, front: 0.19, roofWidth: 0.627,
       rs: 0.49, bite: 1.08, slide: 1.02, curve: [0.94, 1.03, 1.14, 1.08], ratios: [0.20, 0.34, 0.50, 0.67, 0.84, 1.03],
@@ -167,10 +167,40 @@ window.Street = (() => {
     [[-0.44, -0.38], [-1.75, -1.34], [0.78, 1.02]],
     {
       badge: 'Ford', edition: 'Mustang GT', gen: 'S197 · Razor',
-      blacklist: '#1 RAZOR', driver: 'Кларенс «Рейзор» Каллахан', neon: 5,
+      blacklist: '#1 RAZOR', driver: 'Кларенс «Рейзор» Каллахан', neon: 5, brake: 26.0,
       radius: 0.345, ax: [1.42, -1.30], belt: 0.89, track: [0.81, 0.82],
       lights: 0.14, bulge: 0.08, tail: 0.15, front: 0.21, roofWidth: 0.61,
       rs: 0.46, bite: 0.98, slide: 1.18, curve: [1.10, 1.14, 1.06, 0.95], ratios: [0.22, 0.38, 0.56, 0.76, 1.03],
+    },
+  )
+
+  coupe(
+    'slr', 'Mercedes-Benz SLR McLaren', '5.4 V8 Supercharged', 'slrV8', 626, 'RWD', 342, 9.35, 15.1, 1.62, 10,
+    4.65, 1.91, 1.26, 2.70,
+    [0.82, 0.89, 0.91, 0.84, 0.75, 0.62, 0.50],
+    [[-1.80, 0.87], [-0.84, 1.22], [-0.10, 1.23], [0.88, 0.80]],
+    [[-0.56, -0.45], [-1.84, -1.34], [0.72, 1.04]],
+    {
+      badge: 'Mercedes-Benz', edition: 'SLR McLaren', gen: 'C199 · Bull',
+      blacklist: '#2 BULL', driver: 'Тору «Булл» Сато', neon: 6, vinyl: 0, brake: 30.0, doors: 'butterfly',
+      radius: 0.345, ax: [1.42, -1.28], belt: 0.84, track: [0.82, 0.84],
+      lights: 0.13, bulge: 0.11, tail: 0.18, front: 0.34, roofWidth: 0.56,
+      rs: 0.48, bite: 1.08, slide: 1.06, curve: [1.12, 1.18, 1.14, 1.04], ratios: [0.22, 0.37, 0.55, 0.77, 1.04],
+    },
+  )
+
+  coupe(
+    'db9', 'Aston Martin DB9', '6.0 V12', 'v12aston', 470, 'RWD', 316, 8.42, 14.5, 1.64, 4,
+    4.71, 1.88, 1.28, 2.74,
+    [0.83, 0.90, 0.92, 0.86, 0.77, 0.64, 0.54],
+    [[-1.82, 0.88], [-0.86, 1.24], [-0.04, 1.25], [0.92, 0.82]],
+    [[-0.52, -0.44], [-1.82, -1.34], [0.75, 1.04]],
+    {
+      badge: 'Aston Martin', edition: 'DB9', gen: 'VH · Ronnie',
+      blacklist: '#3 RONNIE', driver: 'Рональд «Ронни» МакКри', neon: 4, vinyl: 1, brake: 28.0,
+      radius: 0.344, ax: [1.40, -1.34], belt: 0.85, track: [0.81, 0.82],
+      lights: 0.13, bulge: 0.08, tail: 0.19, front: 0.32, roofWidth: 0.57,
+      rs: 0.49, bite: 1.06, slide: 1.08, curve: [1.04, 1.10, 1.15, 1.08], ratios: [0.21, 0.36, 0.52, 0.69, 0.86, 1.04],
     },
   )
 
@@ -212,7 +242,7 @@ window.Street = (() => {
     [[-0.45, -0.39], [-1.82, -1.28], [0.72, 1.01]],
     {
       badge: 'Lamborghini', edition: 'Gallardo', gen: 'L140 · Ming',
-      blacklist: '#6 MING', driver: 'Гектор «Минг» Доминго', neon: 5,
+      blacklist: '#6 MING', driver: 'Гектор «Минг» Доминго', neon: 5, brake: 29.5, doors: 'scissor',
       radius: 0.342, ax: [1.30, -1.26], belt: 0.79, track: [0.83, 0.84],
       lights: 0.11, bulge: 0.10, tail: 0.18, front: 0.39, roofWidth: 0.54,
       rs: 0.58, bite: 1.15, slide: 0.85, curve: [0.98, 1.06, 1.16, 1.14], ratios: [0.20, 0.34, 0.49, 0.66, 0.84, 1.03],
@@ -235,14 +265,29 @@ window.Street = (() => {
   )
 
   coupe(
+    'jewels', 'Ford Mustang GT · Jewels', '4.6 V8 Muscle', 'v8muscle', 405, 'RWD', 296, 7.92, 13.6, 1.52, 2,
+    4.76, 1.92, 1.38, 2.72,
+    [0.88, 0.94, 0.96, 0.90, 0.84, 0.76, 0.70],
+    [[-1.78, 0.94], [-0.88, 1.34], [0.06, 1.35], [0.96, 0.89]],
+    [[-0.44, -0.38], [-1.75, -1.34], [0.78, 1.02]],
+    {
+      badge: 'Ford', edition: 'Mustang GT Jewels', gen: 'S197 · Jewels',
+      blacklist: '#8 JEWELS', driver: 'Джейд «Джуэлс» Барретт', neon: 3, brake: 26.5,
+      radius: 0.345, ax: [1.42, -1.30], belt: 0.89, track: [0.81, 0.82],
+      lights: 0.14, bulge: 0.08, tail: 0.15, front: 0.21, roofWidth: 0.61,
+      rs: 0.46, bite: 1.01, slide: 1.15, curve: [1.08, 1.13, 1.08, 0.97], ratios: [0.22, 0.38, 0.56, 0.76, 1.03],
+    },
+  )
+
+  coupe(
     'p997', 'Porsche 911 Carrera S', '3.8 Flat-6', 'boxer', 385, 'RWD', 306, 8.22, 14.6, 1.41, 4,
     4.43, 1.82, 1.31, 2.35,
     [0.774, 0.838, 0.87, 0.802, 0.696, 0.566, 0.47],
     [[-2.057, 0.822], [-0.744, 1.236], [0.093, 1.268], [0.973, 0.774]],
     [[-0.47, -0.414], [-2, -1.37], [0.76, 1]],
     {
-      badge: 'Porsche', edition: '911 Carrera S', gen: '997 · Blacklist',
-      blacklist: '#8 BLACKLIST', driver: 'Спорт-купе Штутгарта', neon: 5,
+      badge: 'Porsche', edition: '911 Carrera S', gen: '997 · Bonus',
+      blacklist: 'BONUS GT', driver: 'Спорт-купе Штутгарта', neon: 5, brake: 29.0,
       radius: 0.341, ax: [1.219, -1.131], seams: [0.744, -0.749], belt: 0.808, tum: 0.635,
       track: [0.759, 0.781], lights: 0.1, bulge: 0.175, tail: 0.24, front: 0.354, roofWidth: 0.544,
       rs: 0.62, bite: 1.12, slide: 0.86, curve: [1.01, 1.05, 1.09, 1.04], ratios: [0.218, 0.375, 0.541, 0.706, 0.849, 1.019],
@@ -414,7 +459,7 @@ window.Street = (() => {
     c.max = Math.round(s.max * (1 + k * 0.28))
     c.grip = s.grip + o.tires * 1.05 + o.wing * 0.18 + (o.stance || 0) * 0.25
     c.steer = s.steer + o.tires * 0.02
-    c.brake = s.brake + o.brakes * 1.85
+    c.brake = s.brake + o.brakes * 2.5
     c.color = paints[o.paint]
   }
 

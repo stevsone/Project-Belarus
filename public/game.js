@@ -54776,9 +54776,9 @@ metalnessFactor*=1.-snw;`,
         ? 0
         : /head.?l|drl|front.?l(ight|amp)|fara|faro(?!_tras)|faros|foquito/i.test(C) && !/tras|brake|rear|tail/i.test(C)
           ? 10
-          : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro_tras|luz_caj/i.test(C)
+          : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro_tras|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002")
             ? 20
-            : /turn|indicator|blinker/i.test(C)
+            : /turn|indicator|blinker/i.test(C) || (e.id === "slr" && C === "Material.005")
               ? 30
               : 0;
     for (let C of o)
@@ -54790,14 +54790,20 @@ metalnessFactor*=1.-snw;`,
       S = [],
       rimMats = [],
       T = (C, D) => {
-        let I = /wheel|llanta|rueda|tire|rim/i.test(D) || /llanta|rueda|rim|wheel/i.test(C.name || ""),
-          B = w(C.name || "") || w(D),
+        let mn = C.name || "";
+        let I = /wheel|llanta|rueda|tire|rim/i.test(D) || /llanta|rueda|rim|wheel/i.test(mn) || (e.id === "db9" && mn === "lambert1"),
+          B = w(mn) || w(D),
           L = C.uuid + B + I;
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
           if (I) {
             F.userData.whl = 1.05;
             let O = F.color;
+            if (e.id === "db9" && mn === "lambert1") {
+              O.setRGB(0.055, 0.058, 0.065);
+              F.roughness = 0.72;
+              F.metalness = 0.22;
+            }
             O &&
               O.b > 0.2 &&
               O.r < 0.1 &&
@@ -54805,26 +54811,61 @@ metalnessFactor*=1.-snw;`,
               (O.setRGB(0.022, 0.022, 0.024),
               (F.roughness = 0.85),
               (F.metalness = 0));
-            if (/rim|llanta|rueda|alloy|birlos/i.test((C.name || "") + " " + D) && !/tire|rubber|neuma/i.test((C.name || "") + " " + D)) {
+            if ((/rim|llanta|rueda|alloy|birlos/i.test(mn + " " + D) && !/tire|rubber|neuma/i.test(mn + " " + D)) || (e.id === "slr" && mn === "Material.004")) {
               F._origColor = F.color.clone();
               rimMats.push(F);
             }
           }
+          let isCustomPaint =
+            (e.id === "slr" && mn === "Material.001") ||
+            (e.id === "db9" && mn === "blinn3");
           (E.set(L, F),
-            /paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|(?<!b)lack/i.test(
-              C.name || "",
-            ) &&
-              !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro/i.test(C.name || "") &&
+            (isCustomPaint ||
+              (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
+                !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro/i.test(mn))) &&
               (!C.map || r.tint) &&
               S.push(F));
         }
         return E.get(L);
       },
-      // Split merged multi-wheel meshes into 4 quadrant wheel geometries so all 4 wheels spin & steer!
+      // Compact vertex attributes strictly to referenced triangles so computeBoundingBox() is 100% exact (fixes flying wheels!)
+      compactGeo = (geo, tris) => {
+        if (tris.length < 9) return null;
+        let remap = new Map(),
+          used = [],
+          newIdx = new Uint32Array(tris.length);
+        for (let k = 0; k < tris.length; k++) {
+          let vi = tris[k],
+            ni = remap.get(vi);
+          if (ni === void 0) {
+            ni = used.length;
+            remap.set(vi, ni);
+            used.push(vi);
+          }
+          newIdx[k] = ni;
+        }
+        let ng = new be();
+        for (let key in geo.attributes) {
+          let attr = geo.attributes[key],
+            isize = attr.itemSize,
+            Ctor = attr.array.constructor,
+            arr = new Ctor(used.length * isize);
+          for (let i0 = 0; i0 < used.length; i0++) {
+            let src = used[i0] * isize,
+              dst = i0 * isize;
+            for (let j0 = 0; j0 < isize; j0++) arr[dst + j0] = attr.array[src + j0];
+          }
+          ng.setAttribute(key, new ve(arr, isize, attr.normalized));
+        }
+        ng.setIndex(new su(newIdx, 1));
+        ng.computeBoundingBox();
+        return ng;
+      },
+      // Split merged 4-wheel meshes into 4 tightly compacted single-wheel geometries
       splitWheelQuad = (geo) => {
         let pos = geo.attributes.position,
           idx = geo.index,
-          triCount = (idx ? idx.count : pos.count) / 3,
+          triCount = Math.floor((idx ? idx.count : pos.count) / 3),
           buckets = [[], [], [], []];
         for (let t0 = 0; t0 < triCount; t0++) {
           let a0 = idx ? idx.getX(t0 * 3) : t0 * 3,
@@ -54837,27 +54878,52 @@ metalnessFactor*=1.-snw;`,
         }
         return buckets
           .map((tris, qi) => {
-            if (tris.length < 9) return null;
-            let ng = new be();
-            for (let k in geo.attributes) ng.setAttribute(k, geo.attributes[k].clone());
-            ng.setIndex(tris);
-            ng.computeBoundingBox();
-            return { q: ng, qi };
+            let ng = compactGeo(geo, tris);
+            return ng ? { q: ng, qi } : null;
+          })
+          .filter(Boolean);
+      },
+      // Split axle-pair wheel meshes (Left+Right merged on one axle, e.g., SLR McLaren) into 2 single wheels
+      splitWheelAxle = (geo) => {
+        let pos = geo.attributes.position,
+          idx = geo.index,
+          triCount = Math.floor((idx ? idx.count : pos.count) / 3),
+          buckets = [[], []];
+        for (let t0 = 0; t0 < triCount; t0++) {
+          let a0 = idx ? idx.getX(t0 * 3) : t0 * 3,
+            a1 = idx ? idx.getX(t0 * 3 + 1) : t0 * 3 + 1,
+            a2 = idx ? idx.getX(t0 * 3 + 2) : t0 * 3 + 2,
+            cz = (pos.getZ(a0) + pos.getZ(a1) + pos.getZ(a2)) / 3;
+          buckets[cz >= 0 ? 0 : 1].push(a0, a1, a2);
+        }
+        return buckets
+          .map((tris, qi) => {
+            let ng = compactGeo(geo, tris);
+            return ng ? { q: ng, qi } : null;
           })
           .filter(Boolean);
       },
       V = [];
-    // Pre-expand any merged multi-wheel mesh spanning both sides/axles
+    // Pre-expand merged multi-wheel meshes (4-wheel quads or 2-wheel axle pairs) cleanly with compacted bounds!
     let oExp = [];
     for (let C of o) {
       C.q.computeBoundingBox();
       let D = C.q.boundingBox,
         I = D.getSize(new U()),
-        isWhlName = /wheel|llanta|rueda/i.test(C.nm + " " + (C.mat.name || ""));
-      if (isWhlName && I.x > 1.8 && I.z > 1.2 && D.max.y < e.h * 0.72) {
+        B = D.getCenter(new U()),
+        isWhlName = /wheel|llanta|rueda|rines|tapa_rin|birlos/i.test(C.nm + " " + (C.mat.name || ""));
+      if (isWhlName && I.x > 1.65 && I.z > 1.1 && D.max.y < e.h * 0.72) {
         let parts = splitWheelQuad(C.q);
         if (parts.length === 4) {
           for (let pt0 of parts) oExp.push({ q: pt0.q, mat: C.mat, nm: C.nm + " wheel_" + pt0.qi });
+          continue;
+        }
+      } else if (I.z > 1.05 && I.x > 0.35 && I.x < 1.05 && Math.abs(I.x - I.y) < 0.24 && Math.abs(B.x) > 0.65 && D.max.y < e.h * 0.68) {
+        let parts = splitWheelAxle(C.q);
+        if (parts.length === 2) {
+          let axleTag = B.x >= 0 ? "f" : "b";
+          oExp.push({ q: parts[0].q, mat: C.mat, nm: C.nm + " wheel_" + axleTag + "r" });
+          oExp.push({ q: parts[1].q, mat: C.mat, nm: C.nm + " wheel_" + axleTag + "l" });
           continue;
         }
       }
@@ -54865,6 +54931,16 @@ metalnessFactor*=1.-snw;`,
     }
     o = oExp;
     f = o.some((C) => /wheel_\d|wheel_[fb][lr]/i.test(C.nm));
+    let isValidWheel = (D, I, B) =>
+      I.x > 0.22 &&
+      I.x < 1.08 &&
+      I.y > 0.22 &&
+      I.y < 1.08 &&
+      I.z < 0.68 &&
+      Math.abs(B.z) > y * 0.42 &&
+      Math.abs(B.x) > 0.55 &&
+      B.y > 0.08 &&
+      B.y < e.h * 0.58;
     for (let C of o) {
       C.q.computeBoundingBox();
       let D = C.q.boundingBox,
@@ -54875,23 +54951,26 @@ metalnessFactor*=1.-snw;`,
         (L.frustumCulled = !1),
         /m_13|fabr|m_11/.test(C.mat.name) && (L.userData.out = 1),
         L.material.transparent && (L.renderOrder = 5));
+      if (/hood|cofre|capot|bonnet/i.test(C.nm + " " + (C.mat.name || "")) && D.min.y > 0.35 && I.x < 2.2) {
+        L.userData.part = "hood";
+      }
       let F = e.h * 0.36,
         O = /wheel_(\d|[fb][lr])/i.exec(C.nm);
       if (
-        f
+        isValidWheel(D, I, B) &&
+        (f
           ? !!O
           : !/steer|salon|interior|spare|volante/i.test(C.nm) &&
-            Math.abs(I.x - I.y) < 0.16 * Math.max(I.x, I.y) &&
+            Math.abs(I.x - I.y) < 0.18 * Math.max(I.x, I.y) &&
             I.x > F * 0.35 &&
             I.x < F * 2.2 &&
-            B.y < F * 1.2 &&
-            Math.abs(B.z) > y * 0.42 &&
-            I.z < I.x
+            B.y < F * 1.25 &&
+            I.z < I.x)
       ) {
         let X = V.find((le) =>
           f
             ? le.k === O[1].toLowerCase()
-            : Math.hypot(le.x - B.x, le.y - B.y) < 0.12 &&
+            : Math.hypot(le.x - B.x, le.y - B.y) < 0.16 &&
               Math.sign(le.z) === Math.sign(B.z),
         );
         (X ||
@@ -55008,7 +55087,7 @@ metalnessFactor*=1.-snw;`,
       );
     })()),
       (n.own = [...n.body.children].filter(
-        (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX",
+        (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX" && C.name !== "streetCarInteract" && C.name !== "streetRichCockpit",
       )),
       LB(n, e, u));
     let q = 0;
@@ -55017,6 +55096,7 @@ metalnessFactor*=1.-snw;`,
     (X4(n, e),
       pw(n, me.view === 1),
       Street.attachCarFX?.(n),
+      Street.attachCarInteract?.(n),
       Street.applyCarTuning?.(n),
       Street.onModelLoaded?.(n),
       console.log(
@@ -58077,7 +58157,7 @@ metalnessFactor*=1.-snw;`,
     },
     GB = {
       gti:"hatch",eclipse:"geely",evo:"hatch",cayman:"flatSix",e46:"m5",c209:"x5m",se3p:"hatch",p997:"flatSix",a80:"geely",
-      mustang:"m5",viper:"flatSix",corvette:"m5",gallardo:"flatSix",is300:"geely",r34:"m5",z350:"flatSix",
+      mustang:"m5",slr:"x5m",db9:"flatSix",jewels:"m5",viper:"flatSix",corvette:"m5",gallardo:"flatSix",is300:"geely",r34:"m5",z350:"flatSix",
       sedan: "m5",
       x6: "x5m",
       suv: "geely",
@@ -76486,7 +76566,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.rev=()=>{Sx();b.revTest=1.6};
   function u6(n) {
     let e = b.sp,
-      t = me.mode === "play" && !me.lock;
+      t = me.mode === "play" && !me.lock && !Street.onFoot?.active;
     me.lock && ((b.v *= 0.8), (b.vx *= 0.8), (b.vz *= 0.8), (b.w *= 0.8));
     let i = t && (Ni.KeyW || Ni.ArrowUp) ? 1 : 0,
       s = t && (Ni.KeyS || Ni.ArrowDown) ? 1 : 0,
@@ -76506,12 +76586,14 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         ((h[2] + h[3]) / 2 / d) *
         (1 - 0.45 * Math.min(1, ((ie.wd || gf)[2] + (ie.wd || gf)[3]) / 2)),
       g = ze.g,
-      m =
+      m0 =
         Ot(
           z.uWet.value > 0.5 && g < 0.5 ? 0.86 : 1,
           0.5,
           z.uSnow.value * (b.plow && e.plow ? 0.4 : 1),
         ) * d,
+      wxPhys = Street.weatherPhysics ? Street.weatherPhysics(b, m0, f, u, g, n) : null,
+      m = wxPhys ? m0 * wxPhys.muMul : m0,
       x = j.roadDist(b.x, b.z) > 1.2 && j.footDist(b.x, b.z) > 1,
       A = (b.en = tN()),
       M = ie.wd || gf,
@@ -76524,22 +76606,22 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     let T = power.top * (x ? 0.665 : 1) * (0.22 + 0.78 * A), V = 0;
     ((b.br = 0),
       (b.bk = He(
-        (b.bk || 0) + ((s && f > 0.3) || (i && f < -0.5) ? n * 3.4 : -n * 8),
+        (b.bk || 0) + ((s && f > 0.3) || (i && f < -0.5) ? n * 14 : -n * 12),
         0,
         1,
       )),
       s
-        ? f > 0.6
+        ? f > 0.45
           ? (b.rv = -1)
-          : b.rv === -1 && ((b.rv = -2), (b.rt = 0.45))
+          : b.rv === -1 && ((b.rv = -2), (b.rt = 0.14))
         : (b.rv = 0),
       b.rv === -2 && (b.rt -= n) <= 0 && (b.rv = 0));
-    let R = (0.35 + 0.65 * b.bk) * (1 + 0.12 * Math.min(1, Math.abs(f) / 20));
-    b.abs = b.bk > 0.8 && m < 0.9 && Math.abs(f) > 4 ? 1 : 0;
-    let q = b.abs ? 0.86 + 0.14 * Math.sin(z.uTime.value * 85) : 1,
+    let R = (0.68 + 0.32 * b.bk) * (1 + 0.18 * Math.min(1, Math.abs(f) / 22));
+    b.abs = b.bk > 0.8 && m < 0.85 && Math.abs(f) > 4 ? 1 : 0;
+    let q = b.abs ? 0.90 + 0.10 * Math.sin(z.uTime.value * 85) : 1,
       C = Math.abs(f) / T;
     (i &&
-      (f < -0.5
+      (f < -0.45
         ? ((V = e.brake * R), (b.br = 1))
         : (V =
             power.thrust * A * Math.min(m * 1.28, 1) *
@@ -76550,11 +76632,11 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
               : 1))),
       s &&
         (f > 0.25 || b.rv < 0
-          ? ((V = -Math.min(e.brake * m * R * q, Math.max(0, f) / n)),
+          ? ((V = -Math.min(e.brake * Math.max(0.65, m) * R * q, Math.max(0, f) / n)),
             (b.br = 1))
           : (V =
-              f > -Math.min(9, T * 0.4)
-                ? -e.acc * (e.off > 0.8 && g > 0.3 ? 1.2 : 0.65) * A
+              f > -Math.min(12, T * 0.4)
+                ? -e.acc * (e.off > 0.8 && g > 0.3 ? 1.2 : 0.72) * A
                 : 0)),
       !i &&
         !s &&
@@ -76562,12 +76644,13 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
           Math.sign(f) *
           Math.min(
             Math.abs(f) / n,
-            0.55 + Math.abs(f) * 0.05 + (e.mass > 4 ? 0.5 : 0),
+            0.75 + Math.abs(f) * 0.065 + (e.mass > 4 ? 0.5 : 0),
           )),
       o &&
-        ((V -= Math.sign(f) * Math.min(Math.abs(f) / n, e.brake * 0.43 * m)),
+        ((V -= Math.sign(f) * Math.min(Math.abs(f) / n, e.brake * 0.52 * Math.max(0.6, m))),
         (b.br = 1)),
-      t || (V = -Math.sign(f) * Math.min(Math.abs(f) / n, 4)));
+      wxPhys && wxPhys.drag > 0.01 && Math.abs(f) > 0.15 && (V -= Math.sign(f) * Math.min(Math.abs(f) / n, wxPhys.drag)),
+      t || (V = -Math.sign(f) * Math.min(Math.abs(f) / n, 8.5)));
     {
       let _ = 0;
       if (g > 0.05 && (i || (s && V * f >= 0 && !b.br))) {
@@ -76717,6 +76800,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         n *
         1.1;
     }
+    if (wxPhys && wxPhys.wobble) qe += wxPhys.wobble * n;
     b.w = qe;
     let Ge = Math.cos(b.a),
       Fe = Math.sin(b.a);
@@ -77299,6 +77383,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   var $n = 0;
   function v1(n, e, t, i, s) {
     if (s < 1 || !ie) return;
+    Street.onCollision?.(s);
+    if (Street.realism && Street.realism.damage === false) return;
     let r = Math.cos(b.a),
       a = Math.sin(b.a),
       o = n - b.x,
@@ -78378,7 +78464,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       r = me.view === 1 && me.mode === "play";
     if (
       (nx(r ? 0.12 : 0.32),
-      (s.g.visible = r),
+      (s.g.visible = r && !ie.richCockpit),
       NS(n, b, _e.position, me.view),
       LS(ie),
       yN(ie.ck.g),
@@ -78410,6 +78496,10 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       ),
         (it.init = !1),
         Se.vel.value.set(0, 0, 0));
+      return;
+    }
+    if (Street.onFoot?.active && Street.onFoot.updateCamera(_e, n)) {
+      Se.vel.value.set(0, 0, 0);
       return;
     }
     if (me.view === 2) {
@@ -78632,6 +78722,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         ));
     }
     Street.updateCarFX?.(ie, b, n);
+    Street.updateCarInteract?.(ie, b, n);
+    Street.updateCockpit?.(ie, b, n);
     let c = b.en ?? 1;
     const bench=me.mode==="menu"&&(b.revTest||0)>0;
     b.revTest=Math.max(0,(b.revTest||0)-n);
@@ -79920,13 +80012,17 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         )),
       e === "KeyT")
     ) {
-      me.neon && (me.neon = 0);
-      let t = ["evening", "night", "day"];
-      yf(t[(t.indexOf(me.mood) + 1) % 3]);
+      if (Street.weather) {
+        Street.weather.cycleMood();
+      } else {
+        me.neon && (me.neon = 0);
+        let t = ["evening", "night", "day"];
+        yf(t[(t.indexOf(me.mood) + 1) % 3]);
+      }
     }
     (e === "KeyQ" && ET(),
       e === "KeyL" && wT(),
-      e === "KeyR" && g6(nn.on + 1),
+      e === "KeyR" && (Street.radio ? Street.radio.togglePlay() : g6(nn.on + 1)),
       (e === "KeyG" || e === "Escape") && ET(),
       
       e === "KeyJ" && gx(),
@@ -80142,11 +80238,16 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.Z = Z;
   window.__g.j4 = j4;
   window.__g.d6 = d6;
+  window.__g.repair = s6;
+  window.__g.W8 = W8;
+  window.__g.bloom = FA;
   Se.beforeMirror = () => {
     ie.ck.g.visible && ((ie.ck.g.visible = !1), (ie.ck.r = 1));
+    ie.richCockpit?.group.visible && ((ie.richCockpit.group.visible = !1), (ie.richCockpit._mr = 1));
   };
   Se.afterMirror = () => {
     ie.ck.r && ((ie.ck.g.visible = !0), (ie.ck.r = 0));
+    ie.richCockpit?._mr && ((ie.richCockpit.group.visible = !0), (ie.richCockpit._mr = 0));
   };
   function bT(n) {
     if ((requestAnimationFrame(bT), ST)) return;

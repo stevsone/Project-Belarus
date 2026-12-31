@@ -204,8 +204,8 @@ Street.studio = function (canvas) {
         const name = origMat.name || ''
         const nl = name.toLowerCase()
         const isGlass = /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)
-        const isHead = /head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) && !/tras|brake|rear|tail/i.test(nl)
-        const isTail = /tail|rear.?l|brake.?l|stop.?l|faro_tras|luz_caj/i.test(nl)
+        const isHead = (/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) && !/tras|brake|rear|tail/i.test(nl)) || (spec.id === 'slr' && name === 'Material')
+        const isTail = /tail|rear.?l|brake.?l|stop.?l|faro_tras|luz_caj/i.test(nl) || (spec.id === 'slr' && name === 'Material.002')
         const isPaint = (src.model.paint || []).includes(origMat)
         const isRim = (src.model.rimMats || []).includes(origMat)
         const isChrome = /chrome|cromo|espejo|mirror/i.test(nl)
@@ -270,6 +270,10 @@ Street.studio = function (canvas) {
             m.metalness = 0.36
             m.envMapIntensity = 2.2
           }
+        } else if (spec.id === 'db9' && name === 'lambert1') {
+          m.color.setHex(0x1b1e24)
+          m.roughness = 0.65
+          m.metalness = 0.28
         } else if (isRim) {
           if (setup.rim > 0) m.color.setHex(rimHex)
           m.metalness = 0.82
