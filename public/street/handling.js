@@ -211,4 +211,48 @@
     const safe = turnLimit * (1.22 + 0.92 * p.drift)
     return [side, clamp(omega, -safe, safe)]
   }
+
+  // Articulated 4-Corner Spring-Damper Suspension & Dynamic Weight Transfer
+  // Inspired by marginsystems/caldera-run/src/sim/scoutSuspension.ts (spring/damper kinematics coupled to accel, braking, cornering & road speed!)
+  Street.updateSuspension = (car, p, dt) => {
+    if (!car?.body || !p || window.__g?.S?.mode !== 'play') return
+    const dts = clamp(dt, 0.001, 0.05)
+    const mw = Street.mwTune
+    const stiff = 1 + Math.max(-0.35, -mw.rideHeight * 0.07 + mw.handling * 0.04)
+    const prevV = p._prevV ?? p.v
+    const accel = clamp((p.v - prevV) / dts, -28, 22)
+    p._prevV = p.v
+
+    // Target longitudinal pitch (nose squat on launch/NOS, crisp dive under braking) & lateral cornering roll
+    const latG = clamp((p.v || 0) * (p.st || 0) * 0.16, -2.2, 2.2)
+    const targetPitch = clamp((-accel * 0.0046 + (p.boost || 0) * 0.022) / stiff, -0.052, 0.048)
+    const targetRoll = clamp((-latG * 0.026) / stiff, -0.068, 0.068)
+    const bumpWave = Math.abs(p.v) > 2 && !p.air
+      ? Math.sin((window.__g?.U?.uTime?.value || 0) * Math.min(34, 6 + Math.abs(p.v) * 0.65)) * 0.0045 * clamp(Math.abs(p.v) / 28)
+      : 0
+
+    // Damped second-order spring response (prevents wooden snap while giving heavy authentic mass!)
+    p._sPitchV = (p._sPitchV || 0) + ((targetPitch - (p._sPitch || 0)) * 58 * stiff - (p._sPitchV || 0) * 11.5) * dts
+    p._sPitch = clamp((p._sPitch || 0) + p._sPitchV * dts, -0.06, 0.06)
+    p._sRollV = (p._sRollV || 0) + ((targetRoll - (p._sRoll || 0)) * 54 * stiff - (p._sRollV || 0) * 10.8) * dts
+    p._sRoll = clamp((p._sRoll || 0) + p._sRollV * dts, -0.075, 0.075)
+
+    // Blend smoothly on top of game.js base terrain slope rotation
+    car.body.rotation.z += p._sPitch
+    car.body.rotation.x += p._sRoll
+    car.body.position.y += bumpWave
+
+    // Subtle per-wheel vertical suspension articulation on GLB wheels (keeps tires planted on road during body roll/dive!)
+    const whs = car.model?.wheels
+    if (whs && whs.length === 4) {
+      for (let i = 0; i < 4; i++) {
+        const w = whs[i]
+        if (w._baseY === undefined) w._baseY = w.h.position.y
+        const frontSign = w.f ? 1 : -1
+        const sideSign = w.z >= 0 ? 1 : -1
+        const travel = clamp(frontSign * p._sPitch * 0.36 + sideSign * p._sRoll * 0.28 + bumpWave * 0.6, -0.042, 0.042)
+        w.h.position.y = w._baseY - travel
+      }
+    }
+  }
 })()

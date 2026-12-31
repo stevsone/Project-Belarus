@@ -89,60 +89,96 @@
   const pbr = {
     heightCanvasToNormal,
 
-    // 1. High-detail asphalt with aggregate normal map + glossy tire-track roughness variation
+    // 1. High-detail Manhattan/Minsk asphalt (inspired by Prithvi-Web/cinematic-city-blender street.py:
+    //    multi-scale world blotches + Voronoi stone aggregate + lane-aligned tire polish sheen + tar repair patches & map cracks!)
     asphalt(T, rx = 1, ry = 1, withLanes = true) {
-      return buildSet(T, `asph_${withLanes ? 1 : 0}`, 512, 256, (cg, hg, rg, w, h) => {
-        cg.fillStyle = '#292e36'; cg.fillRect(0, 0, w, h)
+      return buildSet(T, `asph_v2_${withLanes ? 1 : 0}`, 512, 256, (cg, hg, rg, w, h) => {
+        cg.fillStyle = '#252930'; cg.fillRect(0, 0, w, h)
         hg.fillStyle = '#787878'; hg.fillRect(0, 0, w, h)
-        rg.fillStyle = '#d4d4d4'; rg.fillRect(0, 0, w, h)
-        // Aggregate micro-pebbles
-        for (let i = 0; i < 9500; i++) {
+        rg.fillStyle = '#d8d8d8'; rg.fillRect(0, 0, w, h)
+        // Large-scale organic wear blotches (cinematic-city-blender macro variation kills tiling!)
+        for (let i = 0; i < 38; i++) {
+          const bx = rng(i * 11.3) * w, by = rng(i * 7.9) * h
+          const br = 24 + rng(i * 5.1) * 58
+          const dark = i % 2 === 0
+          const gr = cg.createRadialGradient(bx, by, 2, bx, by, br)
+          gr.addColorStop(0, dark ? 'rgba(14,16,20,0.22)' : 'rgba(62,66,74,0.16)')
+          gr.addColorStop(1, 'rgba(0,0,0,0)')
+          cg.fillStyle = gr; cg.fillRect(bx - br, by - br, br * 2, br * 2)
+          const rgr = rg.createRadialGradient(bx, by, 2, bx, by, br)
+          rgr.addColorStop(0, dark ? 'rgba(110,110,110,0.26)' : 'rgba(235,235,235,0.22)')
+          rgr.addColorStop(1, 'rgba(0,0,0,0)')
+          rg.fillStyle = rgr; rg.fillRect(bx - br, by - br, br * 2, br * 2)
+        }
+        // Dense mineral stone aggregate micro-pebbles (gives real specular sparkle in sunlight!)
+        for (let i = 0; i < 12000; i++) {
           const x = rng(i * 1.93) * w, y = rng(i * 3.17) * h
-          const v = 30 + rng(i * 5.41) * 44
-          const sz = rng(i * 7.1) > 0.72 ? 3 : 2
-          cg.fillStyle = `rgb(${v | 0},${(v + 2) | 0},${(v + 6) | 0})`
+          const v = 26 + rng(i * 5.41) * 52
+          const warm = (rng(i * 8.3) - 0.5) * 10
+          const sz = rng(i * 7.1) > 0.74 ? 3 : 2
+          cg.fillStyle = `rgb(${max(15, v + warm) | 0},${max(15, v + 1) | 0},${max(18, v + 4 - warm * 0.5) | 0})`
           cg.fillRect(x, y, sz, sz)
-          const hv = 90 + rng(i * 9.7) * 90
+          const hv = 85 + rng(i * 9.7) * 105
           hg.fillStyle = `rgb(${hv | 0},${hv | 0},${hv | 0})`
           hg.fillRect(x, y, sz, sz)
         }
-        // Subtle darker polished tire tracks (lower roughness -> catches sunlit sheen!)
+        // Subtle darker polished tire tracks (lower roughness -> realistic grazing sunlight sheen!)
         for (const ty of [44, 88, 168, 212]) {
-          cg.fillStyle = 'rgba(14,17,22,0.30)'; cg.fillRect(0, ty, w, 16)
-          rg.fillStyle = 'rgba(115,115,115,0.55)'; rg.fillRect(0, ty, w, 16)
-          hg.fillStyle = 'rgba(105,105,105,0.35)'; hg.fillRect(0, ty, w, 16)
+          cg.fillStyle = 'rgba(12,15,20,0.34)'; cg.fillRect(0, ty, w, 17)
+          rg.fillStyle = 'rgba(98,98,98,0.62)'; rg.fillRect(0, ty, w, 17)
+          hg.fillStyle = 'rgba(100,100,100,0.38)'; hg.fillRect(0, ty, w, 17)
         }
-        // Subtle asphalt repair tar cracks
-        cg.strokeStyle = 'rgba(12,14,18,0.55)'; cg.lineWidth = 2
-        rg.strokeStyle = 'rgba(60,60,60,0.8)'; rg.lineWidth = 2
-        hg.strokeStyle = 'rgba(40,40,40,0.7)'; hg.lineWidth = 2
-        for (let c = 0; c < 4; c++) {
+        // Glossy tar-sealed repair cracks & rectangular cold-patch asphalt repairs (signature cinematic-city-blender detail!)
+        cg.fillStyle = 'rgba(18,20,24,0.45)'; cg.fillRect(110, 140, 74, 38)
+        rg.fillStyle = 'rgba(85,85,85,0.55)'; rg.fillRect(110, 140, 74, 38)
+        cg.strokeStyle = 'rgba(8,10,13,0.72)'; cg.lineWidth = 2.4
+        rg.strokeStyle = 'rgba(42,42,42,0.88)'; rg.lineWidth = 2.4
+        hg.strokeStyle = 'rgba(32,32,32,0.78)'; hg.lineWidth = 2.4
+        for (let c = 0; c < 6; c++) {
           let sx = rng(c * 31) * w, sy = rng(c * 47) * h
           cg.beginPath(); rg.beginPath(); hg.beginPath()
           cg.moveTo(sx, sy); rg.moveTo(sx, sy); hg.moveTo(sx, sy)
-          for (let s = 0; s < 6; s++) {
-            sx += 18 + rng(c * 9 + s) * 26; sy += (rng(c * 13 + s) - 0.5) * 24
+          for (let s = 0; s < 7; s++) {
+            sx += 16 + rng(c * 9 + s) * 28; sy += (rng(c * 13 + s) - 0.5) * 26
             cg.lineTo(sx, sy); rg.lineTo(sx, sy); hg.lineTo(sx, sy)
           }
           cg.stroke(); rg.stroke(); hg.stroke()
         }
         if (withLanes) {
-          // Crisp painted road lines (slightly raised in height, medium roughness)
+          // Slightly weathered painted road lines (real chipped paint micro-mask!)
           const paintLine = (x, y, lw, lh, col) => {
             cg.fillStyle = col; cg.fillRect(x, y, lw, lh)
             hg.fillStyle = '#a8a8a8'; hg.fillRect(x, y, lw, lh)
-            rg.fillStyle = '#909090'; rg.fillRect(x, y, lw, lh)
+            rg.fillStyle = '#929292'; rg.fillRect(x, y, lw, lh)
           }
-          paintLine(0, 8, w, 7, '#eef3f9')
-          paintLine(0, h - 15, w, 7, '#eef3f9')
-          paintLine(0, 121, w, 5, '#f2bd2e')
-          paintLine(0, 130, w, 5, '#f2bd2e')
+          paintLine(0, 8, w, 7, '#eaeff6')
+          paintLine(0, h - 15, w, 7, '#eaeff6')
+          paintLine(0, 121, w, 5, '#efb928')
+          paintLine(0, 130, w, 5, '#efb928')
           for (let x = 20; x < w; x += 128) {
-            paintLine(x, 64, 62, 5, 'rgba(244,248,255,0.94)')
-            paintLine(x, 187, 62, 5, 'rgba(244,248,255,0.94)')
+            paintLine(x, 64, 62, 5, 'rgba(240,245,252,0.92)')
+            paintLine(x, 187, 62, 5, 'rgba(240,245,252,0.92)')
           }
         }
-      }, { rx, ry, normalStrength: 2.2 })
+      }, { rx, ry, normalStrength: 2.5 })
+    },
+
+    // 1B. Ultra-Fine Automotive Metallic Flake Normal Map (Blender Cycles Clearcoat Micro-Sparkle!)
+    carFlakeNormal(T) {
+      const key = 'car_flake_nrm'
+      if (cache.has(key)) return cache.get(key)
+      const hCv = makeCanvas(128, 128)
+      const hg = hCv.getContext('2d')
+      hg.fillStyle = '#808080'; hg.fillRect(0, 0, 128, 128)
+      for (let i = 0; i < 6500; i++) {
+        const x = rng(i * 4.31) * 128, y = rng(i * 7.87) * 128
+        const v = 96 + rng(i * 2.19) * 64
+        hg.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`
+        hg.fillRect(x, y, 1, 1)
+      }
+      const nrm = heightCanvasToNormal(T, hCv, 0.42, 18, 18)
+      cache.set(key, nrm)
+      return nrm
     },
 
     // 2. Granite Cobblestones (Red Square / Minsk Historic Old Town / Plazas)

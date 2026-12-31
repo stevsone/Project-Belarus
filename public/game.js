@@ -40820,7 +40820,7 @@ float shd(vec3 w,vec3 N,float bs){vec4 q=uShM*vec4(w+N*bs,1.);vec2 e=abs(q.xy-.5
 vec3 sunL(vec3 w,vec3 N,float bs){if(uSun<.01)return vec3(0.);float n=max(dot(N,uSunD),0.);if(n<.001)return vec3(0.);return vec3(1.,.90,.74)*2.35*uSun*n*shd(w,N,bs);}
 
 vec4 lightAt(vec2 p){vec2 a=(p-uLc0.xy)/uLc0.z+.5,b=(p-uLc1.xy)/uLc1.z+.5;vec2 e=abs(a-.5);float k=1.-smoothstep(.40,.48,max(e.x,e.y));vec2 f=abs(b-.5);float m=1.-smoothstep(.42,.5,max(f.x,f.y));vec4 l1=texture2D(uL1,b)*m;vec4 o=mix(l1,texture2D(uL0,a),k)*vec4(vec3(uLit),1.);if(uNeon>.001){vec2 z=p*.0052+vec2(sin(p.y*.0031),sin(p.x*.0027))*1.6;float a1=.5+.5*sin(z.x*6.2832*.62),a2=.5+.5*sin(z.y*6.2832*.47+1.);vec3 t=mix(mix(vec3(.04,.80,1.),vec3(1.,.10,.58),smoothstep(.25,.75,a1)),vec3(.46,.20,1.),a2*.45);o.rgb=mix(o.rgb,dot(o.rgb,vec3(.4))*(t*1.35+.22),uNeon);}return o;}
-vec3 fogged(vec3 c,vec3 w){vec3 v=w-uCam;float d=length(v);float hh=exp(-max(max(w.y,uCam.y)-30.,0.)*.004);float f=1.-exp(-pow(d*uFog*mix(.35,1.,hh),1.35));vec3 dir=v/max(d,.001);dir.y=max(dir.y,.0)+.015;return min(max(mix(c,skyCol(normalize(dir))*.95,f),vec3(0.)),vec3(60.));}
+vec3 fogged(vec3 c,vec3 w){vec3 v=w-uCam;float d=length(v);vec3 dir=v/max(d,.001);float hh=.14+.86*exp(-max(max(w.y,uCam.y)-30.,0.)/44.);float f=1.-exp(-pow(d*uFog*mix(.42,1.08,hh),1.32));vec3 dSky=normalize(vec3(dir.x,max(dir.y,0.)+.015,dir.z));vec3 baseSky=skyCol(dSky)*.92;float mu=dot(dir,uSunD);float g=.35;float ph=(1.-g*g)/pow(max(1.+g*g-2.*g*mu,.18),1.5);vec3 sunHaze=vec3(1.12,.98,.84)*ph*.22*uSun*(1.-uNight);vec3 atm=baseSky+sunHaze*(1.-smoothstep(0.,.55,dir.y));return min(max(mix(c,atm,f),vec3(0.)),vec3(60.));}
 `,
     Vr = `uniform highp sampler2D uH;uniform float uBase;
 uniform highp sampler2D uHf;uniform vec3 uHc;
@@ -54578,48 +54578,56 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
     return rh;
   }
   function j4(n, e, t) {
-    let i =
+    let mn0 = n.name || "",
+      isWin =
+        /glass|steklo|window|ventana|cristal|parabris|parabria|windshield|wave_glass/i.test(mn0) &&
+        !/light|lamp|faro|brake/i.test(mn0),
+      isPaint =
+        !isWin &&
+        (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|blinn3|(?<!b)lack/i.test(mn0) ||
+          /^material(\.001)?$/i.test(mn0)),
+      i =
         !n.map &&
         n.color.r + n.color.g + n.color.b < 0.42 &&
         (n.roughness ?? 0) > 0.45,
-      s = new tr({
+      s = new ns({
         color: n.color,
         map: n.map,
-        normalMap: n.normalMap,
-        normalScale: n.normalScale,
+        normalMap: n.normalMap || (isPaint && Street.pbr?.carFlakeNormal ? Street.pbr.carFlakeNormal(jt) : null),
+        normalScale: n.normalMap ? n.normalScale : new G(0.18, 0.18),
         roughnessMap: n.roughnessMap,
         metalnessMap: n.metalnessMap,
         roughness: i
           ? Math.max(0.55, n.roughness ?? 0.5)
-          : (n.roughness ?? 0.5),
-        metalness: i ? 0 : Math.min(0.8, n.metalness ?? 0),
+          : isPaint
+            ? Math.min(0.20, n.roughness ?? 0.15)
+            : (n.roughness ?? 0.5),
+        metalness: i ? 0 : isPaint ? Math.max(0.24, Math.min(0.72, n.metalness ?? 0.34)) : Math.min(0.8, n.metalness ?? 0),
+        clearcoat: isPaint ? 1.0 : isWin ? 0.95 : 0.12,
+        clearcoatRoughness: isPaint ? 0.055 : isWin ? 0.04 : 0.32,
+        reflectivity: isPaint || isWin ? 0.96 : 0.5,
+        ior: 1.52,
         alphaMap: n.alphaMap,
         alphaTest: n.alphaTest,
-        side: n.transparent || n.transmission > 0 ? n.side : st,
-        transparent: n.transparent || n.transmission > 0,
-        opacity:
-          /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(n.name || "") &&
-          !/light|lamp|faro|brake/i.test(n.name || "")
-            ? Math.max(0.66, n.transmission > 0 ? 0.35 : n.opacity)
-            : n.transmission > 0
-              ? 0.35
-              : n.opacity,
+        side: n.transparent || n.transmission > 0 || isWin ? n.side : st,
+        transparent: n.transparent || n.transmission > 0 || isWin,
+        opacity: isWin
+          ? Math.max(0.56, n.transmission > 0 ? 0.58 : n.opacity)
+          : n.transmission > 0
+            ? 0.35
+            : n.opacity,
         vertexColors: n.vertexColors,
-        envMapIntensity: 1.85,
+        envMapIntensity: isPaint ? 2.15 : 1.85,
       });
-    if (
-      ((s.name = n.name),
-      (s.transparent || /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(s.name)) &&
-        /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(s.name) &&
-        !/light|lamp|faro|brake/i.test(s.name))
-    ) {
+    if (((s.name = mn0), isWin)) {
       let a = (n.opacity ?? 1) < 0.3;
       (s.color.setRGB(0.014, 0.018, 0.024),
+        (s.map = null),
         (s.transparent = !0),
-        (s.roughness = 0.06),
-        (s.metalness = 0.12),
-        (s.opacity = a ? 0.5 : 0.68),
-        (s.envMapIntensity = 2.1));
+        (s.roughness = 0.05),
+        (s.metalness = 0.14),
+        (s.opacity = a ? 0.56 : 0.66),
+        (s.envMapIntensity = 2.25));
     }
     if (/chrome|cromo|espejo/i.test(s.name)) {
       ((s.metalness = 0.92), (s.roughness = 0.08), (s.envMapIntensity = 2.3));
@@ -54850,6 +54858,30 @@ metalnessFactor*=1.-snw;`,
             (e.id === "slr" && mn === "Material.001") ||
             (e.id === "db9" && mn === "blinn3") ||
             (e.id === "mustang" && /^(material|KIT00_BODY)/i.test(mn));
+          if (e.id === "gti" && /glass|window/i.test(mn)) {
+            F.color.setRGB(0.015, 0.02, 0.028);
+            F.map = null;
+            F.transparent = !0;
+            F.opacity = 0.58;
+            F.roughness = 0.05;
+            F.envMapIntensity = 2.1;
+          }
+          if (e.id === "p997" && /window/i.test(mn)) {
+            F.color.setRGB(0.015, 0.02, 0.026);
+            F.map = null;
+            F.transparent = !0;
+            F.opacity = 0.64;
+            F.roughness = 0.05;
+            F.envMapIntensity = 2.2;
+          }
+          if (e.id === "is300" && (F.transparent || /window|windshield|glass/i.test(mn) || (F.color.r > 0.35 && F.color.g < 0.16 && F.color.b < 0.16 && !/brake|tail|faro/i.test(mn)))) {
+            F.color.setRGB(0.015, 0.02, 0.026);
+            F.map = null;
+            F.transparent = !0;
+            F.opacity = 0.62;
+            F.roughness = 0.05;
+            F.envMapIntensity = 2.15;
+          }
           if (e.id === "slr" && (mn === "Material.006" || /glass|window/i.test(mn))) {
             F.opacity = 0.78;
             F.roughness = 0.05;
@@ -55065,15 +55097,11 @@ metalnessFactor*=1.-snw;`,
             B.y < F * 1.25 &&
             I.z < I.x)
       ) {
-        let X = V.find((le) =>
-          f
-            ? le.k === O[1].toLowerCase()
-            : Math.hypot(le.x - B.x, le.y - B.y) < 0.16 &&
-              Math.sign(le.z) === Math.sign(B.z),
-        );
+        let qKey = (B.x >= 0 ? "f" : "b") + (B.z >= 0 ? "r" : "l"),
+          X = V.find((le) => le.k === qKey);
         (X ||
           V.push(
-            (X = { x: B.x, y: B.y, z: B.z, r: 0, l: [], k: f ? O[1].toLowerCase() : 0 }),
+            (X = { x: B.x, y: B.y, z: B.z, r: 0, l: [], k: qKey }),
           ),
           I.y / 2 > X.r &&
             ((X.r = I.y / 2), (X.x = B.x), (X.y = B.y), (X.z = B.z)),
@@ -55187,27 +55215,7 @@ metalnessFactor*=1.-snw;`,
       (n.own = [...n.body.children].filter(
         (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX" && C.name !== "streetCarInteract" && C.name !== "streetRichCockpit" && C.name !== "streetVolBeams",
       )),
-      (() => {
-        if (e.id === "tractor") return;
-        let tub = new pt();
-        tub.name = "extCabinTub";
-        let dark = new jt.MeshStandardMaterial({ color: 0x101218, roughness: 0.92, metalness: 0.05 });
-        let seatM = new jt.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.85, metalness: 0.04 });
-        let floorM = new ye(new jt.BoxGeometry(1.72, 0.06, Math.max(1.16, (e.wid || 0.9) * 1.38)), dark);
-        floorM.position.set(-0.12, 0.30, 0);
-        tub.add(floorM);
-        let dashM = new ye(new jt.BoxGeometry(0.46, 0.38, Math.max(1.12, (e.wid || 0.9) * 1.32)), dark);
-        dashM.position.set(0.56, 0.64, 0);
-        tub.add(dashM);
-        for (let sz of [-0.34, 0.34]) {
-          let back = new ye(new jt.BoxGeometry(0.14, 0.56, 0.42), seatM);
-          back.position.set(-0.34, 0.66, sz);
-          back.rotation.z = -0.18;
-          tub.add(back);
-        }
-        tub.traverse((x) => { x.layers.enable(1); x.frustumCulled = !1; });
-        M.add(tub);
-      })(),
+      Street.attachCarUpgrade?.(n),
       LB(n, e, u));
     let q = 0;
     for (let C of o)
@@ -64988,27 +64996,38 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
     vec3 rayCol=mix(vec3(1.,.95,.84),vec3(1.,.74,.40),clamp(uWarmth,0.,1.));
     c+=shafts*(uRayStr/14.)*rayCol*2.1;
   }
-  // Cinematic Mood-Aware Color Grading (Split-Tone Lift / Gamma / Gain + S-Curve)
+  // Blender AgX + caldera-run coastGrade Filmic Roll-Off + cinematic-city-blender Luminance Film Grain
   if(uGrade>.01){
-    float l=dot(c,vec3(.2126,.7152,.0722));
-    // Rich micro-contrast S-curve preserving bright sky highlights
-    vec3 sc=c*c*(3.-2.*clamp(c,0.,1.));
-    vec3 graded=mix(c,sc,.16*uGrade);
-    // Adaptive saturation (vibrant day/golden, moody crisp night)
-    float sat=mix(1.10,1.04,uNightMix)-uSnowMix*.06+uWarmth*.06;
-    graded=mix(vec3(l),graded,sat);
-    // Split-tone shadows (cool slate/midnight teal) & highlights (warm gold/amber)
-    vec3 shTint=mix(vec3(.93,.97,1.08),vec3(.86,.95,1.14),uNightMix);
+    vec3 lw=vec3(.2126,.7152,.0722);
+    float y=dot(c,lw);
+    // Soft AgX shoulder compression preventing bright sunlight/sky washout while deepening shadow toe!
+    vec3 agx=c/(c+.78)*1.78;
+    vec3 base=mix(c,agx,.32*uGrade);
+    float yb=dot(base,lw);
+    float toe=1.-smoothstep(.012,.38,yb);
+    float high=smoothstep(.46,.96,yb);
+    float dens=smoothstep(.002,.055,yb);
+    float gain=mix(.035,-.14*dens,toe)-.15*high;
+    float level=clamp(yb+gain*yb*(1.-yb),0.,1.);
+    // Split-tone cinematic grade (cool slate shadows vs warm sunlit golden midtones)
+    vec3 shTint=mix(vec3(.91,.96,1.07),vec3(.85,.94,1.14),uNightMix);
     shTint=mix(shTint,vec3(.90,.96,1.12),uSnowMix);
-    vec3 hiTint=mix(vec3(1.04,1.01,.96),vec3(1.10,.96,.82),clamp(uWarmth,0.,1.));
+    vec3 hiTint=mix(vec3(1.045,1.005,.955),vec3(1.11,.96,.83),clamp(uWarmth,0.,1.));
     hiTint=mix(hiTint,vec3(.96,1.02,1.08),uSnowMix*.65);
-    graded=mix(graded,graded*shTint+vec3(0.,.002,.008)*(1.+uNightMix),(1.-smoothstep(0.,.65,l))*.52*uTint);
-    graded=mix(graded,graded*hiTint,smoothstep(.35,1.,l)*.56*uTint);
+    vec3 tint=mix(shTint,hiTint,smoothstep(.16,.66,yb));
+    vec3 adapted=base*mix(tint,vec3(1.),high*.68*uTint);
+    float ya=max(dot(adapted,lw),1e-5);
+    vec3 chroma=(adapted-vec3(ya))*(level/ya);
+    float sat=mix(1.09,1.03,uNightMix)-uSnowMix*.06+uWarmth*.05;
+    sat=mix(sat,sat*.88,high);
+    vec3 graded=vec3(level)+chroma*sat+vec3(0.,.0015,.006)*(1.+uNightMix)*toe*uTint;
     c=mix(c,graded,uGrade);
   }
   c=max(c,0.);
+  // cinematic-city-blender Ch.9 luminance-weighted 35mm film grain (peaks in midtones, clean blacks & whites!)
+  float lm=clamp(dot(c,vec3(.2126,.7152,.0722)),0.,1.);
   float n=fract(sin(dot(uv*vec2(913.,711.)+uT,vec2(12.9898,78.233)))*43758.5453)-.5;
-  c+=n*.022*(sqrt(c)*.48+.010);
+  c+=n*.016*(.35+1.2*sqrt(max(0.,lm*(1.-lm))));
   o=vec4(c,ic.a);
 }`,
           {
@@ -78939,9 +78958,12 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         ));
     }
     Street.updateCarFX?.(ie, b, n);
+    Street.updateCarUpgrade?.(ie, b, n);
+    Street.updateSuspension?.(ie, b, n);
     Street.updateCarInteract?.(ie, b, n);
     Street.updateCockpit?.(ie, b, n);
     Street.updateVolumetric?.(n);
+    Street.updateCinematic?.(ie, b, n);
     Street.updatePolice?.(b, n);
     Street.updateRussia?.(b, j);
     Street.updateMapHud?.();

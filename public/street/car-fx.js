@@ -354,29 +354,35 @@
           mat.map = mat._origMap
           mat.color.setHex(0xffffff)
           mat.roughness = 0.14
-          mat.metalness = 0.24
-          mat.envMapIntensity = 1.95
+          mat.metalness = 0.28
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.055 }
+          mat.envMapIntensity = 2.15
         } else if (vinylMode === 2) {
           mat.map = null
           mat.color.copy(col)
-          mat.roughness = 0.56
-          mat.metalness = 0.32
-          mat.envMapIntensity = 0.9
+          mat.roughness = 0.58
+          mat.metalness = 0.28
+          if ('clearcoat' in mat) { mat.clearcoat = 0.12; mat.clearcoatRoughness = 0.42 }
+          mat.envMapIntensity = 0.92
         } else if (vinylMode === 1) {
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.08
-          mat.metalness = 0.68
-          mat.envMapIntensity = 2.4
+          mat.metalness = 0.72
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.035 }
+          mat.envMapIntensity = 2.55
         } else {
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.15
-          mat.metalness = 0.34
-          mat.envMapIntensity = 2.05
+          mat.metalness = 0.36
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.055 }
+          mat.envMapIntensity = 2.2
         }
         mat.needsUpdate = true
       }
+
+      Street.syncCarUpgrade?.(car)
 
       const rimHex = [0xd4dae2, 0x2c3038, 0xc48b35, 0xf8f6ec][setup.rim || 0]
       for (const mat of car.model.rimMats || []) {
