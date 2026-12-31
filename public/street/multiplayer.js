@@ -255,6 +255,10 @@
     } catch {}
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:'
     const customWs = new URLSearchParams(location.search).get('ws')
+    if (!customWs && /\.github\.io$/i.test(location.hostname)) {
+      if (status) status.textContent = 'Свободная игра (GitHub Pages) · для онлайна укажите ?ws=адрес'
+      return
+    }
     const wsUrl = customWs || `${proto}//${location.host}/ws`
     if (status) status.textContent = 'Подключение к ' + wsUrl + '...'
     try {
