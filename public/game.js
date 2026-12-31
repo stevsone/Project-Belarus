@@ -78783,6 +78783,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     Street.updateCarInteract?.(ie, b, n);
     Street.updateCockpit?.(ie, b, n);
     Street.updatePolice?.(b, n);
+    Street.updateRussia?.(b, j);
+    Street.updateMapHud?.();
     let c = b.en ?? 1;
     const bench=me.mode==="menu"&&(b.revTest||0)>0;
     b.revTest=Math.max(0,(b.revTest||0)-n);
@@ -78982,6 +78984,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   function bN(n) {
     if (((jx += n), jx < 0.033)) return;
     jx = 0;
+    if (b.x + j.ox > 221000) return;
     let e = wt("#mm"),
       t = e.getContext("2d"),
       i = 380;
@@ -79185,7 +79188,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       Ih(t, i, _e.position));
     let s = qh(t, i);
     ((wt("#trip i").style.transform = "scaleX(" + s + ")"),
-      (s > 0.985 || (e.t > 40 && s > 0.8)) &&
+      (s > 0.985 || (e.gx > 395e3 && e.t > 0.65) || (e.t > 40 && s > 0.8)) &&
         ((yc = null),
         (Se.live = 1),
         (_r = { n: 0, t: 0 }),
@@ -79794,9 +79797,10 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       yi("#hud", 0));
   };
   function Eg(n) {
-    ((me.map = n),
-      yi("#map", n),
-      n && ((Lt.x = b.x + j.ox), (Lt.z = b.z + j.oz), (va = null), a6()));
+    Street.worldMap && !n && Street.worldMap.toggle(!1);
+    me.map = n;
+    yi("#map", n && !Street.worldMap);
+    n && Street.worldMap ? Street.worldMap.toggle(!0) : n && ((Lt.x = b.x + j.ox), (Lt.z = b.z + j.oz), (va = null), a6());
   }
   var n1 = null,
     f6 = (n) => (n + Yi.length) % Yi.length;

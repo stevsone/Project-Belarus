@@ -526,7 +526,8 @@ Street.init = () => {
   }
   $('#uBtnMap').onclick = () => {
     closePopovers()
-    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))
+    if (Street.worldMap) Street.worldMap.toggle(true)
+    else dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))
   }
   $('#uBtnGar').onclick = () => {
     closePopovers()
