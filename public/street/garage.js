@@ -400,7 +400,7 @@ Street.init = () => {
         <button data-part="trunk">⚡ Багажник / NOS [8]</button>
         <button data-part="doors">🚪 Двери [9]</button>
         <button id="uPopRepair">✨ Ремонт [X]</button>
-        <button id="uPopCop">🚨 Погоня ДАІ</button>
+        <button id="uPopCop">🛡 Погоня ДАІ: ВЫКЛ</button>
       </div>
       <div class="uwx-sec">Оптика и сигналы</div>
       <div class="uwx-row">
@@ -497,14 +497,7 @@ Street.init = () => {
     api.toast?.('Ремонт выполнен', 'Кузов и фары как новые!', 1.5)
   }
   $('#uPopCop').onclick = () => {
-    if (Street.police?.active) {
-      Street.stopPursuit?.(false)
-      api.toast?.('Погоня остановлена', 'ДАІ отозвана', 1.4)
-    } else {
-      Street.setPoliceEnabled?.(true)
-      Street.startPursuit?.(1)
-    }
-    closePopovers()
+    Street.setPursuitMode?.(!Street.police?.pursuitEnabled)
   }
   $('#uBtnBeam').onclick = () => {
     Street.highBeam = !Street.highBeam

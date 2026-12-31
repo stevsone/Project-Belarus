@@ -40749,9 +40749,9 @@ float mudH(vec3 k){float u=k.y,v=k.z,s=uMSd,a=abs(v-.5*sin(u*.11+s)),b=abs(v*.9+
   var z = {
       uTime: { value: 0 },
       uSnow: { value: 0 },
-      uRain: { value: 1 },
-      uWet: { value: 1 },
-      uNight: { value: 1 },
+      uRain: { value: 0 },
+      uWet: { value: 0 },
+      uNight: { value: 0 },
       uCam: { value: new U() },
       uCar: { value: new U() },
       uL0: { value: null },
@@ -54774,7 +54774,7 @@ metalnessFactor*=1.-snw;`,
     let w = (C) =>
       /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
         ? 0
-        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002") || (e.id === "mustang" && /tras|rojo/i.test(C))
+        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.007") || (e.id === "mustang" && /tras|rojo/i.test(C))
           ? 20
           : /head.?l|drl|front.?l(ight|amp)|fara|foquito/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro/i.test(C)
             ? 10
@@ -54797,8 +54797,31 @@ metalnessFactor*=1.-snw;`,
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
           if (e.id === "r34" && B === 20) {
-            F.color.setRGB(0.85, 0.04, 0.03);
+            F.color.setRGB(0.72, 0.015, 0.012);
+            F.roughness = 0.12;
             F.map = null;
+          }
+          if (e.id === "r34" && /GL_basic_Glass_material/i.test(mn)) {
+            F.color.setRGB(0.06, 0.06, 0.07);
+            F.opacity = 0.14;
+            F.roughness = 0.05;
+            F.envMapIntensity = 0.72;
+          }
+          if (e.id === "mustang" && /BASE_FAROS/i.test(mn)) {
+            F.color.setRGB(0.55, 0.012, 0.010);
+            F.opacity = 0.42;
+            F.roughness = 0.08;
+            F.envMapIntensity = 1.6;
+          }
+          if (e.id === "slr" && mn === "Material.002") {
+            F.color.setRGB(0.46, 0.06, 0.065);
+            F.roughness = 0.62;
+            F.metalness = 0.04;
+            F.envMapIntensity = 0.65;
+          }
+          if (e.id === "slr" && mn === "Material.007") {
+            F.color.setRGB(0.74, 0.016, 0.018);
+            F.roughness = 0.10;
           }
           if (I) {
             F.userData.whl = 1.05;
@@ -54834,9 +54857,9 @@ metalnessFactor*=1.-snw;`,
             F.map = null;
           }
           if (isCustomPaint) {
-            F.roughness = Math.min(F.roughness ?? 0.2, 0.13);
-            F.metalness = Math.max(F.metalness ?? 0.3, 0.42);
-            F.envMapIntensity = 2.25;
+            F.roughness = Math.min(F.roughness ?? 0.18, e.id === "slr" || e.id === "mustang" ? 0.09 : 0.12);
+            F.metalness = Math.max(F.metalness ?? 0.35, e.id === "slr" ? 0.62 : e.id === "mustang" ? 0.56 : 0.45);
+            F.envMapIntensity = e.id === "slr" || e.id === "mustang" ? 2.55 : 2.25;
           }
           (E.set(L, F),
             (isCustomPaint ||
@@ -54961,6 +54984,20 @@ metalnessFactor*=1.-snw;`,
       B.y > 0.08 &&
       B.y < e.h * 0.58;
     for (let C of o) {
+      // Strip Mustang KIT04 ugly vertical black rear bumper guard bars flanking license plate
+      if (e.id === "mustang" && C.mat?.name === "Material") {
+        let p0 = C.q.attributes.position, i0 = C.q.index, tc = Math.floor((i0 ? i0.count : p0.count) / 3), keep = [];
+        for (let t0 = 0; t0 < tc; t0++) {
+          let a0 = i0 ? i0.getX(t0 * 3) : t0 * 3, a1 = i0 ? i0.getX(t0 * 3 + 1) : t0 * 3 + 1, a2 = i0 ? i0.getX(t0 * 3 + 2) : t0 * 3 + 2;
+          let cx0 = (p0.getX(a0) + p0.getX(a1) + p0.getX(a2)) / 3;
+          let cy0 = (p0.getY(a0) + p0.getY(a1) + p0.getY(a2)) / 3;
+          let cz0 = (p0.getZ(a0) + p0.getZ(a1) + p0.getZ(a2)) / 3;
+          if (cx0 < -2.14 && cy0 > 0.04 && cy0 < 0.68 && Math.abs(cz0) > 0.24 && Math.abs(cz0) < 0.48) continue;
+          keep.push(a0, a1, a2);
+        }
+        let cleaned = compactGeo(C.q, keep);
+        if (cleaned) C.q = cleaned;
+      }
       C.q.computeBoundingBox();
       let D = C.q.boundingBox,
         I = D.getSize(new U()),
@@ -65129,11 +65166,11 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
         gr: 1.25,
       },
       high: {
-        scale: 1,
-        refl: 0.5,
-        far: 4200,
-        traffic: 70,
-        peds: 90,
+        scale: 1.15,
+        refl: 0.62,
+        far: 4800,
+        traffic: 76,
+        peds: 96,
         ao: !0,
         mb: !0,
         sh: 4096,
@@ -65141,7 +65178,7 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
         aa: 4,
         fur: 16,
         ld: 1,
-        gr: 1,
+        gr: 1.1,
       },
       medium: {
         scale: 0.85,
@@ -75947,8 +75984,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       mode: "load",
       view: 0,
       snowT: 0,
-      rainT: 1,
-      mood: "evening",
+      rainT: 0,
+      mood: "day",
       car: 0,
       col: 0,
       sel: null,
@@ -80308,7 +80345,15 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       ((yt.rs = (s && +localStorage.qr) || 1),
         G0(s ? localStorage.qa || Dh() : localStorage.q));
     }
-    (yf("evening"),
+    (yf("day"),
+      Street.weather?.setMood?.("day", true),
+      Street.weather?.setCondition?.("dry", true),
+      (z.uRain.value = 0),
+      (z.uWet.value = 0),
+      (z.uSnow.value = 0),
+      (z.uNight.value = 0),
+      (me.rainT = 0),
+      (me.snowT = 0),
       P4(j),
       O4(),
       G4(),

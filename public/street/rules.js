@@ -180,10 +180,17 @@
           </div>
           <div class="uh-toggle-row">
             <div>
-              <b>🚨 Полиция / ДАІ (Погоня NFS Most Wanted)</b>
-              <small>Патрульные перехватчики с мигалками и сиреной (Heat ×1–×5), включается на скорости &gt;145 км/ч или при ДТП</small>
+              <b>🛡 Патрули ДАІ в городе</b>
+              <small>Спокойные машины ДАІ в обычном трафике Минска (без мигалок и сирен)</small>
             </div>
             <button id="uTogCop" class="uh-sw">ВКЛ</button>
+          </div>
+          <div class="uh-toggle-row">
+            <div>
+              <b>🚨 Режим погони ДАІ (NFS Most Wanted)</b>
+              <small>Выкл — полиция просто спокойно ездит. Вкл — погони Heat ×1–×5 при &gt;145 км/ч или ДТП</small>
+            </div>
+            <button id="uTogPursuit" class="uh-sw">ВЫКЛ</button>
           </div>
         </div>
 
@@ -233,6 +240,7 @@
     modal.querySelector('#uTogDamage').onclick = () => Street.setDamageMode(!Street.realism.damage)
     modal.querySelector('#uTogPdd').onclick = () => Street.setPddMode(!Street.realism.pdd)
     modal.querySelector('#uTogCop').onclick = () => { Street.setPoliceEnabled?.(!Street.police?.enabled); syncRulesModal() }
+    modal.querySelector('#uTogPursuit').onclick = () => { Street.setPursuitMode?.(!Street.police?.pursuitEnabled); syncRulesModal() }
     return modal
   }
 
@@ -252,6 +260,12 @@
       const on = !!Street.police?.enabled
       tc.textContent = on ? 'ВКЛ' : 'ВЫКЛ'
       tc.classList.toggle('on', on)
+    }
+    const tp2 = document.getElementById('uTogPursuit')
+    if (tp2) {
+      const on = !!Street.police?.pursuitEnabled
+      tp2.textContent = on ? 'ВКЛ' : 'ВЫКЛ'
+      tp2.classList.toggle('on', on)
     }
     document.getElementById('uBtnHelp')?.classList.toggle('on', Street.realism.pdd)
   }

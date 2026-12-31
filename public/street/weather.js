@@ -15,9 +15,9 @@
     },
     day: {
       label: '☀ Ясный день',
-      top: 0x5696d8, mid: 0x98c4ea, hor: 0xd2e4f5, glow: 0xfff0d0,
-      amb: 0xf2f4f8, ambG: 0x8c8d88, city: 0x202224,
-      night: 0, sun: 1.0, fog: 0.00024, bloom: 0.34, sunD: [-0.46, 0.66, 0.59],
+      top: 0x3b86d6, mid: 0x7eb8ee, hor: 0xd0e6fa, glow: 0xfff4d8,
+      amb: 0xf4f6fa, ambG: 0x90928e, city: 0x1e2022,
+      night: 0, sun: 1.12, fog: 0.00018, bloom: 0.28, sunD: [-0.46, 0.68, 0.57],
     },
     golden: {
       label: '🌇 Золотой закат',
@@ -62,7 +62,7 @@
   }
 
   const state = {
-    mood: 'golden',
+    mood: 'day',
     condition: 'dry',
     drifts: 0,        // 0..1 controllable snowdrift depth!
     fogManual: 0,     // 0..1 extra manual fog boost
@@ -214,6 +214,10 @@
     // Drive snow / rain engine targets cleanly
     api.S.rainT = c.rain
     api.S.snowT = Math.max(c.snow, state.drifts > 0.02 ? clamp(0.32 + state.drifts * 0.68, 0, 1) : 0)
+    if (c.rain === 0 && api.S.snowT === 0 && U.uRain) {
+      U.uRain.value = 0
+      if (U.uWet) U.uWet.value = 0
+    }
   }
 
   // Real physical surface traction & snowdrift drag hook called inside u6()!
