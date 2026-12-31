@@ -54774,9 +54774,9 @@ metalnessFactor*=1.-snw;`,
     let w = (C) =>
       /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
         ? 0
-        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.007") || (e.id === "mustang" && /tras|rojo/i.test(C))
+        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002") || (e.id === "mustang" && /tras|rojo/i.test(C)) || C === "__db9_tail"
           ? 20
-          : /head.?l|drl|front.?l(ight|amp)|fara|foquito/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro/i.test(C)
+          : (/head.?l|drl|front.?l(ight|amp)|fara|foquito/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro|basefaro/i.test(C)) || C === "__db9_head"
             ? 10
             : /turn|indicator|blinker/i.test(C) || (e.id === "slr" && C === "Material.005")
               ? 30
@@ -54807,19 +54807,22 @@ metalnessFactor*=1.-snw;`,
             F.roughness = 0.05;
             F.envMapIntensity = 0.72;
           }
-          if (e.id === "mustang" && /BASE_FAROS/i.test(mn)) {
-            F.color.setRGB(0.55, 0.012, 0.010);
-            F.opacity = 0.42;
-            F.roughness = 0.08;
-            F.envMapIntensity = 1.6;
-          }
-          if (e.id === "slr" && mn === "Material.002") {
-            F.color.setRGB(0.46, 0.06, 0.065);
-            F.roughness = 0.62;
-            F.metalness = 0.04;
+          if (e.id === "mustang" && /BASE.?FARO/i.test(mn)) {
+            F.color.setRGB(0.08, 0.085, 0.095);
+            F.opacity = 1.0;
+            F.roughness = 0.45;
+            F.metalness = 0.25;
             F.envMapIntensity = 0.65;
           }
           if (e.id === "slr" && mn === "Material.007") {
+            // Material.007 is the SLR leather bucket seats inside the cabin (NOT taillights!)
+            F.color.setRGB(0.36, 0.055, 0.06);
+            F.roughness = 0.72;
+            F.metalness = 0.02;
+            F.envMapIntensity = 0.35;
+          }
+          if (e.id === "slr" && mn === "Material.002") {
+            // Material.002 is the SLR rear ruby taillight lens!
             F.color.setRGB(0.74, 0.016, 0.018);
             F.roughness = 0.10;
           }
@@ -54857,9 +54860,9 @@ metalnessFactor*=1.-snw;`,
             F.map = null;
           }
           if (isCustomPaint) {
-            F.roughness = Math.min(F.roughness ?? 0.18, e.id === "slr" || e.id === "mustang" ? 0.09 : 0.12);
-            F.metalness = Math.max(F.metalness ?? 0.35, e.id === "slr" ? 0.62 : e.id === "mustang" ? 0.56 : 0.45);
-            F.envMapIntensity = e.id === "slr" || e.id === "mustang" ? 2.55 : 2.25;
+            F.roughness = Math.max(F.roughness ?? 0.18, e.id === "slr" ? 0.16 : 0.14);
+            F.metalness = Math.min(Math.max(F.metalness ?? 0.32, 0.34), e.id === "slr" ? 0.42 : 0.50);
+            F.envMapIntensity = e.id === "slr" ? 1.55 : 1.75;
           }
           (E.set(L, F),
             (isCustomPaint ||
@@ -54969,6 +54972,45 @@ metalnessFactor*=1.-snw;`,
           continue;
         }
       }
+      // Split Aston Martin DB9 single merged blinn3 mesh into paint, smoked glass, dark grille, headlights & taillights!
+      if (e.id === "db9" && C.mat?.name === "blinn3") {
+        C.q.computeBoundingBox();
+        let db = C.q.boundingBox, sx = db.max.x - db.min.x, sy = db.max.y - db.min.y, sz = db.max.z - db.min.z;
+        let p0 = C.q.attributes.position, n0 = C.q.attributes.normal, i0 = C.q.index;
+        let tc = Math.floor((i0 ? i0.count : p0.count) / 3);
+        let buckets = { body: [], glass: [], grille: [], head: [], tail: [] };
+        for (let t0 = 0; t0 < tc; t0++) {
+          let a0 = i0 ? i0.getX(t0 * 3) : t0 * 3, a1 = i0 ? i0.getX(t0 * 3 + 1) : t0 * 3 + 1, a2 = i0 ? i0.getX(t0 * 3 + 2) : t0 * 3 + 2;
+          let cx0 = (p0.getX(a0) + p0.getX(a1) + p0.getX(a2)) / 3;
+          let cy0 = (p0.getY(a0) + p0.getY(a1) + p0.getY(a2)) / 3;
+          let cz0 = (p0.getZ(a0) + p0.getZ(a1) + p0.getZ(a2)) / 3;
+          let ny0 = n0 ? (n0.getY(a0) + n0.getY(a1) + n0.getY(a2)) / 3 : 0;
+          let nx0 = n0 ? (n0.getX(a0) + n0.getX(a1) + n0.getX(a2)) / 3 : 0;
+          let fx = (cx0 - db.min.x) / (sx || 1);
+          let fy = (cy0 - db.min.y) / (sy || 1);
+          let fz = Math.abs(cz0) / ((sz * 0.5) || 1);
+          if (fx > 0.90 && fy > 0.14 && fy < 0.44 && fz < 0.52) buckets.grille.push(a0, a1, a2);
+          else if (fx > 0.82 && fx < 0.96 && fy > 0.36 && fy < 0.52 && fz > 0.56 && fz < 0.90 && nx0 > 0.05) buckets.head.push(a0, a1, a2);
+          else if (fx < 0.08 && fy > 0.36 && fy < 0.68 && fz > 0.42 && fz < 0.92 && nx0 < -0.15) buckets.tail.push(a0, a1, a2);
+          else if (fy > 0.58 && fy < 0.94 && fx > 0.14 && fx < 0.78 && !(ny0 > 0.88 && fx > 0.25 && fx < 0.56 && fz < 0.72)) buckets.glass.push(a0, a1, a2);
+          else buckets.body.push(a0, a1, a2);
+        }
+        const mkMat = (nm, col, r0, m0, tr = false, op = 1) => {
+          let mm = C.mat.clone(); mm.name = nm; mm.color.setHex(col); mm.roughness = r0; mm.metalness = m0; mm.transparent = tr; mm.opacity = op; mm.map = null; return mm;
+        };
+        const mapDef = [
+          ["body", C.mat],
+          ["glass", mkMat("__db9_glass", 0x0a121c, 0.05, 0.25, true, 0.68)],
+          ["grille", mkMat("__db9_grille", 0x15181d, 0.7, 0.2)],
+          ["head", mkMat("__db9_head", 0xebf4ff, 0.08, 0.1)],
+          ["tail", mkMat("__db9_tail", 0xc80d14, 0.12, 0.1)],
+        ];
+        for (let [bk, mm] of mapDef) {
+          let cg = compactGeo(C.q, buckets[bk]);
+          if (cg) oExp.push({ q: cg, mat: mm, nm: C.nm + "_" + bk });
+        }
+        continue;
+      }
       oExp.push(C);
     }
     o = oExp;
@@ -54984,7 +55026,7 @@ metalnessFactor*=1.-snw;`,
       B.y > 0.08 &&
       B.y < e.h * 0.58;
     for (let C of o) {
-      // Strip Mustang KIT04 ugly vertical black rear bumper guard bars flanking license plate
+      // Strip Mustang KIT04 ugly vertical black rear AND front bumper crash/bull bars
       if (e.id === "mustang" && C.mat?.name === "Material") {
         let p0 = C.q.attributes.position, i0 = C.q.index, tc = Math.floor((i0 ? i0.count : p0.count) / 3), keep = [];
         for (let t0 = 0; t0 < tc; t0++) {
@@ -54992,7 +55034,7 @@ metalnessFactor*=1.-snw;`,
           let cx0 = (p0.getX(a0) + p0.getX(a1) + p0.getX(a2)) / 3;
           let cy0 = (p0.getY(a0) + p0.getY(a1) + p0.getY(a2)) / 3;
           let cz0 = (p0.getZ(a0) + p0.getZ(a1) + p0.getZ(a2)) / 3;
-          if (cx0 < -2.14 && cy0 > 0.04 && cy0 < 0.68 && Math.abs(cz0) > 0.24 && Math.abs(cz0) < 0.48) continue;
+          if ((cx0 < -2.14 || cx0 > 1.98) && cy0 > 0.01 && cy0 < 0.72 && Math.abs(cz0) > 0.16 && Math.abs(cz0) < 0.58) continue;
           keep.push(a0, a1, a2);
         }
         let cleaned = compactGeo(C.q, keep);

@@ -28,14 +28,14 @@ Street.studio = function (canvas) {
       m.rotation.set(...rot)
       envScene.add(m)
     }
-    // Overhead LED lightbars (signature NFSU2 showroom ceiling strips)
-    addPanel(0xeef6ff, [0, 6.2, 0], [14, 1.4], [Math.PI / 2, 0, 0])
-    addPanel(0x00d8ff, [0, 5.8, -4.5], [16, 0.7], [Math.PI / 2, 0, 0])
-    addPanel(0x00d8ff, [0, 5.8, 4.5], [16, 0.7], [Math.PI / 2, 0, 0])
-    addPanel(0xaaff22, [-7.5, 3.2, 0], [8, 0.55], [0, Math.PI / 2, 0])
-    addPanel(0xff2a88, [7.5, 3.0, -2.5], [7, 0.5], [0, -Math.PI / 2, 0])
-    addPanel(0xffc966, [5.5, 4.2, 5.5], [5, 1.6], [0, -Math.PI * 0.75, 0])
-    addPanel(0x162440, [0, -1.5, 0], [24, 24], [-Math.PI / 2, 0, 0])
+    // Clean neutral luxury automotive showroom softboxes (zero harsh neon-green/pink glare on hoods!)
+    addPanel(0xffffff, [0, 6.4, 0], [14, 2.2], [Math.PI / 2, 0, 0])
+    addPanel(0xe2eefc, [0, 5.8, -4.6], [16, 1.1], [Math.PI / 2, 0, 0])
+    addPanel(0xe8f2ff, [0, 5.8, 4.6], [16, 1.1], [Math.PI / 2, 0, 0])
+    addPanel(0xd8e6f8, [-7.8, 3.3, 0], [10, 1.2], [0, Math.PI / 2, 0])
+    addPanel(0xfff4e6, [7.8, 3.2, -2.0], [9, 1.0], [0, -Math.PI / 2, 0])
+    addPanel(0xdce8fa, [5.8, 4.4, 5.5], [6, 1.8], [0, -Math.PI * 0.75, 0])
+    addPanel(0x141b28, [0, -1.5, 0], [26, 26], [-Math.PI / 2, 0, 0])
 
     const pmrem = new T.PMREMGenerator(renderer)
     pmrem.compileEquirectangularShader()
@@ -46,16 +46,16 @@ Street.studio = function (canvas) {
   const studioEnv = buildStudioEnv()
   scene.environment = studioEnv
 
-  // Dramatic 3-point + neon rim studio lighting
-  const hemi = new T.HemisphereLight(0xaad8ff, 0x10182a, 0.85)
+  // Balanced 3-point luxury showroom lighting
+  const hemi = new T.HemisphereLight(0xdce8f8, 0x181f2c, 0.92)
   scene.add(hemi)
-  const keyLight = new T.DirectionalLight(0xfff6ea, 2.35)
+  const keyLight = new T.DirectionalLight(0xfff8ef, 2.15)
   keyLight.position.set(5.5, 8.2, 6.0)
   scene.add(keyLight)
-  const cyanRim = new T.DirectionalLight(0x00e5ff, 1.55)
+  const cyanRim = new T.DirectionalLight(0xaad4ff, 1.15)
   cyanRim.position.set(-7.0, 4.2, -5.5)
   scene.add(cyanRim)
-  const warmFill = new T.DirectionalLight(0xff8c38, 0.95)
+  const warmFill = new T.DirectionalLight(0xffe0bc, 0.72)
   warmFill.position.set(6.5, 2.5, -6.5)
   scene.add(warmFill)
   const underLight = new T.PointLight(0x00e8ff, 2.2, 6.5, 1.8)
@@ -203,10 +203,21 @@ Street.studio = function (canvas) {
         if (matMap.has(origMat)) return matMap.get(origMat)
         const name = origMat.name || ''
         const nl = name.toLowerCase()
-        const isGlass = /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)
-        const isHead = (/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) && !/tras|brake|rear|tail/i.test(nl)) || (spec.id === 'slr' && name === 'Material')
-        const isTail = /tail|rear.?l|brake.?l|stop.?l|faro_tras|luz_caj/i.test(nl) || (spec.id === 'slr' && name === 'Material.002')
-        const isPaint = (src.model.paint || []).includes(origMat)
+        const isGlass =
+          (/glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
+          name === '__db9_glass'
+        const isHead =
+          (/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) &&
+            !/base|fondo|tras|rear|brake|stop|rojo|dullplastic|moldings|glass|cristal/i.test(nl)) ||
+          name === '__db9_head'
+        const isTail =
+          /(?<!e)tail|rear.?l|brake.?l|stop.?l|faro.?_?tras|luz_caj|rojo.?_?faro/i.test(nl) ||
+          (spec.id === 'slr' && name === 'Material.002') ||
+          name === '__db9_tail'
+        const isSlrSeat = spec.id === 'slr' && name === 'Material.007'
+        const isGrille = name === '__db9_grille' || /parrilla|reja|rejilla|grille/i.test(nl)
+        const isMustangBase = spec.id === 'mustang' && /base.?faro/i.test(nl)
+        const isPaint = (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille' && name !== '__db9_head' && name !== '__db9_tail'
         const isRim = (src.model.rimMats || []).includes(origMat)
         const isChrome = /chrome|cromo|espejo|mirror/i.test(nl)
 
@@ -219,56 +230,76 @@ Street.studio = function (canvas) {
           roughness: origMat.roughness ?? 0.35,
           metalness: origMat.metalness ?? 0.15,
           transparent: origMat.transparent || isGlass,
-          opacity: isGlass ? 0.52 : (origMat.opacity ?? 1.0),
+          opacity: isGlass ? 0.56 : (origMat.opacity ?? 1.0),
           side: T.DoubleSide,
           envMap: studioEnv,
-          envMapIntensity: 1.75,
+          envMapIntensity: 1.5,
         })
 
         if (isGlass) {
-          m.color.setHex(0x0c1420)
+          m.color.setHex(0x0a121c)
           m.roughness = 0.05
-          m.metalness = 0.2
-          m.envMapIntensity = 2.6
+          m.metalness = 0.25
+          m.envMapIntensity = 2.2
           m.depthWrite = false
+        } else if (isSlrSeat) {
+          m.color.setHex(0x5a1216)
+          m.roughness = 0.72
+          m.metalness = 0.02
+          m.envMapIntensity = 0.4
+          m.emissive.setHex(0x000000)
+        } else if (isGrille || isMustangBase) {
+          m.color.setHex(0x14171c)
+          m.roughness = 0.62
+          m.metalness = 0.28
+          m.envMapIntensity = 0.6
+          m.emissive.setHex(0x000000)
+        } else if (spec.id === 'slr' && name === 'Material') {
+          m.color.setHex(0xd2dce8)
+          m.metalness = 0.85
+          m.roughness = 0.14
+          m.envMapIntensity = 1.8
+          m.emissive.setHex(0x000000)
         } else if (isHead) {
+          m.color.setHex(0xdceeff)
           m.emissive = new T.Color(lc.hex)
-          m.emissiveIntensity = 2.8
+          m.emissiveIntensity = name === '__db9_head' ? 0.95 : 1.75
           m.roughness = 0.08
         } else if (isTail) {
-          m.emissive = new T.Color(0xff1a12)
-          m.emissiveIntensity = 2.2
+          m.color.setHex(0xb8080c)
+          m.emissive = new T.Color(0xd81010)
+          m.emissiveIntensity = 1.35
           m.roughness = 0.12
         } else if (isChrome) {
-          m.metalness = 0.94
-          m.roughness = 0.07
-          m.envMapIntensity = 2.4
+          m.metalness = 0.92
+          m.roughness = 0.08
+          m.envMapIntensity = 2.0
         } else if (isPaint) {
           const origMap = origMat._origMap !== undefined ? origMat._origMap : origMat.map
           if (vinylMode === 3 && origMap) {
             m.map = origMap
             m.color.setHex(0xffffff)
-            m.roughness = 0.13
-            m.metalness = 0.22
-            m.envMapIntensity = 2.1
+            m.roughness = spec.id === 'slr' ? 0.28 : 0.15
+            m.metalness = spec.id === 'slr' ? 0.26 : 0.22
+            m.envMapIntensity = spec.id === 'slr' ? 1.15 : 1.65
           } else if (vinylMode === 2) {
             m.map = null
             m.color.copy(paintCol)
             m.roughness = 0.55
             m.metalness = 0.3
-            m.envMapIntensity = 0.85
+            m.envMapIntensity = 0.75
           } else if (vinylMode === 1) {
             m.map = null
             m.color.copy(paintCol)
-            m.roughness = 0.07
-            m.metalness = 0.72
-            m.envMapIntensity = 2.6
+            m.roughness = spec.id === 'slr' ? 0.26 : 0.12
+            m.metalness = spec.id === 'slr' ? 0.48 : 0.62
+            m.envMapIntensity = spec.id === 'slr' ? 1.25 : 1.85
           } else {
             m.map = null
             m.color.copy(paintCol)
-            m.roughness = 0.14
-            m.metalness = 0.36
-            m.envMapIntensity = 2.2
+            m.roughness = spec.id === 'slr' ? 0.28 : 0.16
+            m.metalness = spec.id === 'slr' ? 0.30 : 0.36
+            m.envMapIntensity = spec.id === 'slr' ? 1.15 : 1.7
           }
         } else if (spec.id === 'db9' && name === 'lambert1') {
           m.color.setHex(0x1b1e24)
@@ -278,7 +309,7 @@ Street.studio = function (canvas) {
           if (setup.rim > 0) m.color.setHex(rimHex)
           m.metalness = 0.82
           m.roughness = 0.18
-          m.envMapIntensity = 2.2
+          m.envMapIntensity = 1.9
         }
 
         matMap.set(origMat, m)

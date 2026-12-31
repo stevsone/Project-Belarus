@@ -295,6 +295,10 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   const ifcGlass = makeMirrorGlass(true, [0.54, 0.80, 0.98])
   const royalGlass = makeMirrorGlass(true, [0.32, 0.68, 0.96])
   const darkBlueGlass = makeMirrorGlass(false, [0.22, 0.45, 0.72])
+  // Authentic warm amber-bronze reflective curtain-wall glass of Minsk-Passazhirsky Vokzal (verified on Yandex Photos 1 & 3!)
+  const vokzalGlass = makeMirrorGlass(false, [0.96, 0.68, 0.34])
+  // Crisp neutral silver-blue panoramic glass for ТРЦ «Galileo» (ul. Bobruyskaya 6)
+  const galileoGlass = makeMirrorGlass(false, [0.58, 0.76, 0.88])
 
   function pane(ctx, x, y, z, w, h, a, mat = curtain) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat)
@@ -1071,47 +1075,140 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     2200,
   )
 
-  // ===== 7C. МИНСК-ПАССАЖИРСКИЙ ВОКЗАЛ (1-В-1 СТЕКЛЯННЫЙ ТЕРМИНАЛ КРАМАРЕНКО И ВИНОГРАДОВА) =====
+  // ===== 7C. МИНСК-ПАССАЖИРСКИЙ ВОКЗАЛ (1-В-1 ПО ПАНОРАМАМ ЯНДЕКСА: ЯНТАРНО-ЗОЛОТИСТОЕ СТЕКЛО, ПИРАМИДА, БАШНЯ БЖД СЛЕВА!) =====
   near(
     -704,
     1028,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -704, 1028, 0.22)
+      const a = 0.31 // Local -Z faces straight up Kirova street between the two Gates of Minsk towers!
+      const { box, sign, solid, g, finish } = kit(ctx, -704, 1028, a)
       const base = ctx.H(-704, 1028)
-      // Main monumental curved glass & silver-granite passenger terminal (118m along tracks!)
-      box(0xd6dbe2, 0, 1.8, 0, 46, 3.6, 118, 56) // polished grey granite podium
-      // Deep blue-silver curtain-wall atrium hall
-      box(0x162b42, -2, 11.2, 0, 40, 15.8, 108, 168)
-      pane(ctx, -704 + cos(0.22) * -22.2, base + 11.2, 1028 + sin(0.22) * -22.2, 104, 14.8, 0.22 - PI / 2, ifcGlass)
-      // Signature sloped high-tech stainless-steel structural columns & diagonal glazing mullions facing Привокзальная площадь!
+      const toW = (lx, lz) => [-704 + cos(a) * lx - sin(a) * lz, 1028 + sin(a) * lx + cos(a) * lz]
+      const concrete = 0xc9c6bc, darkGranite = 0x52565c, bronze = 0x6e5032, goldTxt = '#ffd966'
+
+      // Ground light-gray granite esplanade plinth
+      box(0xd4d2ca, 0, 1.2, 0, 128, 2.4, 48, 56)
+      // Main passenger hall core — warm bronze-amber tone (NOT dark navy-blue!)
+      box(0x886238, 0, 10.2, 2, 118, 16.0, 36, 56)
+      // Full-width panoramic AMBER-GOLD reflective glass facades facing Привокзальная пл. (-Z) and tracks (+Z)
+      const [fx, fz] = toW(0, -16.4)
+      pane(ctx, fx, base + 10.4, fz, 114, 14.2, a, vokzalGlass)
+      const [bx, bz] = toW(0, 20.4)
+      pane(ctx, bx, base + 10.4, bz, 114, 14.2, a, vokzalGlass)
+      // Side glass flanks (Bobruyskaya view!)
+      const [lx0, lz0] = toW(-59.3, 2)
+      pane(ctx, lx0, base + 10.4, lz0, 35, 14.2, a + PI / 2, vokzalGlass)
+      const [rx0, rz0] = toW(59.3, 2)
+      pane(ctx, rx0, base + 10.4, rz0, 35, 14.2, a - PI / 2, vokzalGlass)
+
+      // Signature warm light-bronze structural columns & horizontal floor cornice framing the glass gallery
       for (let i = -9; i <= 9; i++) {
-        box(silver, -22.8, 11.2, i * 5.6, 0.95, 16.4, 0.65, 56)
-        g.bar({ c: silver }, [-26.2, 0.6, i * 5.6], [-23.4, 19.6, i * 5.6], 0.34, 8)
+        box(0xb5a894, i * 6.0, 10.2, -16.8, 0.72, 16.2, 0.85, 56)
+        box(0xc4b8a4, i * 6.0, 6.2, -17.2, 0.45, 0.45, 1.4, 56)
       }
-      // Iconic sweeping cantilevered silver-grey roof canopy + glass skylight atrium!
-      box(0xe2e7ee, -1.5, 20.0, 0, 56, 1.9, 122, 56)
-      box(0x7aa6c8, -1.5, 21.1, 0, 18, 0.6, 98, 168) // central skylight vault strip
-      box(0x00a8e8, -29.6, 19.5, 0, 0.4, 0.45, 118, 110) // luminous railway cyan trim ribbon
-      // Iconic Minsk Station facade lettering facing Gates of Minsk & Bobruyskaya
-      sign('МІНСК-ПАСАЖЫРСКІ', -29.8, 22.8, 0, 46, 3.4, '#ffffff', '#0c2c52')
-      sign('ВАКЗАЛ', -29.8, 16.2, 0, 18, 2.5, '#ffe896', '#0c2c52')
-      // Elevated concourse gallery bridge extending east (+X) over passenger platforms
-      box(0x283c54, 28, 12.2, -4, 34, 6.2, 46, 168)
-      box(0xe0e5ec, 28, 15.6, -4, 36, 1.1, 48, 56)
-      for (const pz of [-22, -8, 6, 20]) {
-        box(0xbcc2ca, 38, 4.5, pz, 2.2, 9, 2.2, 56)
+      box(bronze, 0, 6.8, -16.9, 118, 0.9, 0.9, 56)
+      box(0x3a322a, 0, 2.6, -17.4, 24, 5.2, 1.6, 56) // Main glass entry doors vestibule
+      for (const ds of [-9, -3, 3, 9]) box(0xd8c49a, ds, 2.5, -18.25, 3.6, 3.6, 0.14, 110) // Warm lit interior doors!
+      // Wide silver/light-gray cantilevered overhang canopy roof (exact Yandex Photo 1 & 3 silhouette!)
+      box(0xd6dadf, 0, 18.8, -2, 128, 2.1, 48, 56)
+      box(0xa6aeb8, 0, 17.6, -26.2, 128, 0.7, 0.8, 56)
+
+      // Iconic CENTRAL TRIANGULAR GLASS PYRAMID PEAK crowning the main entrance!
+      for (let step = 0; step < 9; step++) {
+        const sw = 24 - step * 2.5
+        box(step % 2 === 0 ? 0x8f6b3c : 0xc6b492, 0, 19.8 + step * 1.15, -16.5, sw, 1.15, 22 - step * 2.0, 56)
       }
-      // Sleek 13-story administrative/engineering tower wing (46m) tucked on the far south-east trackside wing
-      // (keeps the iconic symmetrical sightline between the two Gates of Minsk towers 100% open!)
-      box(0xd6dbe2, 24, 24.5, 68, 22, 46, 30, 56)
+      const peakM = new T.Mesh(new T.ConeGeometry(12.2, 9.5, 4), vokzalGlass)
+      const [px0, pz0] = toW(0, -16.5)
+      peakM.position.set(px0, base + 23.8, pz0)
+      peakM.rotation.y = PI / 4 - a
+      peakM.layers.enable(1)
+      ctx.group.add(peakM)
+      // Golden Belarusian roof lettering «ЧЫГУНАЧНЫ ВАКЗАЛ» on left & right wings (matching Photo 1 & 3!)
+      sign('ЧЫГУНАЧНЫ ВАКЗАЛ', -32, 20.9, -24.5, 28, 2.6, goldTxt, '#544a3e', PI)
+      sign('ЧЫГУНАЧНЫ ВАКЗАЛ', 32, 20.9, -24.5, 28, 2.6, goldTxt, '#544a3e', PI)
+      sign('МІНСК-ПАСАЖЫРСКІ', 0, 16.0, -25.4, 34, 2.2, '#ffffff', '#3e3830', PI)
+
+      // Wide silver pedestrian concourse bridge over rail tracks (+Z)
+      box(concrete, 0, 11.4, 30, 38, 6.2, 32, 56)
+      for (const px of [-14, 0, 14]) box(darkGranite, px, 4.4, 42, 2.4, 8.8, 2.4)
+
+      // AUTHENTIC 13-STORY LIGHT-GRAY CONCRETE БЖД TOWER ON THE LEFT (+X, EAST SIDE — Photo 1 & 3!)
+      const tx = 66, tz = 4
+      box(concrete, tx, 24.5, tz, 26, 49, 28, 56)
       for (let fl = 0; fl < 11; fl++) {
-        box(0x1f3a56, 24, 6.5 + fl * 3.6, 68, 22.6, 1.5, 30.6, 168)
+        box(0x4a545e, tx, 6.5 + fl * 3.8, tz - 14.1, 22, 1.9, 0.28, 168)
+        box(0x4a545e, tx, 6.5 + fl * 3.8, tz + 14.1, 22, 1.9, 0.28, 168)
+        box(0x4a545e, tx + 13.1, 6.5 + fl * 3.8, tz, 0.28, 1.9, 22, 168)
+        box(0x4a545e, tx - 13.1, 6.5 + fl * 3.8, tz, 0.28, 1.9, 22, 168)
       }
-      box(silver, 24, 48.0, 68, 23.2, 1.2, 31.2, 56)
-      // Granite plaza entrance canopy & clock plinth facing metro «Площадь Ленина»
-      box(0x3a424c, -28, 5.2, 0, 8.5, 0.5, 36)
-      for (const z0 of [-15, -5, 5, 15]) box(silver, -31.5, 2.6, z0, 0.45, 5.2, 0.45)
+      box(0xaea99f, tx, 49.8, tz, 27.5, 1.6, 29.5, 56)
+      // Iconic blue railway emblem box crowning the BZhD tower!
+      box(0xd2cfc6, tx, 53.2, tz, 11.5, 6.2, 11.5, 56)
+      box(0x0c4c96, tx, 53.2, tz - 5.9, 8.5, 4.2, 0.35, 110)
+      sign('БЧ', tx, 53.2, tz - 6.15, 7.6, 3.6, '#ffffff', '#0c4c96', PI)
+
       solid(0, 0, 22)
+      solid(tx, tz, 14)
+      finish()
+    },
+    2200,
+  )
+
+  // ===== 7C-2. ТРЦ «GALILEO» (УЛ. БОБРУЙСКАЯ 6) + АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» (1-В-1, БЕЗ ПАРЯЩЕЙ ПЛИТЫ!) =====
+  near(
+    -460,
+    1088,
+    (ctx) => {
+      const a = 0.31
+      const { box, sign, solid, g, finish } = kit(ctx, -460, 1088, a)
+      const base = ctx.H(-460, 1088)
+      const toW = (lx, lz) => [-460 + cos(a) * lx - sin(a) * lz, 1088 + sin(a) * lx + cos(a) * lz]
+      // Main modern glass & silver/graphite shopping mall body (Galileo, 7 floors!)
+      box(0x28303a, -18, 13.5, 2, 92, 27, 46, 56)
+      // Panoramic sleek silver-blue glass curtain wall along ul. Bobruyskaya (-Z) & plaza (-X)
+      const [fx, fz] = toW(-18, -21.2)
+      pane(ctx, fx, base + 14.5, fz, 88, 22, a, galileoGlass)
+      const [lx, lz] = toW(-64.2, 2)
+      pane(ctx, lx, base + 14.5, lz, 44, 22, a + PI / 2, galileoGlass)
+      // Crisp anodized aluminum mullion fins & graphite horizontal spandrels
+      for (let i = -8; i <= 8; i++) box(0xbec6ce, -18 + i * 5.2, 14.5, -21.5, 0.35, 23, 0.6, 56)
+      for (let fl = 1; fl <= 4; fl++) box(0x3a424c, -18, fl * 5.5, -21.6, 93, 0.85, 0.9, 56)
+      // Iconic warm LED entrance canopy & bright red-white «GALILEO» rooftop/facade signs
+      box(0x1f252e, -18, 27.6, 2, 94, 1.4, 48, 56)
+      box(0xe83b2c, -48, 29.8, -21.6, 24, 3.6, 0.5, 110)
+      sign('GALILEO', -48, 29.8, -21.95, 22.5, 3.2, '#ffffff', '#e83b2c', PI)
+      sign('GALILEO  ТРЦ', -18, 7.2, -22.2, 24, 2.8, '#ffffff', '#1b222c', PI)
+      box(0x1e242c, -18, 4.4, -24.5, 34, 0.7, 6.2, 56)
+      for (const px of [-32, -22, -14, -4]) box(0xbac2ca, px, 2.2, -26.8, 0.45, 4.4, 0.45, 56)
+
+      // АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» — modern glazed terminal hall + structured bus bay platforms (replaces naked gray sticks!)
+      box(0xd6dbe0, 48, 1.1, 2, 62, 2.2, 48, 56) // raised granite bus boarding deck
+      box(0x2a3542, 48, 6.8, -10, 56, 10.6, 20, 56)
+      const [ax, az] = toW(48, -20.2)
+      pane(ctx, ax, base + 6.8, az, 54, 9.2, a, galileoGlass)
+      box(0xe6eaef, 48, 12.6, -2, 64, 1.1, 52, 56) // sleek overhanging bus-station roof canopy
+      box(0x168a44, 48, 12.6, -28.1, 64, 0.35, 0.25, 110)
+      sign('АЎТАВАКЗАЛ «ЦЭНТРАЛЬНЫ»', 48, 14.4, -27.5, 36, 2.6, '#ffffff', '#126a34', PI)
+      // Tapered silver steel canopy columns + numbered boarding bay glass windbreaks (bays 1–6)
+      for (let b0 = 0; b0 < 6; b0++) {
+        const bx0 = 24 + b0 * 9.5
+        box(0xc2cad2, bx0, 6.2, 20, 0.55, 12.4, 0.55, 56)
+        box(0x2a343e, bx0, 1.8, 14, 4.4, 2.6, 0.14, 168)
+        sign(`${b0 + 1}`, bx0, 3.3, 13.8, 1.4, 0.9, '#ffdc4a', '#168a44', PI)
+      }
+      // 2 Parked Authentic Yellow МАЗ-203 Intercity/City Buses waiting right at the Avtovokzal bays!
+      for (const bx0 of [33.5, 52.5]) {
+        box(0xf0c618, bx0, 1.35, 11.5, 2.55, 1.4, 11.2, 56)
+        box(0x18222e, bx0, 2.45, 11.5, 2.48, 1.1, 10.6, 168)
+        box(0xe8edf2, bx0, 3.12, 11.5, 2.4, 0.24, 10.8, 56)
+        for (const wz of [8.2, 14.8]) {
+          g.cyl({ c: 0x16181c }, bx0 - 1.28, 0.55, wz, 0.48, 0.48, 0.34, 'x', 12)
+          g.cyl({ c: 0x16181c }, bx0 + 1.28, 0.55, wz, 0.48, 0.48, 0.34, 'x', 12)
+        }
+      }
+      solid(-18, 2, 26)
+      solid(48, -10, 16)
       finish()
     },
     2200,
