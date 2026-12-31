@@ -129,12 +129,19 @@ const server = createServer((req, res) => {
       return
     }
     const f = resolve(root, '.' + urlPath.replace(/^\/$/, '/index.html'))
-    if (!f.startsWith(root) || !statSync(f).isFile()) throw Error()
+    if (!f.startsWith(root)) throw Error()
+    const st = statSync(f)
+    if (!st.isFile()) throw Error()
     res.writeHead(200, {
       'Content-Type': types[extname(f)] || 'application/octet-stream',
       'Cache-Control': f.includes(sep + 'data' + sep) || f.includes(sep + 'blacklist' + sep) ? 'public,max-age=86400' : 'no-store',
-      'Content-Length': statSync(f).size,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Length': st.size,
     })
+    if (req.method === 'HEAD') {
+      res.end()
+      return
+    }
     createReadStream(f)
       .on('error', () => res.destroy())
       .pipe(res)
@@ -145,11 +152,17 @@ const server = createServer((req, res) => {
 })
 
 server.on('upgrade', (req, socket) => {
+  const path = (req.url || '/').split('?')[0]
+  if (path !== '/ws' && path !== '/') {
+    socket.destroy()
+    return
+  }
   const key = req.headers['sec-websocket-key']
   if (!key) {
     socket.destroy()
     return
   }
+  socket.setNoDelay(true)
   const accept = createHash('sha1')
     .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
     .digest('base64')
@@ -160,6 +173,16 @@ server.on('upgrade', (req, socket) => {
       `Sec-WebSocket-Accept: ${accept}\r\n\r\n`,
   )
   const client = { id: nextClientId++, nick: 'Игрок', room: null, socket, state: null }
+  const keepalive = setInterval(() => {
+    if (socket.destroyed) return clearInterval(keepalive)
+    try {
+      socket.write(Buffer.from([0x89, 0]))
+    } catch {}
+  }, 30000)
+  const cleanup = () => {
+    clearInterval(keepalive)
+    removeClient(client)
+  }
   let buf = Buffer.alloc(0)
 
   socket.on('data', (chunk) => {
@@ -189,25 +212,25 @@ server.on('upgrade', (req, socket) => {
       }
       buf = buf.subarray(need)
       if (opcode === 0x8) {
-        removeClient(client)
+        cleanup()
         socket.end()
         return
       }
       if (opcode === 0x9) {
-        // Pong response
         try {
           socket.write(Buffer.from([0x8a, 0]))
         } catch {}
         continue
       }
+      if (opcode === 0xa) continue
       if (opcode === 0x1) {
         handleMessage(client, payload.toString('utf8'))
       }
     }
   })
 
-  socket.on('close', () => removeClient(client))
-  socket.on('error', () => removeClient(client))
+  socket.on('close', cleanup)
+  socket.on('error', cleanup)
 })
 
 server.listen(PORT, HOST, () => {

@@ -3,9 +3,57 @@
   let ws = null,
     myId = null,
     room = 'minsk-1',
-    nick = 'Stevone',
+    nick = '',
     connected = false,
+    manualClose = false,
+    pingTimer = null,
+    reconnectTimer = null,
     sendAccum = 0
+
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+  function getDefaultNick() {
+    const saved = (() => {
+      try {
+        return localStorage.byNick
+      } catch {
+        return ''
+      }
+    })()
+    if (saved) return saved
+    const rand = 'Игрок-' + String(Math.floor(100 + Math.random() * 900))
+    try {
+      localStorage.byNick = rand
+    } catch {}
+    return rand
+  }
+
+  function getInitialRoom() {
+    const fromUrl = new URLSearchParams(location.search).get('room')
+    if (fromUrl) {
+      const clean = fromUrl.trim().slice(0, 20)
+      if (clean) {
+        try {
+          localStorage.byRoom = clean
+        } catch {}
+        return clean
+      }
+    }
+    try {
+      return localStorage.byRoom || 'minsk-1'
+    } catch {
+      return 'minsk-1'
+    }
+  }
+
+  function buildInviteUrl() {
+    const u = new URL(location.href)
+    u.searchParams.set('room', room || getInitialRoom())
+    u.searchParams.delete('ws')
+    u.hash = ''
+    return u.toString()
+  }
 
   const peers = new Map() // id -> { group, model, carId, nick, target, cur, tag }
   const glbCache = new Map()
@@ -127,10 +175,19 @@
     const log = document.querySelector('#uChatLog')
     if (!log) return
     const row = document.createElement('div')
-    row.innerHTML = sys
-      ? `<span style="color:var(--u-lime)">★ ${text}</span>`
-      : `<b style="color:var(--u-cyan)">${author}:</b> <span></span>`
-    if (!sys) row.querySelector('span').textContent = text
+    if (sys) {
+      const sp = document.createElement('span')
+      sp.style.color = 'var(--u-lime)'
+      sp.textContent = '★ ' + text
+      row.append(sp)
+    } else {
+      const b = document.createElement('b')
+      b.style.color = 'var(--u-cyan)'
+      b.textContent = author + ': '
+      const sp = document.createElement('span')
+      sp.textContent = text
+      row.append(b, sp)
+    }
     log.append(row)
     while (log.children.length > 40) log.firstChild.remove()
     log.scrollTop = log.scrollHeight
@@ -155,8 +212,8 @@
         const isMe = pl.id === myId
         return `
           <div class="u-player-row">
-            <div><b>${pl.nick}${isMe ? ' (Вы)' : ''}</b><div style="font-size:11.5px;color:var(--u-dim)">${carName}</div></div>
-            ${isMe ? '<span style="color:var(--u-lime);font-size:12px">В сети</span>' : `<button class="u-mini-btn" style="flex:none;padding:6px 10px" data-tp="${pl.id}">Телепорт</button>`}
+            <div><b>${esc(pl.nick)}${isMe ? ' (Вы)' : ''}</b><div style="font-size:11.5px;color:var(--u-dim)">${esc(carName)}</div></div>
+            ${isMe ? '<span style="color:var(--u-lime);font-size:12px">В сети</span>' : `<button class="u-mini-btn" style="flex:none;padding:6px 10px" data-tp="${Number(pl.id)}">Телепорт</button>`}
           </div>`
       })
       .join('')
@@ -173,13 +230,25 @@
     })
   }
 
+  function clearTimers() {
+    if (pingTimer) {
+      clearInterval(pingTimer)
+      pingTimer = null
+    }
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = null
+    }
+  }
+
   function connect() {
-    disconnect(false)
+    disconnect(false, false)
+    manualClose = false
     const status = document.querySelector('#uNetStatus')
     const nickIn = document.querySelector('#uNick')
     const roomIn = document.querySelector('#uRoom')
-    nick = (nickIn?.value || localStorage.byNick || 'Stevone').trim().slice(0, 18) || 'Stevone'
-    room = (roomIn?.value || localStorage.byRoom || 'minsk-1').trim().slice(0, 20) || 'minsk-1'
+    nick = (nickIn?.value || getDefaultNick()).trim().slice(0, 18) || getDefaultNick()
+    room = (roomIn?.value || getInitialRoom()).trim().slice(0, 20) || 'minsk-1'
     try {
       localStorage.byNick = nick
       localStorage.byRoom = room
@@ -197,8 +266,11 @@
     ws.onopen = () => {
       connected = true
       ws.send(JSON.stringify({ t: 'join', nick, room }))
-      if (status) status.textContent = `Подключено к комнате «${room}» как ${nick}`
+      if (status) status.textContent = `В сети · комната «${room}» (${nick})`
       appendChat('', `Вы вошли в комнату «${room}»`, true)
+      pingTimer = setInterval(() => {
+        if (ws?.readyState === 1) ws.send('{"t":"ping"}')
+      }, 25000)
     }
     ws.onmessage = (ev) => {
       let m
@@ -207,6 +279,7 @@
       } catch {
         return
       }
+      if (m.t === 'pong') return
       if (m.t === 'welcome') {
         myId = m.id
         renderRoster(m.players || [])
@@ -230,17 +303,27 @@
       }
     }
     ws.onclose = () => {
+      clearTimers()
       connected = false
       for (const id of [...peers.keys()]) removePeer(id)
       renderRoster([])
-      if (status) status.textContent = 'Отключено от сервера'
+      if (!manualClose && /^https?:/.test(location.protocol)) {
+        if (status) status.textContent = 'Переподключение...'
+        reconnectTimer = setTimeout(() => {
+          if (!manualClose) connect()
+        }, 2500)
+      } else if (status) {
+        status.textContent = 'Отключено от сервера'
+      }
     }
     ws.onerror = () => {
-      if (status) status.textContent = 'Сервер WebSocket не отвечает (запустите через Играть.command / server.mjs)'
+      if (status) status.textContent = 'Сервер WebSocket не отвечает — пробую переподключиться...'
     }
   }
 
-  function disconnect(clearMsg = true) {
+  function disconnect(clearMsg = true, stopAuto = true) {
+    if (stopAuto) manualClose = true
+    clearTimers()
     if (ws) {
       try {
         ws.close()
@@ -257,12 +340,29 @@
   Street.initMultiplayer = () => {
     const nickIn = document.querySelector('#uNick')
     const roomIn = document.querySelector('#uRoom')
-    if (nickIn) nickIn.value = localStorage.byNick || 'Stevone'
-    if (roomIn) roomIn.value = localStorage.byRoom || 'minsk-1'
+    nick = getDefaultNick()
+    room = getInitialRoom()
+    if (nickIn) nickIn.value = nick
+    if (roomIn) roomIn.value = room
     const btnJoin = document.querySelector('#uNetJoin')
     const btnLeave = document.querySelector('#uNetLeave')
+    const btnCopy = document.querySelector('#uNetCopy')
     if (btnJoin) btnJoin.onclick = connect
-    if (btnLeave) btnLeave.onclick = () => disconnect(true)
+    if (btnLeave) btnLeave.onclick = () => disconnect(true, true)
+    if (btnCopy) {
+      btnCopy.onclick = async () => {
+        room = (roomIn?.value || room || 'minsk-1').trim().slice(0, 20) || 'minsk-1'
+        const link = buildInviteUrl()
+        const status = document.querySelector('#uNetStatus')
+        try {
+          await navigator.clipboard.writeText(link)
+          if (status) status.textContent = `Ссылка скопирована! Отправь другу: ${link}`
+        } catch {
+          prompt('Отправьте эту ссылку другу:', link)
+        }
+        window.__g?.toast?.('Ссылка скопирована', `Комната «${room}»`, 2.2)
+      }
+    }
 
     const form = document.querySelector('#uChatForm')
     const input = document.querySelector('#uChatIn')

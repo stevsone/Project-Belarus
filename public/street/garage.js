@@ -142,6 +142,7 @@ Street.init = () => {
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="u-mini-btn go" id="uNetJoin" style="padding:12px 16px">🌐 Войти в онлайн</button>
+            <button class="u-mini-btn" id="uNetCopy" style="padding:12px 16px">🔗 Ссылка для друга</button>
             <button class="u-mini-btn" id="uNetLeave" style="padding:12px 16px">Отключиться</button>
           </div>
           <p id="uNetStatus" style="margin-top:12px;font-size:13px;color:var(--u-cyan)">Готов к подключению</p>
