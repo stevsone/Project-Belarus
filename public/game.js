@@ -50569,8 +50569,9 @@ void main(){u=uv;float f=fract(iP.x/6.2832)*18.,a=floor(f),b=mod(a+1.,18.);vec4 
         return s;
       }
       surf(e, t, i = 1e9) {
-        let s = this.H(e, t),
-          r = this.decks(e, t, 0, (this._d ??= []));
+        let s = this.H(e, t);
+        if (Street.russiaSurf) s = Street.russiaSurf(e + this.ox, t + this.oz, s);
+        let r = this.decks(e, t, 0, (this._d ??= []));
         if (!r.length) return s;
         let a = -1e9;
         for (let c of r) c[0] <= i + 0.5 && c[0] > a && (a = c[0]);
@@ -54759,8 +54760,8 @@ metalnessFactor*=1.-snw;`,
     };
     u = l();
     let p = u.getCenter(new U()),
-      v = d(/head.?l|front.?l(ight|amp)|fara/i),
-      g = d(/(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l/i),
+      v = d(/head.?l|front.?l(ight|amp)|fara|low.?beam|high.?beam|luces.?blancas/i),
+      g = d(/(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|rojo.?luces.?tras|luces.?tras|luz.?tras|back.?light/i),
       m = r.turn || 0;
     (r.turn === void 0 &&
       (v !== null || g !== null) &&
@@ -54782,11 +54783,11 @@ metalnessFactor*=1.-snw;`,
     let w = (C) =>
       /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
         ? 0
-        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|luz_caj/i.test(C) || (e.id === "slr" && C === "Material.002") || (e.id === "mustang" && /tras|rojo/i.test(C)) || C === "__db9_tail"
+        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|rojo.?_?luces|luces.?_?trr?as|luz.?_?tras|back.?_?light|luz_caj|ext_at_light/i.test(C) || (e.id === "mustang" && /tras|rojo/i.test(C))
           ? 20
-          : (/head.?l|drl|front.?l(ight|amp)|fara|foquito/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro|basefaro/i.test(C)) || C === "__db9_head"
+          : /head.?l|drl|front.?l(ight|amp)|fara|foquito|low.?_?beam|high.?_?beam|day.?_?light|luces.?_?blancas/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro|basefaro|chrome/i.test(C)
             ? 10
-            : /turn|indicator|blinker/i.test(C) || (e.id === "slr" && C === "Material.005")
+            : /turn|indicator|blinker/i.test(C)
               ? 30
               : 0;
     for (let C of o)
@@ -54799,14 +54800,17 @@ metalnessFactor*=1.-snw;`,
       rimMats = [],
       T = (C, D) => {
         let mn = C.name || "";
-        let I = /wheel|llanta|rueda|tire|rim/i.test(D) || /llanta|rueda|rim|wheel/i.test(mn) || (e.id === "db9" && mn === "lambert1"),
+        let I = /wheel|llanta|rueda|tire|tyre|neumat|rim/i.test(D) || /llanta|rueda|rim|wheel|tire|tyre|neumat/i.test(mn),
           B = w(mn) || w(D),
           L = C.uuid + B + I;
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
-          if (e.id === "r34" && B === 20) {
-            F.color.setRGB(0.72, 0.015, 0.012);
-            F.roughness = 0.12;
+          if ((e.id === "r34" || e.id === "mustang" || e.id === "gti" || e.id === "slr" || e.id === "db9" || e.id === "p997") && B === 20) {
+            F.color.setRGB(0.82, 0.02, 0.018);
+            F.emissive.setRGB(0.45, 0.01, 0.01);
+            F.emissiveIntensity = 0.72;
+            F.roughness = 0.10;
+            F.metalness = 0.12;
             F.map = null;
           }
           if (e.id === "r34" && /GL_basic_Glass_material/i.test(mn)) {
@@ -54822,25 +54826,21 @@ metalnessFactor*=1.-snw;`,
             F.metalness = 0.25;
             F.envMapIntensity = 0.65;
           }
-          if (e.id === "slr" && mn === "Material.007") {
-            // Material.007 is the SLR leather bucket seats inside the cabin (NOT taillights!)
-            F.color.setRGB(0.36, 0.055, 0.06);
-            F.roughness = 0.72;
-            F.metalness = 0.02;
-            F.envMapIntensity = 0.35;
-          }
-          if (e.id === "slr" && mn === "Material.002") {
-            // Material.002 is the SLR rear ruby taillight lens!
-            F.color.setRGB(0.74, 0.016, 0.018);
-            F.roughness = 0.10;
+          if (e.id === "mustang" && /FAROS_GLASS/i.test(mn)) {
+            F.color.setRGB(0.85, 0.16, 0.16);
+            F.transparent = !0;
+            F.opacity = 0.24;
+            F.roughness = 0.06;
+            F.metalness = 0.12;
+            F.depthWrite = !1;
           }
           if (I) {
             F.userData.whl = 1.05;
             let O = F.color;
-            if (e.id === "db9" && mn === "lambert1") {
-              O.setRGB(0.055, 0.058, 0.065);
-              F.roughness = 0.72;
-              F.metalness = 0.22;
+            if (/tire|tyre|neumat|rubber/i.test(mn + " " + D)) {
+              O.setRGB(0.045, 0.047, 0.052);
+              F.roughness = 0.84;
+              F.metalness = 0.04;
             }
             O &&
               O.b > 0.2 &&
@@ -54849,57 +54849,69 @@ metalnessFactor*=1.-snw;`,
               (O.setRGB(0.022, 0.022, 0.024),
               (F.roughness = 0.85),
               (F.metalness = 0));
-            if ((/rim|llanta|rueda|alloy|birlos/i.test(mn + " " + D) && !/tire|rubber|neuma/i.test(mn + " " + D)) || (e.id === "slr" && mn === "Material.004")) {
+            if (/rim|llanta|rueda|alloy|birlos/i.test(mn + " " + D) && !/tire|tyre|rubber|neuma|valve/i.test(mn + " " + D)) {
               F._origColor = F.color.clone();
               rimMats.push(F);
             }
           }
           let isCustomPaint =
-            (e.id === "slr" && mn === "Material.001") ||
-            (e.id === "db9" && mn === "blinn3") ||
+            (e.id === "slr" && /^carroceria$/i.test(mn)) ||
+            (e.id === "db9" && /^Body_Color$/i.test(mn)) ||
+            (e.id === "p997" && /^EXT_Carpaint(\.004)?$/i.test(mn)) ||
             (e.id === "mustang" && /^(material|KIT00_BODY)/i.test(mn));
           if (e.id === "gti" && /glass|window/i.test(mn)) {
-            F.color.setRGB(0.015, 0.02, 0.028);
+            F.color.setRGB(0.012, 0.016, 0.022);
             F.map = null;
             F.transparent = !0;
-            F.opacity = 0.58;
-            F.roughness = 0.05;
-            F.envMapIntensity = 2.1;
+            F.opacity = 0.76;
+            F.roughness = 0.04;
+            F.envMapIntensity = 2.2;
           }
-          if (e.id === "p997" && /window/i.test(mn)) {
+          if (e.id === "p997" && /window|glass/i.test(mn) && !/light/i.test(mn)) {
             F.color.setRGB(0.015, 0.02, 0.026);
             F.map = null;
             F.transparent = !0;
-            F.opacity = 0.64;
-            F.roughness = 0.05;
-            F.envMapIntensity = 2.2;
+            F.opacity = 0.62;
+            F.roughness = 0.04;
+            F.envMapIntensity = 2.1;
+          }
+          if (e.id === "db9" && /^Glass$/i.test(mn)) {
+            F.color.setRGB(0.014, 0.018, 0.025);
+            F.map = null;
+            F.transparent = !0;
+            F.opacity = 0.56;
+            F.roughness = 0.04;
+            F.envMapIntensity = 2.1;
           }
           if (e.id === "is300" && (F.transparent || /window|windshield|glass/i.test(mn) || (F.color.r > 0.35 && F.color.g < 0.16 && F.color.b < 0.16 && !/brake|tail|faro/i.test(mn)))) {
             F.color.setRGB(0.015, 0.02, 0.026);
             F.map = null;
             F.transparent = !0;
-            F.opacity = 0.62;
+            F.opacity = 0.64;
             F.roughness = 0.05;
             F.envMapIntensity = 2.15;
           }
-          if (e.id === "slr" && (mn === "Material.006" || /glass|window/i.test(mn))) {
-            F.opacity = 0.78;
-            F.roughness = 0.05;
+          if (e.id === "slr" && /^cristal/i.test(mn)) {
             F.color.setRGB(0.012, 0.016, 0.022);
+            F.map = null;
+            F.transparent = !0;
+            F.opacity = 0.66;
+            F.roughness = 0.04;
+            F.envMapIntensity = 2.15;
           }
           if (e.id === "c209" && /^placa$/i.test(mn)) {
             F.color.setRGB(0.04, 0.045, 0.05);
             F.map = null;
           }
           if (isCustomPaint) {
-            F.roughness = Math.max(F.roughness ?? 0.18, e.id === "slr" ? 0.16 : 0.14);
-            F.metalness = Math.min(Math.max(F.metalness ?? 0.32, 0.34), e.id === "slr" ? 0.42 : 0.50);
-            F.envMapIntensity = e.id === "slr" ? 1.55 : 1.75;
+            F.roughness = Math.max(F.roughness ?? 0.16, 0.14);
+            F.metalness = Math.min(Math.max(F.metalness ?? 0.36, 0.34), 0.48);
+            F.envMapIntensity = 1.75;
           }
           (E.set(L, F),
             (isCustomPaint ||
               (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
-                !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro/i.test(mn))) &&
+                !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro|int_|aluminium/i.test(mn))) &&
               (!C.map || r.tint) &&
               S.push(F));
         }
@@ -55004,45 +55016,6 @@ metalnessFactor*=1.-snw;`,
           continue;
         }
       }
-      // Split Aston Martin DB9 single merged blinn3 mesh into paint, smoked glass, dark grille, headlights & taillights!
-      if (e.id === "db9" && C.mat?.name === "blinn3") {
-        C.q.computeBoundingBox();
-        let db = C.q.boundingBox, sx = db.max.x - db.min.x, sy = db.max.y - db.min.y, sz = db.max.z - db.min.z;
-        let p0 = C.q.attributes.position, n0 = C.q.attributes.normal, i0 = C.q.index;
-        let tc = Math.floor((i0 ? i0.count : p0.count) / 3);
-        let buckets = { body: [], glass: [], grille: [], head: [], tail: [] };
-        for (let t0 = 0; t0 < tc; t0++) {
-          let a0 = i0 ? i0.getX(t0 * 3) : t0 * 3, a1 = i0 ? i0.getX(t0 * 3 + 1) : t0 * 3 + 1, a2 = i0 ? i0.getX(t0 * 3 + 2) : t0 * 3 + 2;
-          let cx0 = (p0.getX(a0) + p0.getX(a1) + p0.getX(a2)) / 3;
-          let cy0 = (p0.getY(a0) + p0.getY(a1) + p0.getY(a2)) / 3;
-          let cz0 = (p0.getZ(a0) + p0.getZ(a1) + p0.getZ(a2)) / 3;
-          let ny0 = n0 ? (n0.getY(a0) + n0.getY(a1) + n0.getY(a2)) / 3 : 0;
-          let nx0 = n0 ? (n0.getX(a0) + n0.getX(a1) + n0.getX(a2)) / 3 : 0;
-          let fx = (cx0 - db.min.x) / (sx || 1);
-          let fy = (cy0 - db.min.y) / (sy || 1);
-          let fz = Math.abs(cz0) / ((sz * 0.5) || 1);
-          if (fx > 0.90 && fy > 0.14 && fy < 0.44 && fz < 0.52) buckets.grille.push(a0, a1, a2);
-          else if (fx > 0.82 && fx < 0.96 && fy > 0.36 && fy < 0.52 && fz > 0.56 && fz < 0.90 && nx0 > 0.05) buckets.head.push(a0, a1, a2);
-          else if (fx < 0.08 && fy > 0.36 && fy < 0.68 && fz > 0.42 && fz < 0.92 && nx0 < -0.15) buckets.tail.push(a0, a1, a2);
-          else if (fy > 0.58 && fy < 0.94 && fx > 0.14 && fx < 0.78 && !(ny0 > 0.88 && fx > 0.25 && fx < 0.56 && fz < 0.72)) buckets.glass.push(a0, a1, a2);
-          else buckets.body.push(a0, a1, a2);
-        }
-        const mkMat = (nm, col, r0, m0, tr = false, op = 1) => {
-          let mm = C.mat.clone(); mm.name = nm; mm.color.setHex(col); mm.roughness = r0; mm.metalness = m0; mm.transparent = tr; mm.opacity = op; mm.map = null; return mm;
-        };
-        const mapDef = [
-          ["body", C.mat],
-          ["glass", mkMat("__db9_glass", 0x0a121c, 0.05, 0.25, true, 0.68)],
-          ["grille", mkMat("__db9_grille", 0x15181d, 0.7, 0.2)],
-          ["head", mkMat("__db9_head", 0xebf4ff, 0.08, 0.1)],
-          ["tail", mkMat("__db9_tail", 0xc80d14, 0.12, 0.1)],
-        ];
-        for (let [bk, mm] of mapDef) {
-          let cg = compactGeo(C.q, buckets[bk]);
-          if (cg) oExp.push({ q: cg, mat: mm, nm: C.nm + "_" + bk });
-        }
-        continue;
-      }
       oExp.push(C);
     }
     o = oExp;
@@ -55085,17 +55058,24 @@ metalnessFactor*=1.-snw;`,
         L.userData.part = "hood";
       }
       let F = e.h * 0.36,
-        O = /wheel_(\d|[fb][lr])/i.exec(C.nm);
+        O = /wheel_(\d|[fb][lr])/i.exec(C.nm),
+        wTag = C.nm + " " + (C.mat.name || ""),
+        isExplicitWheel =
+          /llanta|neumat|ext_rim|ext_tyre|tyre_|_rim_|wheel/i.test(wTag) &&
+          !/caliper|disc|brake|hub|steer|valve|spare|interior|salon|volante/i.test(wTag);
       if (
         isValidWheel(D, I, B) &&
-        (f
-          ? !!O
-          : !/steer|salon|interior|spare|volante/i.test(C.nm) &&
-            Math.abs(I.x - I.y) < 0.18 * Math.max(I.x, I.y) &&
-            I.x > F * 0.35 &&
-            I.x < F * 2.2 &&
-            B.y < F * 1.25 &&
-            I.z < I.x)
+        (isExplicitWheel ||
+          (f
+            ? !!O
+            : !/steer|salon|interior|spare|volante|caliper|disc|brake/i.test(wTag) &&
+              Math.abs(I.x - I.y) < 0.18 * Math.max(I.x, I.y) &&
+              I.x > F * 0.35 &&
+              I.x < F * 2.2 &&
+              B.y < F * 1.25 &&
+              I.z < I.x)) &&
+        Math.abs(I.x - I.y) < 0.22 * Math.max(I.x, I.y) &&
+        I.z < I.x * 1.05
       ) {
         let qKey = (B.x >= 0 ? "f" : "b") + (B.z >= 0 ? "r" : "l"),
           X = V.find((le) => le.k === qKey);
@@ -62917,17 +62897,24 @@ metalnessFactor*=1.-snw;`,
   }
   var _2 = (n, e) => {
     let t = Po.far;
-    ((n = (n + fr.ox - t.x0) / t.S), (e = (e + fr.oz - t.z0) / t.S));
+    let wx = n + fr.ox;
+    ((n = (wx - t.x0) / t.S), (e = (e + fr.oz - t.z0) / t.S));
     let i = Math.max(0, Math.min(t.W - 2, Math.floor(n))),
       s = Math.max(0, Math.min(t.H - 2, Math.floor(e))),
       r = Math.max(0, Math.min(1, n - i)),
       a = Math.max(0, Math.min(1, e - s)),
-      o = s * t.W + i;
-    return (
-      ((P0[o] * (1 - r) + P0[o + 1] * r) * (1 - a) +
-        (P0[o + t.W] * (1 - r) + P0[o + t.W + 1] * r) * a) /
-      10
-    );
+      o = s * t.W + i,
+      baseH =
+        ((P0[o] * (1 - r) + P0[o + 1] * r) * (1 - a) +
+          (P0[o + t.W] * (1 - r) + P0[o + t.W + 1] * r) * a) /
+        10;
+    if (wx >= 338000) return 0;
+    if (wx > 314000) {
+      let f = (wx - 314000) / 24000;
+      f = f * f * (3 - 2 * f);
+      return baseH * (1 - f);
+    }
+    return baseH;
   };
   function uA(n) {
     let e = Po.far,
@@ -65058,6 +65045,7 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
       powerPreference: "high-performance",
       stencil: !1,
     })),
+      (window.__g && (window.__g.renderer = je)),
       (je.toneMapping = Sr),
       (je.info.autoReset = !1),
       (je.debug.checkShaderErrors = !!window.__dbg),
@@ -76341,6 +76329,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.SPOTS = () => h1;
   var Hx = [];
   function YF(n, e) {
+    if (n + j.ox > 218000 && Street.isOnRussiaRoad?.(n + j.ox, e + j.oz)) return 0;
     let t = 9,
       i = null;
     for (let s of j.segG.get(Math.floor(n / 32) * 4096 + Math.floor(e / 32)) ||
@@ -80488,6 +80477,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   window.__g.bloom = FA;
   window.__g.gradeEffect = um;
   window.__g.camera = _e;
+  if (je) window.__g.renderer = je;
   window.__g.renderVectorMap = Px;
   window.__g.stepMapCache = Bx;
   window.__g.getActiveLamps = (px, pz, maxR = 115, limit = 48) => {

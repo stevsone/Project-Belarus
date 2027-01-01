@@ -538,18 +538,242 @@
     return container
   }
 
+  // ===== CONTINUOUS M1 HIGHWAY SPINE + MOSCOW ARTERIALS + O(1) SPATIAL ROAD GRID =====
+  // Bridges any OSM M1 gaps from Belarus Border (223620) -> Smolensk -> Vyazma -> Mozhaisk -> Odintsovo -> MKAD -> Kutuzovsky -> Moscow-City -> Kremlin!
+  const M1_SPINE = [
+    [220000, -86000], [223620, -86905], [238000, -89800], [252491, -93645],
+    [267786, -102168], [282000, -101200], [294083, -98027], [312000, -112000],
+    [336000, -130900], [358000, -135000], [392000, -142480], [418000, -144200],
+    [441646, -145627], [468000, -162000], [488659, -177460], [522000, -177800],
+    [555397, -178133], [596000, -188000], [636367, -197693], [641430, -199680],
+    [644061, -201827], [648500, -203600], [652500, -205000], [654375, -205495],
+    [656220, -205720], [657450, -205310], [659776, -205820],
+  ]
+
+  // Major wide Moscow arterial avenues guaranteeing 100% continuous drivable asphalt between EVERY Moscow landmark!
+  const MOSCOW_ARTERIALS = [
+    // Kutuzovsky -> New Arbat -> Vozdvizhenka -> Kremlin -> Tverskaya -> Pushkinskaya
+    [[644061, -201827], [648500, -203600], [652500, -205000], [654375, -205495], [656220, -205720], [657450, -205310], [659100, -205850], [659930, -206010], [659630, -206860], [658400, -208200], [656200, -210500]],
+    // Kremlin Ring & Red Square Perimeter -> Bolshoi -> Lubyanka -> Zaryadye -> Embankment
+    [[659400, -206350], [660120, -206350], [660220, -205700], [659520, -205600], [659400, -206350]],
+    // Kremlin Embankment -> Cathedral of Christ the Saviour -> Luzhniki -> Vorobyovy Gory / MSU
+    [[660400, -205550], [659600, -205520], [658740, -204770], [657800, -203900], [656600, -202600], [655580, -201620], [654400, -200800], [653873, -200360]],
+    // Moscow-City -> Presnenskaya Embankment -> White House -> Gorky Park -> Sadovoe Ring
+    [[654375, -205495], [655600, -204600], [657450, -205310], [658628, -203516], [660600, -203600], [661800, -205600], [661400, -207800], [659630, -208400], [657200, -207800], [656600, -205800]],
+    // Prospekt Mira -> Ostankino -> VDNH
+    [[659630, -206860], [660600, -208600], [660900, -211200], [660603, -214474], [659179, -213340], [658400, -211200], [659630, -206860]],
+    // MKAD West & North-South Ring Corridor around Moscow
+    [[644061, -201827], [643800, -206500], [646500, -212000], [652000, -216500], [660000, -218000], [667500, -214500], [670500, -206500], [668000, -198000], [660000, -194500], [651000, -196000], [644061, -201827]],
+  ]
+
+  let roadGrid = null
+  const GRID_CELL = 500
+  function ensureRoadGrid() {
+    if (roadGrid) return roadGrid
+    roadGrid = new Map()
+    const addSeg = (x1, z1, x2, z2, halfW) => {
+      const pad = halfW + 4
+      const gx0 = Math.floor((min(x1, x2) - pad) / GRID_CELL)
+      const gx1 = Math.floor((max(x1, x2) + pad) / GRID_CELL)
+      const gz0 = Math.floor((min(z1, z2) - pad) / GRID_CELL)
+      const gz1 = Math.floor((max(z1, z2) + pad) / GRID_CELL)
+      const seg = [x1, z1, x2, z2, halfW]
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gz = gz0; gz <= gz1; gz++) {
+          const k = gx * 65536 + gz
+          let arr = roadGrid.get(k)
+          if (!arr) { arr = []; roadGrid.set(k, arr) }
+          arr.push(seg)
+        }
+      }
+    }
+    const indexPoly = (pts, halfW) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i][0] < 216000 && pts[i + 1][0] < 216000) continue
+        addSeg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], halfW)
+      }
+    }
+    indexPoly(M1_SPINE, 17)
+    for (const art of MOSCOW_ARTERIALS) indexPoly(art, 16)
+    const data = Street.moscowData
+    if (data?.m1) {
+      for (const s of data.m1) {
+        const pts = Array.isArray(s[0]) ? s : s[2]
+        if (pts && pts.length >= 2) indexPoly(pts, 16)
+      }
+    }
+    if (data?.mscRoads) {
+      for (const s of data.mscRoads) {
+        const pts = Array.isArray(s[0]) ? s : s[2]
+        if (pts && pts.length >= 2) indexPoly(pts, 14)
+      }
+    }
+    return roadGrid
+  }
+
+  function distToRussiaRoad(wx, wz) {
+    if (wx < 218000) return 999
+    // Red Square granite plaza & border plaza are always paved!
+    if (abs(wx - 659894) < 185 && abs(wz + 206023) < 120) return 0
+    if (hypot(wx - 223620, wz + 86905) < 75) return 0
+    const g = ensureRoadGrid()
+    const gx = Math.floor(wx / GRID_CELL), gz = Math.floor(wz / GRID_CELL)
+    const list = g.get(gx * 65536 + gz)
+    if (!list) return 999
+    let best = 999
+    for (let i = 0; i < list.length; i++) {
+      const [x1, z1, x2, z2, hw] = list[i]
+      const dx = x2 - x1, dz = z2 - z1
+      const l2 = dx * dx + dz * dz || 1
+      let t = ((wx - x1) * dx + (wz - z1) * dz) / l2
+      if (t < 0) t = 0; else if (t > 1) t = 1
+      const d = hypot(wx - (x1 + dx * t), wz - (z1 + dz * t)) - hw
+      if (d < best) { best = d; if (best <= 0) return 0 }
+    }
+    return best
+  }
+
+  Street.isOnRussiaRoad = (wx, wz) => wx > 218000 && distToRussiaRoad(wx, wz) <= 3.5
+
+  // Authoritative unified physics/collision surface height for Russia, M1 Highway & Moscow!
+  // Eliminates the -40m far.bin drop AND aligns wheels 100% flush with rendered asphalt!
+  Street.russiaSurf = (wx, wz, baseY) => {
+    if (wx < 218000) return baseY
+    // Smooth Moscow + Eastern M1 plateau (wx >= 338000): exact match to buildMoscow() & M1 stream!
+    if (wx >= 338000) {
+      if (abs(wx - 659894) < 175 && abs(wz + 206023) < 110) return 0.27 // Red Square
+      if (distToRussiaRoad(wx, wz) <= 3.5) return 0.23 // Moscow avenues, MKAD & M1 asphalt
+      return Math.max(0.04, baseY) // Moscow urban ground plane
+    }
+    // Western M1 (Border 223620 -> Smolensk 294083 -> 338000): rides cleanly on top of terrain-hugging M1 ribbon!
+    if (distToRussiaRoad(wx, wz) <= 3.5) return baseY + 0.34
+    return baseY
+  }
+
+  // Dynamic Streaming M1 Highway Corridor: continuous 4-lane PBR asphalt + guardrails all 425 km from Border to MKAD!
+  let m1StreamMesh = null, m1StreamRail = null, m1LastX = -1e9, m1LastZ = -1e9
+  function updateM1Stream(T, root, wx, wz, C) {
+    if (wx < 219000 || wx > 650500) {
+      if (m1StreamMesh) m1StreamMesh.visible = false
+      if (m1StreamRail) m1StreamRail.visible = false
+      return
+    }
+    if (m1StreamMesh) m1StreamMesh.visible = true
+    if (m1StreamRail) m1StreamRail.visible = true
+    if (hypot(wx - m1LastX, wz - m1LastZ) < 1600 && m1StreamMesh) return
+    m1LastX = wx; m1LastZ = wz
+
+    const R = 8200
+    const segPolys = [M1_SPINE]
+    const data = Street.moscowData
+    if (data?.m1) {
+      for (const s of data.m1) {
+        const pts = Array.isArray(s[0]) ? s : s[2]
+        if (pts && pts.length >= 2) segPolys.push(pts)
+      }
+    }
+
+    const pos = [], nrm = [], uvs = [], idx = []
+    const rPos = [], rNrm = [], rIdx = []
+    let vc = 0, rvc = 0
+    const halfW = 14.5
+    const hAt = (x, z) => {
+      if (x >= 338000) return 0.23
+      return (C?.H ? C.H(x - C.ox, z - C.oz) : 0) + 0.34
+    }
+
+    for (const pts of segPolys) {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0], z1 = pts[i][1], x2 = pts[i + 1][0], z2 = pts[i + 1][1]
+        if (max(x1, x2) < 218000 || min(x1, x2) > 652000) continue
+        const mx = (x1 + x2) * 0.5, mz = (z1 + z2) * 0.5
+        const segL = hypot(x2 - x1, z2 - z1)
+        if (segL < 2) continue
+        if (hypot(mx - wx, mz - wz) > R + segL * 0.5) continue
+        const fx = (x2 - x1) / segL, fz = (z2 - z1) / segL
+        const rx = -fz, rz = fx
+        // Subdivide long spine segments into <= 120m terrain-hugging quads so road NEVER clips hills!
+        const steps = Math.max(1, Math.min(40, Math.ceil(segL / 110)))
+        for (let st = 0; st < steps; st++) {
+          const t0 = st / steps, t1 = (st + 1) / steps
+          const ax = x1 + (x2 - x1) * t0 - (st === 0 ? fx * 3 : 0)
+          const az = z1 + (z2 - z1) * t0 - (st === 0 ? fz * 3 : 0)
+          const bx = x1 + (x2 - x1) * t1 + (st === steps - 1 ? fx * 3 : 0)
+          const bz = z1 + (z2 - z1) * t1 + (st === steps - 1 ? fz * 3 : 0)
+          if (hypot((ax + bx) * 0.5 - wx, (az + bz) * 0.5 - wz) > R) continue
+          const subL = hypot(bx - ax, bz - az)
+          const uLen = subL / 32
+          const yAL = hAt(ax - rx * halfW, az - rz * halfW)
+          const yAR = hAt(ax + rx * halfW, az + rz * halfW)
+          const yBL = hAt(bx - rx * halfW, bz - rz * halfW)
+          const yBR = hAt(bx + rx * halfW, bz + rz * halfW)
+          pos.push(
+            ax - rx * halfW, yAL, az - rz * halfW,
+            ax + rx * halfW, yAR, az + rz * halfW,
+            bx - rx * halfW, yBL, bz - rz * halfW,
+            bx + rx * halfW, yBR, bz + rz * halfW,
+          )
+          for (let k = 0; k < 4; k++) nrm.push(0, 1, 0)
+          uvs.push(0, 0, 0, 1, uLen, 0, uLen, 1)
+          idx.push(vc, vc + 1, vc + 2, vc + 1, vc + 3, vc + 2)
+          vc += 4
+          // Add clean metallic highway guardrails along both shoulders of M1_SPINE
+          if (pts === M1_SPINE) {
+            for (const sd of [-1, 1]) {
+              const gxA = ax + rx * (halfW + 0.6) * sd, gzA = az + rz * (halfW + 0.6) * sd
+              const gxB = bx + rx * (halfW + 0.6) * sd, gzB = bz + rz * (halfW + 0.6) * sd
+              const yA = sd < 0 ? yAL : yAR, yB = sd < 0 ? yBL : yBR
+              rPos.push(gxA, yA + 0.25, gzA, gxA, yA + 0.92, gzA, gxB, yB + 0.25, gzB, gxB, yB + 0.92, gzB)
+              for (let k = 0; k < 4; k++) rNrm.push(-rx * sd, 0.2, -rz * sd)
+              rIdx.push(rvc, rvc + 1, rvc + 2, rvc + 1, rvc + 3, rvc + 2)
+              rvc += 4
+            }
+          }
+        }
+      }
+    }
+
+    if (m1StreamMesh) {
+      root.remove(m1StreamMesh); m1StreamMesh.geometry.dispose(); m1StreamMesh = null
+    }
+    if (m1StreamRail) {
+      root.remove(m1StreamRail); m1StreamRail.geometry.dispose(); m1StreamRail = null
+    }
+    if (vc > 0) {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nrm, 3))
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
+      geo.setIndex(idx)
+      m1StreamMesh = new T.Mesh(geo, pbrAsphaltMat(T, 1, 1, true))
+      m1StreamMesh.layers.enable(1)
+      m1StreamMesh.frustumCulled = false
+      root.add(m1StreamMesh)
+    }
+    if (rvc > 0) {
+      const rGeo = new T.BufferGeometry()
+      rGeo.setAttribute('position', new T.Float32BufferAttribute(rPos, 3))
+      rGeo.setAttribute('normal', new T.Float32BufferAttribute(rNrm, 3))
+      rGeo.setIndex(rIdx)
+      m1StreamRail = new T.Mesh(rGeo, new T.MeshStandardMaterial({ color: 0xc2cad4, roughness: 0.42, metalness: 0.72, side: T.DoubleSide }))
+      m1StreamRail.layers.enable(1)
+      m1StreamRail.frustumCulled = false
+      root.add(m1StreamRail)
+    }
+  }
+
   // ===== 3. MOSCOW CORE: INSTANCED PBR + LIVE PLANAR REFLECTION WATER =====
   function buildMoscow(T, root, env) {
     const cx = 659776, cz = -206028
     const h = helper(T, root, cx, cz, 0)
     const rel = (wx, wz) => [wx - cx, wz - cz]
 
-    // 1. Blended aerial Moscow urban ground
+    // 1. Blended aerial Moscow urban ground (spans entire MKAD + approaches)
     const groundMat = new T.MeshStandardMaterial({
       map: makeCityGroundTex(T), color: 0xb8beb4, roughness: 0.96, metalness: 0.0,
       polygonOffset: true, polygonOffsetFactor: 2,
     })
-    h.add(new T.PlaneGeometry(36000, 36000), groundMat, -1800, 0.02, 800, -PI / 2, 0, 0)
+    h.add(new T.PlaneGeometry(52000, 52000), groundMat, -2800, 0.02, 800, -PI / 2, 0, 0)
 
     // 2. MERGED Moskva River w/ TRUE LIVE PLANAR REFLECTION SHADER + granite embankments (2 draw calls total!)
     const waterMat = makeLivePlanarWaterMat(T)
@@ -561,25 +785,29 @@
     })
     const data = Street.moscowData
     if (data?.river) {
-      const quayMesh = new T.Mesh(buildMergedRibbon(T, data.river, rel, 148, 0.08, 40), quayMat)
+      const quayMesh = new T.Mesh(buildMergedRibbon(T, data.river, rel, 148, 0.08, 40, 26000), quayMat)
       quayMesh.layers.enable(1); h.g.add(quayMesh)
-      const waterMesh = new T.Mesh(buildMergedRibbon(T, data.river, rel, 128, 0.13, 60), waterMat)
+      const waterMesh = new T.Mesh(buildMergedRibbon(T, data.river, rel, 128, 0.13, 60, 26000), waterMat)
       h.g.add(waterMesh) // water omits layer 1 so mirror camera doesn't self-reflect
     }
 
-    // 3. MERGED OSM Moscow Roads + M1 Highway (700+ meshes -> JUST 2 PBR DRAW CALLS!)
+    // 3. MERGED OSM Moscow Roads + Wide Arterial Avenues + MKAD + M1 Approach (3 PBR DRAW CALLS!)
     const roadMat = pbrAsphaltMat(T, 1, 1, true)
     if (data?.mscRoads) {
-      const m = new T.Mesh(buildMergedRibbon(T, data.mscRoads, rel, 22, 0.22, 34), roadMat)
+      const m = new T.Mesh(buildMergedRibbon(T, data.mscRoads, rel, 22, 0.22, 34, 26000), roadMat)
       m.layers.enable(1); h.g.add(m)
     }
+    {
+      const artMesh = new T.Mesh(buildMergedRibbon(T, MOSCOW_ARTERIALS, rel, 26, 0.23, 34, 30000), roadMat)
+      artMesh.layers.enable(1); h.g.add(artMesh)
+    }
     if (data?.m1) {
-      const m = new T.Mesh(buildMergedRibbon(T, data.m1, rel, 28, 0.23, 34), roadMat)
+      const m = new T.Mesh(buildMergedRibbon(T, data.m1, rel, 28, 0.23, 34, 26000), roadMat)
       m.layers.enable(1); h.g.add(m)
     }
 
-    // 4. Red Square PBR Granite Cobblestones (Sobel normalMap + roughnessMap!)
-    const cobSet = Street.pbr?.cobble(T, 20, 8)
+    // 4. Red Square PBR Granite Cobblestones (fine realistic granite paving blocks!)
+    const cobSet = Street.pbr?.cobble(T, 160, 100)
     const plazaMat = new T.MeshStandardMaterial({
       map: cobSet?.map || null, normalMap: cobSet?.normalMap || null, normalScale: new T.Vector2(1.2, 1.2),
       roughnessMap: cobSet?.roughnessMap || null, color: 0xb0aaa2, roughness: 0.88, metalness: 0.08,
@@ -933,10 +1161,11 @@
       built.odintsovo = buildM1Hub(T, rusRoot, 636367, -197693, C, 'ОДИНЦОВО → МКАД', 'ДО МОСКВЫ 8 км · МОЖАЙСКОЕ ШОССЕ')
     if (!built.mkad && hypot(wx - 644061, wz + 201827) < 4200)
       built.mkad = buildM1Hub(T, rusRoot, 644061, -201827, C, 'МОСКВА · МКАД 55 км', 'КУТУЗОВСКИЙ → МОСКВА-СИТИ → КРЕМЛЬ', true)
-    if (!built.moscow && hypot(wx - 658000, wz + 205000) < 28000)
+    if (!built.moscow && hypot(wx - 658000, wz + 205000) < 32000)
       built.moscow = buildMoscow(T, rusRoot, env)
 
-    if (wx > 402000 && p.y < 0.27) p.y = 0.27
+    // Stream continuous terrain-hugging M1 4-lane highway corridor anywhere between Belarus border & MKAD!
+    updateM1Stream(T, rusRoot, wx, wz, C)
 
     let zone = ''
     if (wx > 642000) zone = '🇷🇺 МОСКВА'

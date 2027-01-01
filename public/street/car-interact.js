@@ -170,10 +170,19 @@
       }
     }
 
-    // Coolant expansion tank, battery & warm LED under-hood work light strips!
+    // Coolant expansion tank, billet cap, braided fuel rails, alternator belt, battery & warm LED under-hood light strips!
     addBox(T, g, matStd(T, 0x161920, 0.6, 0.2), cx - 0.34, cy - 0.02, 0.38, 0.22, 0.18, 0.18)
     addBox(T, g, redCover, cx - 0.30, cy + 0.075, 0.42, 0.045, 0.025, 0.045) // + terminal
     addCyl(T, g, matStd(T, 0xdfe6ee, 0.25, 0.1), cx - 0.34, cy + 0.01, -0.36, 0.075, 0.075, 0.14, 'y', 14)
+    addCyl(T, g, goldCover, cx + 0.46, cy + 0.15, -0.22, 0.032, 0.032, 0.028, 'y', 12) // anodized billet radiator cap
+    // Braided stainless fuel rails + AN red/blue fittings + alternator pulley & serpentine belt
+    for (const fs of [-0.28, 0.28]) {
+      addCyl(T, vibGroup, chrome, cx - 0.02, cy + 0.15, fs, 0.011, 0.011, 0.56, 'x', 10)
+      addCyl(T, vibGroup, redCover, cx + 0.26, cy + 0.15, fs, 0.018, 0.018, 0.034, 'x', 10)
+      addCyl(T, vibGroup, blueHose, cx - 0.30, cy + 0.15, fs, 0.018, 0.018, 0.034, 'x', 10)
+    }
+    addCyl(T, g, chrome, cx + 0.28, cy + 0.02, -0.18, 0.044, 0.044, 0.036, 'x', 14) // alternator pulley
+    addBox(T, g, matStd(T, 0x101216, 0.85, 0.1), cx + 0.28, cy + 0.06, -0.09, 0.026, 0.02, 0.24, 0.48, 0, 0) // serpentine belt
     addBox(T, g, ledWhite, cx, cy + 0.28, -0.36, 0.62, 0.018, 0.022)
     addBox(T, g, ledWhite, cx, cy + 0.28, 0.36, 0.62, 0.018, 0.022)
 
@@ -199,9 +208,11 @@
     addBox(T, g, carpet, tx, ty - 0.15, 0, 0.68, 0.05, 1.06)
     addBox(T, g, carbon, tx + 0.16, ty + 0.02, 0, 0.24, 0.32, 0.96, 0, 0, -0.22)
 
-    // Dual 12" Glowing Subwoofers
+    // Dual 12" Glowing Subwoofers (animated bass excursion!)
+    const subCones = []
     for (const s of [-0.26, 0.26]) {
-      addCyl(T, g, subCone, tx + 0.04, ty + 0.02, s, 0.14, 0.09, 0.06, 'x', 20)
+      const cone = addCyl(T, g, subCone, tx + 0.04, ty + 0.02, s, 0.14, 0.09, 0.06, 'x', 20)
+      subCones.push(cone)
       const ring = new T.Mesh(new T.TorusGeometry(0.145, 0.014, 10, 24), neonRing)
       ring.position.set(tx + 0.03, ty + 0.02, s)
       ring.rotation.y = Math.PI / 2
@@ -210,24 +221,27 @@
       addCyl(T, g, chrome, tx + 0.01, ty + 0.02, s, 0.045, 0.045, 0.02, 'x', 14)
     }
 
-    // Twin Anodized Blue NOS Bottles mounted cleanly on floor rails
+    // Twin Anodized Blue NOS Bottles with pressure gauge dials & braided stainless purge lines!
     for (const s of [-0.22, 0.22]) {
       const bottle = new T.Group()
       bottle.position.set(tx - 0.16, ty - 0.05, s)
       bottle.rotation.z = 0.25
       addCyl(T, bottle, nosBlue, 0, 0, 0, 0.072, 0.072, 0.42, 'x', 18)
       addCyl(T, bottle, chrome, 0.23, 0, 0, 0.022, 0.03, 0.07, 'x', 12)
+      addCyl(T, bottle, matStd(T, 0xf2f6fa, 0.2, 0.3), 0.25, 0.042, 0, 0.024, 0.024, 0.014, 'z', 14) // NOS pressure gauge dial!
       addCyl(T, bottle, chrome, -0.10, 0, 0, 0.078, 0.078, 0.03, 'x', 16)
       addCyl(T, bottle, chrome, 0.10, 0, 0, 0.078, 0.078, 0.03, 'x', 16)
       g.add(bottle)
     }
 
-    // Center Chrome Power Amplifier
-    addBox(T, g, chrome, tx - 0.16, ty - 0.11, 0, 0.26, 0.045, 0.22)
-    addBox(T, g, neonRing, tx - 0.16, ty - 0.085, 0, 0.20, 0.008, 0.03)
+    // Center Chrome Power Amplifier + LED VU Equalizer Bars + RCA Harness
+    addBox(T, g, chrome, tx - 0.16, ty - 0.11, 0, 0.26, 0.045, 0.24)
+    for (let bi = -2; bi <= 2; bi++) {
+      addBox(T, g, neonRing, tx - 0.16, ty - 0.084, bi * 0.036, 0.18, 0.008, 0.016)
+    }
 
     g.visible = false
-    return { group: g, neonRing, tx, ty }
+    return { group: g, neonRing, subCones, tx, ty }
   }
 
   // Build sculpted hinged cutaway Hood, Trunk Lid & Doors (with hydraulic struts & interior door panels!)
@@ -421,13 +435,17 @@
       }
     }
 
-    // 2. Trunk + Twin NOS Bottles & Glowing Subwoofers
+    // 2. Trunk + Twin NOS Bottles & Live Bass-Pulsing Glowing Subwoofers
     const trunkVis = !inCockpit && it.trunkAmt > 0.015
     it.trunkBay.group.visible = trunkVis
     it.panels.trunkPivot.visible = trunkVis
     if (trunkVis) {
       it.panels.trunkPivot.rotation.z = -it.trunkAmt * 0.95
       it.trunkBay.group.position.y = 0.06 + it.trunkAmt * 0.16
+      if (it.trunkBay.subCones) {
+        const beat = Math.pow(Math.abs(Math.sin(performance.now() * 0.0085)), 4) * 0.014
+        for (const sc of it.trunkBay.subCones) sc.position.x = it.trunkBay.tx + 0.04 - beat
+      }
     }
 
     // 3. Doors (Standard Swing, Scissor on Gallardo, Butterfly on SLR McLaren!)

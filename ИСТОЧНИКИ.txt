@@ -89,7 +89,7 @@ viper.glb — «JV'S Viper NFSMW», автор movartD, лицензия BY, ske
 corvette.glb — «Webster Corvette NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/092e7fd1b6a248be9b4a0a457bff3dda
 gallardo.glb — «Lamborghini Gallardo NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/7ff042b6d9f040d8bafb183fa6e92fae
 c209.glb — «Kaze's CLK 500 NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/bcc4034c60ed4c31872815e7a1bbd4ff
-p997.glb — «Porsche 911», автор WoTiger, лицензия BY, sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313
+p997.glb — «Porsche 911 GT3», автор ChevroletSS, лицензия BY, sketchfab.com/3d-models/78d5c47ab2554c2592b7e499179a0792
 evo.glb — «Lancer Evo VIII NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/d0c64b4957d546cb99be983f656bdcce
 cayman.glb — «Baron's porsche cayman NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/8983e9a85222475d84e4524a57b3fb3d
 eclipse.glb — «Big Lou Eclipse GT NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/7bcf8626eaca40e592ffd0aed08aa30b
@@ -99,8 +99,8 @@ is300.glb — «Taz Lexus IS300 NFSMW», автор movartD, лицензия BY
 gti.glb — «NFS MW Sonny Golf GTI», автор movartD, лицензия BY, sketchfab.com/3d-models/e0544293ddf14ce28147160be6b22d30
 r34.glb — «Eddie's Skyline R34», автор movartD, лицензия BY, sketchfab.com/3d-models/d66341be20c54ac982dbc24c1a6a492a
 z350.glb — «Rachel's 350z NFS U2», автор movartD, лицензия BY, sketchfab.com/3d-models/3f31920c10a546b3955ba311b9c6ded6
-slr.glb — «Mercedes SLR Mclaren 2003 Low Poly», автор iron_minecart2, лицензия BY, sketchfab.com/3d-models/263494ed4e1d4e5a8eff71a4f1486093
-db9.glb — «Aston Martin DBS», автор AlexanderChen394, лицензия BY, sketchfab.com/3d-models/0e75a0df3a284feb9fbc143febc0aec4
+slr.glb — «Mercedes SLR», автор larryvm, лицензия BY, sketchfab.com/3d-models/872db2c3aed1445fbd8a2fa629c2d9aa
+db9.glb — «2017 Aston Martin DB11 [5.2L Twin-Turbo V12]», автор Haris3D, лицензия BY, sketchfab.com/3d-models/936854ba7dde46f09a47d355d433808c
 jewels.glb — «Jewels Mustang GT NFSMW», автор movartD, лицензия BY, sketchfab.com/3d-models/9a712d9e546e4151837f675e27d39f0a
 
 == Персонаж (пеший режим)

@@ -1,4 +1,4 @@
-// Native High-Precision Dark Vector Game Map — «ПРОЕКТ СНГ · КАРТА 1:1»
+// Native High-Precision Dark Vector Game Map — «PROJECT BELARUS · КАРТА»
 // Built directly on the original local Belarus 1:1 OSM vector engine (Px / Bx — 0ms latency, zero external web tiles!)
 // + matching dark-navy vector rendering for M1 Highway, Smolensk & full Moscow street/river network (moscow-data.js)
 // + rotated Minsk street names, 3D building footprints, 3 color-coded Minsk Metro lines (36 stations),
@@ -227,7 +227,7 @@
       <canvas id="uWmCanvas"></canvas>
       <aside class="wm-side">
         <div class="wm-head">
-          <div><h2>ПРОЕКТ СНГ · КАРТА</h2><small>ИГРОВАЯ ВЕКТОРНАЯ КАРТА 1:1 · БЕЛАРУСЬ — М1 — МОСКВА</small></div>
+          <div><h2>PROJECT BELARUS · КАРТА</h2><small>ИГРОВАЯ ВЕКТОРНАЯ КАРТА · БЕЛАРУСЬ — М1 — МОСКВА</small></div>
           <button id="wmClose" class="u-back-btn">✕</button>
         </div>
         <div class="wm-search"><input id="wmSearch" placeholder="Улица, дом, метро, город, Москва..." spellcheck="false"></div>

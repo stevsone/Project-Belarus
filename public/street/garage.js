@@ -50,8 +50,8 @@ Street.init = () => {
 
     <header id="uTopbar">
       <div class="u-brand">
-        <div class="u-brand-main">ПРОЕКТ <em>СНГ</em> <span class="u-brand-ver">1:1</span></div>
-        <div class="u-brand-sub">БЕЛАРУСЬ · ТРАССА М1 · МОСКВА · ULTRA PBR EDITION</div>
+        <div class="u-brand-main">PROJECT <em>BELARUS</em></div>
+        <div class="u-brand-sub">МИНСК · БЕЛАРУСЬ · ТРАССА М1 · МОСКВА · ULTRA PBR</div>
       </div>
       <div class="u-top-pills">
         <button class="u-pill" data-wxquick="dawn"><span>🌅 Утро</span></button>
@@ -90,7 +90,7 @@ Street.init = () => {
       </button>
       <button class="u-nav-btn" data-nav="online">
         <span class="u-ico">🌐</span>
-        <div><b>Онлайн-город СНГ</b><small>Совместная езда с друзьями · ПК и телефон</small></div>
+        <div><b>Онлайн-город</b><small>Совместная езда с друзьями · ПК и телефон</small></div>
       </button>
     </nav>
 

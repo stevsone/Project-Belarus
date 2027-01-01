@@ -24,7 +24,7 @@
     "e46":      { "turn": 0, "tint": true, "len": 4.55 },
     "mustang":  { "turn": 0, "tint": true, "len": 4.76 },
     "slr":      { "turn": 0, "tint": true, "len": 4.65 },
-    "db9":      { "turn": 180, "tint": true, "len": 4.71 },
+    "db9":      { "tint": true, "len": 4.74 },
     "viper":    { "turn": 0, "tint": true, "len": 4.46 },
     "corvette": { "turn": 0, "tint": true, "len": 4.44 },
     "gallardo": { "turn": 0, "tint": true, "len": 4.30 },
@@ -37,7 +37,7 @@
     "a80":      { "turn": 0, "tint": true, "len": 4.52 },
     "is300":    { "turn": 0, "tint": true, "len": 4.48 },
     "gti":      { "turn": 0, "tint": true, "len": 4.22 },
-    "p997":     { "turn": 0, "tint": true, "len": 4.54 },
+    "p997":     { "tint": true, "len": 4.54, "hide": "blur|DAMAGE" },
     "r34":      { "turn": 0, "tint": true, "len": 4.60 },
     "z350":     { "turn": 0, "tint": true, "len": 4.32 }
   }
