@@ -46,19 +46,19 @@ Street.studio = function (canvas) {
   const studioEnv = buildStudioEnv()
   scene.environment = studioEnv
 
-  // Balanced 3-point luxury showroom lighting
-  const hemi = new T.HemisphereLight(0xdce8f8, 0x181f2c, 0.92)
+  // Balanced street-integrated lighting (dynamically adapts to evening / day / golden / night!)
+  const hemi = new T.HemisphereLight(0x8aa8d8, 0x161922, 0.88)
   scene.add(hemi)
-  const keyLight = new T.DirectionalLight(0xfff8ef, 2.15)
-  keyLight.position.set(5.5, 8.2, 6.0)
+  const keyLight = new T.DirectionalLight(0xeef4ff, 2.1)
+  keyLight.position.set(5.2, 6.8, 6.4)
   scene.add(keyLight)
-  const cyanRim = new T.DirectionalLight(0xaad4ff, 1.15)
-  cyanRim.position.set(-7.0, 4.2, -5.5)
+  const cyanRim = new T.DirectionalLight(0xffc078, 1.75) // warm sodium streetlamp rim from towers behind
+  cyanRim.position.set(-6.5, 4.4, -5.2)
   scene.add(cyanRim)
-  const warmFill = new T.DirectionalLight(0xffe0bc, 0.72)
-  warmFill.position.set(6.5, 2.5, -6.5)
+  const warmFill = new T.DirectionalLight(0x8eb8f5, 0.85) // cool twilight bounce from wet street
+  warmFill.position.set(6.5, 2.2, -5.8)
   scene.add(warmFill)
-  const underLight = new T.PointLight(0x00e8ff, 2.2, 6.5, 1.8)
+  const underLight = new T.PointLight(0x00e8ff, 0.0, 6.5, 1.8)
   underLight.position.set(0, 0.22, 0)
   scene.add(underLight)
 
@@ -96,11 +96,11 @@ Street.studio = function (canvas) {
   turntable.renderOrder = 2
   scene.add(turntable)
 
-  // Ground contact shadow + underglow pool
+  // Ground contact shadow + subtle optional neon underglow (zero cyan tint when neon is OFF!)
   const shadowMat = new T.ShaderMaterial({
     uniforms: {
       uNeon: { value: new T.Color(0x00e8ff) },
-      uNeonOn: { value: 1.0 },
+      uNeonOn: { value: 0.0 },
     },
     transparent: true,
     depthWrite: false,
@@ -110,19 +110,51 @@ Street.studio = function (canvas) {
       uniform float uNeonOn;
       varying vec2 v;
       void main() {
-        float d = length(pow(abs(v), vec2(2.6)));
-        float sh = 0.88 * (1.0 - smoothstep(0.08, 0.68, d));
-        float ng = uNeonOn * 0.64 * (1.0 - smoothstep(0.28, 0.95, d)) * smoothstep(0.18, 0.52, d);
-        vec3 col = mix(vec3(0.004, 0.008, 0.016), uNeon * 1.45, clamp(ng * 1.8, 0.0, 1.0));
-        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.92));
+        float d = length(pow(abs(v), vec2(2.4)));
+        float sh = 0.88 * (1.0 - smoothstep(0.08, 0.64, d));
+        float ng = uNeonOn * 0.28 * (1.0 - smoothstep(0.28, 0.94, d)) * smoothstep(0.20, 0.56, d);
+        vec3 col = mix(vec3(0.004, 0.006, 0.010), uNeon * 1.15, clamp(ng * 1.4, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.88));
       }
     `,
   })
-  const shadow = new T.Mesh(new T.PlaneGeometry(6.8, 3.6), shadowMat)
+  const shadow = new T.Mesh(new T.PlaneGeometry(6.6, 3.4), shadowMat)
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.006
   shadow.renderOrder = 2
   scene.add(shadow)
+
+  // Soft wet-asphalt headlight beam pool stretching ahead of the car
+  const hlPoolMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(0xdcf0ff) },
+      uPower: { value: 0.62 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uPower;
+      varying vec2 vUv;
+      void main() {
+        // vUv.x = 0 at bumper -> 1 far forward; vUv.y = 0.5 center
+        float fwd = smoothstep(0.0, 0.08, vUv.x) * pow(1.0 - vUv.x, 1.65);
+        float w = 0.14 + vUv.x * 0.34;
+        float beamL = exp(-pow((vUv.y - 0.60) / w, 2.0) * 2.2);
+        float beamR = exp(-pow((vUv.y - 0.40) / w, 2.0) * 2.2);
+        float a = fwd * clamp(beamL + beamR, 0.0, 1.25) * uPower * 0.42;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColor * (1.05 + (1.0 - vUv.x) * 0.5), a);
+      }
+    `,
+  })
+  const hlPool = new T.Mesh(new T.PlaneGeometry(8.5, 4.4), hlPoolMat)
+  hlPool.rotation.x = -Math.PI / 2
+  hlPool.position.set(6.2, 0.010, 0)
+  hlPool.renderOrder = 3
+  scene.add(hlPool)
 
   // TRUE LIVE PLANAR REFLECTION MIRROR FLOOR (WebGLRenderTarget mirrored camera!)
   const reflRT = new T.WebGLRenderTarget(768, 768, {
@@ -161,22 +193,30 @@ Street.studio = function (canvas) {
       uniform sampler2D uRefl;
       uniform vec3 uNeon;
       uniform float uTime;
+      uniform float uStreetMode;
       varying vec4 vReflUv;
       varying vec3 vWorld;
       void main() {
         float dist = length(vWorld.xz);
-        float fade = 1.0 - smoothstep(2.6, 10.5, dist);
+        float fade = 1.0 - smoothstep(2.4, 9.2, dist);
         if (fade < 0.004) discard;
         vec2 uv = vReflUv.xy / max(vReflUv.w, 0.001);
-        // Subtle polished-epoxy 5-tap blur for hyper-realistic automotive showroom floor reflection
+        // Subtle wet-pavement ripple distortion on mirrored car reflection
+        float rip = sin(vWorld.x * 16.0 + uTime * 1.1) * cos(vWorld.z * 21.0 - uTime * 0.7) * 0.0012 * uStreetMode;
         vec2 px = vec2(0.0032);
-        vec4 s0 = texture2D(uRefl, clamp(uv, 0.002, 0.998));
+        vec4 s0 = texture2D(uRefl, clamp(uv + vec2(rip, 0.0), 0.002, 0.998));
         vec4 s1 = texture2D(uRefl, clamp(uv + vec2(px.x, px.y), 0.002, 0.998));
         vec4 s2 = texture2D(uRefl, clamp(uv + vec2(-px.x, px.y), 0.002, 0.998));
         vec4 s3 = texture2D(uRefl, clamp(uv + vec2(px.x, -px.y), 0.002, 0.998));
         vec4 s4 = texture2D(uRefl, clamp(uv + vec2(-px.x, -px.y), 0.002, 0.998));
         vec4 refl = s0 * 0.36 + (s1 + s2 + s3 + s4) * 0.16;
-        // Subtle brushed architectural showroom grid etched into epoxy
+        // Street mode: pure transparent wet reflection over Minsk/Moscow asphalt! (No blue grid!)
+        if (uStreetMode > 0.5) {
+          float ra = clamp(refl.a * 0.54 * fade, 0.0, 0.62);
+          if (ra < 0.008) discard;
+          gl_FragColor = vec4(refl.rgb * 0.92, ra);
+          return;
+        }
         vec2 g = abs(fract(vWorld.xz * 0.65) - 0.5);
         float grid = (1.0 - smoothstep(0.47, 0.50, max(g.x, g.y))) * 0.07;
         vec3 baseFloor = vec3(0.014, 0.022, 0.042) + uNeon * grid * (0.65 + 0.35 * sin(uTime * 1.4));
@@ -186,6 +226,7 @@ Street.studio = function (canvas) {
       }
     `,
   })
+  reflFloorMat.uniforms.uStreetMode = { value: 1.0 }
   const reflFloor = new T.Mesh(new T.PlaneGeometry(24, 24), reflFloorMat)
   reflFloor.rotation.x = -Math.PI / 2
   reflFloor.position.y = -0.003
@@ -317,16 +358,18 @@ Street.studio = function (canvas) {
     const lc = Street.lampColors[setup.lamps || 0] || Street.lampColors[0]
     const nc = Street.neons[setup.neon || 0] || Street.neons[0]
 
-    // Update showroom neon & lamp lighting colors
+  // Update showroom neon & lamp lighting colors (OFF unless player equips neon!)
+    const neonOn = (setup.neon || 0) > 0 && !!nc.hex
     const neonHex = nc.hex || 0x00e8ff
     underLight.color.setHex(neonHex)
-    underLight.intensity = nc.hex ? 3.2 : 0.8
+    underLight.intensity = neonOn ? 2.8 : 0.0
     shadowMat.uniforms.uNeon.value.setHex(neonHex)
-    shadowMat.uniforms.uNeonOn.value = nc.hex ? 1.0 : 0.0
-    ringMat.uniforms.uColor.value.setHex(nc.hex || 0x00e5ff)
-    reflFloorMat.uniforms.uNeon.value.setHex(nc.hex || 0x00e5ff)
-    volBeamMat.uniforms.uColor.value.setHex(nc.hex || 0x8cd8ff)
+    shadowMat.uniforms.uNeonOn.value = neonOn ? 1.0 : 0.0
+    ringMat.uniforms.uColor.value.setHex(neonOn ? neonHex : 0x00e5ff)
+    reflFloorMat.uniforms.uNeon.value.setHex(neonHex)
+    volBeamMat.uniforms.uColor.value.setHex(neonOn ? neonHex : 0x8cd8ff)
     hlSpriteMat.color.setHex(lc.hex)
+    hlPoolMat.uniforms.uColor.value.setHex(lc.hex)
 
     const drop = (setup.stance || 0) * 0.032
 
@@ -369,6 +412,9 @@ Street.studio = function (canvas) {
           envMap: studioEnv,
           envMapIntensity: 1.5,
         })
+        if (m.normalMap && isPaint) {
+          m.normalScale = new T.Vector2(0.16, 0.16)
+        }
 
         if (isGlass) {
           m.color.setHex(0x0a121c)
@@ -510,10 +556,11 @@ Street.studio = function (canvas) {
       }
     }
 
-    // Position headlight glow coronas
+    // Position headlight glow coronas + ground light pool
     const lamps = src.lamps || { h: [spec.len[0] - 0.12, 0.65, spec.wid * 0.68] }
     hlSprites[0].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), Math.max(0.42, lamps.h[2]))
     hlSprites[1].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), -Math.max(0.42, lamps.h[2]))
+    hlPool.position.set(lamps.h[0] + 4.15, 0.010, 0)
     shadow.scale.set(spec.body.L / 4.5, spec.body.W / 1.9, 1)
     lastCar = src
     lastModel = src.model || null
@@ -538,21 +585,80 @@ Street.studio = function (canvas) {
   new ResizeObserver(size).observe(canvas)
 
   let mode = '',
-    baseZoom = 1.18,
-    baseAngle = -0.68,
-    basePitch = 0.14
+    curMood = 'evening',
+    baseZoom = 1.12,
+    baseAngle = -0.58,
+    basePitch = 0.085,
+    streetMode = true
+
+  function setMood(m) {
+    curMood = m || 'evening'
+    if (curMood === 'day') {
+      hemi.color.setHex(0xeef5ff); hemi.groundColor.setHex(0x2e343e); hemi.intensity = 1.25
+      keyLight.color.setHex(0xfff6e8); keyLight.intensity = 2.45
+      cyanRim.color.setHex(0xd4e8ff); cyanRim.intensity = 1.15
+      warmFill.color.setHex(0xfff0da); warmFill.intensity = 0.7
+      hlPoolMat.uniforms.uPower.value = 0.18
+      hlSpriteMat.opacity = 0.35
+      renderer.toneMappingExposure = 1.18
+    } else if (curMood === 'golden') {
+      hemi.color.setHex(0xffe0c4); hemi.groundColor.setHex(0x1f181c); hemi.intensity = 0.95
+      keyLight.color.setHex(0xffd2a0); keyLight.intensity = 2.35
+      cyanRim.color.setHex(0xffaa58); cyanRim.intensity = 1.9
+      warmFill.color.setHex(0x88aae8); warmFill.intensity = 0.85
+      hlPoolMat.uniforms.uPower.value = 0.55
+      hlSpriteMat.opacity = 0.78
+      renderer.toneMappingExposure = 1.22
+    } else if (curMood === 'night' || curMood === 'nightFog' || curMood === 'neon') {
+      hemi.color.setHex(0x5272b0); hemi.groundColor.setHex(0x0c1018); hemi.intensity = 0.58
+      keyLight.color.setHex(0xdbe8ff); keyLight.intensity = 1.75
+      cyanRim.color.setHex(0xffb862); cyanRim.intensity = 2.15
+      warmFill.color.setHex(0x5c96ff); warmFill.intensity = 0.95
+      hlPoolMat.uniforms.uPower.value = 0.95
+      hlSpriteMat.opacity = 1.0
+      renderer.toneMappingExposure = 1.28
+    } else if (curMood === 'dawn') {
+      hemi.color.setHex(0xd8d6ec); hemi.groundColor.setHex(0x1d1e28); hemi.intensity = 1.02
+      keyLight.color.setHex(0xffe4cc); keyLight.intensity = 1.95
+      cyanRim.color.setHex(0xffbf8c); cyanRim.intensity = 1.5
+      warmFill.color.setHex(0xa8c4f4); warmFill.intensity = 0.8
+      hlPoolMat.uniforms.uPower.value = 0.42
+      hlSpriteMat.opacity = 0.62
+      renderer.toneMappingExposure = 1.20
+    } else if (curMood === 'blizzard') {
+      hemi.color.setHex(0xd8e8ff); hemi.groundColor.setHex(0x323b4a); hemi.intensity = 1.2
+      keyLight.color.setHex(0xeaf4ff); keyLight.intensity = 1.85
+      cyanRim.color.setHex(0xa6cbff); cyanRim.intensity = 1.35
+      warmFill.color.setHex(0xd6e6ff); warmFill.intensity = 0.85
+      hlPoolMat.uniforms.uPower.value = 0.58
+      hlSpriteMat.opacity = 0.72
+      renderer.toneMappingExposure = 1.18
+    } else {
+      // Iconic wet blue-hour evening matching reference!
+      hemi.color.setHex(0x8aa8d8); hemi.groundColor.setHex(0x161922); hemi.intensity = 0.88
+      keyLight.color.setHex(0xeef4ff); keyLight.intensity = 2.1
+      cyanRim.color.setHex(0xffc078); cyanRim.intensity = 1.75
+      warmFill.color.setHex(0x8eb8f5); warmFill.intensity = 0.85
+      hlPoolMat.uniforms.uPower.value = 0.74
+      hlSpriteMat.opacity = 0.92
+      renderer.toneMappingExposure = 1.24
+    }
+  }
+  setMood('evening')
 
   function draw() {
     const now = performance.now()
     const dt = Math.min(0.05, (now - lastTime) * 0.001)
     lastTime = now
     const page = canvas.parentElement?.dataset?.screen || 'home'
+    const isHome = page === 'home'
+    streetMode = isHome || page === 'fleet' || page === 'tune'
     if (mode !== page) {
       mode = page
-      autoSpin = page !== 'inspect'
-      baseAngle = page === 'home' ? -0.62 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.58 : -0.72
-      basePitch = page === 'home' ? 0.11 : page === 'tune' ? 0.15 : 0.13
-      baseZoom = page === 'home' ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.18
+      autoSpin = page !== 'inspect' && !isHome
+      baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
+      basePitch = isHome ? 0.085 : page === 'tune' ? 0.14 : 0.12
+      baseZoom = isHome ? 1.32 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.16
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -566,32 +672,49 @@ Street.studio = function (canvas) {
     const sec = now * 0.001
     ringMat.uniforms.uTime.value = sec
     reflFloorMat.uniforms.uTime.value = sec
+    reflFloorMat.uniforms.uStreetMode.value = streetMode ? 1.0 : 0.0
     volBeamMat.uniforms.uTime.value = sec
     motes.rotation.y = sec * 0.035
     if (autoSpin && !drag) {
-      angle += dt * (page === 'home' ? 0.18 : 0.12)
+      angle += dt * 0.14
     }
 
     const blend = Math.max(0, (transition - now) / 420) ** 3
     if (!blend) transition = 0
-    const azimuth = angle - 0.45 * blend
+    // Subtle organic breathing sway on Home so the hero car stays framed like the reference photo!
+    const sway = isHome && !drag ? Math.sin(sec * 0.35) * 0.04 : 0
+    const azimuth = angle + sway - 0.45 * blend
     const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
-    const rad = dist * Math.max(5.6, 8.6 / Math.max(0.7, camera.aspect)) * carLen
-    camera.position.set(Math.cos(azimuth) * rad, 0.56 + height * rad, Math.sin(azimuth) * rad)
-    camera.lookAt(0, 0.56, 0)
+    const rad = dist * Math.max(5.8, (isHome ? 7.8 : 8.4) / Math.max(0.75, camera.aspect)) * carLen
+
+    // Shift camera target toward screen-LEFT on widescreen Home so car sits heroically RIGHT & ABOVE bottom text!
+    const fwdX = -Math.cos(azimuth)
+    const fwdZ = -Math.sin(azimuth)
+    const rightX = -fwdZ
+    const rightZ = fwdX
+    const leftOffset = isHome && camera.aspect >= 1.18 ? 1.14 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
+    const tgtX = -rightX * leftOffset
+    const tgtZ = -rightZ * leftOffset
+    const tgtY = isHome ? 0.56 : 0.56
+    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.52 + height * rad, tgtZ + Math.sin(azimuth) * rad)
+    camera.lookAt(tgtX, tgtY, tgtZ)
     camera.updateMatrixWorld()
+
+    const showCyber = !isHome && false // keep photorealistic street stage across home/fleet/tune
 
     // PASS 1: Render REAL mirrored Planar Reflection of the 3D car onto reflRT!
     reflCam.copy(camera)
     reflCam.position.y = -camera.position.y
     reflCam.up.set(0, -1, 0)
-    reflCam.lookAt(0, -0.56, 0)
+    reflCam.lookAt(tgtX, -tgtY, tgtZ)
     reflCam.updateMatrixWorld()
     reflMatrix.copy(biasMatrix).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse)
     reflFloor.visible = false
     shadow.visible = false
+    hlPool.visible = false
     turntable.visible = false
     volBeams.visible = false
+    motes.visible = false
     renderer.setRenderTarget(reflRT)
     renderer.setClearColor(0x000000, 0)
     renderer.clear()
@@ -599,10 +722,13 @@ Street.studio = function (canvas) {
     renderer.setRenderTarget(null)
     reflFloor.visible = true
     shadow.visible = true
-    turntable.visible = true
-    volBeams.visible = true
+    hlPool.visible = true
+    turntable.visible = showCyber
+    volBeams.visible = showCyber
+    motes.visible = showCyber
 
-    // PASS 2: Render final Showroom frame with live floor reflection + volumetric beams!
+    // PASS 2: Render final hero frame with transparent wet asphalt reflection + headlight beams!
+    renderer.setClearColor(0x000000, 0)
     renderer.render(scene, camera)
   }
 
@@ -634,6 +760,7 @@ Street.studio = function (canvas) {
   return {
     update,
     draw,
+    setMood,
     resize: size,
     reveal() {
       transition = performance.now() + 420
