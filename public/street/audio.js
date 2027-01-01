@@ -21,8 +21,11 @@
   })
 
   // Exact car-to-real-NFS-.gin mapping verified against Realistic Cars Sounds Mod 1.1!
+  Street.exhaustPopsMode = 'realistic' // 'original' | 'realistic' | 'aggressive' (matches NFS MW config!)
+  try { if (localStorage.byExhaustPops) Street.exhaustPopsMode = localStorage.byExhaustPops } catch {}
+
   Street.voices = {
-    p60:      profile(8, 1080, 8250, 88, 0.12,  { gin: 'GIN_BMWM3GTR.gin',          ginVol: 0.62, whine: 1.55, crackle: 1.32, grit: 0.90, formant1: 210, formant2: 880, formantQ: 2.8 }),
+    p60:      profile(8, 1080, 8250, 96, 0.14,  { gin: 'GIN_BMWM3GTR.gin',          ginVol: 0.72, whine: 2.05, crackle: 1.38, grit: 0.92, lope: 0, formant1: 310, formant2: 1420, formantQ: 3.1, h2: 1.0, h3: 2.0, h4: 3.0 }),
     v8muscle: profile(8, 640,  6450, 48, 0.38,  { gin: 'GIN_MUSTANGGT.gin',         ginVol: 0.58, sc: 1.15, crackle: 1.28, grit: 0.95, lope: 0.45, formant1: 122, formant2: 420 }),
     slrV8:    profile(8, 700,  7050, 52, 0.34,  { gin: 'GIN_AMG.gin',               ginVol: 0.60, sc: 1.40, crackle: 1.38, grit: 0.98, lope: 0.38, formant1: 130, formant2: 490 }),
     v12aston: profile(12, 820, 7650, 108, 0.10, { gin: 'GIN_MURCIELAGOLP670.gin',   ginVol: 0.56, whine: 0.14, crackle: 1.02, formant1: 240, formant2: 1120 }),
@@ -101,7 +104,7 @@
     for (let b = 0; b < NUM_BANDS; b++) {
       const t = b / (NUM_BANDS - 1)
       const center = Math.floor(clamp(t, 0.04, 0.95) * wi)
-      const loopLen = Math.min(Math.floor(sr * 0.16), Math.floor(wi * 0.24))
+      const loopLen = Math.min(Math.floor(sr * 0.26), Math.floor(wi * 0.28))
       const s0 = clamp(center - Math.floor(loopLen * 0.5), 0, Math.max(0, wi - loopLen - 1))
       const ab = ctx.createBuffer(1, loopLen, sr)
       const ch = ab.getChannelData(0)
@@ -346,9 +349,11 @@
         const rate = clamp(0.84 + (pos - i) * 0.16, 0.68, 1.32) * pitchScale
         b.src.playbackRate.setTargetAtTime(rate, t, 0.025)
       }
-      // Interior cockpit low-pass warmth vs open exterior roar!
-      ginNodes.lp.frequency.setTargetAtTime((1650 + load * 3200 + rNorm * 2200) * (s.view === 1 ? 0.52 : 1.0), t, 0.04)
-      const gVol = (live || bench) ? mix * (voice.ginVol || 0.58) * (0.28 + load * 0.44 + rNorm * 0.28) : 0
+      // Open high-mid clarity so BMW M3 GTR screaming P60B40 V8 never sounds muffled like a Mustang!
+      const isScream = voice.gin === 'GIN_BMWM3GTR.gin' || voice.gin === 'CARRERAGT.gin' || voice.gin === 'GIN_HURACAN.gin'
+      const lpBase = isScream ? (3600 + load * 5400 + rNorm * 5200) : (1950 + load * 3400 + rNorm * 2800)
+      ginNodes.lp.frequency.setTargetAtTime(lpBase * (s.view === 1 ? 0.78 : 1.0), t, 0.035)
+      const gVol = (live || bench) ? mix * (voice.ginVol || 0.62) * (0.34 + load * 0.42 + rNorm * 0.28) : 0
       ginNodes.master.gain.setTargetAtTime(gVol, t, 0.04)
     }
 
@@ -405,8 +410,17 @@
       nodes.bovGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
       if (voice.flutter > 0.3) triggerFlutter(ctx, out, mix, boostStage, voice.flutter)
     }
-    if (upshift || downshift || (prevLoad > 0.62 && load < 0.15 && r > 0.58)) {
-      triggerPop(ctx, out, mix, voice.crackle || 0.85)
+    const popMode = Street.exhaustPopsMode || 'realistic'
+    const popMult = popMode === 'aggressive' ? 1.55 : popMode === 'original' ? 0.45 : 1.0
+    if (popMode !== 'original' && (upshift || downshift || (prevLoad > 0.58 && load < 0.16 && r > (popMode === 'aggressive' ? 0.44 : 0.56)))) {
+      triggerPop(ctx, out, mix, (voice.crackle || 0.85) * popMult)
+      p.backfire = popMode === 'aggressive' ? 1.15 : 0.85
+    } else if (popMode === 'aggressive' && live && !onFoot && r > 0.94 && Math.random() < 0.18) {
+      // 2-step rev-limiter bangs & flame bursts!
+      triggerPop(ctx, out, mix, (voice.crackle || 0.9) * 1.4)
+      p.backfire = 0.95
+    } else if (popMode === 'original' && upshift) {
+      triggerPop(ctx, out, mix, (voice.crackle || 0.7) * 0.45)
     }
     if (Street._sirenLevel > 0.01 && s.mode === 'play') {
       if (!nodes.sirenOsc) {

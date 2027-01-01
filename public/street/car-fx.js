@@ -313,6 +313,33 @@
       flames.push(fl)
     }
 
+    // 6. Active Aero Rear Wing / SLR McLaren Braking Airbrake (from NFS MW config: mw_active_aero = on!)
+    let activeAero = null
+    const AERO_SPECS = {
+      slr:      { x: spec.len[1] + 0.30, y: spec.h * 0.72, w: spec.wid * 1.48, d: 0.38, maxLift: 0.16, airbrakeDeg: 52 },
+      gallardo: { x: spec.len[1] + 0.24, y: spec.h * 0.74, w: spec.wid * 1.54, d: 0.28, maxLift: 0.18, airbrakeDeg: 18 },
+      p997:     { x: spec.len[1] + 0.28, y: spec.h * 0.72, w: spec.wid * 1.42, d: 0.26, maxLift: 0.16, airbrakeDeg: 22 },
+      db9:      { x: spec.len[1] + 0.22, y: spec.h * 0.74, w: spec.wid * 1.38, d: 0.22, maxLift: 0.10, airbrakeDeg: 16 },
+    }
+    const aeroCfg = AERO_SPECS[spec.id]
+    if (aeroCfg) {
+      const aeroGrp = new T.Group()
+      aeroGrp.position.set(aeroCfg.x, aeroCfg.y, 0)
+      const bladeMat = new T.MeshStandardMaterial({ color: spec.color, roughness: 0.22, metalness: 0.55 })
+      const strutMat = new T.MeshStandardMaterial({ color: 0x181c22, roughness: 0.45, metalness: 0.75 })
+      const blade = new T.Mesh(new T.BoxGeometry(aeroCfg.d, 0.042, aeroCfg.w), bladeMat)
+      blade.position.y = 0.04
+      aeroGrp.add(blade)
+      for (const sz of [-aeroCfg.w * 0.32, aeroCfg.w * 0.32]) {
+        const st = new T.Mesh(new T.BoxGeometry(0.055, 0.22, 0.045), strutMat)
+        st.position.set(0, -0.07, sz)
+        aeroGrp.add(st)
+      }
+      aeroGrp.visible = false
+      group.add(aeroGrp)
+      activeAero = { grp: aeroGrp, cfg: aeroCfg, lift: 0, pitch: 0 }
+    }
+
     car.body.add(group)
     car.fx = {
       group,
@@ -321,6 +348,7 @@
       revCoronas, blinkL, blinkR,
       neonMat, neonMesh,
       flameMat, flames, lamps,
+      activeAero,
     }
     Street.applyCarTuning(car)
     return car.fx
@@ -511,6 +539,21 @@
         const stretch = (0.58 + flamePow * (isNos ? 1.05 : 0.68) + Math.sin(t * 95) * 0.12) * bs
         fl.scale.set(stretch, (0.72 + flamePow * 0.38) * bs, (0.72 + flamePow * 0.38) * bs)
       }
+    }
+    // 8. Active Aero Rear Spoiler & SLR McLaren Braking Airbrake (mw_active_aero = on!)
+    if (fx.activeAero) {
+      const aa = fx.activeAero
+      const enabled = Street.activeAero !== false && !(car.sp.id !== 'slr' && (car.sp.setup.wing || 0) > 1)
+      const kmh = Math.abs(p.v || 0) * 3.6
+      const brakingHard = !!p.br && kmh > 55
+      const tLift = enabled && (kmh > 95 || brakingHard) ? aa.cfg.maxLift : 0
+      const tPitch = enabled ? ((brakingHard ? aa.cfg.airbrakeDeg : kmh > 95 ? 11 : 0) * Math.PI) / 180 : 0
+      const lerp = Math.min(1, dt * 8.5)
+      aa.lift += (tLift - aa.lift) * lerp
+      aa.pitch += (tPitch - aa.pitch) * lerp
+      aa.grp.visible = enabled && (aa.lift > 0.01 || aa.pitch > 0.02) && !inCockpit
+      aa.grp.position.y = aa.cfg.y + aa.lift
+      aa.grp.rotation.z = aa.pitch
     }
   }
 })()

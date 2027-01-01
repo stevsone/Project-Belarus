@@ -133,43 +133,38 @@ Street.studio = function (canvas) {
   }
 
   const podiumDeckTex = buildPodiumDeckTexture()
+  // Ultra-flat road-recessed circular showroom pad (flush with wet asphalt perspective — ZERO floating slab!)
   const podiumDeck = new T.Mesh(
-    new T.CylinderGeometry(2.94, 2.98, 0.078, 96, 1, false),
+    new T.CylinderGeometry(3.05, 3.08, 0.014, 96, 1, false),
     [
-      new T.MeshStandardMaterial({ color: 0x141821, roughness: 0.50, metalness: 0.48, envMap: studioEnv, envMapIntensity: 0.72 }),
-      new T.MeshPhysicalMaterial({ map: podiumDeckTex, roughness: 0.28, metalness: 0.30, clearcoat: 0.78, clearcoatRoughness: 0.20, envMap: studioEnv, envMapIntensity: 1.25 }),
-      new T.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.85, metalness: 0.15 }),
+      new T.MeshStandardMaterial({ color: 0x0f131a, roughness: 0.85, metalness: 0.15 }),
+      new T.MeshPhysicalMaterial({ map: podiumDeckTex, roughness: 0.34, metalness: 0.22, clearcoat: 0.65, clearcoatRoughness: 0.24, envMap: studioEnv, envMapIntensity: 0.92, transparent: true, opacity: 0.88 }),
+      new T.MeshStandardMaterial({ color: 0x080b10, roughness: 0.95, metalness: 0.05 }),
     ],
   )
-  podiumDeck.position.y = -0.042 // top surface kisses y = -0.003 right beneath carContainer (y = 0)!
+  podiumDeck.position.y = -0.008 // recessed directly into the road plane (top kisses y = -0.001!)
   stageGroup.add(podiumDeck)
 
-  // Thin chamfered metallic inner ring rotating with deck (catches subtle skyline highlights!)
+  // Hairline brushed steel inlay ring rotating flush on the asphalt
   const deckTrim = new T.Mesh(
-    new T.TorusGeometry(2.92, 0.012, 10, 96),
-    new T.MeshStandardMaterial({ color: 0x626c7e, roughness: 0.30, metalness: 0.82, envMap: studioEnv, envMapIntensity: 1.35 }),
+    new T.RingGeometry(2.96, 3.03, 96),
+    new T.MeshStandardMaterial({ color: 0x768196, roughness: 0.32, metalness: 0.72, envMap: studioEnv, envMapIntensity: 1.1, transparent: true, opacity: 0.62 }),
   )
-  deckTrim.rotation.x = Math.PI / 2
-  deckTrim.position.y = -0.002
+  deckTrim.rotation.x = -Math.PI / 2
+  deckTrim.position.y = 0.001
   stageGroup.add(deckTrim)
 
-  // Stationary sleek low-profile satin graphite bezel collar + soft ground contact AO on wet asphalt!
+  // Stationary flat recessed asphalt-blended outer halo (NO floating vertical wall/skirt!)
   const podiumBase = new T.Group()
-  const outerCollar = new T.Mesh(
-    new T.CylinderGeometry(3.04, 3.16, 0.082, 96, 1, true),
-    new T.MeshStandardMaterial({ color: 0x131720, roughness: 0.58, metalness: 0.42, side: T.DoubleSide, envMap: studioEnv, envMapIntensity: 0.55 }),
-  )
-  outerCollar.position.y = -0.052
-  podiumBase.add(outerCollar)
   const outerLip = new T.Mesh(
-    new T.RingGeometry(2.96, 3.06, 96),
-    new T.MeshStandardMaterial({ color: 0x1b202b, roughness: 0.46, metalness: 0.52, envMap: studioEnv, envMapIntensity: 0.75 }),
+    new T.RingGeometry(3.06, 3.24, 96),
+    new T.MeshBasicMaterial({ color: 0x0a0d13, transparent: true, opacity: 0.42, depthWrite: false }),
   )
   outerLip.rotation.x = -Math.PI / 2
-  outerLip.position.y = -0.012
+  outerLip.position.y = -0.002
   podiumBase.add(outerLip)
 
-  // Live animated neon-lime / style-accent LED halo rim & wet-asphalt glow spill shader!
+  // Thin flush LED inlay strip embedded right into the wet street ring!
   const podiumLedMat = new T.ShaderMaterial({
     uniforms: {
       uColor: { value: new T.Color(0xc8ff00) },
@@ -187,15 +182,15 @@ Street.studio = function (canvas) {
       varying vec3 vPos;
       void main() {
         float a = atan(vPos.y, vPos.x);
-        float sweep = 0.58 + 0.42 * pow(0.5 + 0.5 * sin(a * 2.0 - uTime * 1.15), 2.2);
-        float glow = (0.78 + 0.22 * sweep) * uPulse;
-        gl_FragColor = vec4(uColor * glow * 1.25, 0.90);
+        float sweep = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(a * 2.0 - uTime * 1.15), 2.2);
+        float glow = (0.72 + 0.28 * sweep) * uPulse;
+        gl_FragColor = vec4(uColor * glow * 1.15, 0.82);
       }
     `,
   })
-  const podiumLedRing = new T.Mesh(new T.TorusGeometry(2.99, 0.017, 12, 96), podiumLedMat)
-  podiumLedRing.rotation.x = Math.PI / 2
-  podiumLedRing.position.y = -0.010
+  const podiumLedRing = new T.Mesh(new T.RingGeometry(3.03, 3.095, 96), podiumLedMat)
+  podiumLedRing.rotation.x = -Math.PI / 2
+  podiumLedRing.position.y = 0.002
   podiumBase.add(podiumLedRing)
 
   const podiumGlowMat = new T.ShaderMaterial({
@@ -216,36 +211,35 @@ Street.studio = function (canvas) {
       void main() {
         float r = length(vUv);
         float a = atan(vUv.y, vUv.x);
-        // Tight soft glow halo just outside podium skirt (skirt radius ~3.16 / 4.8 = 0.658)
-        float outerRing = smoothstep(0.60, 0.67, r) * smoothstep(0.98, 0.68, r);
+        float outerRing = smoothstep(0.58, 0.67, r) * smoothstep(0.98, 0.68, r);
         float sweep = 0.65 + 0.35 * sin(a * 2.0 - uTime * 1.15);
-        float alpha = outerRing * sweep * 0.24 * uPulse;
+        float alpha = outerRing * sweep * 0.20 * uPulse;
         if (alpha < 0.004) discard;
-        gl_FragColor = vec4(uColor * 1.10, alpha);
+        gl_FragColor = vec4(uColor * 1.05, alpha);
       }
     `,
   })
-  const podiumGlowDisc = new T.Mesh(new T.PlaneGeometry(9.6, 9.6), podiumGlowMat)
+  const podiumGlowDisc = new T.Mesh(new T.PlaneGeometry(9.2, 9.2), podiumGlowMat)
   podiumGlowDisc.rotation.x = -Math.PI / 2
-  podiumGlowDisc.position.y = -0.092
+  podiumGlowDisc.position.y = -0.004
   podiumGlowDisc.renderOrder = -1
   podiumBase.add(podiumGlowDisc)
 
-  // Deep soft radial contact shadow underneath the turntable base so it anchors into wet asphalt!
+  // Soft wide feather fade blending the turntable seamlessly into the wet Minsk/Moscow asphalt photo!
   const pAoCv = document.createElement('canvas'); pAoCv.width = pAoCv.height = 256
   const pax = pAoCv.getContext('2d')
-  const pag = pax.createRadialGradient(128, 128, 60, 128, 128, 126)
-  pag.addColorStop(0, 'rgba(0,0,0,0.82)')
-  pag.addColorStop(0.62, 'rgba(0,0,0,0.58)')
-  pag.addColorStop(0.84, 'rgba(0,0,0,0.18)')
+  const pag = pax.createRadialGradient(128, 128, 52, 128, 128, 126)
+  pag.addColorStop(0, 'rgba(0,0,0,0.68)')
+  pag.addColorStop(0.68, 'rgba(0,0,0,0.44)')
+  pag.addColorStop(0.86, 'rgba(0,0,0,0.14)')
   pag.addColorStop(1, 'rgba(0,0,0,0)')
   pax.fillStyle = pag; pax.fillRect(0, 0, 256, 256)
   const podiumGroundAo = new T.Mesh(
-    new T.PlaneGeometry(8.0, 8.0),
-    new T.MeshBasicMaterial({ map: new T.CanvasTexture(pAoCv), transparent: true, depthWrite: false, opacity: 0.92 }),
+    new T.PlaneGeometry(8.6, 8.6),
+    new T.MeshBasicMaterial({ map: new T.CanvasTexture(pAoCv), transparent: true, depthWrite: false, opacity: 0.78 }),
   )
   podiumGroundAo.rotation.x = -Math.PI / 2
-  podiumGroundAo.position.y = -0.096
+  podiumGroundAo.position.y = -0.006
   podiumGroundAo.renderOrder = -2
   podiumBase.add(podiumGroundAo)
   scene.add(podiumBase)
@@ -1014,8 +1008,8 @@ Street.studio = function (canvas) {
       mode = page
       autoSpin = false
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.115 : page === 'tune' ? 0.14 : 0.12
-      baseZoom = isHome ? 1.44 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.32
+      basePitch = isHome ? 0.068 : page === 'tune' ? 0.12 : 0.095
+      baseZoom = isHome ? 1.38 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.28
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -1079,8 +1073,8 @@ Street.studio = function (canvas) {
     const leftOffset = isHome && camera.aspect >= 1.18 ? 1.02 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
     const tgtX = -rightX * leftOffset
     const tgtZ = -rightZ * leftOffset
-    const tgtY = isHome ? 0.42 : 0.44
-    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.52 + (isHome ? 0.165 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
+    const tgtY = isHome ? 0.88 : 0.60
+    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.42 + (isHome ? 0.088 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
     camera.lookAt(tgtX, tgtY, tgtZ)
     camera.updateMatrixWorld()
 

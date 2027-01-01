@@ -63,15 +63,17 @@
       const rMesh = new T.InstancedMesh(new T.SphereGeometry(0.09, 8, 8), rMat, sigs.length)
       const gMesh = new T.InstancedMesh(new T.SphereGeometry(0.09, 8, 8), gMat, sigs.length)
       sigs.forEach(([x, z], i) => {
+        // Place traffic signal pole safely on the sidewalk edge (6.8m offset from intersection center so zero poles stand in crosswalk lanes!)
         const y = surf(x, z)
-        const ox = x + 3.2, oz = z + 1.8
-        dummy.position.set(ox, y + 2.2, oz); dummy.rotation.set(0, (i % 4) * 1.57, 0); dummy.updateMatrix()
+        const ang = (i % 4) * 1.57 + 0.785
+        const ox = x + Math.cos(ang) * 6.8, oz = z + Math.sin(ang) * 6.8
+        dummy.position.set(ox, y + 2.2, oz); dummy.rotation.set(0, ang, 0); dummy.updateMatrix()
         pMesh.setMatrixAt(i, dummy.matrix)
         dummy.position.set(ox, y + 3.85, oz); dummy.updateMatrix()
         hMesh.setMatrixAt(i, dummy.matrix)
-        dummy.position.set(ox, y + 4.08, oz + 0.15); dummy.updateMatrix()
+        dummy.position.set(ox, y + 4.08, oz + Math.sin(ang) * 0.15); dummy.updateMatrix()
         rMesh.setMatrixAt(i, dummy.matrix)
-        dummy.position.set(ox, y + 3.62, oz + 0.15); dummy.updateMatrix()
+        dummy.position.set(ox, y + 3.62, oz + Math.sin(ang) * 0.15); dummy.updateMatrix()
         gMesh.setMatrixAt(i, dummy.matrix)
       })
       for (const m of [pMesh, hMesh, rMesh, gMesh]) { m.layers.enable(1); grp.add(m) }
@@ -84,8 +86,9 @@
       const sMesh = new T.InstancedMesh(new T.BoxGeometry(0.76, 0.76, 0.06), pedMat, cr.length)
       cr.forEach(([x, z], i) => {
         const y = surf(x, z)
-        const ox = x + 2.6, oz = z - 1.4
-        dummy.position.set(ox, y + 1.45, oz); dummy.rotation.set(0, (i * 0.7) % 6.28, 0); dummy.updateMatrix()
+        const ang = ((i * 1.57) % 6.28) + 0.785
+        const ox = x + Math.cos(ang) * 5.8, oz = z + Math.sin(ang) * 5.8
+        dummy.position.set(ox, y + 1.45, oz); dummy.rotation.set(0, ang, 0); dummy.updateMatrix()
         pMesh.setMatrixAt(i, dummy.matrix)
         dummy.position.set(ox, y + 2.85, oz); dummy.updateMatrix()
         sMesh.setMatrixAt(i, dummy.matrix)

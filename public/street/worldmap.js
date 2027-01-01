@@ -618,10 +618,10 @@
     // Crisp Iconic Minsk Landmark & Avenue Labels when zoomed into Minsk (Image 1!)
     if (state.scale >= 0.04 && state.scale <= 0.65) {
       const MINSK_LBLS = [
-        ['МИНСК', -2400, -450, 22, true, 0],
+        ['МИНСК', -1350, -1100, 22, true, 0],
         ['просп. Независимости', 850, -980, 12.5, false, -0.58],
         ['просп. Победителей', -2000, -2300, 12.5, false, 0.65],
-        ['ул. Кальварийская', -2900, -520, 11.5, false, 0.14],
+        ['ул. Кальварийская', -3650, -520, 11.5, false, 0.14],
         ['ул. Свердлова', -400, 1250, 11.5, false, -0.55],
         ['Свислочь', -500, -580, 12.5, false, -0.35],
         ['Парк Победы', -1700, -2100, 11.5, false, 0],
@@ -672,8 +672,8 @@
       drawPoiBadge(dx, dy, 'dest', true)
     }
 
-    // Live Minsktrans Vehicles
-    if ((state.filter === 'transit' || state.scale >= 0.06) && Street.transitFleet) {
+    // Live Minsktrans Vehicles (kept clean unless Транспорт filter selected or deep street zoom!)
+    if ((state.filter === 'transit' || state.scale >= 0.18) && Street.transitFleet) {
       const ox = g?.C?.ox || 0, oz = g?.C?.oz || 0
       for (const v of Street.transitFleet) {
         if (!v.x && !v.z) continue

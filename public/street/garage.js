@@ -461,54 +461,70 @@ Street.init = () => {
       </div>
     </aside>
 
-    <!-- Popover: Full Weather, Snowdrifts & Graphics -->
+    <!-- Popover: Full Weather, Snowdrifts, MW X360 Look & Graphics -->
     <div id="uWxPop">
-      <div class="uwx-head"><span>🌦 Погода, время суток и сугробы</span><button class="uwx-x" data-closepop>✕</button></div>
-      <div class="uwx-sec">Время суток и небо</div>
+      <div class="uwx-head"><span>ПОГОДА И ГРАФИКА</span><button class="uwx-x" data-closepop>✕</button></div>
+      <div class="uwx-sec">Время суток</div>
       <div class="uwx-row">
-        <button data-mood="dawn">🌅 Утро</button>
-        <button data-mood="day">☀ Ясный день</button>
-        <button data-mood="golden">🌇 Закат</button>
-        <button data-mood="evening">🌆 Вечер</button>
-        <button data-mood="night">🌙 Ночь</button>
-        <button data-mood="nightFog">🌫 Ночь+Туман</button>
-        <button data-mood="neon">💜 Неон</button>
+        <button data-mood="dawn">Утро</button>
+        <button data-mood="day">День</button>
+        <button data-mood="golden">Закат</button>
+        <button data-mood="evening">Вечер</button>
+        <button data-mood="night">Ночь</button>
+        <button data-mood="nightFog">Ночь · Туман</button>
+        <button data-mood="neon">Неон</button>
       </div>
       <div class="uwx-sec">Погодные условия</div>
       <div class="uwx-row">
-        <button data-cond="dry">✨ Сухо</button>
-        <button data-cond="cloudy">☁ Облачно</button>
-        <button data-cond="drizzle">🌦 Дождь</button>
-        <button data-cond="storm">⛈ Гроза</button>
-        <button data-cond="fog">🌫 Туман</button>
-        <button data-cond="snow">❄ Снег</button>
-        <button data-cond="blizzard">🌨 Метель</button>
+        <button data-cond="dry">Сухо</button>
+        <button data-cond="cloudy">Облачно</button>
+        <button data-cond="drizzle">Дождь</button>
+        <button data-cond="storm">Гроза</button>
+        <button data-cond="fog">Туман</button>
+        <button data-cond="snow">Снег</button>
+        <button data-cond="blizzard">Метель</button>
+      </div>
+      <div class="uwx-sec">Стиль графики NFS Most Wanted</div>
+      <div class="uwx-row" id="uMwLookRow">
+        <button data-mwlook="x360" class="on">X360 Enhanced</button>
+        <button data-mwlook="clean">Clean</button>
+        <button data-mwlook="original">Original 2005</button>
       </div>
       <div class="uwx-sliders">
-        <label><span>❄ Сугробы на дорогах: <b id="uDriftVal">0%</b></span><input id="uDriftRng" type="range" min="0" max="100" value="0"></label>
-        <label><span>🌫 Плотность тумана / бликов: <b id="uFogVal">0%</b></span><input id="uFogRng" type="range" min="0" max="100" value="0"></label>
+        <label><span>Сугробы на дорогах <b id="uDriftVal">0%</b></span><input id="uDriftRng" type="range" min="0" max="100" value="0"></label>
+        <label><span>Плотность тумана <b id="uFogVal">0%</b></span><input id="uFogRng" type="range" min="0" max="100" value="0"></label>
       </div>
     </div>
 
-    <!-- Popover: Car Parts (Hood / Trunk / Doors / Ignition / Optics) -->
+    <!-- Popover: Car Parts, Active Aero, Exhaust Pops & Optics -->
     <div id="uCarPop">
-      <div class="uwx-head"><span>🔧 Автомобиль, мотор и свет</span><button class="uwx-x" data-closepop>✕</button></div>
-      <div class="uwx-sec">Кузов и Осмотр (работает и пешком!)</div>
+      <div class="uwx-head"><span>АВТОМОБИЛЬ И СВЕТ</span><button class="uwx-x" data-closepop>✕</button></div>
+      <div class="uwx-sec">Кузов и осмотр</div>
       <div class="uwx-row">
-        <button data-part="hood">🔧 Капот / Мотор [K]</button>
-        <button data-part="trunk">📦 Багажник [T]</button>
-        <button data-part="doors">🚪 Двери [9]</button>
-        <button id="uPopIgn">🔑 Зажигание [I]</button>
-        <button id="uPopRepair">✨ Ремонт [R]</button>
-        <button id="uPopCop">🛡 Погоня ДАІ: ВЫКЛ</button>
+        <button data-part="hood">Капот / Мотор <kbd>K</kbd></button>
+        <button data-part="trunk">Багажник <kbd>T</kbd></button>
+        <button data-part="doors">Двери <kbd>9</kbd></button>
+        <button id="uPopIgn">Зажигание <kbd>I</kbd></button>
+        <button id="uPopRepair">Ремонт <kbd>R</kbd></button>
+        <button id="uPopCop">Погоня ДАІ: ВЫКЛ</button>
+      </div>
+      <div class="uwx-sec">Выхлоп (прострелы и огонь)</div>
+      <div class="uwx-row" id="uPopExhaustRow">
+        <button data-exhpops="original">Original</button>
+        <button data-exhpops="realistic" class="on">Realistic</button>
+        <button data-exhpops="aggressive">Aggressive</button>
+      </div>
+      <div class="uwx-sec">Аэродинамика (SLR / Gallardo / 911)</div>
+      <div class="uwx-row">
+        <button id="uPopAero" class="on">Активный спойлер: ВКЛ</button>
       </div>
       <div class="uwx-sec">Оптика и сигналы</div>
       <div class="uwx-row">
-        <button id="uBtnLowBeam" class="on">💡 Ближний [B]</button>
-        <button id="uBtnBeam">🔦 Дальний [U]</button>
-        <button data-optic="left">◀ Левый [Q]</button>
-        <button data-optic="hazard">⚠ Аварийка [X]</button>
-        <button data-optic="right">▶ Правый [E]</button>
+        <button id="uBtnLowBeam" class="on">Ближний <kbd>B</kbd></button>
+        <button id="uBtnBeam">Дальний <kbd>U</kbd></button>
+        <button data-optic="left">Левый <kbd>Q</kbd></button>
+        <button data-optic="hazard">Аварийка <kbd>X</kbd></button>
+        <button data-optic="right">Правый <kbd>E</kbd></button>
       </div>
     </div>
 
@@ -738,6 +754,11 @@ Street.init = () => {
     if (bm) return Street.weather?.setMood(bm.dataset.mood)
     const bc = e.target.closest('[data-cond]')
     if (bc) return Street.weather?.setCondition(bc.dataset.cond)
+    const ml = e.target.closest('[data-mwlook]')
+    if (ml) {
+      Street.styles?.setMwLook?.(ml.dataset.mwlook)
+      document.querySelectorAll('[data-mwlook]').forEach((b) => b.classList.toggle('on', b.dataset.mwlook === ml.dataset.mwlook))
+    }
   })
   $('#uDriftRng').addEventListener('input', (e) => Street.weather?.setSnowdrifts(Number(e.target.value) / 100))
   $('#uFogRng').addEventListener('input', (e) => Street.weather?.setFog(Number(e.target.value) / 100))
@@ -747,7 +768,34 @@ Street.init = () => {
     if (bp) return Street.toggleCarPart?.(bp.dataset.part)
     const bo = e.target.closest('[data-optic]')
     if (bo) return Street.toggleOptic?.(bo.dataset.optic)
+    const ex = e.target.closest('[data-exhpops]')
+    if (ex) {
+      Street.exhaustPopsMode = ex.dataset.exhpops
+      try { localStorage.byExhaustPops = Street.exhaustPopsMode } catch {}
+      document.querySelectorAll('[data-exhpops]').forEach((b) => b.classList.toggle('on', b.dataset.exhpops === Street.exhaustPopsMode))
+      api.toast?.('Выхлоп', { original: 'Original', realistic: 'Realistic', aggressive: 'Aggressive (огненные прострелы!)' }[Street.exhaustPopsMode], 1.5)
+    }
   })
+  $('#uPopAero')?.addEventListener('click', () => {
+    Street.activeAero = Street.activeAero === false ? true : false
+    try { localStorage.byActiveAero = Street.activeAero ? '1' : '0' } catch {}
+    $('#uPopAero').classList.toggle('on', Street.activeAero)
+    $('#uPopAero').textContent = `Активный спойлер: ${Street.activeAero ? 'ВКЛ' : 'ВЫКЛ'}`
+    api.toast?.('Активная аэродинамика', Street.activeAero ? 'ВКЛ (SLR Airbrake / Gallardo / 911)' : 'ВЫКЛ', 1.6)
+  })
+  // Sync MW look / exhaust pops / active aero initial button states
+  try {
+    const mlInit = Street.styles?.mwLook || 'x360'
+    document.querySelectorAll('[data-mwlook]').forEach((b) => b.classList.toggle('on', b.dataset.mwlook === mlInit))
+    const exInit = Street.exhaustPopsMode || 'realistic'
+    document.querySelectorAll('[data-exhpops]').forEach((b) => b.classList.toggle('on', b.dataset.exhpops === exInit))
+    if (localStorage.byActiveAero === '0') Street.activeAero = false
+    else Street.activeAero = true
+    if ($('#uPopAero')) {
+      $('#uPopAero').classList.toggle('on', Street.activeAero)
+      $('#uPopAero').textContent = `Активный спойлер: ${Street.activeAero ? 'ВКЛ' : 'ВЫКЛ'}`
+    }
+  } catch {}
   $('#uPopIgn').onclick = () => {
     Street.ignitionOff = !Street.ignitionOff
     if (api.P) api.P.en = Street.ignitionOff ? 0 : 1

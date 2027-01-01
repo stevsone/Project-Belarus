@@ -1,6 +1,6 @@
-// 7 Complete Live World Visual Styles + Dynamic Driver Character Skins + Comic/Minecraft Overlays
+// 6 Complete Live World Visual Styles + Dynamic Driver Character Skins + NFS MW Xbox 360 Graphics Stack
 // Realism (GTA 6), Cyberpunk, Comic (Peter Parker/Spider-Man), GTA San Andreas (CJ),
-// NFS Most Wanted (2005), NFS Underground 2, Minecraft (Steve blocky arms!)
+// NFS Most Wanted (2005 / X360), NFS Underground 2
 ;(() => {
   const STYLES = [
     {
@@ -75,11 +75,11 @@
       id: 'nfsmw',
       name: 'NFS: Most Wanted',
       short: 'NFS MW',
-      ico: '🏆',
+      ico: '◆',
       mood: 'golden',
       cond: 'dry',
       accent: '#ffd028',
-      cssFilter: 'sepia(0.40) contrast(1.16) saturate(1.16) brightness(1.08) hue-rotate(4deg)',
+      cssFilter: 'sepia(0.38) contrast(1.22) saturate(1.24) brightness(1.06) hue-rotate(4deg)',
       overlay: 'nfsmw',
       pixelScale: 1.0,
       driver: {
@@ -92,11 +92,11 @@
       id: 'nfsu2',
       name: 'NFS: Underground 2',
       short: 'NFS U2',
-      ico: '🌃',
+      ico: '◈',
       mood: 'night',
       cond: 'drizzle',
       accent: '#32f28a',
-      cssFilter: 'contrast(1.14) saturate(1.32) hue-rotate(10deg) brightness(1.12)',
+      cssFilter: 'contrast(1.16) saturate(1.36) hue-rotate(10deg) brightness(1.12)',
       overlay: 'nfsu2',
       pixelScale: 1.0,
       driver: {
@@ -105,24 +105,11 @@
         useGloves: true, cyberArm: false, webPattern: false, blocky: false,
       },
     },
-    {
-      id: 'minecraft',
-      name: 'Майнкрафт',
-      short: 'Майнкрафт',
-      ico: '🧱',
-      mood: 'day',
-      cond: 'dry',
-      accent: '#5ce642',
-      cssFilter: 'contrast(1.12) saturate(1.38) brightness(1.08)',
-      overlay: 'minecraft',
-      pixelScale: 0.30,
-      driver: {
-        name: 'Стив',
-        skin: 0xbd8e69, glove: 0xbd8e69, sleeve: 0x00a8a8, cuff: 0x00a8a8, jeans: 0x2d35a0,
-        useGloves: false, cyberArm: false, webPattern: false, blocky: true,
-      },
-    },
   ]
+
+  // NFS Most Wanted Look preset ('x360' | 'clean' | 'original')
+  let mwLook = 'x360'
+  try { if (localStorage.byMwLook) mwLook = localStorage.byMwLook } catch {}
 
   const BY_ID = new Map(STYLES.map((s) => [s.id, s]))
   let currentId = 'realism'
@@ -209,30 +196,37 @@
     const cv = document.getElementById('c')
     const stCv = document.getElementById('studio')
     if (cv) {
-      cv.style.filter = st.cssFilter
-      cv.style.imageRendering = st.id === 'minecraft' ? 'pixelated' : 'auto'
+      let filt = st.cssFilter
+      if (st.id === 'nfsmw') {
+        if (mwLook === 'x360') filt = 'sepia(0.30) contrast(1.22) saturate(1.26) brightness(1.08) hue-rotate(2deg)'
+        else if (mwLook === 'clean') filt = 'contrast(1.14) saturate(1.16) brightness(1.08)'
+        else filt = 'sepia(0.46) contrast(1.18) saturate(1.12) brightness(1.04) hue-rotate(5deg)'
+      }
+      cv.style.filter = filt
+      cv.style.imageRendering = 'auto'
     }
     if (stCv) {
       stCv.style.filter = st.id === 'realism' ? 'none' : st.cssFilter
-      stCv.style.imageRendering = st.id === 'minecraft' ? 'pixelated' : 'auto'
+      stCv.style.imageRendering = 'auto'
     }
 
-    // Minecraft pixelation via renderer pixelRatio override — safely restores via resizeRenderer() without touching MSAA!
     const g = window.__g
     if (g?.renderer) {
-      if (st.pixelScale < 1.0) {
-        g.renderer.setPixelRatio(st.pixelScale)
-        g.renderer.setSize(innerWidth, innerHeight, false)
-      } else {
-        g.resizeRenderer?.()
-      }
-      // Subtle scene tone-mapping exposure adjustments per aesthetic so dark cockpit dashboards stay crisp & legible
-      if (st.id === 'nfsmw') g.renderer.toneMappingExposure = 1.24
+      g.resizeRenderer?.()
+      // Subtle scene tone-mapping exposure adjustments per aesthetic
+      if (st.id === 'nfsmw') g.renderer.toneMappingExposure = mwLook === 'x360' ? 1.28 : mwLook === 'clean' ? 1.20 : 1.18
       else if (st.id === 'cyberpunk') g.renderer.toneMappingExposure = 1.38
       else if (st.id === 'comic') g.renderer.toneMappingExposure = 1.34
-      else if (st.id === 'minecraft') g.renderer.toneMappingExposure = 1.28
       else if (st.id === 'gtasa') g.renderer.toneMappingExposure = 1.24
       else g.renderer.toneMappingExposure = 1.16
+    }
+    if (Street.fx) {
+      if (st.id === 'nfsmw') {
+        Street.fx.bloom = true
+        Street.fx.volumetric = true
+        Street.fx.grading = true
+        Street.fx.reflections = true
+      }
     }
 
     // Full-screen stylized overlay (halftone dots for Comic, neon edge glow for Cyberpunk, warm haze for SA/MW, subtle pixel grid for Minecraft)
@@ -276,6 +270,14 @@
     apply: applyStyle,
     cycle: cycleStyle,
     applyDriverSkin,
+    setMwLook(mode) {
+      if (!['x360', 'clean', 'original'].includes(mode)) return
+      mwLook = mode
+      try { localStorage.byMwLook = mode } catch {}
+      applyStyle('nfsmw', { syncWeather: false, silent: true })
+      window.__g?.toast?.('NFS MW Графика', mode === 'x360' ? 'X360 Enhanced' : mode === 'clean' ? 'Clean (без фильтра)' : 'Original 2005', 1.5)
+    },
+    get mwLook() { return mwLook },
     get current() { return currentId },
   }
 
