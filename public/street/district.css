@@ -3193,7 +3193,161 @@ body.touch-ui #hud #osm { display: none; }
 #umPicker{max-width:180px}
 #uMetroWorld button:disabled{opacity:.42;cursor:default!important}
 #uMetroWorld button:hover:not(:disabled){filter:brightness(1.4)}
-@media(max-width:1020px){
+/* ===== AUTOMOTIVE IN-CAR STEREO MINI-PLAYER (TOP-RIGHT WHILE DRIVING) ===== */
+#fps {
+  top: max(29px, calc(env(safe-area-inset-top) + 11px)) !important;
+  right: 174px !important;
+}
+#uCarStereo.u-cs {
+  position: fixed;
+  top: max(66px, calc(env(safe-area-inset-top) + 48px));
+  right: 22px;
+  z-index: 14;
+  width: min(304px, calc(100vw - 44px));
+  padding: 10px 12px 14px 15px;
+  border-radius: 13px;
+  background: rgba(11, 15, 22, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(18px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#uCarStereo.u-cs.on {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+#uCarStereo.u-cs.track-flash {
+  border-color: var(--pb-accent, #c8ff00);
+  box-shadow: 0 0 22px rgba(200, 255, 0, 0.36), 0 12px 30px rgba(0, 0, 0, 0.56);
+}
+#uTraxBanner { display: none !important; }
+.u-cs-accent {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3.5px;
+  background: var(--pb-accent, #c8ff00);
+  box-shadow: 0 0 14px var(--pb-accent, #c8ff00);
+}
+.u-cs-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.u-cs-eq i {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--pb-accent, #c8ff00);
+  animation: uCsEq 0.7s ease-in-out infinite alternate;
+}
+.u-cs-eq i:nth-child(2) { animation-delay: 0.16s; height: 14px; }
+.u-cs-eq i:nth-child(3) { animation-delay: 0.32s; height: 10px; }
+.u-cs-eq i:nth-child(4) { animation-delay: 0.08s; height: 18px; }
+#uCarStereo:not(.on) .u-cs-eq i { animation-play-state: paused; }
+@keyframes uCsEq {
+  from { height: 4px; opacity: 0.65; }
+  to   { height: 22px; opacity: 1; }
+}
+.u-cs-meta {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.u-cs-kick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 800 9.5px/1 Unbounded, sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--pb-accent, #c8ff00);
+  margin-bottom: 3px;
+}
+.u-cs-kick em { font-style: normal; color: rgba(255, 255, 255, 0.56); }
+.u-cs-meta b {
+  display: block;
+  font: 800 13px/1.2 Manrope, sans-serif;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.u-cs-meta span {
+  display: block;
+  font: 600 11px/1.2 Manrope, sans-serif;
+  color: rgba(220, 232, 245, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.u-cs-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.u-cs-btns button {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef3fa;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.u-cs-btns button:hover { background: var(--pb-accent, #c8ff00); color: #090d12; }
+.u-cs-btns button.u-cs-play { background: rgba(255, 255, 255, 0.14); }
+.u-cs-prog {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.10);
+  cursor: pointer;
+}
+.u-cs-prog i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--pb-accent, #c8ff00);
+  box-shadow: 0 0 8px var(--pb-accent, #c8ff00);
+  transition: width 0.25s linear;
+}
+.u-cs-time {
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  font: 700 9px/1 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.48);
+  pointer-events: none;
+}
+.gta-music.needs-unlock {
+  border-color: rgba(200, 255, 0, 0.72) !important;
+  box-shadow: 0 0 22px rgba(200, 255, 0, 0.32) !important;
+  animation: gtaUnlockPulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes gtaUnlockPulse {
+  from { box-shadow: 0 0 10px rgba(200, 255, 0, 0.22); }
+  to   { box-shadow: 0 0 26px rgba(200, 255, 0, 0.56); }
+}
+
+@media (max-width: 1020px) {
   #uMetroWorld #umTitle{font-size:16px!important}
   #uMetroWorld div:has(> #umPicker){top:94px!important;max-width:none!important;justify-content:flex-start!important;left:22px}
   #uMetroWorld #umHint{white-space:normal!important;width:86%}

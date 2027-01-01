@@ -32,16 +32,33 @@
     if (!audioEl) {
       audioEl = new Audio()
       audioEl.preload = 'none'
-      audioEl.crossOrigin = 'anonymous'
       attachAudioEvents(audioEl)
     }
     return audioEl
+  }
+
+  function updateStereoProgress() {
+    const bar = document.getElementById('uCsBar')
+    const curEl = document.getElementById('uCsTime')
+    if (!audioEl) return
+    const dur = audioEl.duration
+    const cur = audioEl.currentTime || 0
+    if (bar && Number.isFinite(dur) && dur > 0) {
+      bar.style.width = Math.min(100, (cur / dur) * 100).toFixed(2) + '%'
+    }
+    if (curEl) {
+      const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+      curEl.textContent = Number.isFinite(dur) && dur > 0 ? `${fmt(cur)} / ${fmt(dur)}` : fmt(cur)
+    }
   }
 
   function attachAudioEvents(el) {
     if (el._pbRadBound) return
     el._pbRadBound = true
     el.addEventListener('ended', () => Street.radio.next())
+    el.addEventListener('timeupdate', updateStereoProgress)
+    el.addEventListener('play', () => { playing = true; syncRadioUI() })
+    el.addEventListener('pause', () => { if (!el.ended) { playing = false; syncRadioUI() } })
     el.addEventListener('error', () => {
       if (playing && playlist.length > 1) {
         index = (index + 1) % playlist.length
@@ -51,23 +68,16 @@
   }
 
   function showTraxBanner(track) {
-    let el = document.getElementById('uTraxBanner')
-    if (!el) {
-      el = document.createElement('div')
-      el.id = 'uTraxBanner'
-      document.body.appendChild(el)
+    // Sleek #uCarStereo head-unit mini-player now replaces the old overlapping popup banner!
+    const stereo = document.getElementById('uCarStereo')
+    if (stereo) {
+      stereo.classList.remove('track-flash')
+      void stereo.offsetWidth
+      stereo.classList.add('track-flash')
+      clearTimeout(bannerTimer)
+      bannerTimer = setTimeout(() => stereo.classList.remove('track-flash'), 1200)
+      return
     }
-    el.innerHTML = `
-      <div class="utx-ico">♪</div>
-      <div class="utx-info">
-        <i>EA TRAX · NFS SOUNDTRACK (${index + 1}/${playlist.length})</i>
-        <b>${track.title}</b>
-        <span>${track.artist}</span>
-      </div>
-    `
-    el.classList.add('show')
-    clearTimeout(bannerTimer)
-    bannerTimer = setTimeout(() => el.classList.remove('show'), 4000)
   }
 
   function startCurrent(showBanner = true) {
@@ -107,6 +117,21 @@
     if (btnPlay) btnPlay.textContent = playing ? '⏸ Пауза' : '▶ Играть'
     if (btnShuf) btnShuf.classList.toggle('on', shuffle)
     if (cntEl) cntEl.textContent = `${playlist.length} треков (MW · U1 · U2)`
+
+    // Sync sleek top-right In-Car Stereo Mini-Player (#uCarStereo) shown when music plays in city!
+    const stereo = document.getElementById('uCarStereo')
+    if (stereo) {
+      stereo.classList.toggle('on', playing)
+      const csTitle = document.getElementById('uCsTitle')
+      const csArtist = document.getElementById('uCsArtist')
+      const csCnt = document.getElementById('uCsIdx')
+      const csPlay = document.getElementById('uCsPlay')
+      if (csTitle) csTitle.textContent = tr.title
+      if (csArtist) csArtist.textContent = tr.artist
+      if (csCnt) csCnt.textContent = `${index + 1}/${playlist.length}`
+      if (csPlay) csPlay.textContent = playing ? '⏸' : '▶'
+      updateStereoProgress()
+    }
 
     if (listEl) {
       const q = searchQuery.trim().toLowerCase()
@@ -191,6 +216,11 @@
     setVolume(v) {
       volume = Math.max(0, Math.min(1, Number(v) || 0))
       if (audioEl) audioEl.volume = volume
+    },
+    seek(frac) {
+      if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return
+      audioEl.currentTime = Math.max(0, Math.min(1, frac)) * audioEl.duration
+      updateStereoProgress()
     },
     getVolume: () => volume,
     getTracks: () => (ensurePlaylist(), playlist),

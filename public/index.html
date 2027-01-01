@@ -1,5 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06090f"><title>PROJECT BELARUS · 1:1 — Беларусь · М1 · Москва</title><link rel="icon" href="data:,">
 <link rel="preload" as="image" href="street/load/slide1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="street/load/slide2.webp">
+<link rel="preload" as="image" href="street/load/slide3.webp">
+<link rel="preload" as="image" href="street/load/slide4.webp">
 <link rel="preload" as="font" type="font/woff2" href="fonts/unbounded-cyrillic-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic-700-normal.woff2" crossorigin>
 <script>
@@ -114,16 +117,16 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <div id="load" class="pan">
   <div class="gta-stage" id="gtaStage">
     <div class="gta-slide kb-0 active" data-loc="ВОРОТА МИНСКА · МИНСК">
-      <img src="street/load/slide1.webp" alt="Ворота Минска" decoding="async" fetchpriority="high">
+      <img src="street/load/slide1.webp" alt="Ворота Минска" decoding="sync" fetchpriority="high">
     </div>
     <div class="gta-slide kb-1" data-loc="ПОГОНЯ ДАІ · ПР-Т НЕЗАВИСИМОСТИ">
-      <img data-src="street/load/slide2.webp" alt="Погоня ДАІ в Минске" decoding="async">
+      <img src="street/load/slide2.webp" alt="Погоня ДАІ в Минске" decoding="sync">
     </div>
     <div class="gta-slide kb-2" data-loc="МЕТРО ПУШКИНСКАЯ · УЛ. ПРИТЫЦКОГО">
-      <img data-src="street/load/slide3.webp" alt="Станция метро Пушкинская" decoding="async">
+      <img src="street/load/slide3.webp" alt="Станция метро Пушкинская" decoding="sync">
     </div>
     <div class="gta-slide kb-3" data-loc="ТРАССА М1 · МИНСК → МОСКВА">
-      <img data-src="street/load/slide4.webp" alt="Трасса М1 Минск Москва" decoding="async">
+      <img src="street/load/slide4.webp" alt="Трасса М1 Минск Москва" decoding="sync">
     </div>
   </div>
   <div class="gta-fx"></div>
@@ -210,23 +213,22 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
   let curPct = st.pct, targetPct = st.pct, alive = true, done = false;
   let slideIdx = 0, hintIdx = 0;
 
-  // Lazy-load slides 2..4 right after Slide 1 paints so they never steal initial bandwidth from far.bin!
-  setTimeout(() => {
-    slides.forEach((s, i) => {
-      if (i === 0) return;
-      const img = s.querySelector('img[data-src]');
-      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  // Retry failed slide images once with cache-bust so loading slideshow never goes black!
+  slides.forEach((s) => {
+    const img = s.querySelector('img');
+    if (!img) return;
+    img.addEventListener('error', () => {
+      if (img.dataset.retried) return;
+      img.dataset.retried = '1';
+      img.src = img.src.split('?')[0] + '?r=1';
     });
-  }, 450);
+  });
 
-  function goSlide(nextIdx) {
-    if (!alive && nextIdx !== slideIdx) return;
-    slideIdx = (nextIdx + slides.length) % slides.length;
+  let pendingSlide = null;
+  function activateSlide(idx) {
+    slideIdx = (idx + slides.length) % slides.length;
     slides.forEach((s, i) => {
       if (i === slideIdx) {
-        const img = s.querySelector('img[data-src]');
-        if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
-        // Restart Ken Burns cleanly
         s.classList.remove('active');
         void s.offsetWidth;
         s.classList.add('active');
@@ -239,6 +241,22 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
       else d.classList.remove('active');
     });
     if (locEl) locEl.textContent = slides[slideIdx].dataset.loc || 'МИНСК · БЕЛАРУСЬ';
+  }
+  function goSlide(nextIdx) {
+    if (!alive && nextIdx !== slideIdx) return;
+    const targetIdx = (nextIdx + slides.length) % slides.length;
+    const targetImg = slides[targetIdx]?.querySelector('img');
+    // Never crossfade off a loaded slide onto an undecoded/missing image (prevents black frame!)
+    if (targetImg && !(targetImg.complete && targetImg.naturalWidth > 0)) {
+      pendingSlide = targetIdx;
+      const onReady = () => {
+        if (pendingSlide === targetIdx && alive) { pendingSlide = null; activateSlide(targetIdx); }
+      };
+      targetImg.addEventListener('load', onReady, { once: true });
+      return;
+    }
+    pendingSlide = null;
+    activateSlide(targetIdx);
   }
   dots.forEach((d) => {
     d.addEventListener('click', (e) => {
@@ -286,8 +304,8 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     { id: 'm14', file: 'audio/music/track_14.m4a', title: 'Decadence', artist: 'Disturbed' },
     { id: 'm48', file: 'audio/music/track_48.m4a', title: 'Black Betty', artist: 'Spiderbait' },
   ];
+  // Always start NFS music automatically on load (session-only mute toggle so stale storage never silences boot!)
   let userMuted = false;
-  try { userMuted = localStorage.pbLoadMute === '1'; } catch {}
   let lastIdx = -1;
   try { lastIdx = Number(sessionStorage.pbLoadTrack ?? -1); } catch {}
   let trIdx = Math.floor(Math.random() * 3); // Favor Riders / Nine Thou / Born Too Slow on boot
@@ -296,7 +314,6 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 
   const audio = new Audio();
   audio.preload = 'auto';
-  audio.crossOrigin = 'anonymous';
   const LOAD_VOL = 0.44;
   audio.volume = LOAD_VOL;
   let blocked = false;
@@ -342,10 +359,13 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
   });
   renderMusicMeta();
 
-  // Start streaming NFS track slightly after core map request starts so far.bin gets first packets
-  setTimeout(() => { if (!userMuted && !handedOff) loadAndPlay(false); }, 180);
+  // Kick off NFS autoplay immediately on boot + retry if tab becomes visible or stream buffers
+  loadAndPlay(false);
+  audio.addEventListener('canplay', () => { if (!userMuted && !handedOff && audio.paused && !blocked) loadAndPlay(false); }, { once: true });
+  window.addEventListener('pageshow', () => { if (!userMuted && !handedOff && audio.paused) loadAndPlay(false); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !userMuted && !handedOff && audio.paused) loadAndPlay(false); });
 
-  // One-click autoplay unlock anywhere on the loading screen (except mute button)
+  // Instant autoplay unlock on very first click / tap / scroll / keydown anywhere on the screen
   const onFirstGesture = (ev) => {
     if (handedOff || userMuted || !audio.paused) return;
     if (ev.target && ev.target.closest && ev.target.closest('#gtaMusicToggle')) return;
@@ -353,6 +373,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
   };
   document.addEventListener('pointerdown', onFirstGesture, { capture: true });
   document.addEventListener('keydown', onFirstGesture, { capture: true });
+  document.addEventListener('touchstart', onFirstGesture, { capture: true });
 
   btnToggle?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -407,16 +428,17 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     if (barFill) barFill.style.width = '100%';
     document.removeEventListener('pointerdown', onFirstGesture, { capture: true });
     document.removeEventListener('keydown', onFirstGesture, { capture: true });
+    document.removeEventListener('touchstart', onFirstGesture, { capture: true });
     clearInterval(slideTimer);
     clearInterval(hintTimer);
     // Seamless audio handoff into Street.radio so the NFS soundtrack never stops or jumps!
     handedOff = true;
     try {
       const cur = NFS_LOAD_TRACKS[trIdx];
-      if (!userMuted && !audio.paused && window.Street.radio?.adoptAudio) {
-        window.Street.radio.adoptAudio(audio, cur.id, true, LOAD_VOL);
-      } else if (window.Street.radio?.adoptAudio) {
-        window.Street.radio.adoptAudio(audio, cur.id, false, LOAD_VOL);
+      if (!userMuted && window.Street.radio?.adoptAudio) {
+        window.Street.radio.adoptAudio(audio, cur.id, !audio.paused, LOAD_VOL);
+        // If browser still blocked audio during loading, try seamlessly when Drive CTA is clicked!
+        if (audio.paused && blocked) window.Street.__pbPendingAudioUnlock = true;
       }
     } catch {}
     loadEl.classList.add('gta-exit');
