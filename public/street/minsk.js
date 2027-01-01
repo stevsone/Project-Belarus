@@ -316,7 +316,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   const line2Rx = /Каменная|Кунцевщина|Спортивная|Пушкинская|Молодёжная|Фрунзенская|Немига|Купаловская|Первомайская|Пролетарская|Тракторный|Партизанская|Автозаводская|Могилёвская/
 
   // Official Belarusian Minsk Metro signage names for all 36 stations
-  const BE_NAMES = {
+  const BE_NAMES = Street.metroNames = {
     'Автозаводская': 'АЎТАЗАВОДСКАЯ',
     'Академия наук': 'АКАДЭМІЯ НАВУК',
     'Аэродромная': 'АЭРАДРОМНАЯ',
@@ -344,8 +344,8 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     'Петровщина': 'ПЯТРОЎШЧЫНА',
     'Площадь Ленина': 'ПЛОШЧА ЛЕНІНА',
     'Площадь Победы': 'ПЛОШЧА ПЕРАМОГІ',
-    'Площадь Франтишка Богушевича': 'ПЛ. Ф. БАГУШЭВІЧА',
-    'Площадь Якуба Коласа': 'ПЛ. ЯКУБА КОЛАСА',
+    'Площадь Франтишка Богушевича': 'ПЛОШЧА ФРАНЦІШКА БАГУШЭВІЧА',
+    'Площадь Якуба Коласа': 'ПЛОШЧА ЯКУБА КОЛАСА',
     'Пролетарская': 'ПРАЛЕТАРСКАЯ',
     'Пушкинская': 'ПУШКІНСКАЯ',
     'Слуцкий Гостинец': 'СЛУЦКІ ГАСЦІНЕЦ',
@@ -369,9 +369,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     const type = isLine3
       ? 'line3'
       : name === 'Пушкинская'
-        ? z > -1065
-          ? 'pushkin_modern'
-          : 'red_arch'
+        ? 'pushkin_modern'
         : /Каменная|Кунцевщина|Спортивная|Молодёжная|Могилёвская|Автозаводская|Партизанская/.test(name)
           ? 'red_arch'
           : /Уручье|Борисовский|Восток/.test(name)
@@ -393,14 +391,26 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
           queueEntry.cut = a
 
           // === COMMON REALISTIC UNDERGROUND STAIRWELL & CONCOURSE ===
-          // Yellow tactile sidewalk safety warning strip at street threshold (verified on all Minsk exits)
+          // Paved approach at the stair head, graded to meet the street.
+          for(let row=0;row<3;row++){
+            for(let col=0;col<6;col++){
+              const u=-.84-.68*row,v=(col-2.5)*.775
+              const y=ctx.H(x+cos(a)*u-sin(a)*v,z+sin(a)*u+cos(a)*v)-ctx.H(x,z)
+              box((row+col)%2?0xa9a8a2:0xb8b6b0,u,y-.083,v,.675,.25,.769,56)
+            }
+          }
+          // Tactile paving across the threshold
           box(0xf5c518, -0.34, 0.012, 0, 0.42, 0.018, 4.18)
+          for(let k=-13;k<=13;k++){
+            box(0xe4ac16,-.33,.034,k*.149,.31,.023,.052)
+          }
           // Stairwell concrete floor slab & 20 granite steps descending to underground vestibule
           box(0x2d3238, 3.3, -3.45, 0, 7.2, 0.28, 4.4)
           for (let j = 0; j < 20; j++) {
             const y = 0.025 - j * 0.157
             const treadCol = 0xb8b5ae - j * 4 * 0x10101
             box(treadCol, 0.16 + 0.32 * j, y - 0.14, 0, 0.33, 0.28, 3.98, 56)
+            box(0x64615c,.052+.32*j,y+.004,0,.043,.013,3.83)
             if (j === 0 || j === 19) box(0xf5c518, 0.27 + 0.32 * j, y + 0.006, 0, 0.09, 0.012, 3.88)
           }
           // Warmly lit tiled underground vestibule + 4 stainless-framed heavy Minsk Metro glass swing doors
@@ -411,6 +421,10 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
             box(silver, 6.48, -1.9, ds + 0.36, 0.05, 2.3, 0.06)
           }
           sign('УВАХОД  ·  МЕТРО', 6.42, -0.45, 0, 3.4, 0.40, '#fff', lineColorCss, -PI / 2)
+          for(const ds of [-1.25,-.42,.42,1.25]){
+            box(silver,6.45,-1.92,ds+.17,.072,.77,.038)
+            box(0xe3aa2a,6.43,-1.7,ds,.033,.066,.64)
+          }
           // Underground slab header
           box(0xe2e6ec, 6.3, 0.35, 0, 0.65, 0.88, 4.4, 56)
 
@@ -449,6 +463,13 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
               )
               ctx.group.add(gl)
             }
+            for(const q of [-1,1]){
+              box(bronze,1.33,1.65,q*2.15,1.04,1.39,.1)
+              const face=q===1?0:PI
+              sign('М2',1.33,2.1,q*2.211,.94,.39,'#fff','#bd252a',face)
+              sign('ПУШКІНСКАЯ',1.33,1.75,q*2.211,.94,.21,'#fff','#162535',face)
+              sign('↓ УВАХОД',1.33,1.35,q*2.211,.94,.37,'#14283c','#e7e5df',face)
+            }
             // Rear glass/bronze end wall
             box(bronze, 6.55, 1.65, 0, 0.14, 2.75, 4.35)
             // Warm tan-gold / beige horizontal metal roof fascia wrapping the flat cantilevered canopy
@@ -466,6 +487,12 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
             sign(`СТАНЦЫЯ  ${beName}`, -0.98, 3.02, 0, 4.35, 0.38, '#fff', '#3d3028', -PI / 2)
             box(bronze, -0.82, 3.68, 0, 0.10, 0.30, 0.12)
             for (const s of [-1, 1]) decal(metroCircleMat, -0.82 + s * 0.06, 4.10, 0, 1.00, 1.00, (s * PI) / 2)
+            // Iconic Pushkinskaya roadside backlit white-red square "М" pole right beside entrance (Photo 6!)
+            box(0xd8dde2, -1.35, 2.05, 2.55, 0.11, 4.10, 0.11)
+            box(0x4a4f56, -1.35, 0.10, 2.55, 0.28, 0.20, 0.28)
+            box(0xf4f7fa, -1.35, 4.18, 2.55, 0.22, 0.92, 0.92)
+            for (const s of [-1, 1]) decal(metroSquareMat, -1.35 + s * 0.122, 4.18, 2.55, 0.90, 0.90, (s * PI) / 2)
+            for (const s of [-1, 1]) decal(metroSquareMat, -1.35, 4.18, 2.55 + s * 0.122, 0.90, 0.90, s > 0 ? 0 : PI)
           }
 
           // === ARCHITECTURAL FAMILIES 2 & 3: CURVED BARREL-VAULT ARCHES (RED LINE 2 & BLUE LINE 1) ===
@@ -1383,7 +1410,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     2200,
   )
 
-  // ===== 7D. ЖК «ГУЛЛИВЕР» — ТОЧНОЕ СОСТОЯНИЕ СТРОЙКИ 2026 НА РЕАЛЬНОМ УЧАСТКЕ ПРИТЫЦКОГО 25А / 25Б (-4745, -912) ПО ЯНДЕКС-ПАНОРАМАМ! =====
+  // ЖК «Гулливер». Construction phase from Минскстрой, report 9277.
   near(
     -4745,
     -912,
@@ -1394,14 +1421,23 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
 
       // Helper: Authentic Orange-Yellow Lattice Tower Crane (#D4882A — step_38_shot_1 & step_81_shot_1!)
       const towerCrane = (kx, kz, h, jibYaw = 0) => {
-        box(craneOrg, kx, h * 0.5, kz, 1.55, h, 1.55, 56)
-        for (let y = 4; y < h - 2; y += 5.5) box(0x282b30, kx, y, kz, 1.72, 0.24, 1.72)
-        const cJ = cos(jibYaw), sJ = sin(jibYaw)
-        box(0xf4f6f8, kx + cJ * 1.9, h - 1.5, kz + sJ * 1.9, 1.9, 2.3, 1.8, 56, 0, jibYaw) // white cab
-        box(craneOrg, kx + cJ * 11, h + 0.6, kz + sJ * 11, 36, 1.3, 1.35, 56, 0, jibYaw) // main jib
-        box(craneOrg, kx - cJ * 9, h + 0.6, kz - sJ * 9, 11, 1.2, 1.35, 56, 0, jibYaw) // counter-jib
-        box(0x6c7076, kx - cJ * 12.5, h + 0.7, kz - sJ * 12.5, 3.4, 2.3, 2.2, 56, 0, jibYaw) // counterweight
-        box(craneOrg, kx, h + 3.8, kz, 1.15, 6.2, 1.15, 56) // A-frame apex
+        const cJ=cos(jibYaw),sJ=sin(jibYaw)
+        const beam=(u,v,r=.076)=>g.bar({c:craneOrg},u,v,r,5)
+        for(const q of [-1,1]){
+          for(const d of [-1,1])box(craneOrg,kx+q*.75,h*.5,kz+d*.75,.16,h,.16)
+          for(let j=0;j<h-1;j+=2){
+            const off=(j%4?.75:-.75)
+            beam([kx+off,j,kz+q*.75],[kx-off,j+2,kz+q*.75])
+            beam([kx+q*.75,j,kz+off],[kx+q*.75,j+2,kz-off])
+          }
+          const pt=(d,y)=>[kx+cJ*d-sJ*q*.62,h+y,kz+sJ*d+cJ*q*.62]
+          for(const y of [0,1.32])beam(pt(-14,y),pt(30,y),.109)
+          for(let d=-14;d<30;d+=2)beam(pt(d,d%4?1.32:0),pt(d+2,d%4?0:1.32))
+        }
+        box(0xe4e1d3,kx+1.75,h-1.6,kz,1.85,2.2,1.8,56)
+        box(0x263e48,kx+1.75,h-1.25,kz,1.94,1.17,1.9,168)
+        box(0x68665e,kx-cJ*12.5,h+.65,kz-sJ*12.5,2.6,2.3,2.55,56)
+        beam([kx,h,kz],[kx,h+6.85,kz],.34)
         g.bar({ c: 0x383c42 }, [kx, h + 6.8, kz], [kx + cJ * 24, h + 1.2, kz + sJ * 24], 0.08, 6)
         g.bar({ c: 0x383c42 }, [kx, h + 6.8, kz], [kx - cJ * 12.5, h + 1.2, kz - sJ * 12.5], 0.08, 6)
         g.bar({ c: 0x262a30 }, [kx + cJ * 18, h, kz + sJ * 18], [kx + cJ * 18, h - 22, kz + sJ * 18], 0.07, 6)
@@ -1411,17 +1447,29 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       // 1. CONTINUOUS GREY CORRUGATED PERIMETER SITE FENCE (#9A9EA2, grounded to y=-1m!) + WHITE «МИНСКПРОМСТРОЙ» BANNERS
       const fx0 = -64, fx1 = 68, fz0 = -60, fz1 = 78
       const fw = fx1 - fx0, fd = fz1 - fz0, fcx = (fx0 + fx1) * 0.5, fcz = (fz0 + fz1) * 0.5
-      box(fenceGrey, fcx, 0.85, fz0, fw, 3.7, 0.25, 56) // North fence along ul. Pritytskogo
+      // Stepped corrugated fence follows the slope towards the avenue.
+      for(let j=0;j<44;j++){
+        const x=fx0+1.5+j*3
+        const base=ctx.H(-4745+cos(a)*x-sin(a)*fz0,-912+sin(a)*x+cos(a)*fz0)-ctx.H(-4745,-912)
+        box(fenceGrey,x,base+.95,fz0,3.01,3.36,.18,56)
+        box(0x585f64,x-1.45,base+1.16,fz0-.09,.105,3.24,.15)
+        for(let k=0;k<9;k++)box(0x81868a,x-1.31+k*.33,base+1.22,fz0-.11,.048,2.76,.06)
+        if(j%8===1){
+          box(0xeeeeea,x+3,base+1.44,fz0-.23,8,1.5,.1)
+          sign(j===17?'ЖК  ГУЛЛИВЕР':'МИНСКПРОМСТРОЙ',x+3,base+1.45,fz0-.32,7.77,1.21,j===17?'#253042':'#bc272b','#eeeeea',PI)
+        }
+        solid(x,fz0,1.5)
+      }
       box(fenceGrey, fcx, 0.85, fz1, fw, 3.7, 0.25, 56) // South fence along Dunina-Martsinkevicha
       box(fenceGrey, fx0, 0.85, fcz, 0.25, 3.7, fd, 56) // West fence (beside white sports dome)
       box(fenceGrey, fx1, 0.85, fcz, 0.25, 3.7, fd, 56) // East fence (beside Avrora / parking lot)
-      // White «МИНСКПРОМСТРОЙ» vinyl banners with red diamond accent along Pritytskogo (step_38_shot_1!)
-      for (let bx = -50; bx <= 54; bx += 20) {
-        box(0xf0f2f4, bx, 1.45, fz0 - 0.18, 16.5, 2.15, 0.08)
-        sign('МИНСКПРОМСТРОЙ', bx, 1.45, fz0 - 0.26, 15.2, 1.65, '#c42428', '#f0f2f4', PI)
+      for(let i=0;i<5;i++){
+        const x=-6+6.1*i
+        for(let j=0;j<3;j++)box(0xa6a09a,x,.4+j*.44,-45,5.74,.38,2.21,56)
+        for(const q of [-1,1])box(0x945f34,x+q*1.72,.87,-45,.14,1.43,2.32)
       }
-      // Site staging pad, white modular cabins & material stacks
-      box(0x888b8e, fcx, 0.14, fcz, fw - 1, 0.24, fd - 1, 56)
+      // Foundation and rear of the site are below the uphill street.
+      box(0x89837a,fcx,-1.7,fcz,fw-.6,3.74,fd-.8,56)
       box(0xe2e6ea, 56, 1.4, -40, 3.4, 2.8, 8.2, 56)
       box(0xe2e6ea, 56, 4.2, -40, 3.4, 2.8, 8.2, 56)
 
@@ -1441,47 +1489,61 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         }
       }
       box(0x2b2e33, wX, wH + 1.4, wZ, wW * 0.54, 2.8, wD * 0.56, 56)
+      for(const q of [-1,1]){
+        for(let j=0;j<=12;j++){
+          const x=wX-14.6+j*2.43
+          box(j%4===0?0xd4d3cc:0xabb3b3,x,33.3,wZ+q*11.37,j%4===0?.81:.113,52,.21,56)
+        }
+        for(let j=-4;j<=4;j++)box(white,wX+q*17.35,33.3,wZ+j*2.2,j%2?.13:.25,52,.28)
+      }
       solid(wX, wZ, 18)
 
-      // 3. EAST FRONT TOWER (Притыцкого 25А — ACTIVE 2026 TWIN-WING MONOLITHIC CONCRETE CONSTRUCTION + 2 CRANES! step_38_shot_1!)
-      const eX = 28, eZ = -20, eW = 42, eD = 22, eFloors = 19
-      // Central elevator core
-      box(concreteDark, eX, 30.5, eZ, eW * 0.28, 61, eD * 0.44, 56)
-      // Twin-wing monolithic concrete frame (floors 0..18, h = 58m!)
-      for (let fl = 0; fl < eFloors; fl++) {
-        const fy = 0.6 + fl * 3.05
-        // Concrete floor slab & perimeter beams
-        box(concrete, eX, fy + 2.85, eZ, eW, 0.38, eD, 56)
-        // Exposed exterior vertical columns
-        for (let cx0 = -eW * 0.48; cx0 <= eW * 0.48 + 0.1; cx0 += eW / 7) {
-          box(concreteDark, eX + cx0, fy + 1.45, eZ - eD * 0.48, 0.65, 2.95, 0.65, 56)
-          box(concreteDark, eX + cx0, fy + 1.45, eZ + eD * 0.48, 0.65, 2.95, 0.65, 56)
-        }
-        // Floors 1..15 already have white-framed double-glazed windows installed (step_38_shot_1!)
-        if (fl >= 1 && fl <= 15) {
-          for (const sg of [-1, 1]) {
-            box(0x888c8e, eX, fy + 1.35, eZ + sg * (eD * 0.46), eW - 0.8, 2.65, 0.35, 56)
-            box(0xd8e0e8, eX, fy + 1.45, eZ + sg * (eD * 0.48), eW * 0.88, 1.55, 0.18) // white PVC frames
-            box(0x283a4c, eX, fy + 1.45, eZ + sg * (eD * 0.486), eW * 0.84, 1.32, 0.14, 168) // glass panes
+      // Second building. Infill blocks between slabs, recessed balconies,
+      // partly installed windows and porcelain cladding on the lower storeys.
+      const eX=25,eZ=-20,eW=66,eD=22,eFloors=19
+      box(concreteDark,eX,29.24,eZ,eW-1,58.4,eD-5.8,56)
+      box(0xaba9a4,eX,58.75,eZ,eW+.22,.83,eD+.24,56)
+      for(let bay=0;bay<4;bay++){
+        const x=eX-24.75+bay*16.5
+        box(concrete,x,60.1,eZ,5.1,2.46,7,56)
+        box(0x353639,x,2,eZ-10,3.6,4,.32,168)
+        box(0x666766,x,3.95,eZ-11.45,5.13,.25,3.4,56)
+      }
+      for(let fl=0;fl<eFloors;fl++){
+        const fy=.5+fl*3.05
+        box(concrete,eX,fy+2.9,eZ,eW,.32,eD,56)
+        for(const q of [-1,1]){
+          box(0xb9b7ae,eX,fy+1.36,eZ+q*9.18,eW-.8,2.7,.32,56)
+          for(let b=0;b<20;b++){
+            const x=eX+(b-9.5)*3.3,z=eZ+q*9.42
+            const balcony=b%5===0||b===19
+            const done=fl<7+5*Math.sin(b*1.36)
+            const glazed=fl<16+2*Math.sin(b*1.54)
+            if(done)box(b%5===3?0x727578:0xe4e2dc,x,fy+1.45,z,3.26,2.86,.19,56)
+            box(glazed?white:0x545353,x,fy+1.42,z+q*.16,2.05,1.85,.13,56)
+            box(glazed?0x314251:0x191c20,x,fy+1.42,z+q*.255,1.83,1.65,.11,glazed?168:0)
+            if(glazed)box(0xd0d0cc,x+.27,fy+1.42,z+q*.33,.079,1.72,.09)
+            if(balcony){
+              box(concrete,x-1.5,fy+1.36,eZ+q*10.15,.28,2.8,1.74,56)
+              box(done?0x51575e:0xa8a59c,x,fy+.46,eZ+q*10.83,3.23,.99,.14,56)
+            }
           }
-          for (const sg of [-1, 1]) {
-            box(0x888c8e, eX + sg * (eW * 0.47), fy + 1.35, eZ, 0.35, 2.65, eD - 1.2, 56)
-            box(0x283a4c, eX + sg * (eW * 0.484), fy + 1.45, eZ, 0.16, 1.32, eD * 0.78, 168)
-          }
-        }
-        // Bright orange protruding formwork & safety platforms on active upper levels (step_38_shot_1!)
-        if (fl === 14 || fl === 16 || fl === 17) {
-          box(0xe86a1a, eX + (fl % 2 ? 12 : -10), fy + 0.6, eZ - eD * 0.56, 7.5, 1.15, 2.6, 56)
+          box(0xb4b3ad,eX+q*32.85,fy+1.38,eZ,.32,2.79,18.7,56)
+          for(const u of [-5,0,5])box(0x343e45,eX+q*33.06,fy+1.42,eZ+u,.14,1.65,2.15,168)
         }
       }
+      box(0xd07327,eX+7,27,eZ-11.47,.72,54,.68)
+      for(let y=3;y<=51;y+=3)box(0x485261,eX+7,y,eZ-11.47,.98,.17,1.06)
+      box(0xd46221,eX+7,42,eZ-12.72,3.8,2.15,1.95,56)
+      box(0x333943,eX+7,42.22,eZ-13.75,3.42,1.09,.12,168)
       // 2 Tall Orange-Yellow Lattice Tower Cranes soaring dramatically above Tower 25A (step_38_shot_1 & step_81_shot_1!)
       towerCrane(eX - 18, eZ - 14.5, 80, 0.35)
-      towerCrane(eX + 24, eZ + 4.5, 74, -2.4)
-      solid(eX, eZ, 19)
+      towerCrane(eX + 26, eZ + 15.5, 74, -2.4)
+      for(const x of [-22,0,22])solid(eX+x, eZ, 11.6)
 
-      // 4. SOUTH REAR TOWER (Facing ul. Dunina-Martsinkevicha — 13-14F BARE CONCRETE FRAME w/ CHAMFERED OPEN BALCONIES + 1 CRANE! step_81_shot_1!)
-      const sX = -22, sZ = 44, sW = 28, sD = 22, sFloors = 13
-      box(concreteDark, sX, 21.5, sZ, sW * 0.34, 43, sD * 0.38, 56) // protruding concrete elevator core
+      // 4. SOUTH REAR TOWER (Facing ul. Dunina-Martsinkevicha — 19F CONCRETE FRAME w/ CHAMFERED OPEN BALCONIES + 1 CRANE! step_81_shot_1!)
+      const sX = -22, sZ = 44, sW = 28, sD = 22, sFloors = 19
+      box(concreteDark, sX, 29.5, sZ, sW * 0.34, 59, sD * 0.38, 56) // protruding concrete elevator core
       for (let fl = 0; fl < sFloors; fl++) {
         const fy = 0.5 + fl * 3.05
         box(concrete, sX, fy + 2.85, sZ, sW, 0.36, sD, 56)
@@ -1498,7 +1560,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         box(0x8a8d8f, sX + sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
         box(0x8a8d8f, sX - sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
       }
-      towerCrane(sX + 16.5, sZ - 4, 62, -0.8)
+      towerCrane(sX + 16.5, sZ - 4, 69, -0.8)
       solid(sX, sZ, 14)
       finish()
     },
@@ -1641,30 +1703,150 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     1600,
   )
 
-  // 4. к/т «АВРОРА» (Притыцкого 23 — ступенчатый советский модернистский фронтон с вывеской «АВРОРА» + голубые ели, step_114.png!)
-  near(
-    -4514,
-    -961,
-    (ctx) => {
-      const a = -0.09
-      const { box, sign, g, finish } = kit(ctx, -4514, -961, a)
-      const base = ctx.H(-4514, -961)
-      const toW = (lx, lz) => [-4514 + cos(a) * lx - sin(a) * lz, -961 + sin(a) * lx + cos(a) * lz]
-      // Iconic stepped cream-beige trapezoidal roof crown fin facing ul. Pritytskogo (-Z)
-      box(0xdcd6c8, 0, 14.5, -24.5, 34, 5.2, 3.6, 56)
-      box(0xe2dcd0, 0, 18.6, -24.5, 19, 3.6, 3.2, 56)
-      sign('АВРОРА', 0, 18.6, -26.3, 16.5, 2.8, '#d42e28', '#e6e0d4', PI)
-      // Conical dark blue spruces flanking cinema entrance along grassy slope (step_114.png!)
-      for (const sx of [-24, -18, 18, 24]) {
-        g.cyl({ c: 0x3b2c22 }, sx, 1.8, -32, 0.22, 0.34, 3.6, 'y', 6)
-        const sp = new T.Mesh(new T.ConeGeometry(2.6, 7.8, 9), new T.MeshStandardMaterial({ color: 0x2d4840, roughness: 0.92 }))
-        const [wx, wz] = toW(sx, -32)
-        sp.position.set(wx, base + 6.4, wz); sp.layers.enable(1); ctx.group.add(sp)
+  // The pedestrian collision surface follows both stair flights in the cinema's local frame.
+  Street.auroraStep=(wx,wz,ground)=>{
+    const dx=wx+4514,dz=wz+961
+    if(Street.auroraBase==null||abs(dx)>40||abs(dz)>40)return ground
+    const x=cos(-.09)*dx+sin(-.09)*dz,z=-sin(-.09)*dx+cos(-.09)*dz
+    if((x>=-31.9&&x<=29&&z>=2&&z<=22.3)||
+       (x>=-27.5&&x<=29&&z>=-9.85&&z<2)||
+       (x>=-23.2&&x<=-5&&z>=-21.1&&z<2)||
+       (x>=8&&x<=21.7&&z>=-23.1&&z<2)||
+       (x>=-5&&x<=8&&z>=-17&&z<2))return Infinity
+    if(z< -34.34||z>=-17||abs(x-1.5)>(z< -29?11.15:6.9))return ground
+    const k=z> -29.05?max(0,Math.floor((-z-25.08)/.397)):max(9,Math.floor((-z-26.72)/.397))
+    return max(ground,Street.auroraBase+1.25-min(k,18)*.175)
+  }
+  // Аврора. Local axes follow the stepped plan at Притыцкого, 23.
+  near(-4514,-961,ctx=>{
+    const a=-.09
+    const {box,sign,g,solid,decal,finish}=kit(ctx,-4514,-961,a)
+    Street.auroraBase=ctx.H(-4514,-961)
+    const limestone=0xe2d9bf,band=0xbcb19c,cap=0xf2eee3,basalt=0x5a5552,glass=0x254152
+    const hall=(x,z,w,d,h)=>{
+      box(limestone,x,(h-2)/2,z,w,h+2,d,56)
+      box(basalt,x,-.7,z,w+.14,2.5,d+.14,56)
+      box(band,x,h-.66,z,w+.42,.37,d+.42,56)
+      box(cap,x,h-.21,z,w+.75,.55,d+.75,56)
+      box(steel,x,h+.13,z,w+.81,.12,d+.81)
+    }
+    hall(-1.4,12.1,61,20,10.2)
+    hall(.8,-3.9,56.6,12.3,9.7)
+    hall(-14.35,-15.5,17.7,11,7.85)
+    hall(15,-16.55,13.3,13,7.85)
+    hall(24.96,-12.88,8.06,5.75,7.85)
+    hall(1.47,-13.1,15.2,6.38,11.86)
+    for(let i=0;i<5;i++){
+      const x=-19+i*10
+      solid(x,-10,10.3);solid(x,11,10.8)
+    }
+    // Deep shadows inside the entrance and the double-height glazed foyer.
+    box(0x282925,1.5,4.19,-16.43,14.2,6.2,.3)
+    for(let i=0;i<10;i++){
+      const x=-4.35+i*1.3
+      box(glass,x,4.2,-16.68,1.27,5.87,.17,168)
+      box(silver,x-.62,4.2,-16.82,.085,5.85,.13)
+      if(i>=2&&i<=7){
+        box(black,x,2.5,-16.87,1.24,2.49,.12)
+        box(0x648292,x,2.5,-16.96,1.11,2.31,.08,168)
+        box(silver,x+.4,2.48,-17.07,.05,.79,.09)
+        box(red,x,2.54,-17.03,1.05,.065,.045)
       }
-      finish()
-    },
-    1200,
-  )
+    }
+    for(const y of [1.32,3.8,5.68,7.05])box(silver,1.5,y,-16.92,13.2,.09,.16)
+    for(const s of [-1,1]){
+      const x=1.5+s*6.92
+      box(limestone,x,4.23,-20.56,.86,11.84,8.45,56)
+      box(cap,x,5.02,-24.86,.97,10.32,.25,56)
+      box(basalt,x,.24,-25,1.07,2.24,.14,56)
+      box(steel,x,5.39,-25,.38,.76,.44)
+      box(0xffe6af,x,5.39,-25.28,.29,.58,.21,110)
+      box(steel,x,11.68,-18.68,.22,4,.28)
+      for(let j=0;j<4;j++)box(0x353639,x-s*.66,7.08,-18.6-j*1.6,.38,.24,.63)
+    }
+    box(basalt,1.5,7.29,-20.51,13.18,.34,8.19)
+    for(let i=0;i<27;i++)box(0x73706a,-4.75+i*.48,7.09,-20.5,.11,.15,8.1)
+    box(limestone,1.5,8.8,-20.5,13.5,2.87,8.1,56)
+    box(cap,1.5,10.32,-20.5,13.48,.24,8.6)
+    box(steel,1.5,10.49,-20.5,13.53,.1,8.67)
+    sign('К И Н О Т Е А Т Р',1.5,8.79,-24.62,12.8,1.88,'#ae2426',null,PI)
+    for(const y of [12,12.64])box(steel,1.5,y,-18.68,13.86,.1,.11)
+    for(const [i,c] of [...'АВРОРА'].entries()){
+      const x=6.76-i*2.1
+      box(steel,x,12.07,-18.7,.095,2.94,.1)
+      sign(c,x,12.83,-18.92,2.46,2.71,'#cd282b',null,PI)
+    }
+    // Paired ticket windows, articulated precast side walls and poster cases.
+    for(const [x,w,z] of [[-14.4,17.5,-21.05],[15,13.1,-23.11]]){
+      for(let i=-5;i<=5;i++)box(band,x+w*i/11,4.18,z,.032,5.86,.05)
+      box(basalt,x,4.11,z-.04,w-.26,2.19,.13)
+      box(cap,x,5.42,z-.55,w+.24,.42,1.46,56)
+      for(let j=-4;j<=4;j++){
+        box(glass,x+w*j/9,4.15,z-.14,w/9-.08,1.92,.1,168)
+        box(silver,x+w*j/9,4.65,z-.22,w/9-.08,.063,.1)
+      }
+      for(const q of [-1,1]){
+        const u=x+q*2.32
+        box(steel,u,2.57,z-.39,3.75,4.18,.36)
+        box(cap,u,2.56,z-.61,3.48,3.99,.1)
+        const base=q>0?0x14374c:0x702e27
+        box(base,u,2.57,z-.69,3.28,3.78,.08)
+        g.cyl({c:q>0?0xffba57:0xffe5b3},u,3.21,z-.744,.87,.87,.054,'z',28)
+        for(let i=-5;i<=5;i++){
+          const h=1.02+.45*sin(i*7.9+q)
+          box(0x191f28,u+i*.294,1.53+h*.5,z-.8,.31,h,.034)
+        }
+        sign(q>0?'МІНСК':'ЗАРА',u,1.23,z-.88,2.85,.85,'#ffe9bd',null,PI)
+      }
+    }
+    // The street slopes down to the north. Keep the landings level.
+    box(basalt,1.5,-.51,-21.06,13.5,3.5,8.11,56)
+    for(let j=0;j<19;j++){
+      const y=1.25-j*.175,z=-25.28-j*.397-(j>=10?1.64:0)
+      const width=j<10?14.1:22.3
+      box(j%2?0xa9a59e:0x9f9b94,1.5,y-1.09,z,width,2.16,.41,56)
+      box(0xdcdad0,1.5,y-.027,z-.197,width,.048,.045)
+      if(j===9)box(0x99958d,1.5,y-1.12,z-1.04,22.3,2.18,1.69,56)
+    }
+    for(const x of [-5.27,1.5,8.27]){
+      for(const h of [.59,.98]){
+        g.bar({c:silver},[x,1.25+h,-25.15],[x,h-.32,-28.87],.048)
+        g.bar({c:silver},[x,h-.32,-28.87],[x,h-.32,-30.68],.048)
+        g.bar({c:silver},[x,h-.32,-30.68],[x,h-1.91,-34.22],.048)
+      }
+      for(const [z,y] of [[-25.15,1.25],[-27,.47],[-28.87,-.32],[-30.68,-.32],[-32.5,-1.16],[-34.22,-1.91]])
+        box(silver,x,y+.45,z,.064,1.09,.064)
+    }
+    for(let i=0;i<21;i++){
+      const z=-34.7-i*1.15
+      for(let j=-9;j<=9;j++){
+        const x=1.5+j*1.28
+        const y=ctx.H(-4514+cos(a)*x-sin(a)*z,-961+sin(a)*x+cos(a)*z)
+        box((i+j)%3?0xb8b4aa:0xaaa79f,x,y-ctx.H(-4514,-961)-.13,z,1.265,.37,1.14,56)
+      }
+    }
+    for(const s of [-1,1]){
+      for(let i=0;i<3;i++){
+        const x=1.5+s*(16+i*5.2),z=-31.4-i*1.63
+        g.cyl({c:0x423626},x,-.9,z,.19,.3,4,'y',8)
+        for(let j=0;j<14;j++){
+          const r=(2.05-j*.135)*(1+i*.08),y=-.14+j*(.45+i*.042)
+          g.cyl({c:0x264139},x,y,z,r,.07,2.6,'y',11)
+          for(let k=0;k<11;k++){
+            const angle=2.4*j+k*.571,l=r*(.66+.23*sin(k*9+j))
+            g.cyl({c:[0x27463e,0x36554c,0x496457][(k+j)%3]},x+cos(angle)*l,y-.34,z+sin(angle)*l,r*.41,.026,1.3,'y',5)
+          }
+        }
+      }
+      for(let i=0;i<3;i++){
+        const x=1.5+s*10.8,z=-38.5-i*5.1
+        const y=ctx.H(-4514+cos(a)*x-sin(a)*z,-961+sin(a)*x+cos(a)*z)-ctx.H(-4514,-961)
+        for(const q of [-1,1])box(steel,x,y+.24,z+q*.9,.52,.52,.1)
+        for(let k=-2;k<=2;k++)box(0x785337,x+k*.12,y+.53,z,.108,.085,2.37,56)
+      }
+    }
+    finish()
+  },1200)
 
   // ===== 7F. ФЛАГМАНСКИЕ ВЫВЕСКИ У КЛЮЧЕВЫХ СТАНЦИЙ МЕТРО (ЦУМ / DANA MALL / ГУМ) =====
   near(1468, -1712, (ctx) => {
@@ -1841,7 +2023,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   facade(-4525, -783, 'Раковский Кирмаш', 'rak', 0, 1)
   facade(-4435, -920, 'Орбита', 'hotel', 1, 0)
   city.cinemas.push([-4514, -961, 'Аврора'], [-910, -1080, 'Москва'], [-1222, -559, 'Беларусь'])
-  for (const [x, z, n] of city.cinemas) facade(x, z, n, 'cinema')
+  for (const [x, z, n] of city.cinemas) if(n!=='Аврора') facade(x, z, n, 'cinema')
 
   // ===== 9. СТЕЛА «МИНСК — ГОРОД-ГЕРОЙ» (1-В-1 ПО ПАНОРАМАМ ЯНДЕКСА 2026: СКОШЕННЫЙ ШПИЛЬ 45м, РИФЛЁНЫЙ ГРАНИТ, ГРАМОТА, РОДИНА-МАТЬ) =====
   near(
@@ -2224,4 +2406,20 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     },
     1350,
   )
+
+  // ===== 11. 1-В-1 ПУШКИНСКАЯ (GYM24 + ЛЕСТНИЦА, DONER KING, МАК.BY, СВЕТОФОРЫ И КОНТАКТНАЯ СЕТЬ) =====
+  if (typeof Street.registerPushkinskaya === 'function') {
+    Street.registerPushkinskaya({
+      near,
+      kit,
+      pane,
+      Geometry,
+      T,
+      uniforms,
+      shader,
+      shelterWindow,
+      smokedGlass,
+      galileoGlass,
+    })
+  }
 }

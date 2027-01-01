@@ -64161,6 +64161,7 @@ metalnessFactor*=1.-snw;`,
         Vr +
         Bu +
         `uniform sampler2D uDef;uniform vec4 uDefC;
+uniform vec4 uEntrances[8];uniform int uEntranceCount;
 uniform vec3 uGS,uTrailC,uTrailN,uCarP;uniform vec2 uGrC;uniform vec4 uCarA;uniform float uGrH;uniform sampler2D uGround,uTrail,uTrail1;varying vec3 vC,vP;varying float vY;
 vec3 h3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);}
 void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS.x))-uGS.x*.5;vec2 c0=floor(uGrC/uGS.y),c=c0+g;vec3 r=h3(mod(c,4096.)+uGS.y*17.);vec2 o=(c+r.xy)*uGS.y;gl_Position=vec4(2.,2.,2.,1.);vC=vec3(0.);vP=vec3(0.);vY=0.;
@@ -64168,6 +64169,13 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
  vec2 uv=clamp(q.xy/max(q.w,.05)*.5+.5,.004,.996);if(q.w<.05)uv=vec2(.5+sign(q.x)*.496,.004);if(abs(q.x)>q.w*1.15+1.5)return;
  vec4 gr=textureLod(uGround,uv,0.);if(gr.a<.127||gr.a>.196)return;float hh=clamp((gr.a-.127)/.063,0.,1.);
  float i=position.z;vec3 r2=h3(mod(c,4096.)*1.7+i*7.3+3.);float a=r2.x*6.2832;vec2 off=vec2(cos(a),sin(a))*(.02+r2.y*.5*uGS.y);vec2 p=o+off;
+ // Grass roots cannot occupy the paved apron or the void above the stairs.
+ for(int k=0;k<8;k++){
+   if(k>=uEntranceCount)break;
+   vec4 gate=uEntrances[k];vec2 delta=p-gate.xy;
+   float localX=dot(delta,gate.zw);
+   if(localX> -2.5&&localX<6.85&&abs(dot(delta,vec2(-gate.w,gate.z)))<2.33)return;
+ }
  float pn=ns(p*.045).g*.6+ns(p*.21).r*.6;float H=uGrH*uGS.z*(.18+.82*hh)*(.45+.9*r2.z)*(.35+1.15*pn)*fd;
  // \u0441\u043B\u0435\u0434\u044B \u043A\u043E\u043B\u0451\u0441: \u043F\u0440\u0438\u043C\u044F\u0442\u0430 \u0438 \u0432\u044B\u0440\u0432\u0430\u043D\u0430
  vec4 tr=vec4(0.);vec2 td=abs(p-uTrailC.xy);if(max(td.x,td.y)<uTrailC.z*.47)tr=textureLod(uTrail,p/uTrailC.z,0.);vec2 tn=abs(p-uTrailN.xy);if(max(tn.x,tn.y)<26.)tr=textureLod(uTrail1,p/uTrailN.z,2.);
@@ -66255,6 +66263,15 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
         for(let k=0;k<t.trees.length;k+=4){
           const x=t.trees[k]+j.ox+1534,z=t.trees[k+1]+j.oz+1771;
           if(z>-23 && z<112 && Math.abs(x-z*.13)<36)continue;
+          // Leave the cinema steps, forecourt, construction site, and Pushkinskaya 1-to-1 plazas/GYM24 stairs unobstructed.
+          const ax=x+2980,az=z-810;
+          if(az>-69 && az<1 && Math.abs(ax-az*.09)<28)continue;
+          if(Math.abs(x+3211)<66 && Math.abs(z-859)<61)continue;
+          // Pushkinskaya: world coords wx = x - 1534, wz = z - 1771
+          const pwx = x - 1534, pwz = z - 1771;
+          if(pwx>-4472 && pwx<-4354 && pwz>-1135 && pwz<-1074)continue; // NW Doner King + Белфармация tiled plaza
+          if(pwx>-4308 && pwx<-4274 && pwz>-1172 && pwz<-1096)continue; // NE Mak.by bus stop, pylon & metro plaza
+          if(pwx>-4482 && pwx<-4366 && pwz>-1026 && pwz<-980)continue; // SW GYM24 terraced hillside & staircase
           if(count!==k)t.trees.copyWithin(count,k,k+4);
           count+=4;
         }
@@ -76366,6 +76383,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       if (Math.hypot(s[0]-5546,s[1]+3489)<15) it.landmarkLift=1.77;
       else if(Math.hypot(s[0]+1534,s[1]+1771)<15 || Math.hypot(s[0]+4425,s[1]+925)<20)it.landmarkLift=1.25;
       else if(Math.hypot(s[0]+910,s[1]-3772)<15)it.landmarkLift=2.3;
+      else if(Math.hypot(s[0]+4745,s[1]+912)<20)it.landmarkLift=2.5;
+      else if(Math.hypot(s[0]+4514,s[1]+961)<16)it.landmarkLift=.92;
       let a = Math.atan2(s[1] - b.z, s[0] - b.x) - b.a;
       ((it.yaw = Math.atan2(Math.sin(a), Math.cos(a))), (it.mt = -4.5));
     }
@@ -80504,7 +80523,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       _b(n, b, li),
       Ih(b.x, b.z, _e.position, b.vx, b.vz),
       ex(b.x, b.z) && (k4(b.x, b.z), fb(b.x, b.z)),
-      window.__g.nr || (me.mode==="menu" && window.__g.ready && !_r) || ix(b.x, b.z, n),
+      Street.metroSim?.active || window.__g.nr || (me.mode==="menu" && window.__g.ready && !_r) || ix(b.x, b.z, n),
       VN(n));
   }
   window.__g.step = Rg;
@@ -80702,6 +80721,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       (Se.live = 1),
       requestAnimationFrame(bT),
       (window.__g.ready = 1),Street.init());
+    const platform = new URLSearchParams(location.search).get("metro");
+    if (platform) Street.metroSim.openFromMap(platform);
   })();
 })();
 /*! Bundled license information:

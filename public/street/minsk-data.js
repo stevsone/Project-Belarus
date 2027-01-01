@@ -289,6 +289,18 @@ Street.isMetroShell = (b, points, ox, oz) => {
   const cx = sx / (10 * n) + ox, cz = sz / (10 * n) + oz;
   const bw = (x1 - x0) / 10, bd = (z1 - z0) / 10, bh = b[2] / 10, bMinH = b[3] / 10;
 
+  // The stepped cinema footprint on Pritytskogo is modelled in minsk.js.
+  if (Math.abs((x0+x1)/20+ox+4514.25)<1 && Math.abs((z0+z1)/20+oz+961)<1 && Math.abs(bw-62.3)<1 && Math.abs(bd-50.2)<1) return true;
+
+  // Pushkinskaya 1-to-1 custom landmarks modelled in pushkinskaya.js:
+  // 1) Мак.by (пр. Пушкина 28), 2) Doner King / Атом Донер 30А (was wooden hut!),
+  // 3) Белфармация 32 (was orange box!), 4) GYM24 + COLIZEUM commercial podium (Притыцкого 23).
+  const bcx = (x0 + x1) / 20 + ox, bcz = (z0 + z1) / 20 + oz;
+  if (Math.abs(bcx + 4252.9) < 2 && Math.abs(bcz + 1147.5) < 2 && Math.abs(bw - 19.7) < 2) return true;
+  if (Math.abs(bcx + 4389.3) < 2 && Math.abs(bcz + 1123.7) < 2 && Math.abs(bw - 7.2) < 2) return true;
+  if (Math.abs(bcx + 4412.5) < 2 && Math.abs(bcz + 1111.8) < 2 && Math.abs(bw - 29.5) < 2) return true;
+  if (Math.abs(bcx + 4449.7) < 2 && Math.abs(bcz + 965.3) < 2 && Math.abs(bw - 56.0) < 2) return true;
+
   // Suppress stray wall-like unnamed OSM slivers & phantom floating plates inside Minsk!
   if (Math.abs(cx) < 11500 && Math.abs(cz) < 9500) {
     if (Math.min(bw, bd) < 2.2 && Math.max(bw, bd) > 7 && bh < 5.5 && !b[9]) return true;

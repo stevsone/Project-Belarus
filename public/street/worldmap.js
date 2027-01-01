@@ -20,6 +20,8 @@
     { id: 'stella',   cat: 'race',    name: 'Стела «Минск — город-герой»',    sub: 'Минск · Музей ВОВ, Машерова',    x: -1495,   z: -1755,   a: -0.6 },
     { id: 'okt',      cat: 'race',    name: 'Октябрьская · пр. Независимости',sub: 'Минск · Ночной проспект',        x: 18,      z: -222,    a: -0.72 },
     { id: 'pobedy',   cat: 'gas',     name: 'Площадь Победы · Обелиск',       sub: 'Минск · Центр',                  x: 785,     z: -875,    a: -0.75 },
+    { id: 'aurora', cat: 'service', name: 'Кинотеатр Аврора', sub: 'Пушкинская · Притыцкого, 23', x:-4514,z:-961,look:[-4514,-961],road:[-4522,-1049] },
+    { id: 'gulliver', cat: 'service', name: 'ЖК Гулливер', sub: 'Стройка · Притыцкого и Дунина-Марцинкевича', x:-4745,z:-912,look:[-4745,-912],road:[-4716,-1030] },
     { id: 'rakov',    cat: 'service', name: 'Пушкинская · Кирмаш / Гулливер', sub: 'Минск · ул. Притыцкого',         x: -4560,   z: -940,    a: -1.65 },
     { id: 'lib',      cat: 'garage',  name: 'Национальная библиотека',        sub: 'Минск · пр. Независимости',      x: 5490,    z: -3290,   a: -0.7 },
     { id: 'mmir',     cat: 'garage',  name: 'Минск-Мир · МФЦ и Авиа Молл',    sub: 'Минск · 5 зеркальных башен',     x: -920,    z: 3690,    a: 0.0 },
@@ -114,6 +116,7 @@
     if (!overlay) return
     const pw = playerWorld()
     const rt = state.route || { name: 'Москва · Кремль', x: 659776, z: -206028, a: -1.1 }
+    overlay.querySelector("#wmPlatform").hidden = !rt.base
     const distKm = hypot(rt.x - pw.x, rt.z - pw.z) / 1000
     const origin = pw.x > 630000 ? 'Москва' : pw.x > 224000 ? 'Трасса М1' : 'Минск'
     const destShort = rt.name.split('·')[0].trim()
@@ -125,7 +128,7 @@
 
   function setRoute(poi, silent = false) {
     if (!poi) { state.route = null; Street.gpsRoute = null; updateRouteCard(); return }
-    state.route = { name: poi.name, x: poi.x, z: poi.z, a: poi.a ?? null, label: poi.id === 'moscow' ? 'Минск → Москва' : '' }
+    state.route = { base:poi.base,road:poi.road,look:poi.look,name: poi.name, x: poi.x, z: poi.z, a: poi.a ?? null, label: poi.id === 'moscow' ? 'Минск → Москва' : '' }
     Street.gpsRoute = state.route
     updateRouteCard()
     if (!silent) {
@@ -137,7 +140,9 @@
 
   function travelTo(poi) {
     toggle(false)
-    window.__g?.travel?.(poi.x, poi.z, { name: poi.name, a: poi.a ?? null, snap: poi.x < 395000 })
+    if (Street.onFoot?.active) Street.onFoot.toggle()
+    const [x,z]=poi.road||[poi.x,poi.z]
+    window.__g?.travel?.(x,z,{name:poi.name,a:poi.a??null,look:poi.look||(poi.base?[poi.x,poi.z]:null),snap:poi.x<395000})
   }
 
   function renderSearchDropdown() {
@@ -204,6 +209,7 @@
         <div class="wm8-rc-title" id="wmRouteTitle">Минск → Москва</div>
         <div class="wm8-rc-sub" id="wmRouteSub">M1 · 715 км</div>
         <button id="wmStartRoute" class="wm8-rc-go">➤ Начать маршрут</button>
+        <button id="wmPlatform" class="wm8-rc-tp" hidden>Ⓜ На платформу</button>
         <button id="wmFastTravel" class="wm8-rc-tp">⚡ Быстрое перемещение</button>
         <div class="wm8-rc-quick">
           <button id="wmFitMskBy">Минск</button>
@@ -261,6 +267,11 @@
         setRoute(state.route, false)
         toggle(false)
       }
+    }
+    overlay.querySelector('#wmPlatform').onclick = () => {
+      if(!state.route?.base)return
+      toggle(false)
+      Street.metroSim.openFromMap(state.route.base)
     }
     overlay.querySelector('#wmFastTravel').onclick = () => {
       if (state.route) travelTo(state.route)

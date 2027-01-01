@@ -1,6 +1,6 @@
 // GTA-Style On-Foot Mode with Real Skeletal Animated 3D Character (public/models/player.glb)!
-// Press [U] (or HUD button "🚶 Выйти") to get out of the car, walk/sprint/jump around Minsk,
-// walk into metro stations, inspect open hood/engine/doors/trunk, and press [U] near your car to drive again!
+// Press [F] (or HUD button "🚶 Выйти") to get out of the car, walk/sprint/jump around Minsk,
+// walk into metro stations, inspect open hood/engine/doors/trunk, and press [F] near your car to drive again!
 ;(() => {
   const clamp = (v, l = 0, h = 1) => Math.min(h, Math.max(l, v))
 
@@ -149,7 +149,19 @@
       return state.active
     },
 
+    get position() {
+      const {ox,oz}=window.__g.C
+      return [state.x+ox,state.z+oz]
+    },
+    relocate(x,z,a) {
+      const api=window.__g
+      state.x=x-api.C.ox; state.z=z-api.C.oz
+      state.y=api.C.surf(state.x,state.z,api.P.y+2)
+      state.vy=0; state.onGround=true
+      state.yaw=Math.PI/2-a; state.camYaw=a
+    },
     toggle() {
+      if (Street.metroSim?.active) return
       const api = window.__g
       if (!api || api.S.mode !== 'play') return
       const p = api.P
@@ -175,7 +187,7 @@
         loadCharacter()
         if (state.root) state.root.visible = true
         document.getElementById('uBtnFoot')?.classList.add('on')
-        api.toast?.('Пеший режим', 'WASD ходить · Shift бег · 7/8/9 капот/багажник/двери · U сесть в авто', 2.8)
+        api.toast?.('Пеший режим', 'WASD ходить · Shift бег · E у входа в метро · F сесть в авто', 2.8)
       } else {
         const distToCar = Math.hypot(state.x - p.x, state.z - p.z)
         if (distToCar > 9.5) {
@@ -192,6 +204,7 @@
     },
 
     update(dt) {
+      if (Street.metroSim?.active) return
       const api = window.__g
       if (!state.active || !api || api.S.mode !== 'play') {
         if (state.root) state.root.visible = false
@@ -223,8 +236,12 @@
         const speed = sprint ? 5.6 : 2.15
         const nx = state.x + mx * speed * dt
         const nz = state.z + mz * speed * dt
-        // Prevent walking straight through solid building walls
-        if (!api.C?.blAt || api.C.blAt(nx, nz) < 0) {
+        // Prevent walking straight through solid building walls (supports Aurora & GYM24 walkable stairs!)
+        const wxNext = nx + api.C.ox, wzNext = nz + api.C.oz
+        const stepA = Street.auroraStep?.(wxNext, wzNext, -Infinity) ?? -Infinity
+        const stepP = Street.pushkinStep?.(wxNext, wzNext, -Infinity) ?? -Infinity
+        const step = Math.max(stepA, stepP)
+        if (!(step>state.y+.35) && (!api.C?.blAt || api.C.blAt(nx, nz) < 0 || Number.isFinite(step) && step > -1e6)) {
           state.x = nx
           state.z = nz
         }
@@ -236,7 +253,12 @@
       }
 
       // Vertical terrain & jump physics
-      const ground = api.C?.surf ? api.C.surf(state.x, state.z, state.y + 1.6) : api.P.y
+      const surface=api.C.surf(state.x,state.z,state.y+1.6)
+      const wxCur = state.x + api.C.ox, wzCur = state.z + api.C.oz
+      const stepA = Street.auroraStep?.(wxCur, wzCur, surface) ?? surface
+      const stepP = Street.pushkinStep?.(wxCur, wzCur, surface) ?? surface
+      const step = Math.max(Number.isFinite(stepA) ? stepA : surface, Number.isFinite(stepP) ? stepP : surface)
+      const ground=Number.isFinite(step)?step:surface
       if (jump && state.onGround) {
         state.vy = 5.4
         state.onGround = false
@@ -266,14 +288,14 @@
       const pr = ensurePrompt()
       if (dist < 7.5) {
         pr.innerHTML = `
-          <button data-fact="enter" class="primary">🚗 Сесть [U]</button>
+          <button data-fact="enter" class="primary">🚗 Сесть [F]</button>
           <button data-fact="hood" class="${Street.carState?.hood ? 'on' : ''}">🔧 Капот [7]</button>
           <button data-fact="trunk" class="${Street.carState?.trunk ? 'on' : ''}">⚡ Багажник [8]</button>
           <button data-fact="doors" class="${Street.carState?.doors ? 'on' : ''}">🚪 Двери [9]</button>
         `
         pr.classList.add('show')
       } else {
-        pr.innerHTML = `<button data-fact="enter" class="primary">🚗 Вернуться в авто [U]</button>`
+        pr.innerHTML = `<button data-fact="enter" class="primary">🚗 Вернуться в авто [F]</button>`
         pr.classList.add('show')
       }
     },
