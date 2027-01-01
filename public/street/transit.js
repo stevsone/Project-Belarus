@@ -109,6 +109,185 @@
     return (texCache.reefer9 = tx)
   }
 
+  // ===== INTERNATIONAL & INTERCITY COACH LIVERIES (Автовокзал «Центральный» · BY / RU / PL / LT / LV / DE) =====
+  const COACH_CARRIERS = {
+    flixbus:    { name: 'FlixBus',     plate: 'D',   bg: '#6ac428', accent: '#ff7800', fg: '#ffffff', dest: 'МІНСК — ВАРШАВА — БЕРЛІН',   seat: 0x265c2c },
+    ecolines:   { name: 'ECOLINES',    plate: 'LV',  bg: '#f4efe2', accent: '#0e2c64', fg: '#d49d1e', dest: 'МІНСК — ВІЛЬНЮС — РЫГА',     seat: 0x1e3562 },
+    lux:        { name: 'LUX EXPRESS', plate: 'EST', bg: '#e3e8ee', accent: '#b91c2c', fg: '#b91c2c', dest: 'МІНСК — ВІЛЬНЮС — ТАЛІН',    seat: 0x4b1d26 },
+    minsktrans: { name: 'МІНСКTRANS',  plate: 'BY',  bg: '#0f4c9c', accent: '#f4f7fb', fg: '#ffd224', dest: 'МІНСК — МАСКВА · СМАЛЕНСК',  seat: 0x1a3f78 },
+    ruexpress:  { name: 'РФ-ЭКСПРЕСС', plate: 'RUS', bg: '#f2f5f9', accent: '#1d4ed8', fg: '#dc2626', dest: 'МАСКВА — МІНСК · ЭКСПРЭС',   seat: 0x1f3a70 },
+    polonus:    { name: 'POLONUS',     plate: 'PL',  bg: '#f4f4f6', accent: '#dc2626', fg: '#b91c1c', dest: 'ВАРШАВА — БРЭСТ — МІНСК',    seat: 0x6b1d22 },
+  }
+
+  function makeCoachSideTex(T, spec) {
+    const k = `coach9|${spec.name}|${spec.plate}`
+    if (texCache[k]) return texCache[k]
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256
+    const g = c.getContext('2d')
+    g.fillStyle = spec.bg; g.fillRect(0, 0, 1024, 256)
+    // Dynamic diagonal corporate wave band
+    g.fillStyle = spec.accent
+    g.beginPath(); g.moveTo(0, 182); g.lineTo(1024, 152); g.lineTo(1024, 256); g.lineTo(0, 256); g.closePath(); g.fill()
+    // Subtle luggage bay panel seams
+    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 2
+    for (let x = 220; x < 790; x += 140) { g.strokeRect(x, 158, 128, 78) }
+    // Smoked panoramic window band
+    g.fillStyle = '#111924'; g.fillRect(28, 28, 968, 96)
+    // Warm softly-lit passenger headrests inside coach windows
+    for (let sx = 64; sx < 960; sx += 58) {
+      g.fillStyle = 'rgba(255, 240, 204, 0.24)'
+      g.fillRect(sx, 40, 32, 12)
+      g.fillStyle = 'rgba(255,255,255,0.08)'
+      g.fillRect(sx + 4, 72, 24, 42)
+    }
+    // Crisp carrier brand logo on flanks
+    g.fillStyle = spec.fg
+    g.font = 'italic 900 44px Unbounded, Arial Black, sans-serif'
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillText(spec.name, 512, 198)
+    // Country oval code badge near front door
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(910, 198, 36, 22, 0, 0, PI * 2); g.fill()
+    g.strokeStyle = '#111827'; g.lineWidth = 3; g.stroke()
+    g.fillStyle = '#111827'; g.font = '900 20px Manrope, Arial, sans-serif'; g.fillText(spec.plate, 910, 199)
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 4; tx.colorSpace = T.SRGBColorSpace
+    return (texCache[k] = tx)
+  }
+
+  function makePlateLedTex(T, num, title, bg = '#0b0f16', fg = '#ffb320') {
+    const k = `mled|${num}|${title}|${bg}`
+    if (texCache[k]) return texCache[k]
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96
+    const g = c.getContext('2d')
+    g.fillStyle = bg; g.fillRect(0, 0, 512, 96)
+    g.fillStyle = fg; g.font = '900 46px Unbounded, Arial Black, sans-serif'
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillText(`${num}`, 256, 36, 480)
+    g.fillStyle = '#f8fafc'; g.font = '700 24px Manrope, Arial, sans-serif'
+    g.fillText(title, 256, 74, 480)
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 4; tx.colorSpace = T.SRGBColorSpace
+    return (texCache[k] = tx)
+  }
+
+  function buildCoachMesh(T, carrierKey = 'ecolines') {
+    const spec = COACH_CARRIERS[carrierKey] || COACH_CARRIERS.ecolines
+    const group = new T.Group()
+    const env = window.__g?.scene?.environment || null
+    const W = 2.54, L = 12.6, H = 3.16
+    const bodyMat = new T.MeshStandardMaterial({ color: spec.bg, roughness: 0.24, metalness: 0.16, envMap: env })
+    const sideMat = new T.MeshStandardMaterial({ map: makeCoachSideTex(T, spec), roughness: 0.22, metalness: 0.18, envMap: env })
+    const accentMat = new T.MeshStandardMaterial({ color: spec.accent, roughness: 0.28, metalness: 0.20 })
+    const darkMat = new T.MeshStandardMaterial({ color: 0x151920, roughness: 0.55, metalness: 0.30 })
+    const glassMat = new T.MeshStandardMaterial({ color: 0x122232, roughness: 0.08, metalness: 0.45, transparent: true, opacity: 0.46, depthWrite: false, envMap: env })
+    const hlMat = new T.MeshBasicMaterial({ color: 0xf6fbff })
+    const tailMat = new T.MeshBasicMaterial({ color: 0xff2218 })
+    const wheels = []
+    const wGeo = new T.CylinderGeometry(0.49, 0.49, 0.30, 16); wGeo.rotateX(PI / 2)
+    const rGeo = new T.CylinderGeometry(0.28, 0.28, 0.32, 12); rGeo.rotateX(PI / 2)
+    const wMat = new T.MeshStandardMaterial({ color: 0x14171c, roughness: 0.88 })
+    const rMat = new T.MeshStandardMaterial({ color: 0xd0d8e2, metalness: 0.84, roughness: 0.22 })
+    for (const ax of [3.5, -2.6, -4.0]) {
+      for (const sd of [-1, 1]) {
+        const wg = new T.Group()
+        wg.add(new T.Mesh(wGeo, wMat), new T.Mesh(rGeo, rMat))
+        wg.position.set(ax, 0.49, sd * (W * 0.5 - 0.18))
+        group.add(wg); wheels.push(wg)
+      }
+    }
+    const mats = [bodyMat, bodyMat, bodyMat, darkMat, sideMat, sideMat]
+    const shell = new T.Mesh(new T.BoxGeometry(L, H, W), mats)
+    shell.position.set(0, 0.42 + H * 0.5, 0); group.add(shell)
+    // Roof AC pods & front curved crown
+    const ac = new T.Mesh(new T.BoxGeometry(3.6, 0.32, 1.72), bodyMat)
+    ac.position.set(0.5, 0.42 + H + 0.16, 0); group.add(ac)
+    const skirt = new T.Mesh(new T.BoxGeometry(L - 0.12, 0.14, W + 0.02), accentMat)
+    skirt.position.set(0, 0.52, 0); group.add(skirt)
+    // Panoramic front windshield + dual sweeping coach mirrors
+    const ws = new T.Mesh(new T.PlaneGeometry(W - 0.22, 1.92), glassMat)
+    ws.position.set(L * 0.5 + 0.02, 2.38, 0); ws.rotation.y = PI / 2; group.add(ws)
+    for (const sd of [-1, 1]) {
+      const stalk = new T.Mesh(new T.BoxGeometry(0.62, 0.06, 0.06), darkMat)
+      stalk.position.set(L * 0.5 + 0.26, 2.66, sd * (W * 0.5 + 0.14)); group.add(stalk)
+      const mir = new T.Mesh(new T.BoxGeometry(0.14, 0.52, 0.16), darkMat)
+      mir.position.set(L * 0.5 + 0.54, 2.40, sd * (W * 0.5 + 0.24)); group.add(mir)
+      const hl = new T.Mesh(new T.BoxGeometry(0.08, 0.18, 0.44), hlMat)
+      hl.position.set(L * 0.5 + 0.04, 0.86, sd * 0.92); group.add(hl)
+      const tl = new T.Mesh(new T.BoxGeometry(0.08, 0.28, 0.32), tailMat)
+      tl.position.set(-L * 0.5 - 0.04, 0.98, sd * 0.96); group.add(tl)
+    }
+    const fLed = new T.Mesh(new T.PlaneGeometry(1.96, 0.34), new T.MeshBasicMaterial({ map: makePlateLedTex(T, spec.name, spec.dest) }))
+    fLed.position.set(L * 0.5 + 0.04, 3.24, 0); fLed.rotation.y = PI / 2; group.add(fLed)
+    group.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.frustumCulled = false } })
+    return { group, wheels, blinkers: [], isCoach: true }
+  }
+  Street.buildCoachMesh = buildCoachMesh
+
+  // ===== SCULPTED HIGH-ROOF CITY MARSHRUTKA (Mercedes Sprinter / Ford Transit · White & Yellow!) =====
+  function buildMarshrutkaMesh(T, route) {
+    const group = new T.Group()
+    const env = window.__g?.scene?.environment || null
+    const W = 2.02, L = 6.25
+    const whiteMat = new T.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.26, metalness: 0.14, envMap: env })
+    const yelMat = new T.MeshStandardMaterial({ color: 0xf5b818, roughness: 0.28, metalness: 0.12 })
+    const darkMat = new T.MeshStandardMaterial({ color: 0x161a20, roughness: 0.70, metalness: 0.25 })
+    const glassMat = new T.MeshStandardMaterial({ color: 0x152534, roughness: 0.08, metalness: 0.38, transparent: true, opacity: 0.40, depthWrite: false })
+    const hlMat = new T.MeshBasicMaterial({ color: 0xf8fbff })
+    const tailMat = new T.MeshBasicMaterial({ color: 0xff2218 })
+    const wheels = []
+    const wGeo = new T.CylinderGeometry(0.37, 0.37, 0.22, 14); wGeo.rotateX(PI / 2)
+    const rGeo = new T.CylinderGeometry(0.22, 0.22, 0.24, 10); rGeo.rotateX(PI / 2)
+    const wMat = new T.MeshStandardMaterial({ color: 0x14171c, roughness: 0.88 })
+    const rMat = new T.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.24 })
+    for (const ax of [1.95, -1.78]) {
+      for (const sd of [-1, 1]) {
+        const wg = new T.Group()
+        wg.add(new T.Mesh(wGeo, wMat), new T.Mesh(rGeo, rMat))
+        wg.position.set(ax, 0.37, sd * (W * 0.5 - 0.14))
+        group.add(wg); wheels.push(wg)
+      }
+    }
+    // Lower white passenger van shell + iconic Minsk yellow belt stripe
+    const lower = new T.Mesh(new T.BoxGeometry(L - 0.7, 1.02, W), whiteMat)
+    lower.position.set(-0.35, 0.86, 0); group.add(lower)
+    const stripe = new T.Mesh(new T.BoxGeometry(L - 0.68, 0.22, W + 0.03), yelMat)
+    stripe.position.set(-0.35, 1.08, 0); group.add(stripe)
+    // Upper high-roof crown + dark pillars around panoramic side glass
+    const roof = new T.Mesh(new T.BoxGeometry(L - 0.85, 0.44, W - 0.08), whiteMat)
+    roof.position.set(-0.42, 2.38, 0); group.add(roof)
+    const core = new T.Mesh(new T.BoxGeometry(L - 1.2, 0.86, W - 0.36), darkMat)
+    core.position.set(-0.45, 1.72, 0); group.add(core)
+    for (const sd of [-1, 1]) {
+      const gl = new T.Mesh(new T.PlaneGeometry(L - 1.35, 0.80), glassMat)
+      gl.position.set(-0.45, 1.76, sd * (W * 0.5 - 0.02))
+      if (sd < 0) gl.rotation.y = PI
+      group.add(gl)
+      const hl = new T.Mesh(new T.BoxGeometry(0.08, 0.18, 0.32), hlMat)
+      hl.position.set(L * 0.5 - 0.04, 0.90, sd * 0.68); group.add(hl)
+      const tl = new T.Mesh(new T.BoxGeometry(0.06, 0.38, 0.22), tailMat)
+      tl.position.set(-L * 0.5 + 0.04, 1.20, sd * 0.80); group.add(tl)
+    }
+    // Sloped Sprinter front hood & windshield
+    const hood = new T.Mesh(new T.BoxGeometry(0.95, 0.66, W - 0.08), whiteMat)
+    hood.position.set(L * 0.5 - 0.46, 0.82, 0); hood.rotation.z = -0.18; group.add(hood)
+    const grille = new T.Mesh(new T.BoxGeometry(0.08, 0.36, 1.15), darkMat)
+    grille.position.set(L * 0.5 - 0.02, 0.82, 0); group.add(grille)
+    const ws = new T.Mesh(new T.PlaneGeometry(W - 0.18, 0.88), glassMat)
+    ws.position.set(L * 0.5 - 0.96, 1.76, 0); ws.rotation.y = PI / 2; ws.rotation.z = 0.26; group.add(ws)
+    // Interior warm ceiling lamp strip visible through smoked glass!
+    const lamp = new T.Mesh(new T.BoxGeometry(3.8, 0.04, 0.32), new T.MeshBasicMaterial({ color: 0xfff3d0 }))
+    lamp.position.set(-0.5, 2.12, 0); group.add(lamp)
+    // Bright front & side Minsk route placard (e.g. «1053-ТК»)
+    const placardMat = new T.MeshBasicMaterial({ map: makePlateLedTex(T, route.num, 'МАРШРУТКА', '#f5b818', '#111827') })
+    const fp = new T.Mesh(new T.PlaneGeometry(1.16, 0.30), placardMat)
+    fp.position.set(L * 0.5 - 0.88, 2.34, 0); fp.rotation.y = PI / 2; group.add(fp)
+    const sp = new T.Mesh(new T.PlaneGeometry(1.12, 0.28), placardMat)
+    sp.position.set(0.4, 1.48, W * 0.5 + 0.02); group.add(sp)
+    // Small roof yellow taxi beacon
+    const beacon = new T.Mesh(new T.BoxGeometry(0.26, 0.12, 0.54), new T.MeshBasicMaterial({ color: 0xffd224 }))
+    beacon.position.set(1.2, 2.66, 0); group.add(beacon)
+    group.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.frustumCulled = false } })
+    return { group, wheels, blinkers: [], isMarshrutka: true }
+  }
+
   // Visible Passenger Cabin Interior (seats, yellow handrails, ceiling LEDs & driver cab)
   function addInterior(T, grp, x0, x1, W, floorY, seatCol) {
     const floorMat = new T.MeshStandardMaterial({ color: 0x2e333a, roughness: 0.92 })
@@ -450,6 +629,12 @@
     if (route.type === 'semi_reefer' || route.type === 'semi_tanker') {
       return buildSemiTruckMesh(T, route.type === 'semi_tanker')
     }
+    if (route.type === 'marshrutka') {
+      return buildMarshrutkaMesh(T, route)
+    }
+    if (route.type === 'coach') {
+      return buildCoachMesh(T, route.carrier || 'ecolines')
+    }
 
     const group = new T.Group()
     const isTrolley = route.type === 'bkm433'
@@ -743,6 +928,64 @@
       }
     }
 
+    // 1b. Extra Exact OSM-Stitched Minsk Tram Lines (#5, #7, #9, #11) + 6 City Marshrutkas + 6 International Coaches!
+    if (srcRoutes) {
+      const byId = new Map(srcRoutes.map((r) => [r.id, r]))
+      const t1 = byId.get('tram:1:A')?.pts || []
+      const t3 = byId.get('tram:3:A')?.pts || []
+      const t6 = byId.get('tram:6:A')?.pts || []
+      const extras = []
+      if (t1.length > 198 && t3.length > 284 && t6.length > 199) {
+        extras.push({ id: 'tram:5:A', mode: 'tram', num: '5', vtype: 'tram', title: 'ДС Зелёный Луг — Дворец детей и молодёжи', pts: [...t1.slice(0, 171), ...t3.slice(284)] })
+        extras.push({ id: 'tram:7:A', mode: 'tram', num: '7', vtype: 'tram', title: 'ДС Серебрянка — пл. Мясникова', pts: [...t6.slice(199).reverse(), ...t1.slice(198)] })
+        extras.push({ id: 'tram:9:A', mode: 'tram', num: '9', vtype: 'tram', title: 'ДС Серебрянка — Тракторный завод', pts: [...t3.slice(0, 173), ...t3.slice(0, 173).reverse()] })
+        extras.push({ id: 'tram:11:A', mode: 'tram', num: '11', vtype: 'tram', title: 'ДС Зелёный Луг — пр. Независимости', pts: [...t1.slice(0, 199), ...t1.slice(0, 199).reverse()] })
+      }
+      const mkSpecs = [
+        ['bus:100:A', '1053', '1053-ТК · Малиновка — Экспобел'],
+        ['bus:1:A',   '1056', '1056-ТК · Ждановичи — Чижовка'],
+        ['trolleybus:10:A', '1119', '1119-ТК · Степянка — Ждановичи'],
+        ['trolleybus:22:A', '1152', '1152-ТК · Лошица — Новая Боровая'],
+        ['trolleybus:33:A', '1183', '1183-ТК · Ждановичи — Автозаводская'],
+        ['trolleybus:44:A', '1212', '1212-ТК · Сухарево — Чижовка'],
+      ]
+      for (const [srcId, num, title] of mkSpecs) {
+        const sr = byId.get(srcId)
+        if (sr?.pts?.length > 15) extras.push({ id: `mk:${num}:A`, mode: 'marshrutka', num, vtype: 'marshrutka', title, pts: sr.pts })
+      }
+      const coachSpecs = [
+        ['bus:1:A',         'FLX', 'flixbus',    'FlixBus · Минск — Варшава — Берлин'],
+        ['trolleybus:3:A',  'ECO', 'ecolines',   'Ecolines · Минск — Вильнюс — Рига'],
+        ['bus:69:A',        'LUX', 'lux',        'Lux Express · Минск — Вильнюс — Таллин'],
+        ['bus:100:B',       'BY',  'minsktrans', 'Минсктранс · Минск — Москва'],
+        ['trolleybus:36:A', 'RUS', 'ruexpress',  'РФ-Экспресс · Москва — Минск'],
+        ['bus:73:A',        'PL',  'polonus',    'Polonus · Варшава — Минск'],
+      ]
+      for (const [srcId, num, carrier, title] of coachSpecs) {
+        const sr = byId.get(srcId)
+        if (sr?.pts?.length > 15) extras.push({ id: `coach:${carrier}:A`, mode: 'coach', num, carrier, vtype: 'coach', title, pts: sr.pts })
+      }
+      let eIdx = 0
+      for (const er of extras) {
+        if (!srcRoutes.some((r) => r.id === er.id)) srcRoutes.push(er)
+        const pre = preprocessRoute(er.pts, [], true)
+        if (!pre) continue
+        const rObj = {
+          num: er.num, type: er.mode, carrier: er.carrier, title: er.title, id: er.id,
+          _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: [], _total: pre.total, _oneWay: true,
+        }
+        const vis = buildTransitMesh(T, rObj)
+        transitGroup.add(vis.group)
+        const initD = (rObj._total * (((eIdx++ * 0.417) % 0.86) + 0.07)) % rObj._total
+        const sm = sampleSmooth(rObj, initD)
+        fleet.push({
+          route: rObj, vis, dist: initD, speed: er.mode === 'marshrutka' ? 13.8 : er.mode === 'coach' ? 12.6 : 10.6,
+          stopTimer: 0, stopCooldown: 12, waitTimer: 0,
+          x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
+        })
+      }
+    }
+
     // 2. Heavy Articulated Belarusian Semi-Trucks («ФУРЫ») strictly on REAL OSM Minsk arterial avenues!
     if (srcRoutes) {
       const byId = new Map(srcRoutes.map((r) => [r.id, r]))
@@ -767,19 +1010,20 @@
       }
     }
 
-    // 3. Dedicated M1 Highway Freight Convoy («Фуры» driving Minsk -> Border -> Smolensk -> Moscow!)
+    // 3. Dedicated M1 Highway Freight Convoy & International Coaches (Minsk <-> Border <-> Smolensk <-> Moscow!)
     m1Group = new T.Group()
     m1Group.name = 'm1SemiTrucks'
     api.scene.add(m1Group)
-    for (let i = 0; i < 6; i++) {
-      const isTanker = i % 2 === 1
-      const vis = buildSemiTruckMesh(T, isTanker)
+    const m1Coaches = ['ecolines', 'flixbus', 'minsktrans', 'ruexpress']
+    for (let i = 0; i < 8; i++) {
+      const isCoach = i >= 4
+      const vis = isCoach ? buildCoachMesh(T, m1Coaches[i - 4]) : buildSemiTruckMesh(T, i % 2 === 1)
       m1Group.add(vis.group)
-      const dir = i < 3 ? 1 : -1 // 3 eastbound toward Moscow, 3 westbound toward Minsk!
+      const dir = i % 2 === 0 ? 1 : -1
       m1Trucks.push({
         vis, dir, laneZ: dir > 0 ? 4.2 : -4.2,
-        speed: 22.5 + (i % 3) * 2.2, // 81-96 km/h realistic highway cruise!
-        offsetX: (i % 3 - 1) * 210 + (dir > 0 ? 90 : -90),
+        speed: (isCoach ? 26.5 : 22.5) + (i % 3) * 1.8,
+        offsetX: (i % 4 - 1.5) * 190,
         wx: 240000 + i * 180,
       })
     }
@@ -847,7 +1091,9 @@
       const v = fleet[i]
       const isTram = v.route.type === 'tram'
       const isSemi = v.vis.isSemi
-      const cruise = isSemi ? 14.2 : isTram ? 10.6 : v.route.type === 'bkm433' ? 11.2 : 12.2
+      const isMk = v.route.type === 'marshrutka'
+      const isCoach = v.route.type === 'coach'
+      const cruise = isSemi ? 14.2 : isMk ? 14.0 : isCoach ? 12.6 : isTram ? 10.6 : v.route.type === 'bkm433' ? 11.2 : 12.2
 
       const prevDist = v.dist
       const sm = sampleSmooth(v.route, v.dist)
@@ -960,7 +1206,7 @@
         v.vis.rearPivot.rotation.y = v.hinge
       }
 
-      const wRad = isSemi ? 0.52 : isTram ? 0.36 : 0.47
+      const wRad = isSemi ? 0.52 : isMk ? 0.37 : isCoach ? 0.49 : isTram ? 0.36 : 0.47
       const wStep = (v.speed / wRad) * cdt
       for (let wi = 0; wi < v.vis.wheels.length; wi++) v.vis.wheels[wi].rotation.z -= wStep
 

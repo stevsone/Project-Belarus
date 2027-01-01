@@ -1130,6 +1130,7 @@ Street.init = () => {
   Street.initMobile?.()
   Street.initMultiplayer?.()
   Street.initTransit?.()
+  Street.initTrains?.()
   Street.radio?.syncUI?.()
 
   Street.frame = (dt) => {
@@ -1160,6 +1161,7 @@ Street.init = () => {
       Street.onFoot?.update(dt)
       Street.updatePDD?.(dt)
       Street.updateTransit?.(dt)
+      Street.updateTrains?.(dt)
       Street.updateMultiplayer?.(dt)
     }
     prev = api.S.mode

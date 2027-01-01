@@ -41209,7 +41209,7 @@ void main(){vec2 uv=vS.xy/vS.w*.5+.5;vec4 g=texture2D(uGround,uv);vec3 alb=g.rgb
    if(i>=uEntranceCount)break;
    vec4 gate=uEntrances[i];vec2 offset=vP.xz-gate.xy;
    float x=dot(offset,gate.zw);
-   if(x>0. && x<6.56 && abs(dot(offset,vec2(-gate.w,gate.z)))<1.96)discard;
+   if(x>-0.18 && x<6.72 && abs(dot(offset,vec2(-gate.w,gate.z)))<2.04)discard;
   }
  }
 #ifndef PATCH

@@ -141,7 +141,7 @@
       for (const m of [pMesh, hMesh, rMesh, gMesh]) { m.layers.enable(1); grp.add(m) }
     }
 
-    // 2. 1:1 Belarusian Yellow-Backed 5.16.1 Pedestrian Crossing Signs — guaranteed on sidewalk curbs!
+    // 2. 1:1 Belarusian Yellow-Backed 5.16.1 Pedestrian Crossing Signs + Crisp Asphalt Zebra Stripes!
     const validCr = []
     for (let i = 0; i < (data.crossings || []).length && validCr.length < 160; i++) {
       const [wx, wz] = data.crossings[i]
@@ -149,22 +149,38 @@
       const lx = wx - ox, lz = wz - oz
       if (Math.hypot(lx, lz) > 3200) continue
       const spot = findSidewalkCurb(C, lx, lz, i + 3, 1.75, 5.8)
-      if (spot) validCr.push(spot)
+      if (spot) validCr.push({ ...spot, rx: lx, rz: lz })
     }
     if (validCr.length) {
       const pMesh = new T.InstancedMesh(new T.CylinderGeometry(0.055, 0.06, 2.9, 6), sharedMats.pole, validCr.length)
       const sMesh = new T.InstancedMesh(new T.BoxGeometry(0.76, 0.76, 0.06), sharedMats.ped, validCr.length)
-      validCr.forEach(({ x, z, yaw }, i) => {
+      const zebraMat = new T.MeshBasicMaterial({ color: 0xf1f5f9, polygonOffset: true, polygonOffsetFactor: -3 })
+      const zStripes = new T.InstancedMesh(new T.BoxGeometry(0.42, 0.025, 3.0), zebraMat, validCr.length * 5)
+      let zi = 0
+      validCr.forEach(({ x, z, yaw, rx, rz }, i) => {
         const y = surf(x, z)
         dummy.position.set(x, y + 1.45, z); dummy.rotation.set(0, yaw, 0); dummy.updateMatrix()
         pMesh.setMatrixAt(i, dummy.matrix)
         dummy.position.set(x, y + 2.85, z); dummy.updateMatrix()
         sMesh.setMatrixAt(i, dummy.matrix)
+        // Lay 5 alternating zebra bars right across the road at OSM node (rx, rz) aligned with crossing yaw!
+        const ry = surf(rx, rz)
+        const dirX = Math.sin(yaw), dirZ = Math.cos(yaw)
+        for (let b = -2; b <= 2; b++) {
+          const sx = rx + dirX * (b * 0.85), sz = rz + dirZ * (b * 0.85)
+          dummy.position.set(sx, ry + 0.032, sz)
+          dummy.rotation.set(0, yaw + Math.PI / 2, 0)
+          dummy.updateMatrix()
+          zStripes.setMatrixAt(zi++, dummy.matrix)
+        }
       })
+      zStripes.count = zi
+      zStripes.instanceMatrix.needsUpdate = true
       for (const m of [pMesh, sMesh]) { m.layers.enable(1); grp.add(m) }
+      grp.add(zStripes)
     }
 
-    // 3. 1:1 Minsktrans Bus Stop Totems — guaranteed strictly on sidewalk curbs!
+    // 3. 1:1 Minsktrans Bus Stop Totems + Yellow Road Zigzag (1.17) Bay Markings!
     const validStops = []
     for (let i = 0; i < (data.stops || []).length; i++) {
       const [wx, wz] = data.stops[i]
@@ -172,19 +188,34 @@
       const lx = wx - ox, lz = wz - oz
       if (Math.hypot(lx, lz) > 3200) continue
       const spot = findSidewalkCurb(C, lx, lz, i + 7, 1.65, 7.2)
-      if (spot) validStops.push(spot)
+      if (spot) validStops.push({ ...spot, rx: lx, rz: lz })
     }
     if (validStops.length) {
       const pMesh = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.06, 3.0, 6), sharedMats.pole, validStops.length)
       const tMesh = new T.InstancedMesh(new T.BoxGeometry(0.46, 0.88, 0.06), sharedMats.stop, validStops.length)
-      validStops.forEach(({ x, z, yaw }, i) => {
+      const zigMat = new T.MeshBasicMaterial({ color: 0xf4c414, polygonOffset: true, polygonOffsetFactor: -3 })
+      const zigBars = new T.InstancedMesh(new T.BoxGeometry(1.5, 0.025, 0.16), zigMat, validStops.length * 4)
+      let bi = 0
+      validStops.forEach(({ x, z, yaw, rx, rz }, i) => {
         const y = surf(x, z)
         dummy.position.set(x, y + 1.5, z); dummy.rotation.set(0, yaw, 0); dummy.updateMatrix()
         pMesh.setMatrixAt(i, dummy.matrix)
         dummy.position.set(x, y + 2.7, z); dummy.updateMatrix()
         tMesh.setMatrixAt(i, dummy.matrix)
+        const ry = surf(rx, rz)
+        const tx = Math.cos(yaw), tz = -Math.sin(yaw)
+        for (let s = 0; s < 4; s++) {
+          const along = (s - 1.5) * 1.45
+          dummy.position.set(rx + tx * along, ry + 0.032, rz + tz * along)
+          dummy.rotation.set(0, yaw + (s % 2 === 0 ? 0.52 : -0.52), 0)
+          dummy.updateMatrix()
+          zigBars.setMatrixAt(bi++, dummy.matrix)
+        }
       })
+      zigBars.count = bi
+      zigBars.instanceMatrix.needsUpdate = true
       for (const m of [pMesh, tMesh]) { m.layers.enable(1); grp.add(m) }
+      grp.add(zigBars)
     }
 
     propGroup = grp

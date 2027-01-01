@@ -383,14 +383,14 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       z,
       (ctx) => {
         const { box, sign, decal, g, finish, solid } = kit(ctx, x, z, a)
-        const enclosed = ctx.C.blAt(x + 3 * cos(a), z + 3 * sin(a)) >= 0
+        const enclosed = ctx.C.blAt(x + 4.5 * cos(a), z + 4.5 * sin(a), -0.5) >= 0
         const metroCircleMat = metroLogoMaterial(true)
         const metroSquareMat = metroLogoMaterial(false)
 
         if (!enclosed) {
           queueEntry.cut = a
 
-          // === COMMON REALISTIC UNDERGROUND STAIRWELL & CONCOURSE ===
+          // === COMMON REALISTIC UNDERGROUND STAIRWELL & CONCOURSE (BRIGHT, CRISP, VISIBLE DESCENT!) ===
           // Paved approach at the stair head, graded to meet the street.
           for(let row=0;row<3;row++){
             for(let col=0;col<6;col++){
@@ -399,34 +399,44 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
               box((row+col)%2?0xa9a8a2:0xb8b6b0,u,y-.083,v,.675,.25,.769,56)
             }
           }
-          // Tactile paving across the threshold
-          box(0xf5c518, -0.34, 0.012, 0, 0.42, 0.018, 4.18)
+          // Tactile safety-yellow paving across the threshold
+          box(0xf5c518, -0.34, 0.015, 0, 0.44, 0.022, 4.18)
           for(let k=-13;k<=13;k++){
-            box(0xe4ac16,-.33,.034,k*.149,.31,.023,.052)
+            box(0xe4ac16,-.33,.036,k*.149,.31,.023,.052)
           }
-          // Stairwell concrete floor slab & 20 granite steps descending to underground vestibule
-          box(0x2d3238, 3.3, -3.45, 0, 7.2, 0.28, 4.4)
+          // Stairwell concrete floor slab + bright warm-stone interior retaining walls + continuous descending LED light strips!
+          box(0x3a4048, 3.3, -3.45, 0, 7.2, 0.28, 4.4)
+          for (const side of [-1, 1]) {
+            // Clean light-beige tiled stairwell inner walls so the descent reads clearly instead of a dark black pit!
+            box(0xd8d3c6, 3.25, -1.52, side * 2.02, 6.9, 3.22, 0.14, 56)
+            // Continuous recessed warm LED light strip & line-color guide rail descending EXACTLY parallel to the stairs (zero overshoot!)
+            g.bar({ c: 0xfff4d4 }, [0.22, -0.34, side * 1.91], [6.20, -3.12, side * 1.91], 0.055)
+            g.bar({ c: lineColorHex }, [0.22, 0.10, side * 1.91], [6.20, -2.68, side * 1.91], 0.045)
+          }
+          // 20 crisp high-contrast granite steps descending to underground vestibule with dark nosings & yellow markers
           for (let j = 0; j < 20; j++) {
             const y = 0.025 - j * 0.157
-            const treadCol = 0xb8b5ae - j * 4 * 0x10101
+            const treadCol = j % 2 === 0 ? 0xc8c5bd : 0xb2afa7
             box(treadCol, 0.16 + 0.32 * j, y - 0.14, 0, 0.33, 0.28, 3.98, 56)
-            box(0x64615c,.052+.32*j,y+.004,0,.043,.013,3.83)
-            if (j === 0 || j === 19) box(0xf5c518, 0.27 + 0.32 * j, y + 0.006, 0, 0.09, 0.012, 3.88)
+            box(0x383a40,.052+.32*j,y+.005,0,.048,.014,3.88)
+            if (j === 0 || j === 9 || j === 19) box(0xf5c518, 0.26 + 0.32 * j, y + 0.008, 0, 0.10, 0.014, 3.90)
           }
-          // Warmly lit tiled underground vestibule + 4 stainless-framed heavy Minsk Metro glass swing doors
-          box(0xdcd6c8, 6.72, -1.55, 0, 0.22, 3.4, 4.2, 110)
+          // Warmly lit tiled underground vestibule + turnstile bar silhouettes + 4 heavy Minsk Metro glass swing doors
+          box(0xeae4d6, 6.72, -1.55, 0, 0.22, 3.4, 4.2, 110)
+          box(0xfff8e2, 6.20, -0.22, 0, 0.90, 0.09, 3.80, 110)
           box(anthracite, 6.54, -1.55, 0, 0.14, 3.2, 0.12)
           for (const ds of [-1.25, -0.42, 0.42, 1.25]) {
-            box(0x3a647a, 6.52, -1.9, ds, 0.06, 2.25, 0.72, 168)
+            box(0x4b7e98, 6.52, -1.9, ds, 0.06, 2.25, 0.72, 168)
             box(silver, 6.48, -1.9, ds + 0.36, 0.05, 2.3, 0.06)
           }
-          sign('УВАХОД  ·  МЕТРО', 6.42, -0.45, 0, 3.4, 0.40, '#fff', lineColorCss, -PI / 2)
+          sign('УВАХОД У МЕТРО  ·  ПАДЗЕМНЫ ПЕРАХОД', 6.38, -0.42, 0, 3.85, 0.42, '#fff', lineColorCss, -PI / 2)
           for(const ds of [-1.25,-.42,.42,1.25]){
             box(silver,6.45,-1.92,ds+.17,.072,.77,.038)
             box(0xe3aa2a,6.43,-1.7,ds,.033,.066,.64)
           }
-          // Underground slab header
+          // Underground slab header with line-colored metro fascia
           box(0xe2e6ec, 6.3, 0.35, 0, 0.65, 0.88, 4.4, 56)
+          box(lineColorHex, 5.96, 0.32, 0, 0.08, 0.18, 4.38, 110)
 
           // Dual tubular stainless-steel handrails on both sides + central divider handrail
           for (const side of [-1, 1]) {
@@ -1519,9 +1529,11 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       }
       sign('МІНСК-ПАСАЖЫРСКІ', 0, 15.8, -24.5, 32, 2.1, '#ffffff', '#3a342c', PI)
 
-      // Wide silver pedestrian concourse bridge over rail tracks (+Z)
-      box(0xbec2c6, 0, 11.4, 30, 38, 6.2, 32, 56)
-      for (const px of [-14, 0, 14]) box(0x52565c, px, 4.4, 42, 2.4, 8.8, 2.4)
+      // Wide silver pedestrian concourse bridge over rail tracks (+Z) — pillars anchored squarely on Platform 1–2 (z=39.25)!
+      box(0xbec2c6, 0, 12.2, 36, 38, 5.4, 36, 56)
+      for (const px of [-14, 0, 14]) box(0x52565c, px, 4.9, 39.25, 1.8, 9.8, 1.8)
+      // Elevated concourse glowing bottom glass band above tracks
+      box(0x46637a, 0, 11.4, 54.1, 34, 2.2, 0.25, 168)
 
       // Elevated 2nd-floor concrete skybridge connecting Vokzal east wing (+X) to BZhD / «Экспресс» Tower (step_6_shot_1 left!)
       box(0xb6b2a6, 74, 11.2, -11, 32, 5.2, 11, 56)
@@ -1550,15 +1562,8 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       }
       sign('ДОРОРС', dorX, 5.2, dorZ - 9.45, 9.2, 1.05, '#3a342c', '#ded9cc', PI)
 
-      // 9. PARKED BELARUSIAN STADLER ELECTRIC TRAIN (ЭПг/ЭПр, Red & White — visible behind 5А in step_98_shot_1!)
-      for (let car = 0; car < 3; car++) {
-        const tx = -72 - car * 18.6, tz = 18
-        box(0xc8242c, tx, 2.2, tz, 18.0, 3.3, 3.1, 56) // signature Belarusian crimson Stadler body
-        box(0xf4f6f8, tx, 3.55, tz, 18.1, 0.62, 3.16, 56) // crisp white roof stripe
-        box(0x1a2634, tx, 2.45, tz - 1.58, 16.2, 1.25, 0.14, 168) // dark smoked panoramic train windows
-        box(0x22262c, tx, 0.55, tz, 16.5, 0.9, 2.6) // bogies
-        if (car === 0) box(0xfff4d0, tx + 9.05, 1.55, tz, 0.16, 0.45, 1.8, 110) // nose LED headlights
-      }
+      // 9. Animated modern Belarusian Stadler ЭПг / ЭПр / ЭПм & «Ласточка» ЭС1П run on 4 live tracks in trains.js!
+      // (Static box placeholders removed to eliminate rail overlap & z-fighting.)
 
       solid(0, 0, 22)
       solid(subX, subZ, 12)
@@ -1682,22 +1687,32 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         box(0x888c92, cx, 6.0, -20.5, 1.85, 0.55, 1.85, 56) // grey concrete column capital
         box(0xf0c618, cx, 3.5, -21.25, 0.55, 0.85, 0.08, 110) // yellow gate number badge
       }
-      // Metal sidewalk crowd barrier rail along Bobruyskaya
+      // Painted bay dividers, yellow safety curb strip, LED departure board & galvanized bollards along Bobruyskaya
       for (let rx = -20; rx <= 32; rx += 6) box(0x7c8288, rx, 0.65, -22.2, 5.4, 0.95, 0.12)
-      // 3 Realistic Intercity Coaches & Buses parked RIGHT UNDER the cantilevered overhang (step_12_shot_1!)
-      const coaches = [
-        { x: -10, z: -13.5, body: 0xf2f4f6, stripe: 0xd93028, win: 0x16202c }, // White/red Eurolines Business Class coach!
-        { x: 6, z: -13.5, body: 0x1ea4b8, stripe: 0xf4f6f8, win: 0x16202c },   // Turquoise Belarusian intercity coach!
-        { x: 22, z: -13.5, body: 0xf0c618, stripe: 0x22262c, win: 0x16202c },  // Yellow MAZ-203 Minsktrans bus!
+      for (let bx = -18; bx <= 30; bx += 14.5) box(0xf5c518, bx, 0.04, -14.2, 0.24, 0.04, 10.6)
+      // Overhead departure bay sign plates & glowing LED schedule board inside Avtovokzal undercroft (aligned 1:1 with parked coaches!)
+      sign('ПЕРРОН 1 · МАСКВА   ·   ПЕРРОН 2 · ТАЛІН   ·   ПЕРРОН 3 · ВІЛЬНЮС   ·   ПЕРРОН 4 · ВАРШАВА', 10, 5.52, -21.48, 56, 0.92, '#ffe078', '#141920', PI)
+      box(0x14181e, -21, 2.4, -19.2, 3.2, 2.1, 0.22, 56)
+      sign('МІНСК ЦЭНТРАЛЬНЫ · 16:40 ВАРШАВА · 17:10 ВІЛЬНЮС · 17:30 МАСКВА · 18:00 РЫГА', -21, 2.4, -19.35, 3.0, 1.85, '#ffbb33', '#0a0e14', PI)
+      // Zebra crosswalk across Bobruyskaya north apron (Galileo <-> Привокзальная пл.)
+      for (let zx = -36; zx <= -28; zx += 1.2) box(0xeef2f6, zx, 0.04, -27.2, 0.56, 0.03, 3.8)
+      // 4 Realistic HD International Coaches parked cleanly under Galileo cantilevered overhang (reusing Street.buildCoachMesh!)
+      const baySpecs = [
+        { x: -12, z: -13.4, carrier: 'flixbus' },
+        { x: 3.5, z: -13.4, carrier: 'ecolines' },
+        { x: 19,  z: -13.4, carrier: 'lux' },
+        { x: 34,  z: -13.4, carrier: 'minsktrans' },
       ]
-      for (const cb of coaches) {
-        box(cb.body, cb.x, 1.65, cb.z, 11.4, 1.9, 2.55, 56)
-        box(cb.stripe, cb.x, 2.75, cb.z, 11.45, 0.45, 2.6, 56)
-        box(cb.win, cb.x, 2.45, cb.z - 1.3, 10.4, 1.15, 0.12, 168)
-        box(0xe8ecf0, cb.x, 3.35, cb.z, 11.2, 0.25, 2.48, 56)
-        for (const wx of [-3.4, 3.4]) {
-          g.cyl({ c: 0x16181c }, cb.x + wx, 0.52, cb.z - 1.25, 0.48, 0.48, 0.34, 'z', 10)
-          g.cyl({ c: 0x16181c }, cb.x + wx, 0.52, cb.z + 1.25, 0.48, 0.48, 0.34, 'z', 10)
+      for (const bs of baySpecs) {
+        if (Street.buildCoachMesh) {
+          const coach = Street.buildCoachMesh(T, bs.carrier)
+          const [cwx, cwz] = toW(bs.x, bs.z)
+          coach.group.position.set(cwx, base + 0.04, cwz)
+          coach.group.rotation.y = -a
+          coach.group.scale.setScalar(0.92)
+          ctx.group.add(coach.group)
+        } else {
+          box(0x1e4a96, bs.x, 1.65, bs.z, 11.4, 1.9, 2.55, 56)
         }
       }
 

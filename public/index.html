@@ -105,7 +105,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 #map{background:#070d1f}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#map .top{position:absolute;left:24px;top:24px;max-width:90vw}#map .top b{font:800 28px Unbounded;color:#ffe01b}#map .srch{margin-top:12px}
 .res small{display:block;font-size:13px;opacity:.6;font-weight:500}#trip{background:radial-gradient(#0b1530,#040812);display:grid;place-content:center;text-align:center;z-index:15}#trip b{font:800 clamp(28px,5vw,52px)/1.1 Unbounded}#trip p{margin:14px 0 24px;color:#9bb1d4}#trip div{width:min(380px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#trip i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe01b,#d4ff00);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
 #hud.dim>*:not(#mm):not(#big){opacity:0}#pick{display:none}
-</style><link rel="stylesheet" href="street/garage.css?v=26"><link rel="stylesheet" href="street/district.css?v=26"><canvas id="c"></canvas>
+</style><link rel="stylesheet" href="street/garage.css?v=27"><link rel="stylesheet" href="street/district.css?v=27"><canvas id="c"></canvas>
 <div id="hud" class="hide"><canvas id="mm" width="600" height="348"></canvas><div id="st" class="sh"><b>Минск · ул. Кирова</b><span>Центр · Беларусь 1:1</span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
 <div id="hint" class="sh"></div><div id="osm">© Участники OpenStreetMap</div><div id="fps"></div></div>
 <div id="pick" class="hide"><div class="inf"></div><div class="ln"><button class="ar pv">‹</button><div class="row"></div><button class="ar nx">›</button></div><div class="col"></div><button class="ok">Поехали</button><div class="hp"></div></div>
@@ -449,43 +449,44 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 })();
 </script>
 
-<script src="street/fleet.js?v=26"></script>
-<script src="street/perf.js?v=26"></script>
-<script src="street/pbr.js?v=26"></script>
-<script src="street/coachwork.js?v=26"></script>
-<script src="street/car-fx.js?v=26"></script>
-<script src="street/car-upgrade.js?v=26"></script>
-<script src="street/car-interact.js?v=26"></script>
-<script src="street/styles.js?v=26"></script>
-<script src="street/cockpit.js?v=26"></script>
-<script src="street/volumetric.js?v=26"></script>
-<script src="street/cinematic.js?v=26"></script>
-<script src="street/handling.js?v=26"></script>
-<script src="street/audio.js?v=26"></script>
-<script src="street/weather.js?v=26"></script>
-<script src="street/music-manifest.js?v=26"></script>
-<script src="street/radio.js?v=26"></script>
-<script src="street/onfoot.js?v=26"></script>
-<script src="street/police.js?v=26"></script>
-<script src="street/rules.js?v=26"></script>
-<script src="street/vinyl.js?v=26"></script>
-<script src="street/badges.js?v=26"></script>
-<script src="street/studio.js?v=26"></script>
-<script src="street/dial.js?v=26"></script>
-<script src="street/mobile.js?v=26"></script>
-<script src="street/transit-routes-data.js?v=26"></script>
-<script src="street/transit.js?v=26"></script>
-<script src="street/snowplow.js?v=26"></script>
-<script src="street/station-halls.js?v=26"></script>
-<script src="street/metro-sim.js?v=26"></script>
-<script src="street/multiplayer.js?v=26"></script>
-<script src="street/garage.js?v=26"></script>
-<script src="street/minsk-data.js?v=26"></script>
-<script src="street/pushkinskaya.js?v=26"></script>
-<script src="street/minsk.js?v=26"></script>
-<script src="street/minsk-props.js?v=26"></script>
-<script src="street/moscow-data.js?v=26"></script>
-<script src="street/russia.js?v=26"></script>
-<script src="street/worldmap.js?v=26"></script>
-<script src="game.js?v=26"></script>
+<script src="street/fleet.js?v=27"></script>
+<script src="street/perf.js?v=27"></script>
+<script src="street/pbr.js?v=27"></script>
+<script src="street/coachwork.js?v=27"></script>
+<script src="street/car-fx.js?v=27"></script>
+<script src="street/car-upgrade.js?v=27"></script>
+<script src="street/car-interact.js?v=27"></script>
+<script src="street/styles.js?v=27"></script>
+<script src="street/cockpit.js?v=27"></script>
+<script src="street/volumetric.js?v=27"></script>
+<script src="street/cinematic.js?v=27"></script>
+<script src="street/handling.js?v=27"></script>
+<script src="street/audio.js?v=27"></script>
+<script src="street/weather.js?v=27"></script>
+<script src="street/music-manifest.js?v=27"></script>
+<script src="street/radio.js?v=27"></script>
+<script src="street/onfoot.js?v=27"></script>
+<script src="street/police.js?v=27"></script>
+<script src="street/rules.js?v=27"></script>
+<script src="street/vinyl.js?v=27"></script>
+<script src="street/badges.js?v=27"></script>
+<script src="street/studio.js?v=27"></script>
+<script src="street/dial.js?v=27"></script>
+<script src="street/mobile.js?v=27"></script>
+<script src="street/transit-routes-data.js?v=27"></script>
+<script src="street/transit.js?v=27"></script>
+<script src="street/trains.js?v=27"></script>
+<script src="street/snowplow.js?v=27"></script>
+<script src="street/station-halls.js?v=27"></script>
+<script src="street/metro-sim.js?v=27"></script>
+<script src="street/multiplayer.js?v=27"></script>
+<script src="street/garage.js?v=27"></script>
+<script src="street/minsk-data.js?v=27"></script>
+<script src="street/pushkinskaya.js?v=27"></script>
+<script src="street/minsk.js?v=27"></script>
+<script src="street/minsk-props.js?v=27"></script>
+<script src="street/moscow-data.js?v=27"></script>
+<script src="street/russia.js?v=27"></script>
+<script src="street/worldmap.js?v=27"></script>
+<script src="game.js?v=27"></script>
 </html>

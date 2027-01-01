@@ -3,9 +3,9 @@
 // render sharpness control, gyroscope tilt steering calibration, tablet/mobile responsive layout & keyboard legend!
 ;(() => {
   window.Street = window.Street || {}
-  Street.realism = Street.realism || { damage: true, pdd: true }
+  Street.realism = Street.realism || { damage: false, pdd: true }
   try {
-    if (localStorage.byDamage === '0') Street.realism.damage = false
+    Street.realism.damage = localStorage.byDamage === '1'
     if (localStorage.byPdd === '0') Street.realism.pdd = false
     if (localStorage.byActiveAero === '0') Street.activeAero = false
     else if (Street.activeAero === undefined) Street.activeAero = true

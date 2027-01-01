@@ -85,10 +85,20 @@
     return (_metroCache = [...seen.values()])
   }
 
-  // Smooth M1 Highway Showcase Spine (Minsk -> Borisov -> Orsha -> Smolensk -> Vyazma -> Moscow)
+    // Smooth M1 Highway Showcase Spine (Minsk -> Borisov -> Orsha -> Smolensk -> Vyazma -> Moscow)
   const M1_CORRIDOR = [
     [-660, 920], [28000, -14500], [64200, -36100], [126000, -52000], [185800, -68400],
     [223620, -86905], [294083, -98085], [368000, -122000], [441646, -145627], [555397, -178133], [659776, -206028],
+  ]
+
+  // Major Belarusian Railway (БЧ) & Minsk-Moscow (РЖД / Ласточка) Corridors for M-map
+  const RAIL_CORRIDORS = [
+    { name: 'Ласточка МСК', col: '#ef4444', pts: [[-674, 1052], [1838, 1174], [61360, -35895], [185586, -68234], [293940, -99737], [443025, -145712], [657226, -208875]] },
+    { name: 'ЭПр Брест', col: '#38bdf8', pts: [[-674, 1052], [-1553, 1764], [-56000, 62000], [-145000, 128000], [-254485, 200448]] },
+    { name: 'ЭПр Гродно', col: '#38bdf8', pts: [[-674, 1052], [-48000, -28000], [-145000, 2000], [-243401, 23739]] },
+    { name: 'ЭПм Гомель', col: '#e11d48', pts: [[-674, 1052], [58000, 38000], [115000, 82000], [224953, 163535]] },
+    { name: 'БЧ Витебск', col: '#f97316', pts: [[185586, -68234], [178000, -108000], [172173, -144210]] },
+    { name: 'БЧ Могилёв', col: '#f97316', pts: [[185586, -68234], [183500, -34000], [181966, -2499]] },
   ]
 
   const state = {
@@ -636,8 +646,8 @@
       ctx.restore()
     }
 
-    // M1 Highway Shield Badge near Orsha–Smolensk
-    const [m1x, m1y] = proj(235000, -86000)
+    // M1 Highway Shield Badge between Border & Smolensk (clear of Orsha A gas pin!)
+    const [m1x, m1y] = proj(258000, -88500)
     if (m1x > 20 && m1x < W - 20 && m1y > 20 && m1y < H - 20) {
       ctx.fillStyle = '#e5b84b'; ctx.beginPath(); ctx.roundRect(m1x - 18, m1y - 11, 36, 22, 5); ctx.fill()
       ctx.fillStyle = '#0b0d12'; ctx.font = '900 12px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
@@ -679,14 +689,16 @@
     const [W, H] = sizeWorldCanvas()
     const g = window.__g
 
-    // Native local Belarus 1:1 vector engine background at full Retina HiDPI!
+    // Native local Belarus 1:1 vector engine background at TRUE Retina HiDPI!
+    // NOTE: game.js Px() calls setTransform(1,0,0,1,0,0) internally, so we pass physical pixel dims (pw, ph) and (scale * WM_DPR)!
     const moreCache = g?.stepMapCache ? g.stepMapCache(8) : 0
+    if (bgReady && bgReady.dpr !== WM_DPR) bgDirty = true
     if (bgDirty && g?.renderVectorMap && !(bgJob && bgJob.t < 3)) {
+      const pw = Math.round(W * WM_DPR), ph = Math.round(H * WM_DPR)
       const off = document.createElement('canvas')
-      off.width = Math.round(W * WM_DPR); off.height = Math.round(H * WM_DPR)
+      off.width = pw; off.height = ph
       const octx = off.getContext('2d')
-      octx.setTransform(WM_DPR, 0, 0, WM_DPR, 0, 0)
-      bgJob = { q: off, dpr: WM_DPR, w: W, h: H, cx: state.cx, cz: state.cz, s: state.scale, t: 0, more: moreCache, it: g.renderVectorMap(octx, W, H, state.cx, state.cz, state.scale, { labels: 0 }) }
+      bgJob = { q: off, dpr: WM_DPR, w: W, h: H, cx: state.cx, cz: state.cz, s: state.scale, t: 0, more: moreCache, it: g.renderVectorMap(octx, pw, ph, state.cx, state.cz, state.scale * WM_DPR, { labels: 0 }) }
       bgDirty = false
     }
     if (bgJob) {
@@ -743,12 +755,56 @@
       ctx.lineCap = 'round'; ctx.lineJoin = 'round'
       for (const r of Street.transitRoutes) {
         if (r.id.endsWith(':B')) continue
-        ctx.strokeStyle = r.mode === 'tram' ? 'rgba(232, 42, 52, 0.65)' : r.mode === 'trolleybus' ? 'rgba(24, 184, 172, 0.55)' : 'rgba(255, 210, 36, 0.50)'
+        ctx.strokeStyle = r.mode === 'tram' ? 'rgba(232, 42, 52, 0.72)' : r.mode === 'trolleybus' ? 'rgba(24, 184, 172, 0.58)' : r.mode === 'marshrutka' ? 'rgba(255, 148, 36, 0.62)' : r.mode === 'coach' ? 'rgba(139, 92, 246, 0.68)' : 'rgba(255, 210, 36, 0.54)'
         ctx.lineWidth = state.filter === 'transit' ? 3.2 : 1.8
         ctx.beginPath()
         r.pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         ctx.stroke()
       }
+    }
+    // Railway Network (БЧ / Stadler ЭПг · ЭПр · ЭПм / Ласточка Минск–Москва)
+    if (state.filter === 'transit' || state.scale < 0.045 || state.scale >= 0.08) {
+      ctx.save()
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+      for (const rc of RAIL_CORRIDORS) {
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.32)'
+        ctx.lineWidth = state.filter === 'transit' ? 3.2 : 2.0
+        ctx.beginPath()
+        rc.pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+        ctx.stroke()
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)'
+        ctx.lineWidth = 1.4
+        ctx.setLineDash([6, 6])
+        ctx.beginPath()
+        rc.pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+      // Live animated intercity trains gliding across Belarus & Russia!
+      if (Street.mapTrains && Street.mapTrains.length) {
+        const nowS = performance.now() * 0.001
+        for (const tr of Street.mapTrains) {
+          const rc = RAIL_CORRIDORS[tr.railIdx]
+          if (!rc) continue
+          const uRaw = (tr.phase + nowS * tr.mapSpeed) % 2
+          const u = uRaw <= 1 ? uRaw : 2 - uRaw
+          const segs = rc.pts.length - 1
+          const si = Math.min(segs - 1, Math.floor(u * segs))
+          const f = u * segs - si
+          const a0 = rc.pts[si], b0 = rc.pts[si + 1]
+          const tx = a0[0] + (b0[0] - a0[0]) * f, tz = a0[1] + (b0[1] - a0[1]) * f
+          const [sx, sy] = proj(tx, tz)
+          if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue
+          ctx.fillStyle = tr.col
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8
+          ctx.beginPath(); ctx.roundRect(sx - 10, sy - 5.5, 20, 11, 3.5); ctx.fill(); ctx.stroke()
+          if (state.filter === 'transit' || state.scale < 0.01 || state.scale > 0.05) {
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 8px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+            ctx.fillText(tr.short, sx, sy + 0.5)
+          }
+        }
+      }
+      ctx.restore()
     }
     if ((state.filter === 'metro' || (state.showMetro && state.scale >= 0.015))) {
       const mMap = new Map(getMetroPOIs().map((m) => [m.base, m]))
@@ -856,10 +912,10 @@
         if (!v.x && !v.z) continue
         const [sx, sy] = proj(v.x + ox, v.z + oz)
         if (sx < 0 || sx > W || sy < 0 || sy > H) continue
-        const col = v.route.type === 'tram' ? '#e8242e' : v.route.type === 'bkm433' ? '#18a89d' : '#f2c81c'
+        const col = v.route.type === 'tram' ? '#e8242e' : v.route.type === 'bkm433' ? '#18a89d' : v.route.type === 'marshrutka' ? '#ff9424' : v.route.type === 'coach' ? '#7c3aed' : '#f2c81c'
         ctx.fillStyle = col; ctx.strokeStyle = '#091118'; ctx.lineWidth = 1.6
-        ctx.beginPath(); ctx.arc(sx, sy, 8, 0, PI * 2); ctx.fill(); ctx.stroke()
-        ctx.fillStyle = '#ffffff'; ctx.font = '800 9px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+        ctx.beginPath(); ctx.arc(sx, sy, v.route.type === 'marshrutka' ? 8.5 : 8, 0, PI * 2); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = '#ffffff'; ctx.font = `800 ${String(v.route.num).length > 3 ? 6.5 : 9}px Manrope, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
         ctx.fillText(v.route.num, sx, sy + 0.5)
       }
     }
