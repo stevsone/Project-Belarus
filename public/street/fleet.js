@@ -1,4 +1,4 @@
-window.Street = (() => {
+window.Street = Object.assign(window.Street || {}, (() => {
   const paints = [
     0xe8edf4, // Серебро Metallic
     0x00d4ff, // Неон Циан
@@ -520,4 +520,4 @@ window.Street = (() => {
   }
 
   return { cars, first, save, tune, paints, neons, lampColors, levels, wheel }
-})()
+})())

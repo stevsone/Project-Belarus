@@ -1,4 +1,77 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050814"><title>PROJECT BELARUS · 1:1 — Беларусь · М1 · Москва</title><link rel="icon" href="data:,"><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06090f"><title>PROJECT BELARUS · 1:1 — Беларусь · М1 · Москва</title><link rel="icon" href="data:,">
+<link rel="preload" as="image" href="street/load/slide1.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/unbounded-cyrillic-800-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic-700-normal.woff2" crossorigin>
+<script>
+// Early parallel preloader: kicks off index.json + far.bin (+ starter GLB) while scripts parse!
+;(() => {
+  window.Street = window.Street || {};
+  const CACHE = 'pb-data-v2';
+  const getCached = async (k) => {
+    try { if (!window.caches) return null; const c = await caches.open(CACHE); const r = await c.match(k); return r ? r.arrayBuffer() : null; } catch { return null; }
+  };
+  const putCached = (k, buf) => {
+    try { if (!window.caches) return; caches.open(CACHE).then((c) => c.put(k, new Response(buf)).catch(() => {})); } catch {}
+  };
+  const state = (window.__pbLoadState = { pct: 0.04, msg: 'Подключение к карте Беларуси', bytes: 0, total: 0, cached: false, t0: performance.now() });
+  const push = (p, m) => {
+    if (p != null) state.pct = Math.max(state.pct, Math.min(1, p));
+    if (m) state.msg = m;
+    window.Street.onLoadProgress?.(state.pct, state.msg);
+  };
+  const idxP = (async () => {
+    const cb = await getCached('data/by/index.json');
+    if (cb) return JSON.parse(new TextDecoder().decode(cb));
+    const r = await fetch('data/by/index.json');
+    if (!r.ok) throw Error('index.json');
+    const ab = await r.arrayBuffer();
+    putCached('data/by/index.json', ab);
+    return JSON.parse(new TextDecoder().decode(ab));
+  })();
+  const farP = (async () => {
+    const cb = await getCached('data/by/far.bin');
+    if (cb) {
+      state.cached = true; state.bytes = cb.byteLength; state.total = cb.byteLength;
+      push(0.40, 'Карта загружена из кэша');
+      return cb;
+    }
+    const r = await fetch('data/by/far.bin');
+    if (!r.ok) throw Error('far.bin');
+    const total = Number(r.headers.get('content-length')) || 7025459;
+    state.total = total;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        parts.push(value); got += value.byteLength; state.bytes = got;
+        push(0.06 + Math.min(1, got / total) * 0.34, 'Загрузка карты рельефа · ' + (got / 1e6).toFixed(1) + ' МБ');
+      }
+      const out = new Uint8Array(got); let off = 0;
+      for (const ch of parts) { out.set(ch, off); off += ch.byteLength; }
+      putCached('data/by/far.bin', out.buffer);
+      return out.buffer;
+    }
+    const ab = await r.arrayBuffer();
+    state.bytes = ab.byteLength;
+    putCached('data/by/far.bin', ab);
+    push(0.40, 'Загрузка улиц Минска');
+    return ab;
+  })();
+  // Preload active car GLB matching user's saved selection (defaults to BMW M3 GTR)
+  try {
+    let carId = 'e46';
+    try { const p = JSON.parse(localStorage.byRoad6 || '{}'); if (p.active && /^[a-z0-9_]+$/i.test(p.active)) carId = p.active; } catch {}
+    const lk = document.createElement('link');
+    lk.rel = 'preload'; lk.as = 'fetch'; lk.crossOrigin = 'anonymous';
+    lk.href = 'models/blacklist/' + carId + '.glb';
+    document.head.appendChild(lk);
+  } catch {}
+  window.__pbPreload = { index: idxP, far: farP };
+})();
+</script>
+<style>
 @font-face{font-family:Unbounded;font-weight:700;src:url(fonts/unbounded-cyrillic-700-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Unbounded;font-weight:700;src:url(fonts/unbounded-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:Unbounded;font-weight:800;src:url(fonts/unbounded-cyrillic-800-normal.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -37,225 +110,321 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Грунтовые трассы</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
 <div id="trip" class="pan hide"><span class="cis-trip-badge">PROJECT BELARUS · M1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
 
-<!-- Photo 6 Orbital Night Satellite Map Loading Screen -->
+<!-- GTA V × NFS Style Loading Screen (Parallax Slideshow + Seamless NFS Music) -->
 <div id="load" class="pan">
-  <canvas id="uLoadCanvas"></canvas>
-  <div class="u-ld-overlay">
-    <div class="u-ld-brand">
-      <div class="u-ld-row1">PROJECT</div>
-      <div class="u-ld-row2">BELARUS <em>///</em></div>
-      <div class="u-ld-sub">О Т К Р Ы Т Ы Й &nbsp; М И Р</div>
+  <div class="gta-stage" id="gtaStage">
+    <div class="gta-slide kb-0 active" data-loc="ВОРОТА МИНСКА · МИНСК">
+      <img src="street/load/slide1.webp" alt="Ворота Минска" decoding="async" fetchpriority="high">
     </div>
-    <div class="u-ld-bottom">
-      <div class="u-ld-status-row">
-        <div class="u-ld-left">
-          <span class="u-ld-m1">M1</span>
-          <span id="lt">Загрузка дорожной сети</span>
+    <div class="gta-slide kb-1" data-loc="ПОГОНЯ ДАІ · ПР-Т НЕЗАВИСИМОСТИ">
+      <img data-src="street/load/slide2.webp" alt="Погоня ДАІ в Минске" decoding="async">
+    </div>
+    <div class="gta-slide kb-2" data-loc="МЕТРО ПУШКИНСКАЯ · УЛ. ПРИТЫЦКОГО">
+      <img data-src="street/load/slide3.webp" alt="Станция метро Пушкинская" decoding="async">
+    </div>
+    <div class="gta-slide kb-3" data-loc="ТРАССА М1 · МИНСК → МОСКВА">
+      <img data-src="street/load/slide4.webp" alt="Трасса М1 Минск Москва" decoding="async">
+    </div>
+  </div>
+  <div class="gta-fx"></div>
+  <div class="gta-hud">
+    <div class="gta-top">
+      <div class="gta-brand">
+        <div class="gta-logo">
+          <b>PROJECT</b>
+          <span>BELARUS <em>///</em></span>
         </div>
-        <div class="u-ld-pct" id="uLoadPct">12%</div>
+        <div class="gta-loc"><i></i><span id="gtaSlideLoc">ВОРОТА МИНСКА · МИНСК</span></div>
       </div>
-      <div class="u-ld-line"><div id="lb"><i></i></div></div>
-      <div class="u-ld-hint" id="uLoadHint">
-        <kbd>Q</kbd><kbd>E</kbd><span>Поворотники</span>
+
+      <div class="gta-music" id="gtaMusic">
+        <div class="gta-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="gta-tr-meta">
+          <div class="gta-tr-kicker" id="gtaTrKicker">EA TRAX · NFS SOUNDTRACK</div>
+          <div class="gta-tr-title" id="gtaTrTitle">Riders On The Storm</div>
+          <div class="gta-tr-artist" id="gtaTrArtist">Snoop Dogg, The Doors</div>
+        </div>
+        <div class="gta-m-btns">
+          <button type="button" class="gta-m-btn gta-m-play" id="gtaMusicToggle" title="Включить / выключить музыку NFS" aria-label="Музыка NFS">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button type="button" class="gta-m-btn" id="gtaMusicNext" title="Следующий трек" aria-label="Следующий трек">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm12 1h2v14h-2V5z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gta-bottom">
+      <div class="gta-tips">
+        <div class="gta-dots" id="gtaDots">
+          <button type="button" class="gta-dot active" data-s="0" aria-label="Слайд 1"></button>
+          <button type="button" class="gta-dot" data-s="1" aria-label="Слайд 2"></button>
+          <button type="button" class="gta-dot" data-s="2" aria-label="Слайд 3"></button>
+          <button type="button" class="gta-dot" data-s="3" aria-label="Слайд 4"></button>
+        </div>
+        <div class="u-ld-hint" id="uLoadHint">
+          <kbd>Q</kbd><kbd>E</kbd><span>Поворотники</span>
+        </div>
+      </div>
+
+      <div class="gta-status">
+        <div class="gta-st-text">
+          <span id="lt">Подключение к карте Беларуси</span>
+          <div class="gta-st-sub">
+            <span id="uLoadMeta">0.0 с</span>
+            <span class="gta-st-pct" id="uLoadPct">4%</span>
+          </div>
+        </div>
+        <svg class="gta-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="bg" cx="18" cy="18" r="14.5"/>
+          <circle class="fg" cx="18" cy="18" r="14.5"/>
+        </svg>
       </div>
     </div>
   </div>
+  <div class="gta-rail"><div id="lb"><i></i></div></div>
 </div>
 
 <script>
-// Live Orbital Night Satellite Map Renderer for Loading Screen (Photo 6!)
+// GTA V × NFS Loading Controller: Parallax Slideshow + Real Progress + Seamless NFS Music Handoff
 ;(() => {
-  const cv = document.getElementById('uLoadCanvas')
-  if (!cv) return
-  const ctx = cv.getContext('2d')
-  let pct = 0.08, targetPct = 0.14, raf = 0, alive = true
-  const HINTS = [
-    ['Q', 'E', 'Поворотники'],
-    ['K', 'T', 'Открыть капот и багажник'],
-    ['C', 'V', 'Смена камеры · Вид из салона'],
-    ['B', 'U', 'Ближний и дальний свет фар'],
-    ['P', 'M', 'Меню и карта Беларусь — М1 — Москва'],
-  ]
-  let hintIdx = 0
-  const hintTimer = setInterval(() => {
-    if (!alive) return clearInterval(hintTimer)
-    hintIdx = (hintIdx + 1) % HINTS.length
-    const el = document.getElementById('uLoadHint')
-    if (el) el.innerHTML = `<kbd>${HINTS[hintIdx][0]}</kbd><kbd>${HINTS[hintIdx][1]}</kbd><span>${HINTS[hintIdx][2]}</span>`
-  }, 2600)
+  const loadEl = document.getElementById('load');
+  if (!loadEl) return;
+  const slides = [...loadEl.querySelectorAll('.gta-slide')];
+  const dots = [...loadEl.querySelectorAll('.gta-dot')];
+  const locEl = document.getElementById('gtaSlideLoc');
+  const ltEl = document.getElementById('lt');
+  const pctEl = document.getElementById('uLoadPct');
+  const metaEl = document.getElementById('uLoadMeta');
+  const barFill = document.querySelector('#lb i');
+  const hintEl = document.getElementById('uLoadHint');
+  const musicBox = document.getElementById('gtaMusic');
+  const kickerEl = document.getElementById('gtaTrKicker');
+  const trTitleEl = document.getElementById('gtaTrTitle');
+  const trArtistEl = document.getElementById('gtaTrArtist');
+  const btnToggle = document.getElementById('gtaMusicToggle');
+  const btnNext = document.getElementById('gtaMusicNext');
 
-  const stars = Array.from({ length: 160 }, () => [Math.random(), Math.random() * 0.42, 0.5 + Math.random() * 1.3, Math.random()])
-  const clusters = [
-    { x: 0.31, y: 0.66, r: 0.085, name: 'МИНСК', main: true },
-    { x: 0.45, y: 0.55, r: 0.032, name: '' },
-    { x: 0.61, y: 0.42, r: 0.055, name: 'СМОЛЕНСК', main: true },
-    { x: 0.74, y: 0.34, r: 0.030, name: '' },
-    { x: 0.87, y: 0.22, r: 0.105, name: 'МОСКВА', main: true },
-    { x: 0.16, y: 0.74, r: 0.038, name: '' },
-    { x: 0.21, y: 0.52, r: 0.034, name: '' },
-    { x: 0.44, y: 0.79, r: 0.042, name: '' },
-    { x: 0.52, y: 0.28, r: 0.036, name: '' },
-    { x: 0.76, y: 0.54, r: 0.046, name: '' },
-  ]
-  // Deterministic golden city-light road web around each city
-  const webs = clusters.map((c, idx) => {
-    const rays = []
-    let seed = (idx + 1) * 9301
-    const rnd = () => ((seed = (seed * 49297 + 233280) % 233280) / 233280)
-    const count = c.main ? 28 : 12
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + rnd() * 0.25
-      const len = c.r * (0.45 + rnd() * 1.15)
-      rays.push([a, len, (rnd() - 0.5) * 0.35, 0.35 + rnd() * 0.65])
-    }
-    return rays
-  })
+  const st = window.__pbLoadState || { pct: 0.04, msg: 'Подключение к карте Беларуси', bytes: 0, total: 0, cached: false, t0: performance.now() };
+  let curPct = st.pct, targetPct = st.pct, alive = true, done = false;
+  let slideIdx = 0, hintIdx = 0;
 
-  // Cubic spline points along M1 Minsk -> Smolensk -> Moscow
-  const M1_PTS = [
-    [0.31, 0.66], [0.37, 0.63], [0.42, 0.57], [0.49, 0.54], [0.55, 0.48],
-    [0.61, 0.42], [0.68, 0.39], [0.75, 0.36], [0.81, 0.30], [0.87, 0.22],
-  ]
+  // Lazy-load slides 2..4 right after Slide 1 paints so they never steal initial bandwidth from far.bin!
+  setTimeout(() => {
+    slides.forEach((s, i) => {
+      if (i === 0) return;
+      const img = s.querySelector('img[data-src]');
+      if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+    });
+  }, 450);
 
-  function sampleRoute(t) {
-    const segs = M1_PTS.length - 1
-    const f = Math.max(0, Math.min(1, t)) * segs
-    const i = Math.min(segs - 1, Math.floor(f))
-    const u = f - i
-    const a = M1_PTS[i], b = M1_PTS[i + 1]
-    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
-  }
-
-  function draw() {
-    if (!alive) return
-    const w = (cv.width = Math.min(1920, Math.round(innerWidth * Math.min(devicePixelRatio, 1.5))))
-    const h = (cv.height = Math.min(1080, Math.round(innerHeight * Math.min(devicePixelRatio, 1.5))))
-    pct += (targetPct - pct) * 0.09
-    const pctEl = document.getElementById('uLoadPct')
-    if (pctEl) pctEl.textContent = Math.round(pct * 100) + '%'
-
-    // Deep orbital night ocean/earth gradient
-    const sky = ctx.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, '#02050d')
-    sky.addColorStop(0.18, '#061224')
-    sky.addColorStop(0.55, '#071423')
-    sky.addColorStop(1, '#040912')
-    ctx.fillStyle = sky
-    ctx.fillRect(0, 0, w, h)
-
-    // Curved Earth atmospheric limb glow at top + sunrise glint near Moscow horizon
-    ctx.save()
-    ctx.beginPath()
-    ctx.ellipse(w * 0.52, h * 1.92, w * 1.35, h * 1.82, 0, Math.PI, Math.PI * 2)
-    ctx.lineWidth = h * 0.032
-    ctx.strokeStyle = 'rgba(56, 150, 255, 0.28)'
-    ctx.shadowColor = '#2890ff'; ctx.shadowBlur = 42
-    ctx.stroke()
-    ctx.restore()
-
-    const sun = ctx.createRadialGradient(w * 0.84, h * 0.06, 4, w * 0.84, h * 0.06, w * 0.26)
-    sun.addColorStop(0, 'rgba(255, 224, 140, 0.65)')
-    sun.addColorStop(0.35, 'rgba(255, 160, 65, 0.20)')
-    sun.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.fillStyle = sun
-    ctx.fillRect(0, 0, w, h * 0.45)
-
-    // Stars above horizon
-    const now = performance.now() * 0.001
-    for (const [sx, sy, sr, ph] of stars) {
-      ctx.fillStyle = `rgba(210, 232, 255, ${0.25 + 0.5 * Math.sin(now * 1.6 + ph * 6)})`
-      ctx.fillRect(sx * w, sy * h, sr, sr)
-    }
-
-    // Golden orbital city lights & arterial road spiderwebs
-    for (let ci = 0; ci < clusters.length; ci++) {
-      const c = clusters[ci]
-      const cx = c.x * w, cy = c.y * h, rad = c.r * w
-      const gr = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad)
-      gr.addColorStop(0, c.main ? 'rgba(255, 218, 96, 0.92)' : 'rgba(255, 192, 72, 0.52)')
-      gr.addColorStop(0.32, c.main ? 'rgba(255, 162, 34, 0.36)' : 'rgba(255, 148, 28, 0.16)')
-      gr.addColorStop(1, 'rgba(255, 120, 10, 0)')
-      ctx.fillStyle = gr
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill()
-
-      ctx.strokeStyle = 'rgba(255, 184, 56, 0.28)'
-      ctx.lineWidth = Math.max(1, w * 0.0011)
-      for (const [a, len, bend, alpha] of webs[ci]) {
-        const ex = cx + Math.cos(a) * len * w
-        const ey = cy + Math.sin(a) * len * w * 0.58
-        const mx = (cx + ex) * 0.5 + Math.cos(a + 1.5) * len * w * bend
-        const my = (cy + ey) * 0.5 + Math.sin(a + 1.5) * len * w * bend * 0.58
-        ctx.globalAlpha = alpha * 0.55
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke()
+  function goSlide(nextIdx) {
+    if (!alive && nextIdx !== slideIdx) return;
+    slideIdx = (nextIdx + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      if (i === slideIdx) {
+        const img = s.querySelector('img[data-src]');
+        if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+        // Restart Ken Burns cleanly
+        s.classList.remove('active');
+        void s.offsetWidth;
+        s.classList.add('active');
+      } else {
+        s.classList.remove('active');
       }
-      ctx.globalAlpha = 1
-    }
-
-    // Dotted future M1 path to Moscow
-    ctx.save()
-    ctx.setLineDash([w * 0.004, w * 0.006])
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'
-    ctx.lineWidth = Math.max(2, w * 0.0022)
-    ctx.beginPath()
-    M1_PTS.forEach(([px, py], i) => (i ? ctx.lineTo(px * w, py * h) : ctx.moveTo(px * w, py * h)))
-    ctx.stroke()
-    ctx.restore()
-
-    // Glowing Golden M1 Progress Line + Arrowhead advancing live with pct!
-    const steps = 64
-    const maxT = Math.max(0.06, Math.min(0.98, pct))
-    ctx.save()
-    ctx.strokeStyle = '#ffe01b'
-    ctx.lineWidth = Math.max(3.5, w * 0.0045)
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'
-    ctx.shadowColor = '#ffbe00'; ctx.shadowBlur = 22
-    ctx.beginPath()
-    for (let s = 0; s <= steps; s++) {
-      const [px, py] = sampleRoute((s / steps) * maxT)
-      s ? ctx.lineTo(px * w, py * h) : ctx.moveTo(px * w, py * h)
-    }
-    ctx.stroke()
-    // Arrowhead at tip
-    const [tx, ty] = sampleRoute(maxT)
-    const [bx, by] = sampleRoute(Math.max(0, maxT - 0.03))
-    const ang = Math.atan2((ty - by) * h, (tx - bx) * w)
-    ctx.translate(tx * w, ty * h); ctx.rotate(ang)
-    ctx.fillStyle = '#ffe84d'
-    ctx.beginPath()
-    const as = Math.max(12, w * 0.015)
-    ctx.moveTo(as * 1.1, 0); ctx.lineTo(-as * 0.7, -as * 0.55); ctx.lineTo(-as * 0.35, 0); ctx.lineTo(-as * 0.7, as * 0.55)
-    ctx.closePath(); ctx.fill()
-    ctx.restore()
-
-    // Callout pins for МИНСК, СМОЛЕНСК, МОСКВА
-    const fs = Math.max(12, Math.round(w * 0.0125))
-    ctx.font = `italic 800 ${fs}px Unbounded, Manrope, sans-serif`
-    for (const c of clusters) {
-      if (!c.main) continue
-      const cx = c.x * w, cy = c.y * h
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = 3
-      ctx.beginPath(); ctx.arc(cx, cy, Math.max(5, w * 0.0055), 0, Math.PI * 2); ctx.fill(); ctx.stroke()
-      const lx = cx + w * 0.018, ly = cy - h * 0.055
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.6
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(lx, ly); ctx.lineTo(lx + w * 0.065, ly); ctx.stroke()
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'
-      ctx.fillText(c.name, lx + 4, ly - 4)
-    }
-
-    raf = requestAnimationFrame(draw)
+    });
+    dots.forEach((d, i) => {
+      if (i === slideIdx) { d.classList.remove('active'); void d.offsetWidth; d.classList.add('active'); }
+      else d.classList.remove('active');
+    });
+    if (locEl) locEl.textContent = slides[slideIdx].dataset.loc || 'МИНСК · БЕЛАРУСЬ';
+  }
+  dots.forEach((d) => {
+    d.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goSlide(Number(d.dataset.s) || 0);
+      resetSlideTimer();
+    });
+  });
+  let slideTimer = setInterval(() => goSlide(slideIdx + 1), 5200);
+  function resetSlideTimer() {
+    clearInterval(slideTimer);
+    if (alive) slideTimer = setInterval(() => goSlide(slideIdx + 1), 5200);
   }
 
-  window.Street = window.Street || {}
+  const HINTS = [
+    ['Q', 'E', 'Поворотники · Аварийка'],
+    ['F', 'МЕТРО', 'Выйти из машины и спуститься в подземку'],
+    ['C', 'V', 'Вид из салона и кинематографичная камера'],
+    ['K', 'T', 'Открыть капот и багажник'],
+    ['M', 'P', 'Карта Беларусь — М1 — Москва и меню'],
+    ['R', 'NFS', 'Радио Need For Speed (62 трека)'],
+  ];
+  const hintTimer = setInterval(() => {
+    if (!alive) return;
+    hintIdx = (hintIdx + 1) % HINTS.length;
+    if (hintEl) {
+      hintEl.style.opacity = '0';
+      setTimeout(() => {
+        if (!hintEl) return;
+        const [k1, k2, txt] = HINTS[hintIdx];
+        hintEl.innerHTML = `<kbd>${k1}</kbd><kbd>${k2}</kbd><span>${txt}</span>`;
+        hintEl.style.opacity = '1';
+      }, 220);
+    }
+  }, 3000);
+
+  // Iconic NFS Underground 1 & 2 / Most Wanted Tracks (matches public/street/music-manifest.js IDs!)
+  const NFS_LOAD_TRACKS = [
+    { id: 'm47', file: 'audio/music/track_47.m4a', title: 'Riders On The Storm', artist: 'Snoop Dogg, The Doors' },
+    { id: 'm52', file: 'audio/music/track_52.m4a', title: 'Nine Thou (Superstars Remix)', artist: 'Styles Of Beyond' },
+    { id: 'm58', file: 'audio/music/track_58.m4a', title: 'Born Too Slow', artist: 'The Crystal Method' },
+    { id: 'm30', file: 'audio/music/track_30.m4a', title: 'Get Low', artist: 'Lil Jon & The East Side Boyz' },
+    { id: 'm23', file: 'audio/music/track_23.m4a', title: 'Fired Up', artist: 'Hush' },
+    { id: 'm59', file: 'audio/music/track_59.m4a', title: "You'll Be Under My Wheels", artist: 'The Prodigy' },
+    { id: 'm14', file: 'audio/music/track_14.m4a', title: 'Decadence', artist: 'Disturbed' },
+    { id: 'm48', file: 'audio/music/track_48.m4a', title: 'Black Betty', artist: 'Spiderbait' },
+  ];
+  let userMuted = false;
+  try { userMuted = localStorage.pbLoadMute === '1'; } catch {}
+  let lastIdx = -1;
+  try { lastIdx = Number(sessionStorage.pbLoadTrack ?? -1); } catch {}
+  let trIdx = Math.floor(Math.random() * 3); // Favor Riders / Nine Thou / Born Too Slow on boot
+  if (trIdx === lastIdx) trIdx = (trIdx + 1) % 3;
+  try { sessionStorage.pbLoadTrack = String(trIdx); } catch {}
+
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.crossOrigin = 'anonymous';
+  const LOAD_VOL = 0.44;
+  audio.volume = LOAD_VOL;
+  let blocked = false;
+  let handedOff = false;
+
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  function renderMusicMeta() {
+    const tr = NFS_LOAD_TRACKS[trIdx];
+    if (trTitleEl) trTitleEl.textContent = tr.title;
+    if (trArtistEl) trArtistEl.textContent = tr.artist;
+    const isPlaying = !audio.paused && !audio.muted && !userMuted;
+    musicBox?.classList.toggle('playing', isPlaying);
+    musicBox?.classList.toggle('needs-unlock', blocked && !userMuted && audio.paused);
+    if (kickerEl) kickerEl.textContent = blocked && !userMuted && audio.paused ? 'НАЖМИТЕ ДЛЯ ЗВУКА · NFS' : 'EA TRAX · NFS SOUNDTRACK';
+    if (btnToggle) btnToggle.innerHTML = isPlaying ? ICON_ON : ICON_OFF;
+  }
+
+  function loadAndPlay(forceUnmute = false) {
+    if (handedOff) return;
+    if (forceUnmute) { userMuted = false; try { localStorage.pbLoadMute = '0'; } catch {} }
+    const tr = NFS_LOAD_TRACKS[trIdx];
+    if (audio.getAttribute('data-tid') !== tr.id) {
+      audio.src = tr.file;
+      audio.setAttribute('data-tid', tr.id);
+    }
+    audio.muted = false;
+    audio.volume = LOAD_VOL;
+    if (userMuted) { renderMusicMeta(); return; }
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => { blocked = false; renderMusicMeta(); }).catch(() => { blocked = true; renderMusicMeta(); });
+    } else {
+      renderMusicMeta();
+    }
+  }
+  audio.addEventListener('play', renderMusicMeta);
+  audio.addEventListener('pause', renderMusicMeta);
+  audio.addEventListener('ended', () => {
+    if (handedOff) return;
+    trIdx = (trIdx + 1) % NFS_LOAD_TRACKS.length;
+    loadAndPlay(false);
+  });
+  renderMusicMeta();
+
+  // Start streaming NFS track slightly after core map request starts so far.bin gets first packets
+  setTimeout(() => { if (!userMuted && !handedOff) loadAndPlay(false); }, 180);
+
+  // One-click autoplay unlock anywhere on the loading screen (except mute button)
+  const onFirstGesture = (ev) => {
+    if (handedOff || userMuted || !audio.paused) return;
+    if (ev.target && ev.target.closest && ev.target.closest('#gtaMusicToggle')) return;
+    loadAndPlay(false);
+  };
+  document.addEventListener('pointerdown', onFirstGesture, { capture: true });
+  document.addEventListener('keydown', onFirstGesture, { capture: true });
+
+  btnToggle?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (audio.paused || userMuted) {
+      loadAndPlay(true);
+    } else {
+      userMuted = true;
+      try { localStorage.pbLoadMute = '1'; } catch {}
+      audio.pause();
+      renderMusicMeta();
+    }
+  });
+  btnNext?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    trIdx = (trIdx + 1) % NFS_LOAD_TRACKS.length;
+    loadAndPlay(true);
+  });
+
+  // Smooth real-time progress + MB/elapsed HUD loop
+  let raf = 0;
+  function tick() {
+    if (!alive) return;
+    if (st.pct > targetPct) targetPct = Math.min(1, st.pct);
+    curPct += (targetPct - curPct) * 0.14;
+    const shown = done ? 1 : Math.min(0.99, curPct);
+    if (pctEl) pctEl.textContent = Math.round(shown * 100) + '%';
+    if (barFill) barFill.style.width = (shown * 100).toFixed(1) + '%';
+    if (metaEl) {
+      const sec = ((performance.now() - st.t0) / 1000).toFixed(1);
+      if (st.cached) metaEl.textContent = `${sec} с · из кэша`;
+      else if (st.bytes > 0) metaEl.textContent = `${sec} с · ${(st.bytes / 1e6).toFixed(1)} МБ`;
+      else metaEl.textContent = `${sec} с`;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+
+  window.Street = window.Street || {};
+  window.Street.onLoadBytes = (got, tot) => {
+    st.bytes = Math.max(st.bytes || 0, got || 0);
+    if (tot) st.total = tot;
+  };
   window.Street.onLoadProgress = (val, msg) => {
-    targetPct = Math.max(targetPct, Math.min(1, Number(val) || 0))
-    const lt = document.getElementById('lt')
-    if (lt && msg) lt.textContent = msg
-    if (targetPct >= 1) {
-      setTimeout(() => { alive = false; cancelAnimationFrame(raf) }, 1100)
-    }
-  }
-  raf = requestAnimationFrame(draw)
-})()
+    targetPct = Math.max(targetPct, Math.min(1, Number(val) || 0));
+    if (ltEl && msg) ltEl.textContent = msg;
+  };
+  window.Street.onLoadDone = () => {
+    if (done) return;
+    done = true;
+    targetPct = 1;
+    if (pctEl) pctEl.textContent = '100%';
+    if (barFill) barFill.style.width = '100%';
+    document.removeEventListener('pointerdown', onFirstGesture, { capture: true });
+    document.removeEventListener('keydown', onFirstGesture, { capture: true });
+    clearInterval(slideTimer);
+    clearInterval(hintTimer);
+    // Seamless audio handoff into Street.radio so the NFS soundtrack never stops or jumps!
+    handedOff = true;
+    try {
+      const cur = NFS_LOAD_TRACKS[trIdx];
+      if (!userMuted && !audio.paused && window.Street.radio?.adoptAudio) {
+        window.Street.radio.adoptAudio(audio, cur.id, true, LOAD_VOL);
+      } else if (window.Street.radio?.adoptAudio) {
+        window.Street.radio.adoptAudio(audio, cur.id, false, LOAD_VOL);
+      }
+    } catch {}
+    loadEl.classList.add('gta-exit');
+    setTimeout(() => { alive = false; cancelAnimationFrame(raf); }, 820);
+  };
+  // Apply any preloaded message already emitted in <head>
+  if (st.msg && ltEl) ltEl.textContent = st.msg;
+})();
 </script>
 
 <script src="street/fleet.js"></script>

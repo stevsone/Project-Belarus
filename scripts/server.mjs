@@ -20,6 +20,10 @@ const types = {
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.m4a': 'audio/mp4',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
 }
 
 // ===== Zero-dependency RFC 6455 WebSocket Multiplayer Server =====
@@ -132,9 +136,41 @@ const server = createServer((req, res) => {
     if (!f.startsWith(root)) throw Error()
     const st = statSync(f)
     if (!st.isFile()) throw Error()
+    const mime = types[extname(f)] || 'application/octet-stream'
+    const cache = f.includes(sep + 'data' + sep) || f.includes(sep + 'blacklist' + sep) || f.includes(sep + 'audio' + sep) || f.includes(sep + 'load' + sep)
+      ? 'public,max-age=86400'
+      : 'no-store'
+    const range = req.headers.range
+    if (range) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range)
+      if (!m) {
+        res.writeHead(416, { 'Content-Range': `bytes */${st.size}` })
+        res.end()
+        return
+      }
+      const start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2]))
+      const end = m[1] && m[2] ? Math.min(st.size - 1, Number(m[2])) : st.size - 1
+      if (isNaN(start) || isNaN(end) || start > end || start >= st.size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${st.size}` })
+        res.end()
+        return
+      }
+      res.writeHead(206, {
+        'Content-Type': mime,
+        'Cache-Control': cache,
+        'Accept-Ranges': 'bytes',
+        'Content-Range': `bytes ${start}-${end}/${st.size}`,
+        'Content-Length': end - start + 1,
+        'X-Content-Type-Options': 'nosniff',
+      })
+      if (req.method === 'HEAD') { res.end(); return }
+      createReadStream(f, { start, end }).on('error', () => res.destroy()).pipe(res)
+      return
+    }
     res.writeHead(200, {
-      'Content-Type': types[extname(f)] || 'application/octet-stream',
-      'Cache-Control': f.includes(sep + 'data' + sep) || f.includes(sep + 'blacklist' + sep) ? 'public,max-age=86400' : 'no-store',
+      'Content-Type': mime,
+      'Cache-Control': cache,
+      'Accept-Ranges': 'bytes',
       'X-Content-Type-Options': 'nosniff',
       'Content-Length': st.size,
     })

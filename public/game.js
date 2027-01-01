@@ -62978,6 +62978,63 @@ metalnessFactor*=1.-snw;`,
     Jl = new Map(),
     fr,
     Ri = { ready: !1, R: 5200, valid: 0, gen: 0, name: "" },
+    PB_CACHE = "pb-data-v2",
+    pbCacheOpen = () => {
+      try {
+        return typeof caches !== "undefined" ? caches.open(PB_CACHE) : Promise.resolve(null);
+      } catch {
+        return Promise.resolve(null);
+      }
+    },
+    pbCacheGet = async (k) => {
+      try {
+        let c = await pbCacheOpen();
+        if (!c) return null;
+        let r = await c.match(k);
+        return r ? await r.arrayBuffer() : null;
+      } catch {
+        return null;
+      }
+    },
+    pbCachePut = (k, buf) => {
+      try {
+        pbCacheOpen().then((c) => {
+          if (c) c.put(k, new Response(buf)).catch(() => {});
+        });
+      } catch {}
+    },
+    pbFetchBinProgress = async (url, onChunk) => {
+      let cached = await pbCacheGet(url);
+      if (cached) {
+        onChunk?.(cached.byteLength, cached.byteLength);
+        return cached;
+      }
+      let res = await fetch(url);
+      if (!res.ok) return null;
+      let total = Number(res.headers.get("content-length")) || 0;
+      let buf;
+      if (res.body && res.body.getReader && total > 0 && onChunk) {
+        let rd = res.body.getReader(),
+          chunks = [],
+          got = 0;
+        for (;;) {
+          let { done, value } = await rd.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.byteLength;
+          onChunk(got, total);
+        }
+        let out = new Uint8Array(got),
+          pos = 0;
+        for (let ch of chunks) (out.set(ch, pos), (pos += ch.byteLength));
+        buf = out.buffer;
+      } else {
+        buf = await res.arrayBuffer();
+        onChunk?.(buf.byteLength, buf.byteLength);
+      }
+      pbCachePut(url, buf);
+      return buf;
+    },
     fA = async (n) =>
       new Uint8Array(
         await new Response(
@@ -62985,20 +63042,47 @@ metalnessFactor*=1.-snw;`,
         ).arrayBuffer(),
       ),
     k2 = async (n) => {
-      let e = await fetch(cA + n);
-      return e.ok ? fA(await e.arrayBuffer()) : null;
+      let buf = await pbFetchBinProgress(cA + n);
+      return buf ? fA(buf) : null;
     },
     L0 = async (n) => {
       let e = await k2(n);
       return e ? JSON.parse(new TextDecoder().decode(e)) : null;
     };
   async function Tw(n) {
-    ((fr = n), (Po = await (await fetch(cA + "index.json")).json()));
-    let e = await k2("far.bin");
+    fr = n;
+    let pre = window.__pbPreload;
+    let idxP = pre?.index
+      ? pre.index.catch(() => fetch(cA + "index.json").then((r) => r.json()))
+      : (async () => {
+          let cb = await pbCacheGet(cA + "index.json");
+          if (cb) return JSON.parse(new TextDecoder().decode(cb));
+          let res = await fetch(cA + "index.json");
+          let ab = await res.arrayBuffer();
+          pbCachePut(cA + "index.json", ab);
+          return JSON.parse(new TextDecoder().decode(ab));
+        })();
+    let farP = (async () => {
+      let ab = pre?.far ? await pre.far.catch(() => null) : null;
+      if (!ab) {
+        ab = await pbFetchBinProgress(cA + "far.bin", (got, tot) => {
+          let frac = tot ? got / tot : 0;
+          Street.onLoadBytes?.(got, tot);
+          Street.onLoadProgress?.(
+            0.06 + frac * 0.34,
+            `Загрузка карты рельефа (${(got / 1e6).toFixed(1)} МБ)`,
+          );
+        });
+      }
+      return ab ? fA(ab) : null;
+    })();
+    let [poRes, e] = await Promise.all([idxP, farP]);
+    Po = poRes;
     ((P0 = new Int16Array(e.buffer)),
       (Ri.info = Po.n),
       (Ri.ix = Po),
       (Po.set = new Set(Po.reg)));
+    Street.onLoadProgress?.(0.42, "Загрузка улиц и кварталов Минска");
   }
   var _2 = (n, e) => {
     let t = Po.far;
@@ -63034,24 +63118,61 @@ metalnessFactor*=1.-snw;`,
       }
     return t;
   }
-  var Vw = (n) => {
+  var parseRegHdr = (buf, hdrLen) => {
+      let r = new Map();
+      for (let [a, o, l, c] of JSON.parse(
+        new TextDecoder().decode(new Uint8Array(buf, 4, hdrLen)),
+      ))
+        r.set(a + "," + o, [4 + hdrLen + l, c]);
+      return r;
+    },
+    fetchChunkSlice = async (regObj, key, info) => {
+      if (regObj.b) return regObj.b.slice(info[0], info[0] + info[1]);
+      let ck = regObj.url + "?pb=c_" + encodeURIComponent(key);
+      let cached = await pbCacheGet(ck);
+      if (cached) return cached;
+      let res = await fetch(regObj.url, {
+        headers: { Range: `bytes=${info[0]}-${info[0] + info[1] - 1}` },
+      });
+      if (!res.ok) return null;
+      let ab = await res.arrayBuffer();
+      let slice = res.status === 206 ? ab : ab.slice(info[0], info[0] + info[1]);
+      pbCachePut(ck, slice);
+      return slice;
+    },
+    Vw = (n) => {
       let e = Jl.get(n);
       return (
         e
           ? (Jl.delete(n), Jl.set(n, e))
-          : (Jl.size > 5 && Jl.delete(Jl.keys().next().value),
+          : (Jl.size > 24 && Jl.delete(Jl.keys().next().value),
             (e = (async () => {
               if (!Po.set.has(n)) return null;
-              let t = await fetch(cA + n + ".bin");
+              let url = cA + n + ".bin";
+              let hKey = url + "?pb=hdr";
+              let cachedHdr = await pbCacheGet(hKey);
+              if (cachedHdr && cachedHdr.byteLength >= 4) {
+                let s = new DataView(cachedHdr).getUint32(0, !0);
+                if (4 + s <= cachedHdr.byteLength)
+                  return { range: !0, url, M: parseRegHdr(cachedHdr, s) };
+              }
+              let t = await fetch(url, { headers: { Range: "bytes=0-12287" } });
               if (!t.ok) return null;
-              let i = await t.arrayBuffer(),
-                s = new DataView(i).getUint32(0, !0),
-                r = new Map();
-              for (let [a, o, l, c] of JSON.parse(
-                new TextDecoder().decode(new Uint8Array(i, 4, s)),
-              ))
-                r.set(a + "," + o, [4 + s + l, c]);
-              return { b: i, M: r };
+              let i = await t.arrayBuffer();
+              if (i.byteLength < 4) return null;
+              let s = new DataView(i).getUint32(0, !0);
+              if (t.status === 206) {
+                if (4 + s > i.byteLength) {
+                  let fullHdr = await fetch(url, {
+                    headers: { Range: `bytes=0-${3 + s}` },
+                  });
+                  if (!fullHdr.ok) return null;
+                  i = await fullHdr.arrayBuffer();
+                }
+                pbCachePut(hKey, i.slice(0, 4 + s));
+                return { range: !0, url, M: parseRegHdr(i, s) };
+              }
+              return { b: i, M: parseRegHdr(i, s) };
             })()),
             Jl.set(n, e)),
         e
@@ -63081,7 +63202,10 @@ metalnessFactor*=1.-snw;`,
         o = await Vw(Math.floor(r / 20) + "_" + Math.floor(a / 20));
       if (i !== Ri.gen) return;
       let l = o?.M.get(r + "," + a);
-      l && (s = await fA(o.b.slice(l[0], l[0] + l[1])));
+      if (l) {
+        let sl = await fetchChunkSlice(o, r + "," + a, l);
+        sl && (s = await fA(sl));
+      }
     } catch (r) {
       console.warn("\u0442\u0430\u0439\u043B", n, r);
     }
@@ -63090,7 +63214,9 @@ metalnessFactor*=1.-snw;`,
   async function qw(n, e) {
     let t = await Vw(Math.floor(n / 20) + "_" + Math.floor(e / 20)),
       i = t?.M.get(n + "," + e);
-    return i ? fA(t.b.slice(i[0], i[0] + i[1])) : null;
+    if (!i) return null;
+    let sl = await fetchChunkSlice(t, n + "," + e, i);
+    return sl ? fA(sl) : null;
   }
   var jl = (n, e) => Lo.get(n + "," + e) === 2;
   function* cP(n) {
@@ -63122,8 +63248,8 @@ metalnessFactor*=1.-snw;`,
       o = n + t * 6,
       l = e + i * 6,
       c = 1e9,
-      f = null,
-      u = 1e9;
+      miss = [],
+      boot = !Se.live;
     for (
       let h = Math.floor((Math.min(n, o) - a) / Vt);
       h <= (Math.max(n, o) + a) / Vt;
@@ -63153,11 +63279,18 @@ metalnessFactor*=1.-snw;`,
           continue;
         }
         (m !== 2 && v < c && (c = v),
-          !m && Math.min(v, g) < u && ((u = Math.min(v, g)), (f = [h, d])));
+          !m && miss.push([Math.min(v, g), h, d]));
       }
-    if (((Ri.valid = Math.min(c, a)), f && F2 < 3 && L2.length < 4)) {
-      let h = f.join(",");
-      (Lo.set(h, 1), lP(h, ...f));
+    Ri.valid = Math.min(c, a);
+    let maxF = boot ? 10 : 3,
+      maxQ = boot ? 12 : 4;
+    if (miss.length && F2 < maxF && L2.length < maxQ) {
+      miss.sort((x, y) => x[0] - y[0]);
+      for (let idx = 0; idx < miss.length && F2 < maxF && L2.length < maxQ; idx++) {
+        let [, hx, dz] = miss[idx],
+          hk = hx + "," + dz;
+        (Lo.set(hk, 1), lP(hk, hx, dz));
+      }
     }
     for (; performance.now() - r < s;) {
       if (!ph) {
@@ -65549,7 +65682,7 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
       (je.setRenderTarget(n),
         await Promise.race([
           Promise.all(e),
-          new Promise((t) => setTimeout(t, 15e3)),
+          new Promise((t) => setTimeout(t, 5e3)),
         ]));
     },
     xh,
@@ -72407,40 +72540,47 @@ L+=sk*vec3(.10,.035,.02)*max(0.,.5-abs(n))*uSun;float r=pow(1.-max(dot(N,V),0.),
     ];
   async function db(n, e, t) {
     ((of = n), (Nr = e.far), (hb = t.slice().sort((o, l) => l[4] - o[4])));
-    let i = await k2("land.bin");
-    ((Xh = document.createElement("canvas")),
-      (Xh.width = Nr.W),
-      (Xh.height = Nr.H));
-    let s = Xh.getContext("2d"),
-      r = s.createImageData(Nr.W, Nr.H);
-    for (let o = 0; o < i.length; o++) {
-      let l = nF[i[o]];
-      l &&
-        ((r.data[o * 4] = l[0]),
-        (r.data[o * 4 + 1] = l[1]),
-        (r.data[o * 4 + 2] = l[2]),
-        (r.data[o * 4 + 3] = 255));
-    }
-    (s.putImageData(r, 0, 0),
-      of.resets.push(() => {
-        ((Ko = null), (Yo = null), ($a = null), (dc.length = 0), ng.clear());
-      }));
-    let a = await L0("over.bin");
-    eg = [];
-    for (let o in a) {
-      let l = [0, 1, 2, 3, 4].map(() => null),
-        [c, f] = o.split("_").map(Number);
-      for (let u of a[o]) {
-        let h = (l[u[0]] ??= new Path2D()),
-          d = u[1],
-          p = u[2];
-        h.moveTo(d, p);
-        for (let v = 3; v < u.length; v += 2)
-          h.lineTo((d += u[v]), (p += u[v + 1]));
+    let [i, a, bnd] = await Promise.all([
+      k2("land.bin"),
+      L0("over.bin"),
+      L0("bounds.bin"),
+    ]);
+    if (i) {
+      ((Xh = document.createElement("canvas")),
+        (Xh.width = Nr.W),
+        (Xh.height = Nr.H));
+      let s = Xh.getContext("2d"),
+        r = s.createImageData(Nr.W, Nr.H);
+      for (let o = 0; o < i.length; o++) {
+        let l = nF[i[o]];
+        l &&
+          ((r.data[o * 4] = l[0]),
+          (r.data[o * 4 + 1] = l[1]),
+          (r.data[o * 4 + 2] = l[2]),
+          (r.data[o * 4 + 3] = 255));
       }
-      eg.push([c * 4e4, f * 4e4, l]);
+      s.putImageData(r, 0, 0);
     }
-    tg = await L0("bounds.bin");
+    of.resets.push(() => {
+      ((Ko = null), (Yo = null), ($a = null), (dc.length = 0), ng.clear());
+    });
+    eg = [];
+    if (a) {
+      for (let o in a) {
+        let l = [0, 1, 2, 3, 4].map(() => null),
+          [c, f] = o.split("_").map(Number);
+        for (let u of a[o]) {
+          let h = (l[u[0]] ??= new Path2D()),
+            d = u[1],
+            p = u[2];
+          h.moveTo(d, p);
+          for (let v = 3; v < u.length; v += 2)
+            h.lineTo((d += u[v]), (p += u[v + 1]));
+        }
+        eg.push([c * 4e4, f * 4e4, l]);
+      }
+    }
+    tg = bnd || [];
   }
   function* ub(n, e, t, i) {
     let s = {
@@ -72556,7 +72696,7 @@ L+=sk*vec3(.10,.035,.02)*max(0.,.5-abs(n))*uSun;float r=pow(1.-max(dot(N,V),0.),
       d = r >= 0.07;
     ((n.imageSmoothingEnabled = !0),
       (n.imageSmoothingQuality = "high"),
-      n.drawImage(Xh, o(Nr.x0), l(Nr.z0), Nr.W * Nr.S * r, Nr.H * Nr.S * r));
+      Xh && n.drawImage(Xh, o(Nr.x0), l(Nr.z0), Nr.W * Nr.S * r, Nr.H * Nr.S * r));
     let p = [];
     if (d)
       for (let x = Math.floor(c / Vt); x <= f / Vt; x++)
@@ -80683,20 +80823,19 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         (s1 = Mg = 0)));
   }
   (async () => {
-    (await Promise.all([
+    let fontP = Promise.all([
       document.fonts.load("800 40px Unbounded", "\u0411"),
       document.fonts.load("700 40px Manrope", "\u0411"),
-    ]),
-      GA(wt("#c")),
-      (j = new E0()),
-      (window.__g.C = j),
-      await Tw(j));
+    ]).catch(() => {});
+    GA(wt("#c"));
+    j = new E0();
+    window.__g.C = j;
+    await Tw(j);
     let n = (s) => Math.round(s).toLocaleString("ru"),
       e = Ri.info;
     ((wt("#stat").textContent =
       `\u0412\u0441\u044F \u0411\u0435\u043B\u0430\u0440\u0443\u0441\u044C: ${n(e.b)} \u0437\u0434\u0430\u043D\u0438\u0439, ${n(e.pl)} \u0433\u043E\u0440\u043E\u0434\u043E\u0432 \u0438 \u0434\u0435\u0440\u0435\u0432\u0435\u043D\u044C, ${n(e.km)} \u043A\u043C \u0434\u043E\u0440\u043E\u0433 \u043F\u043E \u043D\u0430\u0441\u0442\u043E\u044F\u0449\u0435\u0439 \u043A\u0430\u0440\u0442\u0435`),
-      (wt("#lt").textContent =
-        "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u043B\u044F\u044E \u0434\u043E\u043C\u0430"),
+      Street.onLoadProgress?.(0.44, "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u043B\u044F\u044E \u0434\u043E\u043C\u0430 \u0438 \u0434\u043E\u0440\u043E\u0433\u0438"),
       WA(j),
       jA());
     {
@@ -80757,27 +80896,28 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       await new Promise((s) => {
         let r = setInterval(() => {
           Ih(i[1], i[2], _e.position);
-          let a = qh(i[1], i[2]);
+          let a = qh(i[1], i[2], 650);
           (wt("#lb i") && (wt("#lb i").style.width = a * 100 + "%"),
-            Street.onLoadProgress?.(Math.min(0.86, 0.14 + a * 0.72), "Загрузка дорожной сети"),
-            a > 0.985 && (clearInterval(r), s()));
+            Street.onLoadProgress?.(Math.min(0.84, 0.42 + a * 0.42), "Загрузка дорог и кварталов Минска"),
+            a > 0.96 && (clearInterval(r), s()));
         }, 16);
       }),
       io(i[1], i[2], i[3]),
-      await t,
-      (wt("#lt").textContent = "Компиляция PBR-материалов и 3D-авто"),
-      Street.onLoadProgress?.(0.92, "Подготовка графики и автомобилей"),
-      await Promise.race([oT, new Promise((s) => setTimeout(s, 9e3))]),
+      Street.onLoadProgress?.(0.88, "Подготовка BMW M3 GTR и света"),
+      await Promise.race([oT, new Promise((s) => setTimeout(s, 5e3))]),
+      await fontP,
       (Se.live = Se.cover = 1));
-    for (let s = 0; s < 14; s++)
-      (Rg(0.016), await new Promise((r) => setTimeout(r, 30)));
-    await KA();
-    for (let s = 0; s < 12; s++)
+    for (let s = 0; s < 4; s++)
+      (Rg(0.016), await new Promise((r) => setTimeout(r, 16)));
+    Street.onLoadProgress?.(0.94, "Прогрев шейдеров и отражений"),
+      await KA();
+    for (let s = 0; s < 3; s++)
       (Rg(0.016), await new Promise((r) => setTimeout(r, 16)));
     Street.onLoadProgress?.(1.0, "Готово · Добро пожаловать в Минск");
     ((Se.cover = 0),
+      Street.onLoadDone?.(),
       yi("#load", 0),
-      setTimeout(() => wt("#load").remove(), 1e3),
+      setTimeout(() => wt("#load")?.remove(), 950),
       ET(),
       (Se.live = 1),
       requestAnimationFrame(bT),

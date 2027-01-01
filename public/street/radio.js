@@ -33,15 +33,21 @@
       audioEl = new Audio()
       audioEl.preload = 'none'
       audioEl.crossOrigin = 'anonymous'
-      audioEl.addEventListener('ended', () => Street.radio.next())
-      audioEl.addEventListener('error', () => {
-        if (playing && playlist.length > 1) {
-          index = (index + 1) % playlist.length
-          startCurrent(false)
-        }
-      })
+      attachAudioEvents(audioEl)
     }
     return audioEl
+  }
+
+  function attachAudioEvents(el) {
+    if (el._pbRadBound) return
+    el._pbRadBound = true
+    el.addEventListener('ended', () => Street.radio.next())
+    el.addEventListener('error', () => {
+      if (playing && playlist.length > 1) {
+        index = (index + 1) % playlist.length
+        startCurrent(false)
+      }
+    })
   }
 
   function showTraxBanner(track) {
@@ -189,6 +195,23 @@
     getVolume: () => volume,
     getTracks: () => (ensurePlaylist(), playlist),
     getCurrent: () => (ensurePlaylist(), { ...(playlist[index] || {}), playing, index, total: playlist.length }),
+    adoptAudio(el, trackId, isPlaying, vol) {
+      ensurePlaylist()
+      if (!el) return
+      const found = playlist.findIndex((t) => t.id === trackId)
+      if (found >= 0) index = found
+      if (typeof vol === 'number' && !Number.isNaN(vol)) volume = Math.max(0, Math.min(1, vol))
+      if (audioEl && audioEl !== el) {
+        try { audioEl.pause() } catch {}
+      }
+      audioEl = el
+      audioEl.setAttribute('data-tid', playlist[index]?.id || trackId || '')
+      audioEl.loop = false
+      audioEl.volume = volume
+      attachAudioEvents(audioEl)
+      playing = !!isPlaying && !el.paused
+      syncRadioUI()
+    },
     addLocalFiles,
     syncUI: syncRadioUI,
   }
