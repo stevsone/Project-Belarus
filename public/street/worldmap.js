@@ -74,7 +74,7 @@
     showTransit: true,
     selRoute: null,
     query: '',
-    route: { name: 'Москва · Кремль', label: 'Минск → Москва', sub: 'M1 · 715 км', x: 659776, z: -206028, a: -1.1 },
+    route: { name: 'Национальная библиотека', label: '', sub: 'пр. Независимости', x: 5490, z: -3290, a: -0.7 },
     _hits: [],
   }
   Street.gpsRoute = state.route
@@ -106,6 +106,9 @@
   }
 
   function fitView(x0, z0, x1, z1, pad = 90) {
+    if (cv && (cv.width !== innerWidth || cv.height !== innerHeight)) {
+      cv.width = innerWidth; cv.height = innerHeight
+    }
     state.cx = (x0 + x1) * 0.5
     state.cz = (z0 + z1) * 0.5
     const w = max(240, (cv?.width || innerWidth) - pad * 2)
@@ -124,8 +127,11 @@
     const destShort = rt.name.split('·')[0].trim()
     const ttl = overlay.querySelector('#wmRouteTitle')
     const sub = overlay.querySelector('#wmRouteSub')
-    if (ttl) ttl.textContent = rt.label && origin === 'Минск' && destShort === 'Москва' ? rt.label : `${origin} → ${destShort}`
-    if (sub) sub.textContent = `${rt.x > 200000 || pw.x > 200000 ? 'M1 · ' : ''}${distKm < 1 ? Math.round(distKm * 1000) + ' м' : Math.round(distKm) + ' км'}`
+    if (ttl) ttl.textContent = rt.label && origin === 'Минск' && destShort === 'Москва' ? rt.label : destShort
+    if (sub) {
+      const mins = Math.max(1, Math.round(distKm * 1.42))
+      sub.textContent = `${distKm < 1 ? Math.round(distKm * 1000) + ' м' : distKm.toFixed(1).replace('.', ',') + ' км'}  •  ${mins} мин`
+    }
   }
 
   function setRoute(poi, silent = false) {
@@ -181,54 +187,56 @@
     overlay.innerHTML = `
       <canvas id="uWmCanvas"></canvas>
 
-      <!-- Photo 8 Top-Left Brand + Search Pill -->
+      <!-- GTA 6 Style Top-Left Brand + Giant КАРТА + Lime Filter Pills (Image 1!) -->
       <div class="wm8-tl">
-        <div class="wm8-brand">PROJECT <em>BELARUS ///</em></div>
+        <div class="wm8-brand"><i></i>PROJECT <em>BELARUS</em></div>
+        <div class="wm8-karta">КАРТА</div>
+        <div class="wm8-filters">
+          <button data-flt="all" class="on">Все</button>
+          <button data-flt="garage">Гаражи</button>
+          <button data-flt="gas">АЗС</button>
+          <button data-flt="race">Гонки</button>
+          <button data-flt="metro">Метро</button>
+          <button data-flt="transit">Транспорт</button>
+        </div>
         <div class="wm8-search-wrap">
           <span class="wm8-sico">🔍</span>
-          <input id="wmSearch" placeholder="Поиск места или адреса" spellcheck="false">
+          <input id="wmSearch" placeholder="Поиск улицы или места" spellcheck="false">
           <div id="wmRes" class="wm8-res" hidden></div>
         </div>
       </div>
 
-      <!-- Photo 8 Top-Center Frosted Category Filter Bar -->
-      <div class="wm8-filters">
-        <button data-flt="all" class="on">Все</button>
-        <button data-flt="race">🏁 Гонки</button>
-        <button data-flt="garage">🏠 Гаражи</button>
-        <button data-flt="gas">⛽ АЗС</button>
-        <button data-flt="service">🔧 Сервис</button>
-        <button data-flt="metro">Ⓜ Метро</button>
-        <button data-flt="transit">🚌 Транспорт</button>
-      </div>
-
-      <!-- Photo 8 Top-Right Close Pill -->
-      <button id="wmClose" class="wm8-close"><kbd>M</kbd><span>Закрыть</span></button>
-
-      <!-- Photo 8 Bottom-Left Floating Dark Route Card -->
-      <div class="wm8-route-card">
-        <div class="wm8-rc-kicker">МАРШРУТ</div>
-        <div class="wm8-rc-title" id="wmRouteTitle">Минск → Москва</div>
-        <div class="wm8-rc-sub" id="wmRouteSub">M1 · 715 км</div>
-        <button id="wmStartRoute" class="wm8-rc-go">➤ Начать маршрут</button>
-        <button id="wmPlatform" class="wm8-rc-tp" hidden>Ⓜ На платформу</button>
-        <button id="wmFastTravel" class="wm8-rc-tp">⚡ Быстрое перемещение</button>
-        <div class="wm8-rc-quick">
-          <button id="wmFitMskBy">Минск</button>
-          <button id="wmFitBy">Беларусь</button>
-          <button id="wmFitAll">Вся М1</button>
-          <button id="wmFitMsk">Москва</button>
-        </div>
-      </div>
-
-      <!-- Photo 8 Bottom-Right Stacked Controls + Scale Bar -->
-      <div class="wm8-br">
-        <div class="wm8-zoom-col">
-          <button id="wmMe" title="Найти меня">◎</button>
+      <!-- GTA 6 Top-Right Compass + Stacked Zoom Pill (Image 1!) -->
+      <div class="wm8-tr">
+        <button id="wmMe" class="wm8-compass" title="Центр на мне"><span>N</span><b>▲</b></button>
+        <div class="wm8-zoom-pill">
           <button id="wmZoomIn" title="Приблизить">+</button>
+          <i></i>
           <button id="wmZoomOut" title="Отдалить">−</button>
         </div>
-        <div class="wm8-scale" id="wmScaleLbl">50 км</div>
+        <button id="wmClose" class="wm8-close" title="Закрыть"><kbd>M</kbd></button>
+      </div>
+
+      <!-- GTA 6 Bottom-Left Route Card + Close Hint (Image 1!) -->
+      <div class="wm8-bl">
+        <div class="wm8-route-card">
+          <div class="wm8-rc-title-row"><span class="wm8-pin">📍</span><span class="wm8-rc-title" id="wmRouteTitle">Национальная библиотека</span></div>
+          <div class="wm8-rc-sub" id="wmRouteSub">8,4 км  •  12 мин</div>
+          <button id="wmStartRoute" class="wm8-rc-go">В ПУТЬ →</button>
+          <button id="wmPlatform" class="wm8-rc-tp" hidden>Ⓜ На платформу</button>
+          <button id="wmFastTravel" class="wm8-rc-tp">⚡ Телепорт</button>
+          <div class="wm8-rc-quick">
+            <button id="wmFitMskBy">Минск</button>
+            <button id="wmFitBy">РБ</button>
+            <button id="wmFitAll">М1</button>
+            <button id="wmFitMsk">Москва</button>
+          </div>
+        </div>
+        <div class="wm8-hint"><kbd>M</kbd><span>Закрыть карту</span></div>
+      </div>
+
+      <div class="wm8-br">
+        <div class="wm8-scale" id="wmScaleLbl">1 км</div>
       </div>
       <div class="wm8-copy">© Участники OpenStreetMap</div>
     `
@@ -449,23 +457,25 @@
       if (data.mscRoads) strokeSegs(data.mscRoads, 'rgba(190, 206, 224, 0.42)', max(0.9, min(5.5, 20 * state.scale)))
     }
 
-    // Iconic Glowing Yellow 1:1 M1 Highway Minsk -> Borisov -> Orsha -> Smolensk -> Vyazma -> Moscow!
-    ctx.save()
-    ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
-    if (Street.ruMapM1 && Street.ruMapM1.length) {
-      strokeWayList(Street.ruMapM1, 'rgba(255, 224, 27, 0.34)', max(6, min(14, 42 * state.scale)), 2)
-      strokeWayList(Street.ruMapM1, '#ffe01b', max(2.8, min(6.5, 18 * state.scale)), 2)
-    } else {
-      ctx.strokeStyle = 'rgba(255, 224, 27, 0.36)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
-      ctx.beginPath()
-      M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
-      ctx.stroke()
-      ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
-      ctx.beginPath()
-      M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
-      ctx.stroke()
+    // Iconic Glowing Yellow 1:1 M1 Highway (kept subtle when zoomed into Minsk city streets so active lime GPS route pops!)
+    if (state.scale < 0.035) {
+      ctx.save()
+      ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
+      if (Street.ruMapM1 && Street.ruMapM1.length) {
+        strokeWayList(Street.ruMapM1, 'rgba(255, 224, 27, 0.34)', max(6, min(14, 42 * state.scale)), 2)
+        strokeWayList(Street.ruMapM1, '#ffe01b', max(2.8, min(6.5, 18 * state.scale)), 2)
+      } else {
+        ctx.strokeStyle = 'rgba(255, 224, 27, 0.36)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
+        ctx.beginPath()
+        M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+        ctx.stroke()
+        ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
+        ctx.beginPath()
+        M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+        ctx.stroke()
+      }
+      ctx.restore()
     }
-    ctx.restore()
 
     // Yellow M1 Highway Shield Badge near Orsha–Smolensk (Photo 8!)
     const [m1x, m1y] = proj(235000, -86000)
@@ -491,6 +501,7 @@
     ]
     ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'
     for (const [nm, x, z, sz, big] of CITIES) {
+      if (nm === 'МИНСК' && state.scale >= 0.04) continue
       const [sx, sy] = proj(x, z)
       if (sx < -60 || sx > W + 60 || sy < -40 || sy > H + 40) continue
       if (!big) {
@@ -591,14 +602,44 @@
       }
     }
 
-    // Active GPS Dashed Line (when destination is NOT Moscow already on M1)
+    // Active GTA 6 Neon-Lime Glowing Route Ribbon!
     const pw = playerWorld()
     if (state.route && hypot(state.route.x - 659776, state.route.z + 206028) > 15000) {
       const [px0, py0] = proj(pw.x, pw.z), [rx0, ry0] = proj(state.route.x, state.route.z)
       ctx.save()
-      ctx.setLineDash([10, 8]); ctx.lineDashOffset = -(performance.now() * 0.04)
-      ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = 3.8; ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 10
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = 'rgba(200, 255, 0, 0.30)'; ctx.lineWidth = 14
+      ctx.shadowColor = '#c8ff00'; ctx.shadowBlur = 18
       ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
+      ctx.strokeStyle = '#c8ff00'; ctx.lineWidth = 5.2
+      ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
+      ctx.restore()
+    }
+    // Crisp Iconic Minsk Landmark & Avenue Labels when zoomed into Minsk (Image 1!)
+    if (state.scale >= 0.04 && state.scale <= 0.65) {
+      const MINSK_LBLS = [
+        ['МИНСК', -2400, -450, 22, true, 0],
+        ['просп. Независимости', 850, -980, 12.5, false, -0.58],
+        ['просп. Победителей', -2000, -2300, 12.5, false, 0.65],
+        ['ул. Кальварийская', -2900, -520, 11.5, false, 0.14],
+        ['ул. Свердлова', -400, 1250, 11.5, false, -0.55],
+        ['Свислочь', -500, -580, 12.5, false, -0.35],
+        ['Парк Победы', -1700, -2100, 11.5, false, 0],
+        ['Центральный ботсад', 2950, -1800, 11.5, false, 0],
+        ['Верхний город', -180, -390, 11.5, false, 0],
+      ]
+      ctx.save()
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      for (const [txt, lx, lz, sz, big, ang] of MINSK_LBLS) {
+        const [sx, sy] = proj(lx, lz)
+        if (sx < -60 || sy < -30 || sx > W + 60 || sy > H + 30) continue
+        ctx.save(); ctx.translate(sx, sy); if (ang) ctx.rotate(ang)
+        ctx.font = big ? 'italic 900 24px Unbounded, sans-serif' : '700 11.5px Manrope, sans-serif'
+        ctx.lineWidth = big ? 6 : 4; ctx.strokeStyle = '#091118'
+        ctx.fillStyle = txt === 'Свислочь' ? '#4fa8ff' : txt.includes('Парк') || txt.includes('ботсад') ? '#74d67e' : big ? '#ffffff' : 'rgba(232,240,248,0.88)'
+        ctx.strokeText(txt, 0, 0); ctx.fillText(txt, 0, 0)
+        ctx.restore()
+      }
       ctx.restore()
     }
 
@@ -742,8 +783,15 @@
     overlay.classList.toggle('open', next)
     if (window.__g?.S) window.__g.S.map = next
     if (next) {
-      // Open directly on the iconic Photo 8 Belarus -> M1 -> Moscow panoramic view (or zoom into player city via ◎!)
-      fitView(-275000, -230000, 685000, 210000, 95)
+      // Open directly on iconic GTA 6 Minsk vector city map (matching Image 1!) or Moscow when player is there
+      const pw = playerWorld()
+      if (pw.x > 630000) fitView(646000, -216000, 672000, -196000, 60)
+      else if (pw.x > 200000) fitView(-275000, -230000, 685000, 210000, 95)
+      else {
+        fitView(-4200, -3400, 6400, 2600, 48)
+        if (!state.route || state.route.x > 200000) setRoute(BELARUS_POIS.find((p) => p.id === 'lib') || BELARUS_POIS[0], true)
+      }
+      if (!state.route) setRoute(BELARUS_POIS.find((p) => p.id === 'lib') || BELARUS_POIS[0], true)
       updateRouteCard()
       bgDirty = true
       cancelAnimationFrame(raf)

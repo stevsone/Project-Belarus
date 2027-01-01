@@ -2577,15 +2577,357 @@ body.touch-ui #hud #osm { display: none; }
 .upd-grid button:hover { background: rgba(255, 224, 27, 0.16); border-color: #ffe01b; color: #ffe01b; }
 .upd-grid button.upd-accent { background: rgba(216, 255, 0, 0.16); border-color: rgba(216, 255, 0, 0.45); color: #d8ff00; }
 
-/* Popovers cleanly positioned right next to [P] Drawer */
-#uWxPop, #uCarPop, #uRadPop {
-  top: 68px !important;
-  left: min(354px, 4vw) !important;
-  right: auto !important;
+/* ===== PHASE 20: GTA 6 FULL-SCREEN PAUSE, GTA 6 NEON-LIME MAP & 7 WORLD STYLES ===== */
+:root { --pb-accent: #c8ff00; }
+
+#uStyleFx {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.35s ease, background 0.35s ease;
+}
+#uStyleFx[data-style='none'] { opacity: 0; }
+#uStyleFx[data-style='comic'] {
+  opacity: 1;
+  background-image: radial-gradient(rgba(10, 12, 16, 0.22) 1.2px, transparent 1.2px);
+  background-size: 8px 8px;
+  box-shadow: inset 0 0 0 5px #0a0c10, inset 0 0 90px rgba(0, 0, 0, 0.32);
+}
+#uStyleFx[data-style='cyberpunk'] {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 28%, transparent 72%, rgba(255, 0, 160, 0.12) 100%);
+  box-shadow: inset 0 0 110px rgba(0, 240, 255, 0.18);
+}
+#uStyleFx[data-style='gtasa'] {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(255, 168, 52, 0.16) 0%, rgba(255, 140, 32, 0.04) 55%, rgba(120, 62, 12, 0.14) 100%);
+}
+#uStyleFx[data-style='nfsmw'] {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(210, 168, 42, 0.18) 0%, rgba(180, 142, 24, 0.05) 55%, rgba(28, 22, 10, 0.36) 100%);
+}
+#uStyleFx[data-style='nfsu2'] {
+  opacity: 1;
+  background: linear-gradient(180deg, rgba(42, 12, 88, 0.20) 0%, transparent 50%, rgba(0, 228, 160, 0.10) 100%);
+}
+#uStyleFx[data-style='minecraft'] {
+  opacity: 1;
+  background-image: linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* Full-Screen GTA 6 Style ПАУЗА Overlay (Image 2!) */
+#hud.paused > :not(#uPauseDrawer):not(#uWxPop):not(#uCarPop):not(#uRadPop):not(#uChatBox) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#uPauseDrawer.g6-pause {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  z-index: 26 !important;
+  display: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
   transform: none !important;
-  background: rgba(12, 16, 23, 0.94) !important;
+  transition: none !important;
+}
+#uPauseDrawer.g6-pause.open {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#uPauseDrawer.g6-pause.open button {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.g6-p-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(7, 11, 18, 0.94) 0%, rgba(8, 13, 21, 0.80) 32%, rgba(8, 13, 21, 0.24) 62%, rgba(8, 13, 21, 0.10) 100%);
+  pointer-events: none;
+}
+.g6-p-left {
+  position: relative;
+  z-index: 2;
+  padding: 24px 36px 18px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 440px;
+}
+.g6-p-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: italic 800 18px/1 Unbounded, sans-serif;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.g6-p-brand i { display: inline-block; width: 4px; height: 22px; background: var(--pb-accent, #c8ff00); transform: skewX(-14deg); }
+.g6-p-brand em { color: var(--pb-accent, #c8ff00); font-style: italic; }
+.g6-p-title {
+  margin: 6px 0 14px;
+  font: italic 900 clamp(38px, 5vw, 54px)/0.95 Unbounded, sans-serif;
+  color: #fff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.65);
+}
+.g6-p-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(336px, 84vw);
+  padding: 12px 20px;
+  background: var(--pb-accent, #c8ff00);
+  color: #090d12;
+  font: italic 900 17px/1 Unbounded, sans-serif;
+  transform: skewX(-12deg);
+  box-shadow: 0 12px 32px rgba(200, 255, 0, 0.25);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.g6-p-cta > * { transform: skewX(12deg); }
+.g6-p-cta:hover { filter: brightness(1.06); transform: skewX(-12deg) translateX(4px); }
+.g6-p-cta kbd {
+  margin-left: auto;
+  margin-right: 0;
+  background: rgba(9, 13, 18, 0.14);
+  color: #090d12;
+  border: 1.5px solid rgba(9, 13, 18, 0.45);
+  font-style: normal;
+}
+.g6-p-nav {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.g6-p-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(336px, 82vw);
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: #f4f7fc;
+  font: 800 14.5px/1.1 Unbounded, sans-serif;
+  letter-spacing: 0.01em;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+.g6-p-nav button:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--pb-accent, #c8ff00);
+  transform: translateX(4px);
+}
+.g6-ico { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.92; font-size: 19px; }
+.g6-ico svg { width: 22px; height: 22px; }
+.g6-p-nav kbd {
+  margin-left: auto;
+  margin-right: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #fff;
+}
+.g6-p-hints {
+  margin-top: auto;
+  padding-bottom: 6px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.g6-p-hints button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 13px/1 Manrope, sans-serif;
+  color: rgba(255, 255, 255, 0.85);
+}
+.g6-p-hints button:hover { color: var(--pb-accent, #c8ff00); }
+
+/* Top-Right Cloned Rounded Minimap Card inside Pause */
+.g6-p-mapcard {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  z-index: 3;
+  width: 286px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(12, 16, 23, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+}
+.g6-p-maphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font: 700 13px/1 Manrope, sans-serif;
+  color: #fff;
+  background: rgba(9, 13, 18, 0.92);
+}
+.g6-p-maphead i { width: 3px; height: 14px; background: var(--pb-accent, #c8ff00); }
+#uPauseMm { display: block; width: 100%; height: 170px; background: #0c1218; }
+.g6-p-wxbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font: 800 15px/1 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: rgba(10, 14, 20, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.g6-p-wxbar .g6-div { opacity: 0.35; }
+
+/* Bottom 7-Style Quick Switcher inside Pause */
+.g6-p-styles {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  z-index: 3;
+  max-width: min(860px, 68vw);
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(10, 14, 21, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.g6-st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font: 800 11px/1 Unbounded, sans-serif;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.08em;
+}
+.g6-st-head small { font: 600 12px/1 Manrope, sans-serif; color: rgba(255, 255, 255, 0.72); letter-spacing: 0; }
+.g6-st-head small b { color: var(--pb-accent, #c8ff00); }
+.g6-st-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.g6-st-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #eef3fa;
+  font: 700 12px/1 Manrope, sans-serif;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.g6-st-row button:hover { border-color: var(--pb-accent, #c8ff00); color: var(--pb-accent, #c8ff00); }
+.g6-st-row button.on { background: var(--pb-accent, #c8ff00); border-color: var(--pb-accent, #c8ff00); color: #090d12; }
+
+/* GTA 6 Neon-Lime Map Restyle (Image 1!) */
+.wm8-tl { top: 24px !important; left: 26px !important; gap: 8px !important; }
+.wm8-brand { display: flex; align-items: center; gap: 8px; font: italic 800 17px/1 Unbounded, sans-serif !important; }
+.wm8-brand i { display: inline-block; width: 4px; height: 20px; background: var(--pb-accent, #c8ff00); transform: skewX(-14deg); }
+.wm8-brand em { color: var(--pb-accent, #c8ff00) !important; }
+.wm8-karta {
+  font: italic 900 clamp(38px, 4.8vw, 56px)/0.92 Unbounded, sans-serif;
+  color: #fff;
+  text-shadow: 0 5px 22px rgba(0, 0, 0, 0.72);
+}
+.wm8-filters {
+  position: static !important;
+  transform: none !important;
+  display: inline-flex !important;
+  gap: 6px !important;
+  padding: 5px !important;
+  border-radius: 11px !important;
+  background: rgba(11, 16, 23, 0.88) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  border-radius: 14px !important;
+  width: fit-content;
+}
+.wm8-filters button {
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+  font: 800 13px/1 Manrope, sans-serif !important;
+}
+.wm8-filters button.on {
+  background: var(--pb-accent, #c8ff00) !important;
+  color: #090d12 !important;
+}
+.wm8-tr {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 4;
+}
+.wm8-compass {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(11, 16, 23, 0.90);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 800 11px/1 Unbounded, sans-serif;
+  color: #fff;
+}
+.wm8-compass b { color: var(--pb-accent, #c8ff00); font-size: 13px; margin-top: 2px; }
+.wm8-zoom-pill {
+  display: flex;
+  flex-direction: column;
+  width: 44px;
+  border-radius: 12px;
+  background: rgba(11, 16, 23, 0.90);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+.wm8-zoom-pill button { height: 40px; font: 700 22px/1 Manrope, sans-serif; color: #fff; }
+.wm8-zoom-pill button:hover { color: var(--pb-accent, #c8ff00); }
+.wm8-zoom-pill i { height: 1px; background: rgba(255, 255, 255, 0.16); }
+.wm8-close { position: static !important; padding: 8px 12px !important; border-radius: 9px !important; }
+.wm8-bl { position: absolute; left: 26px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 4; }
+.wm8-route-card { position: static !important; width: min(310px, 84vw) !important; padding: 16px 18px !important; border-radius: 14px !important; background: rgba(11, 16, 23, 0.92) !important; border: 1.5px solid rgba(255, 255, 255, 0.18) !important; }
+.wm8-rc-title-row { display: flex; align-items: center; gap: 8px; }
+.wm8-rc-title { margin-top: 0 !important; font: 800 18px/1.15 Manrope, sans-serif !important; }
+.wm8-rc-sub { margin-top: 6px !important; font-variant-numeric: tabular-nums; }
+.wm8-rc-go { background: var(--pb-accent, #c8ff00) !important; color: #090d12 !important; font: italic 900 15px/1 Unbounded, sans-serif !important; border-radius: 9px !important; padding: 13px !important; }
+.wm8-hint { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 Manrope, sans-serif; color: #f0f5fa; text-shadow: 0 2px 8px #000; }
+
+/* Lock hero car cursor on home/fleet — static non-draggable presentation! */
+#menu[data-screen='home'] #studio,
+#menu[data-screen='fleet'] #studio { cursor: default !important; }
+
+/* Popovers cleanly positioned next to GTA 6 Pause left nav */
+#uWxPop, #uCarPop, #uRadPop {
+  z-index: 30 !important;
+  left: min(410px, 34vw) !important;
+  top: 110px !important;
+}
+
+@media (max-width: 820px) {
+  .g6-p-mapcard { display: none; }
+  .g6-p-styles { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+  .g6-p-left { padding: 24px 20px; }
 }
 .uwx-head {
   display: flex;
@@ -2716,7 +3058,7 @@ body.touch-ui #hud #osm { display: none; }
   white-space: nowrap;
 }
 .wm8-filters button:hover { background: rgba(255, 255, 255, 0.09); }
-.wm8-filters button.on { background: #ffe01b; color: #090d12; }
+.wm8-filters button.on { background: var(--pb-accent, #c8ff00); color: #090d12; }
 
 .wm8-close {
   position: absolute;
@@ -2735,7 +3077,7 @@ body.touch-ui #hud #osm { display: none; }
   color: #f4f7fc;
   font: 700 13.5px/1 Manrope, sans-serif;
 }
-.wm8-close:hover { border-color: #ffe01b; color: #ffe01b; }
+.wm8-close:hover { border-color: var(--pb-accent, #c8ff00); color: var(--pb-accent, #c8ff00); }
 .wm8-close kbd { margin: 0; }
 
 .wm8-route-card {
@@ -2775,7 +3117,7 @@ body.touch-ui #hud #osm { display: none; }
   color: #eaf2fc;
   font: 700 13px/1 Manrope, sans-serif;
 }
-.wm8-rc-tp:hover { border-color: #ffe01b; color: #ffe01b; }
+.wm8-rc-tp:hover { border-color: var(--pb-accent, #c8ff00); color: var(--pb-accent, #c8ff00); }
 .wm8-rc-quick {
   margin-top: 10px;
   display: grid;
@@ -2789,7 +3131,7 @@ body.touch-ui #hud #osm { display: none; }
   color: #c8d6e8;
   font: 700 11px/1 Manrope, sans-serif;
 }
-.wm8-rc-quick button:hover { background: rgba(255, 224, 27, 0.18); color: #ffe01b; }
+.wm8-rc-quick button:hover { background: rgba(200, 255, 0, 0.18); color: var(--pb-accent, #c8ff00); }
 
 .wm8-br {
   position: absolute;
@@ -2828,11 +3170,12 @@ body.touch-ui #hud #osm { display: none; }
 }
 .wm8-copy {
   position: absolute;
-  left: 24px;
-  bottom: 12px;
+  left: auto;
+  right: 26px;
+  bottom: 14px;
   z-index: 4;
   font: 600 11px/1 Manrope, sans-serif;
-  color: rgba(220, 232, 245, 0.58);
+  color: rgba(220, 232, 245, 0.62);
 }
 
 @media (max-width: 860px) {

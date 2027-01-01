@@ -811,10 +811,11 @@ Street.studio = function (canvas) {
     streetMode = isHome || page === 'fleet' || page === 'tune'
     if (mode !== page) {
       mode = page
-      autoSpin = page !== 'inspect' && !isHome
+      // User request: main menu & fleet cars sit ROCK-SOLID static on wet Minsk/Moscow asphalt (zero auto-spin, zero sway!)
+      autoSpin = page === 'tune' || page === 'inspect' ? false : false
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.055 : page === 'tune' ? 0.14 : 0.12
-      baseZoom = isHome ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.16
+      basePitch = isHome ? 0.055 : page === 'tune' ? 0.14 : 0.10
+      baseZoom = isHome ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.22
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -831,17 +832,15 @@ Street.studio = function (canvas) {
     reflFloorMat.uniforms.uStreetMode.value = streetMode ? 1.0 : 0.0
     volBeamMat.uniforms.uTime.value = sec
     motes.rotation.y = sec * 0.035
-    if (autoSpin && !drag) {
-      angle += dt * 0.14
-    }
 
-    const blend = Math.max(0, (transition - now) / 420) ** 3
+    const lockedStatic = isHome || page === 'fleet'
+    const blend = lockedStatic ? 0 : Math.max(0, (transition - now) / 420) ** 3
     if (!blend) transition = 0
-    // Subtle organic breathing sway on Home so the hero car stays framed like the reference photo!
-    const sway = isHome && !drag ? Math.sin(sec * 0.35) * 0.04 : 0
-    const azimuth = angle + sway - 0.45 * blend
+    // Strictly ZERO sway / breathing / rotation on Home & Fleet — car sits firmly parked!
+    const azimuth = lockedStatic ? baseAngle : angle - 0.45 * blend
+    const useDist = lockedStatic ? baseZoom : dist
     const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
-    const rad = dist * Math.max(5.8, (isHome ? 7.8 : 8.4) / Math.max(0.75, camera.aspect)) * carLen
+    const rad = useDist * Math.max(5.8, (isHome ? 7.8 : 8.4) / Math.max(0.75, camera.aspect)) * carLen
 
     // Shift camera target toward screen-LEFT on widescreen Home so car sits heroically RIGHT & ABOVE bottom text!
     const fwdX = -Math.cos(azimuth)
@@ -892,27 +891,34 @@ Street.studio = function (canvas) {
     renderer.render(scene, camera)
   }
 
+  // Strictly disable orbit/drag/zoom on Home & Fleet so the hero car NEVER moves, tilts, or floats!
   canvas.onpointerdown = (e) => {
+    const p = canvas.parentElement?.dataset?.screen || 'home'
+    if (p === 'home' || p === 'fleet') return
     drag = [e.clientX, e.clientY]
     autoSpin = false
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove = (e) => {
-    if (!drag) return
+    const p = canvas.parentElement?.dataset?.screen || 'home'
+    if (!drag || p === 'home' || p === 'fleet') return
     angle += (e.clientX - drag[0]) * 0.0085
     height = Math.min(0.62, Math.max(0.03, height + (e.clientY - drag[1]) * 0.003))
     drag = [e.clientX, e.clientY]
   }
   canvas.onpointerup = canvas.onlostpointercapture = () => (drag = null)
   canvas.onwheel = (e) => {
+    const p = canvas.parentElement?.dataset?.screen || 'home'
+    if (p === 'home' || p === 'fleet') return
     e.preventDefault()
     dist = Math.max(0.72, Math.min(2.1, dist + e.deltaY * 0.0007))
   }
   canvas.ondblclick = () => {
+    const p = canvas.parentElement?.dataset?.screen || 'home'
+    if (p === 'home' || p === 'fleet') return
     angle = baseAngle
     dist = baseZoom
     height = basePitch
-    autoSpin = true
   }
 
   size()

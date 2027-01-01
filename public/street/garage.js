@@ -105,6 +105,11 @@ Street.init = () => {
         ${ORNAMENT_SVG}
       </div>
       <div class="u-p3-right">
+        <button class="u-p3-wx" id="uMenuStyleBtn" title="Сменить стиль мира и персонажа">
+          <span class="u-p3-wx-svg">🎨</span>
+          <span id="uStyleLbl">Реализм</span>
+        </button>
+        <span class="u-p3-sep">|</span>
         <button class="u-p3-wx" id="uMenuWxBtn" title="Сменить время суток и погоду">
           <span id="uMenuWxIco" class="u-p3-wx-svg">${ICONS.sun}</span>
           <span id="uMenuWxLbl">Вечер</span>
@@ -387,25 +392,53 @@ Street.init = () => {
     <!-- North arrow badge over rounded-square minimap (Photo 7!) -->
     <div id="uMmNorth" aria-hidden="true"><span>N</span><b>▲</b></div>
 
-    <!-- Sleek Slide-Out [P] Pause & Quick Actions Drawer (replaces cluttered 10-button top bar!) -->
-    <aside id="uPauseDrawer">
-      <div class="upd-head">
-        <b>МЕНЮ · ПАУЗА</b>
-        <button id="uPauseClose" class="u-back-btn">✕ [P]</button>
+    <!-- Full-Screen GTA 6 Style PAUSE Overlay (exact match to Image 2!) -->
+    <aside id="uPauseDrawer" class="g6-pause" aria-label="Меню паузы">
+      <div class="g6-p-scrim" aria-hidden="true"></div>
+      <div class="g6-p-left">
+        <div class="g6-p-brand"><i></i><span>PROJECT <em>BELARUS</em></span></div>
+        <div class="g6-p-title">ПАУЗА</div>
+        <button id="uPauseClose" class="g6-p-cta">
+          <span class="g6-p-play">▶</span>
+          <b>ПРОДОЛЖИТЬ</b>
+          <kbd>P</kbd>
+        </button>
+        <nav class="g6-p-nav">
+          <button id="uBtnMap"><span class="g6-ico">${ICONS.map}</span><b>КАРТА</b><kbd>M</kbd></button>
+          <button id="uBtnGar"><span class="g6-ico">${ICONS.car}</span><b>АВТОМОБИЛЬ</b><kbd>G</kbd></button>
+          <button id="uBtnCar"><span class="g6-ico">${ICONS.wrench}</span><b>КУЗОВ И СВЕТ</b></button>
+          <button id="uBtnWx"><span class="g6-ico">${ICONS.sun}</span><b>МИР И ПОГОДА</b></button>
+          <button id="uBtnRadio"><span class="g6-ico">♫</span><b>РАДИО (62 ТРЕКА)</b></button>
+          <button id="uBtnChat"><span class="g6-ico">${ICONS.globe}</span><b>ОНЛАЙН</b></button>
+          <button id="uBtnPerf"><span class="g6-ico">${ICONS.gear}</span><b>НАСТРОЙКИ</b></button>
+          <button id="uBtnMainMenu"><span class="g6-ico">⌂</span><b>ГЛАВНОЕ МЕНЮ</b></button>
+        </nav>
+        <div class="g6-p-hints">
+          <button id="uBtnFoot"><kbd>F</kbd><span>Выйти из машины</span></button>
+          <button id="uBtnCam"><kbd>C</kbd><span>Камера</span></button>
+          <button id="uBtnHelp"><kbd>F2</kbd><span>Управление</span></button>
+          <button id="uBtnTouch" style="display:none">Touch</button>
+        </div>
       </div>
-      <div class="upd-grid">
-        <button id="uBtnWx">🌦 Погода и сугробы</button>
-        <button id="uBtnRadio">🎵 Радио (62 трека)</button>
-        <button id="uBtnCar">🔧 Капот / Багажник / Оптика</button>
-        <button id="uBtnFoot">🚶 Выйти пешком [F]</button>
-        <button id="uBtnCam">🎥 Смена камеры [C]</button>
-        <button id="uBtnMap">🗺 Карта М1 / Минск [M]</button>
-        <button id="uBtnGar">🏎 Автопарк и Тюнинг [G]</button>
-        <button id="uBtnHelp">🎮 Управление [F2]</button>
-        <button id="uBtnPerf">💻 Оптимизация Mac/ПК</button>
-        <button id="uBtnChat">💬 Онлайн-чат</button>
-        <button id="uBtnTouch">📱 Сенсорный руль</button>
-        <button id="uBtnMainMenu" class="upd-accent">🏠 Главное меню</button>
+
+      <!-- Top-Right Cloned Rounded Minimap + Weather/Clock Card (Image 2!) -->
+      <div class="g6-p-mapcard">
+        <div class="g6-p-maphead"><i></i><span id="uPauseLoc">Минск • Центр</span></div>
+        <canvas id="uPauseMm" width="320" height="210"></canvas>
+        <div class="g6-p-wxbar">
+          <span id="uPauseWxIco">☀</span>
+          <b id="uPauseTemp">+16°</b>
+          <span class="g6-div">/</span>
+          <span id="uPauseClock">14:35</span>
+        </div>
+      </div>
+
+      <!-- Bottom Horizontal 7-Style World & Driver Switcher Bar -->
+      <div class="g6-p-styles">
+        <div class="g6-st-head"><span>СТИЛЬ МИРА</span><small>Водитель: <b id="uDriverLbl">GTA 6</b></small></div>
+        <div class="g6-st-row" id="uPauseStyles">
+          ${(Street.styles?.list || []).map((s) => `<button type="button" data-worldstyle="${s.id}" class="${s.id === (Street.styles?.current || 'realism') ? 'on' : ''}"><span>${s.ico}</span><b>${s.short}</b></button>`).join('')}
+        </div>
       </div>
     </aside>
 
@@ -495,14 +528,44 @@ Street.init = () => {
     }
   }
 
+  function syncPauseCard() {
+    const pmm = $('#uPauseMm'), srcMm = $('#mm')
+    if (pmm && srcMm) {
+      const pc = pmm.getContext('2d')
+      pc.fillStyle = '#0c1218'; pc.fillRect(0, 0, pmm.width, pmm.height)
+      try { pc.drawImage(srcMm, 0, 0, srcMm.width, srcMm.height, 0, 0, pmm.width, pmm.height) } catch {}
+    }
+    const stTxt = $('#st b')?.textContent
+    if ($('#uPauseLoc') && stTxt) $('#uPauseLoc').textContent = stTxt
+    if ($('#uPauseWxIco') && $('#uHudWxIco')) $('#uPauseWxIco').textContent = $('#uHudWxIco').textContent
+    if ($('#uPauseTemp') && $('#uHudTemp')) {
+      const raw = $('#uHudTemp').textContent.trim()
+      const num = parseInt(raw, 10)
+      $('#uPauseTemp').textContent = (Number.isFinite(num) && num > 0 && !raw.startsWith('+') ? '+' : '') + raw
+    }
+    if ($('#uPauseClock') && $('#uHudClock')) $('#uPauseClock').textContent = $('#uHudClock').textContent
+  }
   function togglePauseDrawer(force) {
     const dr = $('#uPauseDrawer')
     if (!dr) return
     const next = typeof force === 'boolean' ? force : !dr.classList.contains('open')
     dr.classList.toggle('open', next)
+    hud.classList.toggle('paused', next)
     if (!next) closePopovers()
+    else {
+      syncPauseCard()
+      setTimeout(() => { if (dr.classList.contains('open')) syncPauseCard() }, 120)
+    }
   }
   Street.togglePauseDrawer = togglePauseDrawer
+  addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return
+    if (e.code === 'KeyP' && api.S.mode === 'play') {
+      e.preventDefault(); togglePauseDrawer()
+    } else if (e.code === 'Escape' && $('#uPauseDrawer')?.classList.contains('open')) {
+      e.preventDefault(); togglePauseDrawer(false)
+    }
+  })
 
   function applyWeatherQuick(mode) {
     if (!Street.weather) return
@@ -582,7 +645,18 @@ Street.init = () => {
   }
   Street.syncWeatherUI = syncWeatherButtons
 
-  // Wire Reference Menu Top-Right Weather Cycler, Map, Settings & Backdrop / Location switcher
+  // Wire Reference Menu Top-Right Style Cycler, Weather Cycler, Map, Settings & Backdrop / Location switcher
+  if ($('#uMenuStyleBtn')) {
+    $('#uMenuStyleBtn').onclick = () => Street.styles?.cycle()
+  }
+  if ($('#uPauseStyles')) {
+    $('#uPauseStyles').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-worldstyle]')
+      if (!btn) return
+      Street.styles?.apply(btn.dataset.worldstyle)
+      syncWeatherButtons()
+    })
+  }
   $('#uMenuWxBtn').onclick = () => {
     userPickedWeather = true
     wxCycleIdx = (wxCycleIdx + 1) % WX_CYCLE.length

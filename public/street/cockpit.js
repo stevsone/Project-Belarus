@@ -1349,13 +1349,16 @@
     embPlane.position.set(0, 0, 0.034); embPlane.layers.enable(1); wheelSpin.add(embPlane)
 
     // ===== 5B. DRIVER HANDS (GRIPPING 9 & 3 ON WHEEL!), ARTICULATED ARMS, WATCH, BODY & LEGS =====
+    // Dynamically re-skinned by Street.styles (GTA 6 / Cyberpunk chrome arm / Spider-Man / CJ / MW / U2 / Minecraft Steve!)
     const isRaceCar = prof.theme === 'race_m3' || prof.theme === 'sport'
-    const skinMat = new T.MeshStandardMaterial({ color: 0xc99674, roughness: 0.62, metalness: 0.02, envMap: env, envMapIntensity: 0.45 })
-    const gloveMat = new T.MeshStandardMaterial({ color: 0x16181e, roughness: 0.56, metalness: 0.08, envMap: env, envMapIntensity: 0.55 })
-    const handMat = isRaceCar ? gloveMat : skinMat
-    const sleeveMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x1c212c : 0x171b24, roughness: 0.86, metalness: 0.04, envMap: env, envMapIntensity: 0.35 })
-    const cuffMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0xcc2228 : 0x262b36, roughness: 0.72, metalness: 0.08 })
-    const jeansMat = new T.MeshStandardMaterial({ color: 0x1d2533, roughness: 0.90, metalness: 0.02 })
+    const skinMat = new T.MeshStandardMaterial({ color: 0xc58d68, roughness: 0.62, metalness: 0.02, envMap: env, envMapIntensity: 0.45 })
+    const handMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x16181e : 0xc58d68, roughness: 0.56, metalness: 0.06, envMap: env, envMapIntensity: 0.52 })
+    const sleeveMat = new T.MeshStandardMaterial({ color: 0x262f3a, roughness: 0.84, metalness: 0.04, envMap: env, envMapIntensity: 0.35 })
+    const leftForeMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x262f3a : 0xc58d68, roughness: 0.64, metalness: 0.04, envMap: env, envMapIntensity: 0.45 })
+    const rightForeMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x262f3a : 0xc58d68, roughness: 0.64, metalness: 0.04, envMap: env, envMapIntensity: 0.55 })
+    const cuffMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0xcc2228 : 0xd9d2c5, roughness: 0.68, metalness: 0.12 })
+    const jeansMat = new T.MeshStandardMaterial({ color: 0x2b3648, roughness: 0.90, metalness: 0.02 })
+    const styleMats = { skin: skinMat, hand: handMat, sleeve: sleeveMat, leftFore: leftForeMat, rightFore: rightForeMat, cuff: cuffMat, jeans: jeansMat }
 
     // Wrist anchors inside wheelSpin so hands follow wheel rotation 1:1 while forearms stay anchored to shoulders!
     const wristAnchors = []
@@ -1384,18 +1387,21 @@
     }
     root.add(wheelPivot)
 
-    // Dynamic articulated forearms, elbows, upper arms & sport wristwatch in root space
-    const makeArmSegment = (rTop, rBot, mat) => {
-      const m = new T.Mesh(new T.CylinderGeometry(rTop, rBot, 1.0, 14), mat)
+    // Dynamic articulated forearms, elbows, upper arms & sport wristwatch in root space (supports blocky Minecraft Steve swap!)
+    const roundForeGeo = new T.CylinderGeometry(0.024, 0.030, 1.0, 14)
+    const roundUpperGeo = new T.CylinderGeometry(0.035, 0.042, 1.0, 14)
+    const blockArmGeo = new T.BoxGeometry(0.068, 1.0, 0.068)
+    const makeArmSegment = (geo, mat) => {
+      const m = new T.Mesh(geo, mat)
       m.layers.enable(1); m.frustumCulled = false
       root.add(m)
       return m
     }
     const driverArms = wristAnchors.map(({ side, tip }) => {
-      const fore = makeArmSegment(0.024, 0.030, isRaceCar ? sleeveMat : skinMat)
-      const upper = makeArmSegment(0.035, 0.042, sleeveMat)
+      const fore = makeArmSegment(roundForeGeo, side === 1 ? rightForeMat : leftForeMat)
+      const upper = makeArmSegment(roundUpperGeo, sleeveMat)
       const elbow = add(new T.SphereGeometry(0.033, 14, 12), sleeveMat, 0, 0, 0)
-      const cuff = makeArmSegment(0.027, 0.031, cuffMat)
+      const cuff = makeArmSegment(new T.CylinderGeometry(0.027, 0.031, 1.0, 14), cuffMat)
       let watch = null
       if (side === -1) {
         watch = new T.Group()
@@ -1406,7 +1412,7 @@
       }
       // Note: inside wheelSpin, side=-1 is world -Z (driver's LEFT).
       const shoulder = new T.Vector3(ex - 0.14, ey - 0.28, ez + side * 0.205)
-      return { side, tip, fore, upper, elbow, cuff, watch, shoulder }
+      return { side, tip, fore, upper, elbow, cuff, watch, shoulder, roundGeo: roundForeGeo, blockGeo: blockArmGeo }
     })
 
     // Visible Driver Lower Torso, Jacket Shoulders, Thighs & Knees (safely below eye height so camera stays unobstructed!)
@@ -1589,11 +1595,12 @@
 
     car.richCockpit = {
       group: root, prof, wheelPivot, wheelSpin, shifterGroup, hoodPaintMat, hoodGroup, skyFill, footFill, liveMirrorMat,
-      driverArms, dobeChest, dobeHead,
+      driverArms, styleMats, dobeChest, dobeHead,
       clusterCv, clusterCtx: clusterCv.getContext('2d'), clusterTex,
       faceCv, faceCtx: faceCv.getContext('2d'), faceTex,
       auxCv, auxCtx, auxTex, timer: 0, mirrorFrame: 0,
     }
+    Street.styles?.applyDriverSkin?.(car)
     paintConsoleFaceplate(car.richCockpit.faceCtx, prof, window.__g?.P)
     car.richCockpit.faceTex.needsUpdate = true
     paintCluster(car.richCockpit, window.__g?.P || { sp: spec, v: 0, rpm: 0.16, gear: 1 })
