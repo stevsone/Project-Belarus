@@ -22,7 +22,8 @@
     "blacklist/charger70.glb",
     "blacklist/rx7veil.glb",
     "blacklist/challenger.glb",
-    "blacklist/gtr35.glb"
+    "blacklist/gtr35.glb",
+    "blacklist/r34ff.glb"
   ],
   "conf": {
     "e46":        { "turn": 0, "tint": true, "len": 4.55 },
@@ -44,9 +45,11 @@
     "p997":       { "tint": true, "len": 4.54, "hide": "blur|DAMAGE" },
     "r34":        { "turn": 0, "tint": true, "len": 4.60 },
     "z350":       { "turn": 0, "tint": true, "len": 4.32 },
-    "charger70":  { "tint": true, "len": 5.26 },
-    "rx7veil":    { "turn": 180, "tint": true, "len": 4.42 },
+    "charger70":  { "turn": 0, "tint": true, "len": 5.26 },
+    "rx7veil":    { "turn": 180, "tint": true, "len": 4.42, "hide": "edge_color" },
     "challenger": { "tint": true, "len": 5.02 },
-    "gtr35":      { "tint": true, "len": 4.71 }
+    "gtr35":      { "tint": true, "len": 4.71 },
+    "r34ff":      { "tint": true, "len": 4.60 },
+    "eclipse95":  { "glb": "blacklist/eclipse.glb", "turn": 0, "tint": true, "len": 4.46 }
   }
 }

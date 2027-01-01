@@ -102,4 +102,96 @@
       vec4 art=mix(flank,bonnet,up*(1.-side));
       return mix(base,pow(art.rgb,vec3(2.2)),art.a*max(side,max(tail*abs(point.z),up))*(1.-smoothstep(.97,1.07,point.y)));
     }`
+
+  // Pixel-sharp object-space Fast & Furious liveries (ZERO UV distortion, works in Showroom & City!)
+  Street.ffLiveryShader = (carId) => {
+    if (carId === 'r34ff') {
+      // Brian O'Conner's 2 Fast 2 Furious Silver + Twin Electric-Blue Center Stripes + Iconic Side Decals
+      return `
+        vec3 ffCol = vec3(0.58, 0.63, 0.70); // Bayside Platinum Silver (linear)
+        vec3 ffBlue = vec3(0.012, 0.17, 0.92); // Electric 2F2F Royal Blue
+        vec3 ffDark = vec3(0.015, 0.03, 0.08);
+        float ax = vFFPos.x;
+        float ay = vFFPos.y;
+        float az = abs(vFFPos.z);
+        // Laser-straight twin center racing stripes across bumper -> hood -> roof -> trunk (skip interior!)
+        float onTop = (smoothstep(0.32, 0.62, abs(vFFN.y)) * step(0.45, ay) + smoothstep(0.48, 0.85, abs(vFFN.x)) * step(az, 0.30) * step(ay, 0.92)) * (1.0 - step(0.36, az));
+        onTop = clamp(onTop, 0.0, 1.0);
+        float mainSt = 1.0 - smoothstep(0.068, 0.075, abs(az - 0.128));
+        float pinSt  = 1.0 - smoothstep(0.008, 0.013, abs(az - 0.232));
+        float topMask = clamp(mainSt + pinSt, 0.0, 1.0) * onTop;
+        // Authentic 2F2F horizontal sill bars + sleek swept rear-quarter diagonal stripes (strictly OUTER body flank!)
+        float onSide = smoothstep(0.52, 0.78, abs(vFFN.z)) * smoothstep(0.76, 0.84, az);
+        float diag = ax + ay * 0.78;
+        float barLo = (1.0 - smoothstep(0.052, 0.060, abs(ay - 0.34))) * smoothstep(-1.74, -1.66, ax) * (1.0 - smoothstep(1.52, 1.62, ax));
+        float barHi = (1.0 - smoothstep(0.024, 0.030, abs(ay - 0.455))) * smoothstep(-1.68, -1.60, ax) * (1.0 - smoothstep(1.32, 1.42, ax));
+        float q1 = (1.0 - smoothstep(0.058, 0.066, abs(diag + 0.56))) * smoothstep(0.28, 0.33, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+        float q2 = (1.0 - smoothstep(0.038, 0.046, abs(diag + 0.92))) * smoothstep(0.30, 0.35, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+        float q3 = (1.0 - smoothstep(0.030, 0.038, abs(diag + 1.18))) * smoothstep(0.34, 0.39, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+        float f1 = (1.0 - smoothstep(0.038, 0.046, abs(diag - 1.32))) * smoothstep(0.24, 0.29, ay) * (1.0 - smoothstep(0.68, 0.74, ay));
+        float sideBlue = clamp(barLo + barHi + q1 + q2 + q3 + f1, 0.0, 1.0) * onSide;
+        ffCol = mix(ffCol, ffBlue, clamp(topMask + sideBlue, 0.0, 1.0));
+        ffCol = mix(ffCol, ffDark, (1.0 - smoothstep(0.006, 0.011, abs(az - 0.214))) * onTop * 0.42);
+        diffuseColor.rgb = ffCol;
+      `
+    }
+    if (carId === 'eclipse95') {
+      // Brian O'Conner's F&F 1 Mitsubishi Eclipse: Candy Lime Green + Twill Carbon Hood + Crisp Geometric Racing Spears
+      return `
+        vec3 ffLime = vec3(0.11, 0.64, 0.018); // Iconic F&F 1 Candy Lime Green (linear)
+        vec3 ffSilver = vec3(0.62, 0.67, 0.73);
+        vec3 ffBlue = vec3(0.015, 0.32, 0.95);
+        vec3 ffBlack = vec3(0.014, 0.017, 0.022);
+        float ax = vFFPos.x;
+        float ay = vFFPos.y;
+        float az = abs(vFFPos.z);
+        // 2x2 diagonal twill weave carbon hood (cleanly covers center hood panel)
+        float onHood = smoothstep(0.42, 0.65, vFFN.y) * smoothstep(0.56, 0.64, ax) * (1.0 - smoothstep(0.60, 0.68, az)) * (1.0 - smoothstep(0.95, 1.03, ay));
+        float weave = 0.5 + 0.5 * sin((ax + az) * 180.0) * sin((ax - az) * 180.0);
+        vec3 carbonCol = mix(vec3(0.018, 0.021, 0.026), vec3(0.058, 0.066, 0.078), weave);
+        // Razor-sharp F&F 1 geometric angular silver & blue spears on outer flanks only
+        float onSide = smoothstep(0.48, 0.76, abs(vFFN.z)) * smoothstep(0.70, 0.78, az);
+        float lineY = 0.40 + 0.14 * smoothstep(-1.45, 1.10, -ax);
+        float spearSilver = (1.0 - smoothstep(0.065, 0.076, abs(ay - lineY))) * smoothstep(-1.82, -1.60, ax) * (1.0 - smoothstep(1.18, 1.42, ax));
+        float chevron1 = (1.0 - smoothstep(0.044, 0.052, abs((ax - 0.12) + (ay - 0.46) * 1.35))) * smoothstep(0.24, 0.30, ay) * (1.0 - smoothstep(0.78, 0.84, ay));
+        float chevron2 = (1.0 - smoothstep(0.052, 0.060, abs((ax + 0.68) + (ay - 0.54) * 1.25))) * smoothstep(0.24, 0.30, ay) * (1.0 - smoothstep(0.90, 0.96, ay));
+        float chevron3 = (1.0 - smoothstep(0.036, 0.044, abs((ax + 1.22) + (ay - 0.60) * 1.15))) * smoothstep(0.32, 0.38, ay) * (1.0 - smoothstep(0.92, 0.98, ay));
+        float skirtBlue = (1.0 - smoothstep(0.026, 0.034, abs(ay - 0.22))) * smoothstep(-1.05, -0.96, ax) * (1.0 - smoothstep(0.96, 1.05, ax));
+        float silverMask = clamp(spearSilver + chevron1, 0.0, 1.0) * onSide;
+        float blueMask = clamp(chevron2 + chevron3 + skirtBlue, 0.0, 1.0) * onSide;
+        float blackOutline = clamp(
+          (1.0 - smoothstep(0.078, 0.090, abs(ay - lineY))) * smoothstep(-1.84, -1.60, ax) * (1.0 - smoothstep(1.18, 1.44, ax))
+          + (1.0 - smoothstep(0.064, 0.074, abs((ax + 0.68) + (ay - 0.54) * 1.25))) * smoothstep(0.23, 0.30, ay) * (1.0 - smoothstep(0.91, 0.97, ay)),
+          0.0, 1.0
+        ) * onSide;
+        vec3 col = ffLime;
+        col = mix(col, ffBlack, blackOutline * 0.85);
+        col = mix(col, ffSilver, silverMask);
+        col = mix(col, ffBlue, blueMask);
+        col = mix(col, carbonCol, onHood);
+        diffuseColor.rgb = col;
+      `
+    }
+    return ''
+  }
+
+  Street.applyFFLiveryStudio = (mat, carId, vinylMode) => {
+    const snippet = vinylMode === 3 ? Street.ffLiveryShader(carId) : ''
+    if (!snippet) return
+    mat.map = null
+    mat.color.setHex(0xffffff)
+    mat.userData.uFFOn = mat.userData.uFFOn || { value: 1 }
+    mat.userData.uFFOn.value = 1
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uFFOn = mat.userData.uFFOn
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vFFPos; varying vec3 vFFN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFFPos = transformed; vFFN = normalize(normal);')
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uFFOn;\nvarying vec3 vFFPos; varying vec3 vFFN;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif (uFFOn > 0.5) {\n' + snippet + '\n}')
+    }
+    mat.customProgramCacheKey = () => 'ff_studio_' + carId
+    mat.needsUpdate = true
+  }
 })()

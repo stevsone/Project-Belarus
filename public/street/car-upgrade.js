@@ -263,6 +263,44 @@
       wingGroup.add(airbrakePivot)
       activeBrakeWing = airbrakePivot
       addLipWing(lipGroup, -1.80, 0.865, 0.90)
+    } else if (id === 'charger70') {
+      // DOM TORETTO'S 1970 DODGE CHARGER R/T — Sleek Mirror-Chrome 8-71 Supercharger Blower & Red Butterfly Flaps!
+      const blower = new T.Group()
+      blower.name = 'hemiBlower'
+      const chrome = mkMat(T, 0xf2f6fc, 0.06, 0.96, { name: '__blowerChrome', envMapIntensity: 2.6 })
+      const brushed = mkMat(T, 0xc8d0dc, 0.18, 0.88, { name: '__blowerChrome', envMapIntensity: 2.0 })
+      const beltRubber = mkMat(T, 0x101216, 0.90, 0.02, { name: '__blowerRubber' })
+      const butterflyRed = mkMat(T, 0xd81820, 0.22, 0.38, { name: '__blowerRed', emissive: 0x540608, emissiveIntensity: 0.65 })
+      // Sleeker low-slung hood seating with zero gap
+      blower.position.set(1.28, 0.865, 0)
+      blower.scale.set(1.0, 0.78, 0.94)
+      box(T, blower, beltRubber, 0, -0.01, 0, 0.56, 0.08, 0.36)
+      box(T, blower, brushed, 0, 0.09, 0, 0.50, 0.16, 0.32)
+      for (let i = -2; i <= 2; i++) {
+        box(T, blower, chrome, i * 0.09, 0.09, 0, 0.022, 0.165, 0.355)
+      }
+      cyl(T, blower, brushed, 0.30, 0.08, 0, 0.048, 0.052, 0.16, 'x', 16)
+      cyl(T, blower, chrome, 0.40, 0.08, 0, 0.068, 0.068, 0.055, 'x', 20)
+      cyl(T, blower, beltRubber, 0.40, -0.02, 0, 0.072, 0.072, 0.048, 'x', 18)
+      box(T, blower, beltRubber, 0.40, 0.03, -0.064, 0.046, 0.14, 0.014)
+      box(T, blower, beltRubber, 0.40, 0.03, 0.064, 0.046, 0.14, 0.014)
+      box(T, blower, chrome, -0.01, 0.21, 0, 0.44, 0.08, 0.28)
+      box(T, blower, chrome, -0.02, 0.295, 0, 0.48, 0.11, 0.33, 0, 0, -0.04)
+      cyl(T, blower, chrome, -0.25, 0.295, 0, 0.055, 0.055, 0.33, 'z', 14)
+      box(T, blower, beltRubber, 0.215, 0.295, 0, 0.04, 0.088, 0.29)
+      for (const bz of [-0.095, 0, 0.095]) {
+        const ring = new T.Mesh(new T.TorusGeometry(0.038, 0.007, 10, 20), chrome)
+        ring.position.set(0.236, 0.295, bz)
+        ring.rotation.y = PI / 2
+        ring.layers.enable(1); blower.add(ring)
+        cyl(T, blower, butterflyRed, 0.230, 0.295, bz, 0.033, 0.033, 0.010, 'x', 16)
+      }
+      g.add(blower)
+      // Subtle recessed crimson rear tail-bar optics slotted straight INSIDE Charger R/T upper chrome tail panel!
+      const tailRed = mkMat(T, 0xc80a10, 0.08, 0.14, { name: '__chargerTailRed', emissive: 0xff161c, emissiveIntensity: 1.25 })
+      for (const tz of [-0.50, -0.26, 0.26, 0.50]) {
+        box(T, g, tailRed, -2.53, 0.805, tz, 0.05, 0.088, 0.20)
+      }
     }
 
     g.add(wingGroup)

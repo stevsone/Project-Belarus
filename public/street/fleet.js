@@ -490,6 +490,36 @@ window.Street = Object.assign(window.Street || {}, (() => {
     },
   )
 
+  coupe(
+    'r34ff', 'Nissan Skyline GT-R R34 2F2F', '2.6 I6 RB26DETT Twin Turbo', 'rb26', 460, 'AWD', 324, 9.05, 15.3, 1.54, 0,
+    4.60, 1.88, 1.34, 2.665,
+    [0.86, 0.92, 0.95, 0.89, 0.82, 0.73, 0.66],
+    [[-1.78, 0.92], [-0.88, 1.32], [0.08, 1.33], [0.94, 0.88]],
+    [[-0.46, -0.40], [-1.76, -1.32], [0.78, 1.02]],
+    {
+      badge: 'Nissan', edition: 'Skyline R34 2F2F', gen: 'BNR34 · Двойной форсаж',
+      blacklist: 'ФОРСАЖ · BRIAN', driver: "Брайан О'Коннор · 2F2F R34", neon: 1, vinyl: 3, brake: 29.5,
+      radius: 0.336, ax: [1.38, -1.285], belt: 0.88, track: [0.80, 0.81],
+      lights: 0.14, bulge: 0.06, tail: 0.17, front: 0.25, roofWidth: 0.58,
+      rs: 0.50, bite: 1.16, slide: 0.94, curve: [0.94, 1.08, 1.22, 1.18], ratios: [0.20, 0.34, 0.50, 0.67, 0.84, 1.03],
+    },
+  )
+
+  coupe(
+    'eclipse95', 'Mitsubishi Eclipse GSX F&F', '2.0 4G63T Turbo NOS', 'fourG', 385, 'AWD', 302, 8.70, 14.8, 1.38, 5,
+    4.46, 1.84, 1.28, 2.51,
+    [0.82, 0.89, 0.91, 0.84, 0.76, 0.65, 0.56],
+    [[-1.72, 0.87], [-0.80, 1.24], [0.06, 1.26], [0.94, 0.83]],
+    [[-0.48, -0.42], [-1.72, -1.30], [0.74, 1.02]],
+    {
+      badge: 'Mitsubishi', edition: 'Eclipse F&F', gen: '2G · Форсаж 1',
+      blacklist: 'ФОРСАЖ · BRIAN', driver: "Брайан О'Коннор · F&F 1", neon: 2, vinyl: 3, brake: 28.0,
+      radius: 0.330, ax: [1.30, -1.21], belt: 0.84, track: [0.79, 0.80],
+      lights: 0.13, bulge: 0.06, tail: 0.16, front: 0.24, roofWidth: 0.56,
+      rs: 0.48, bite: 1.12, slide: 0.96, curve: [0.92, 1.08, 1.20, 1.14], ratios: [0.21, 0.36, 0.52, 0.69, 0.86, 1.03],
+    },
+  )
+
   const levels = {
     paint: paints.length - 1,
     rim: 3,

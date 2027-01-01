@@ -651,27 +651,41 @@ Street.studio = function (canvas) {
           (/glass|glace|vitre|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
           name === '__db9_glass' ||
           (spec.id === 'rx7veil' && /^(matte__cd1|matte__1|matte__c1)$/i.test(nl)) ||
-          (spec.id === 'gtr35' && /^(material\.004|material\.006)$/i.test(nl))
+          (spec.id === 'gtr35' && /^(material\.004|material\.006)$/i.test(nl)) ||
+          (spec.id === 'r34ff' && /^material\.006$/i.test(nl)) ||
+          (spec.id === 'charger70' && /^window_glass$/i.test(nl))
         )
         const isLogo = Street.badges?.isLogoMat ? Street.badges.isLogoMat(name) : false
         const isSlrSeat = spec.id === 'slr' && name === 'Material.007'
         const isGrille = name === '__db9_grille' || /parrilla|reja|rejilla|grille/i.test(nl)
         const isMustangBase = spec.id === 'mustang' && /base.?faro/i.test(nl)
-        const isPaint = !isLogo && !isHead && !isTail && !isLampLens && (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille'
-        const isRim = (src.model.rimMats || []).includes(origMat) || (spec.id === 'z350' && name === 'Material.003') || (spec.id === 'db9' && name === 'Rim_White') || (spec.id === 'gallardo' && name === 'RINES')
+        const isPaint = !isLogo && !isHead && !isTail && !isLampLens && (
+          (src.model.paint || []).includes(origMat) ||
+          (spec.id === 'charger70' && name === 'CAR_BODY_PAINT') ||
+          (spec.id === 'r34ff' && name === 'Material.001') ||
+          (spec.id === 'eclipse95' && name === 'carroceria')
+        ) && name !== '__db9_glass' && name !== '__db9_grille'
+        const isRim = (src.model.rimMats || []).includes(origMat) ||
+          (spec.id === 'z350' && name === 'Material.003') ||
+          (spec.id === 'db9' && name === 'Rim_White') ||
+          (spec.id === 'gallardo' && name === 'RINES') ||
+          (spec.id === 'charger70' && name === 'TARMAC_WHEEL') ||
+          (spec.id === 'rx7veil' && name === 'wheel1__spec_1') ||
+          (spec.id === 'eclipse95' && name === 'RINES') ||
+          (spec.id === 'r34ff' && name === 'Material.012')
         const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
-        const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho|conti1|conti-sc1/i.test(nl)
+        const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho|conti1|conti-sc1|tarmac_tyre/i.test(nl) || (spec.id === 'r34ff' && name === 'Material.010')
         const isBrake = /caliper|brake|freno|pinza|disco|rotor/i.test(nl) && !isTail
         const isPlastic = /plastic|dullplastic|matte|negro|black_mat|grille|parrilla|reja/i.test(nl) && !isPaint && !isChrome && !isGlass && !isTail && !isHead
 
-        const dropFlake = spec.id === 'challenger' && (isPaint || isGlass)
+        const dropMaps = (spec.id === 'challenger' && (isPaint || isGlass)) || (isPaint && (spec.id === 'eclipse95' || spec.id === 'r34ff' || spec.id === 'charger70'))
         const m = new T.MeshPhysicalMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
-          map: origMat.map || null,
-          normalMap: dropFlake ? null : (origMat.normalMap || null),
-          roughnessMap: origMat.roughnessMap || null,
-          metalnessMap: origMat.metalnessMap || null,
+          map: dropMaps ? null : (origMat.map || null),
+          normalMap: dropMaps ? null : (origMat.normalMap || null),
+          roughnessMap: dropMaps ? null : (origMat.roughnessMap || null),
+          metalnessMap: dropMaps ? null : (origMat.metalnessMap || null),
           roughness: isTire ? 0.86 : isPlastic ? 0.62 : (origMat.roughness ?? 0.32),
           metalness: isTire ? 0.04 : isBrake ? 0.78 : isPlastic ? 0.14 : (origMat.metalness ?? 0.18),
           clearcoat: isPaint ? 1.0 : isGlass || isLampLens ? 0.98 : isChrome ? 0.55 : isHead || isTail ? 0.92 : 0.0,
@@ -760,18 +774,143 @@ Street.studio = function (canvas) {
         } else if (spec.id === 'rx7veil' && /^(matte__ff8e040c1|matte__ff880d0d1)$/i.test(nl)) {
           // Authentic Han's VeilSide Fortune RX-7 burnt metallic orange!
           m.map = null
-          m.color.setHex(vinylMode === 3 ? 0xe05810 : paintCol.getHex())
-          m.roughness = 0.14
-          m.metalness = 0.34
+          m.color.setHex(vinylMode === 3 ? 0xea5b0c : paintCol.getHex())
+          m.roughness = 0.13
+          m.metalness = 0.36
           m.clearcoat = 1.0
-          m.clearcoatRoughness = 0.05
-          m.envMapIntensity = 1.85
+          m.clearcoatRoughness = 0.045
+          m.envMapIntensity = 1.95
+        } else if (spec.id === 'rx7veil' && nl === 'vehiclelights1') {
+          m.color.setHex(0xb81018)
+          m.emissive = new T.Color(0xd81018)
+          m.emissiveIntensity = 0.72
+          m.transparent = true
+          m.opacity = 0.42
+          m.roughness = 0.06
+          m.depthWrite = false
         } else if (spec.id === 'rx7veil' && /^(matte__ff0c0c0c1|matte__ff1|cb11f04b1|d4ac1)$/i.test(nl)) {
           m.color.setHex(0x101216)
           m.roughness = 0.28
           m.metalness = 0.25
           m.clearcoat = 0.65
           m.envMapIntensity = 1.15
+        } else if (spec.id === 'rx7veil' && /^edge_color/i.test(nl)) {
+          m.visible = false
+        } else if (spec.id === 'r34ff' && name === 'Material') {
+          // Crystal clear R34 projector headlight outer glass
+          m.color.setHex(0xeef6ff)
+          m.map = null
+          m.transparent = true
+          m.opacity = 0.18
+          m.roughness = 0.04
+          m.metalness = 0.12
+          m.depthWrite = false
+        } else if (spec.id === 'r34ff' && name === 'Material.009') {
+          // Vivid glowing twin round Skyline GT-R taillights!
+          m.color.setHex(0xc80a10)
+          m.emissive = new T.Color(0xff141c)
+          m.emissiveIntensity = 1.35
+          m.roughness = 0.08
+          m.metalness = 0.14
+        } else if (spec.id === 'r34ff' && name === 'Material.015') {
+          // Vivid Brembo red brake calipers
+          m.color.setHex(0xd81820)
+          m.roughness = 0.24
+          m.metalness = 0.45
+        } else if (spec.id === 'charger70' && name === 'SHINY_METAL') {
+          m.map = null
+          m.color.setHex(0xdde4ee)
+          m.metalness = 0.96
+          m.roughness = 0.08
+          m.envMapIntensity = 2.3
+        } else if (spec.id === 'charger70' && name === 'MATT') {
+          m.map = null
+          m.color.setHex(0x14171c)
+          m.metalness = 0.12
+          m.roughness = 0.72
+          m.envMapIntensity = 0.55
+        } else if (name === '__blowerChrome') {
+          m.map = null
+          m.color.setHex(0xeef3fa)
+          m.emissive = new T.Color(0x3a424d)
+          m.emissiveIntensity = 0.42
+          m.metalness = 0.74
+          m.roughness = 0.16
+          m.clearcoat = 1.0
+          m.clearcoatRoughness = 0.04
+          m.envMap = studioEnv
+          m.envMapIntensity = 3.2
+        } else if (name === '__blowerRed') {
+          m.map = null
+          m.color.setHex(0xe41820)
+          m.emissive = new T.Color(0x520608)
+          m.emissiveIntensity = 0.78
+          m.metalness = 0.42
+          m.roughness = 0.18
+          m.envMapIntensity = 1.8
+        } else if (name === '__blowerRubber') {
+          m.map = null
+          m.color.setHex(0x101216)
+          m.metalness = 0.02
+          m.roughness = 0.92
+          m.envMapIntensity = 0.35
+        } else if (name === '__chargerTailRed') {
+          m.map = null
+          m.color.setHex(0xc80a10)
+          m.emissive = new T.Color(0xff161c)
+          m.emissiveIntensity = 1.35
+          m.metalness = 0.14
+          m.roughness = 0.08
+          m.clearcoat = 1.0
+          m.envMapIntensity = 1.8
+        } else if (spec.id === 'rx7veil' && (nl === 'conti1' || nl === 'conti-sc1')) {
+          m.color.setHex(0x0d0f13)
+          m.roughness = 0.96
+          m.metalness = 0.0
+          m.clearcoat = 0.0
+          m.envMapIntensity = 0.12
+        } else if (spec.id === 'rx7veil' && (nl === 'e7f7c111__spec_1' || nl === '98245ec6__spec_1')) {
+          m.color.setHex(setup.rim > 0 ? rimHex : 0x3a404a)
+          m.metalness = 0.86
+          m.roughness = 0.18
+          m.clearcoat = 0.55
+          m.envMapIntensity = 1.9
+        } else if (spec.id === 'rx7veil' && nl === 'matte__ffb9b9b1') {
+          m.color.setHex(0x9ca6b4)
+          m.metalness = 0.92
+          m.roughness = 0.18
+          m.envMapIntensity = 2.0
+        } else if (spec.id === 'rx7veil' && nl === 'vehiclelights1') {
+          m.color.setHex(0xb81018)
+          m.emissive = new T.Color(0xd81018)
+          m.emissiveIntensity = 0.72
+          m.transparent = true
+          m.opacity = 0.42
+          m.roughness = 0.06
+          m.depthWrite = false
+        } else if (spec.id === 'rx7veil' && nl === 'rx7_kit00_brake1') {
+          m.color.setHex(0xc80a10)
+          m.emissive = new T.Color(0xff141c)
+          m.emissiveIntensity = 1.5
+          m.roughness = 0.08
+          m.metalness = 0.14
+        } else if (spec.id === 'rx7veil' && nl === 'wheel1__spec_1') {
+          m.color.setHex(setup.rim > 0 ? rimHex : 0x262930)
+          m.metalness = 0.86
+          m.roughness = 0.18
+          m.clearcoat = 0.52
+          m.envMapIntensity = 1.95
+        } else if (spec.id === 'eclipse95' && name === 'spopiler') {
+          m.color.setHex(0x16191f)
+          m.metalness = 0.42
+          m.roughness = 0.24
+          m.clearcoat = 0.95
+        } else if (spec.id === 'eclipse95' && name === 'RINES') {
+          m.color.setHex(setup.rim > 0 ? rimHex : 0x3b4048)
+          m.metalness = 0.86
+          m.roughness = 0.18
+          m.clearcoat = 0.55
+          m.envMapIntensity = 2.1
         } else if (isTail) {
           const clearTailMap = !origMat.map || /^(is300|z350|eclipse|mustang|gti|r34|slr|db9|p997)$/.test(spec.id)
           if (clearTailMap) {
@@ -791,7 +930,22 @@ Street.studio = function (canvas) {
           m.envMapIntensity = 2.0
         } else if (isPaint) {
           const origMap = origMat._origMap !== undefined ? origMat._origMap : origMat.map
-          if (vinylMode === 3 && origMap) {
+          if (vinylMode === 3 && (spec.id === 'r34ff' || spec.id === 'eclipse95') && Street.applyFFLiveryStudio) {
+            Street.applyFFLiveryStudio(m, spec.id, vinylMode)
+            m.roughness = 0.13
+            m.metalness = spec.id === 'r34ff' ? 0.56 : 0.36
+            m.clearcoat = 1.0
+            m.clearcoatRoughness = 0.045
+            m.envMapIntensity = 2.0
+          } else if (vinylMode === 3 && spec.id === 'charger70') {
+            m.map = null
+            m.color.setHex(0x0b0d11)
+            m.roughness = 0.12
+            m.metalness = 0.44
+            m.clearcoat = 1.0
+            m.clearcoatRoughness = 0.04
+            m.envMapIntensity = 2.1
+          } else if (vinylMode === 3 && origMap) {
             m.map = origMap
             m.color.setHex(0xffffff)
             m.roughness = spec.id === 'slr' ? 0.28 : 0.15

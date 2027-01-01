@@ -54646,7 +54646,7 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         !/light|lamp|faro|brake/i.test(mn0),
       isPaint =
         !isWin &&
-        (/paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|blinn3|matte__ff8e040c1|(?<!b)lack/i.test(mn0) ||
+        (/paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|blinn3|matte__ff8e040c1|car_body_paint|(?<!b)lack/i.test(mn0) ||
           /^material(\.001)?$/i.test(mn0)),
       i =
         !n.map &&
@@ -54702,29 +54702,33 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         ((s.metalness = 0.25), (s.roughness = 0.14)),
       (s.userData.uP = {
         value:
-          /paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|matte__ff8e040c1|(?<!b)lack/i.test(n.name || "") && !s.transparent
+          /paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|matte__ff8e040c1|car_body_paint|(?<!b)lack/i.test(n.name || "") && !s.transparent
             ? 1
             : 0,
       }),
       t2(s));
     let r = s.onBeforeCompile;
+    let ffCid = s.userData.ffCarId || "";
+    let ffSnip = ffCid && Street.ffLiveryShader ? Street.ffLiveryShader(ffCid) : "";
     return (
       (s.onBeforeCompile = (a, o) => {
         (r(a, o),
           (a.uniforms.uE = { value: e }),
           (a.uniforms.uP = s.userData.uP),
+          ffSnip && (a.uniforms.uFFOn = s.userData.uFFOn || (s.userData.uFFOn = { value: 1 })),
           (a.vertexShader = a.vertexShader
             .replace(
               "attribute vec4 aM;attribute vec4 aC;",
-              "uniform float uE,uP;",
+              "uniform float uE,uP;" + (ffSnip ? "varying vec3 vFFPos;varying vec3 vFFN;" : ""),
             )
-            .replace("vM=aM;", "vM=vec4(uP,.3,0.,uE/255.);")
+            .replace("vM=aM;", "vM=vec4(uP,.3,0.,uE/255.);" + (ffSnip ? "vFFPos=position;vFFN=normalize(normal);" : ""))
             .replace(
               "vec3 bc=pow(aC.rgb,vec3(2.2));vCo=mix(bc,iCol,aM.x);",
               "vCo=vec3(1.);",
             )),
           (a.fragmentShader = a.fragmentShader
-            .replace("diffuseColor.rgb=vCo;", "")
+            .replace("#include <common>", "#include <common>\n" + (ffSnip ? "uniform float uFFOn;varying vec3 vFFPos;varying vec3 vFFN;" : ""))
+            .replace("diffuseColor.rgb=vCo;", ffSnip ? "if(uFFOn>0.5){" + ffSnip + "}" : "")
             .replace(
               "float roughnessFactor=mix(vM.y,.95,snw);roughnessFactor=clamp(roughnessFactor+pfx.a,0.,1.);",
               `#include <roughnessmap_fragment>
@@ -54736,7 +54740,7 @@ roughnessFactor=clamp(mix(roughnessFactor,.95,snw)+pfx.a,0.,1.);`,
 metalnessFactor*=1.-snw;`,
             )));
       }),
-      (s.customProgramCacheKey = () => "glb" + (s.transparent ? 1 : 0)),
+      (s.customProgramCacheKey = () => "glb" + (s.transparent ? 1 : 0) + (ffSnip ? "_" + ffCid : "")),
       tA.push(s),
       J4.value && (s.envMap = J4.value),
       s
@@ -54746,7 +54750,7 @@ metalnessFactor*=1.-snw;`,
     if (n.model !== void 0) return;
     n.model = null;
     let t = await PB(),
-      i = t.find((C) => {
+      i = Z4[e.id]?.glb || t.find((C) => {
         let cl = C.toLowerCase();
         return cl.endsWith("/" + e.id + ".glb") || cl.startsWith(e.id + ".");
       });
@@ -54871,6 +54875,92 @@ metalnessFactor*=1.-snw;`,
           L = C.uuid + B + I;
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
+          if ((e.id === "r34ff" && mn === "Material.001") || (e.id === "eclipse95" && mn === "carroceria")) {
+            let ffSnip = Street.ffLiveryShader ? Street.ffLiveryShader(e.id) : "";
+            if (ffSnip) {
+              F.userData.ffCarId = e.id;
+              F.userData.uFFOn = { value: (e.setup?.vinyl ?? 3) === 3 ? 1 : 0 };
+              let prevOC = F.onBeforeCompile;
+              F.onBeforeCompile = (sh, ren) => {
+                prevOC(sh, ren);
+                sh.uniforms.uFFOn = F.userData.uFFOn;
+                sh.vertexShader = sh.vertexShader
+                  .replace("uniform float uE,uP;", "uniform float uE,uP;varying vec3 vFFPos;varying vec3 vFFN;")
+                  .replace("vM=vec4(uP,.3,0.,uE/255.);", "vM=vec4(uP,.3,0.,uE/255.);vFFPos=position;vFFN=normalize(normal);");
+                sh.fragmentShader = sh.fragmentShader
+                  .replace("#include <common>", "#include <common>\nuniform float uFFOn;varying vec3 vFFPos;varying vec3 vFFN;")
+                  .replace("#include <color_fragment>", "#include <color_fragment>\nif(uFFOn>0.5){" + ffSnip + "}");
+              };
+              F.customProgramCacheKey = () => "glb_ff_" + e.id;
+              F.map = null;
+              F.roughnessMap = null;
+              F.metalnessMap = null;
+              F.normalMap = null;
+              F.color.setHex(0xffffff);
+              F.roughness = 0.13;
+              F.metalness = e.id === "r34ff" ? 0.56 : 0.36;
+              F.clearcoat = 1.0;
+              F.clearcoatRoughness = 0.045;
+              F.envMapIntensity = 2.05;
+            }
+          }
+          if (e.id === "r34ff" && mn === "Material") {
+            F.color.setRGB(0.92, 0.96, 1.0); F.map = null; F.transparent = !0; F.opacity = 0.18; F.roughness = 0.04; F.depthWrite = !1;
+          }
+          if (e.id === "r34ff" && mn === "Material.006") {
+            F.color.setRGB(0.014, 0.018, 0.025); F.map = null; F.transparent = !0; F.opacity = 0.52; F.roughness = 0.04; F.envMapIntensity = 2.1; F.depthWrite = !1;
+          }
+          if (e.id === "r34ff" && mn === "Material.009") {
+            F.color.setRGB(0.82, 0.03, 0.04); F.emissive.setRGB(0.85, 0.05, 0.06); F.emissiveIntensity = 1.1; F.roughness = 0.08;
+          }
+          if (e.id === "r34ff" && mn === "Material.010") {
+            F.color.setRGB(0.045, 0.048, 0.054); F.roughness = 0.88; F.metalness = 0.03;
+          }
+          if (e.id === "r34ff" && mn === "Material.012") {
+            F._origColor = F.color.clone(); rimMats.push(F); F.metalness = 0.88; F.roughness = 0.16;
+          }
+          if (e.id === "charger70" && mn === "CAR_BODY_PAINT") {
+            F.map = null; F.roughnessMap = null; F.metalnessMap = null; F.normalMap = null; F.color.setHex(0x0b0d11); F.roughness = 0.12; F.metalness = 0.44; F.clearcoat = 1.0; F.clearcoatRoughness = 0.04; F.envMapIntensity = 2.1;
+          }
+          if (e.id === "charger70" && mn === "SHINY_METAL") {
+            F.map = null; F.color.setHex(0xdde4ee); F.metalness = 0.96; F.roughness = 0.08; F.envMapIntensity = 2.3;
+          }
+          if (e.id === "charger70" && mn === "MATT") {
+            F.map = null; F.color.setHex(0x14171c); F.metalness = 0.12; F.roughness = 0.72;
+          }
+          if (e.id === "charger70" && mn === "WINDOW_GLASS") {
+            F.color.setRGB(0.014, 0.018, 0.025); F.map = null; F.transparent = !0; F.opacity = 0.50; F.roughness = 0.04; F.envMapIntensity = 2.1; F.depthWrite = !1;
+          }
+          if (e.id === "charger70" && /tarmac_tyre/i.test(mn)) {
+            F.color.setRGB(0.045, 0.048, 0.054); F.roughness = 0.88; F.metalness = 0.03;
+          }
+          if (e.id === "charger70" && mn === "TARMAC_WHEEL") {
+            F._origColor = F.color.clone(); rimMats.push(F); F.metalness = 0.88; F.roughness = 0.16;
+          }
+          if (e.id === "rx7veil" && /conti1|conti-sc1/i.test(mn)) {
+            F.color.setRGB(0.035, 0.038, 0.044); F.roughness = 0.96; F.metalness = 0.0; F.envMapIntensity = 0.14;
+          }
+          if (e.id === "rx7veil" && /^(e7f7c111__spec_1|98245ec6__spec_1)$/i.test(mn)) {
+            F._origColor = F.color.clone(); F.color.setHex(0x3a404a); rimMats.push(F); F.metalness = 0.86; F.roughness = 0.18;
+          }
+          if (e.id === "rx7veil" && /^vehiclelights1$/i.test(mn)) {
+            F.color.setHex(0xb81018); F.emissive.setHex(0xd81018); F.emissiveIntensity = 0.72; F.transparent = !0; F.opacity = 0.42; F.depthWrite = !1;
+          }
+          if (e.id === "rx7veil" && /^rx7_kit00_brake1$/i.test(mn)) {
+            F.color.setHex(0xc80a10); F.emissive.setHex(0xff141c); F.emissiveIntensity = 1.4; F.roughness = 0.08;
+          }
+          if (e.id === "rx7veil" && /^matte__ffb9b9b1$/i.test(mn)) {
+            F.color.setHex(0x9ca6b4); F.metalness = 0.92; F.roughness = 0.18;
+          }
+          if (e.id === "rx7veil" && /^(matte__ff8e040c1|matte__ff880d0d1)$/i.test(mn)) {
+            F.map = null; F.color.setHex(0xea5b0c); F.roughness = 0.13; F.metalness = 0.36; F.clearcoat = 1.0; F.clearcoatRoughness = 0.045; F.envMapIntensity = 1.95;
+          }
+          if (e.id === "eclipse95" && mn === "spopiler") {
+            F.color.setHex(0x16191f); F.metalness = 0.42; F.roughness = 0.24;
+          }
+          if (e.id === "eclipse95" && mn === "RINES") {
+            F._origColor = F.color.clone(); F.color.setHex(0x3b4048); rimMats.push(F); F.metalness = 0.86; F.roughness = 0.18;
+          }
           if (B === 20) {
             const clearTailMap = !C.map || /^(is300|z350|eclipse|mustang|gti|r34|slr|db9|p997)$/.test(e.id);
             if (clearTailMap) {
@@ -54990,6 +55080,9 @@ metalnessFactor*=1.-snw;`,
           }
           (E.set(L, F),
             (isCustomPaint ||
+              (e.id === "charger70" && mn === "CAR_BODY_PAINT") ||
+              (e.id === "eclipse95" && mn === "carroceria") ||
+              (e.id === "r34ff" && mn === "Material.001") ||
               (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
                 !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro|int_|aluminium/i.test(mn))) &&
               (!C.map || r.tint) &&
@@ -76461,7 +76554,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       roll: 0,
       by: 0,
     };
-  window.__g = { P: b, S: me, U: z, E: rx, T: K4, Tn, THREE: jt, LIST: Yi, Q: yt };
+  window.__g = { P: b, S: me, U: z, E: rx, T: K4, Tn, THREE: jt, LIST: Yi, Q: yt, loadGLB: (u) => yS.loadAsync(u) };
   var Ni = {},
     n6 = {},
     ie,

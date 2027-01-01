@@ -31,6 +31,8 @@
     rx7veil:    { bg: '#1a1c22', fg: '#ff9020', acc: '#ff6a00', top: 'VEILSIDE FORTUNE · HAN', main: '13B-REW TWIN TURBO' },
     challenger: { bg: '#181b22', fg: '#f4f7fc', acc: '#d82028', top: 'DODGE SRT PERFORMANCE', main: '6.4L HEMI V8' },
     gtr35:      { bg: '#b61620', fg: '#ffffff', acc: '#e8eef6', top: 'NISSAN GT-R NISMO', main: 'VR38DETT 3.8 TWIN TURBO' },
+    r34ff:      { bg: '#0a48d6', fg: '#ffffff', acc: '#d8e4f5', top: '2F2F SKYLINE · BRIAN', main: 'RB26DETT TWIN TURBO NOS' },
+    eclipse95:  { bg: '#203216', fg: '#86ff34', acc: '#1a96ff', top: 'ECLIPSE GSX · BRIAN', main: '4G63T 2.0 TURBO NOS' },
   }
 
   function getEngineBadgeTex(T, id) {

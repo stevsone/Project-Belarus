@@ -164,6 +164,8 @@
     rx7veil:    [[-2.18, 0.25, -0.54, 0, 0.98], [-2.18, 0.25, 0.54, 0, 0.98]],         // VeilSide RX-7 Fortune: dual cannons!
     challenger: [[-2.46, 0.27, -0.56, 0, 1.02], [-2.46, 0.27, 0.56, 0, 1.02]],         // Challenger SRT: dual rectangular exits!
     gtr35:      [[-2.32, 0.28, -0.54, 0, 0.88], [-2.32, 0.28, -0.38, 0, 0.88], [-2.32, 0.28, 0.38, 0, 0.88], [-2.32, 0.28, 0.54, 0, 0.88]], // GT-R R35: quad titanium cannons!
+    r34ff:      [[-2.27, 0.27, -0.45, 0, 1.08]],                                       // Brian's 2F2F Skyline R34: left cannon!
+    eclipse95:  [[-2.04, 0.25, -0.72, 0, 0.90], [-2.04, 0.25, 0.72, 0, 0.90]],         // Brian's F&F 1 Eclipse: dual cannons!
   }
   Street.EXHAUST_PIPES = EXHAUST_PIPES
 
@@ -435,7 +437,30 @@
           mat._origRough = mat.roughness
           mat._origMetal = mat.metalness
         }
-        if (vinylMode === 3 && mat._origMap) {
+        if (vinylMode === 3 && mat.userData?.uFFOn) {
+          mat.userData.uFFOn.value = 1
+          mat.map = null
+          mat.color.setHex(0xffffff)
+          mat.roughness = 0.13
+          mat.metalness = spec.id === 'r34ff' ? 0.56 : 0.36
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.045 }
+          mat.envMapIntensity = 2.05
+        } else if (vinylMode === 3 && spec.id === 'charger70' && mat.name === 'CAR_BODY_PAINT') {
+          mat.map = null
+          mat.color.setHex(0x0b0d11)
+          mat.roughness = 0.12
+          mat.metalness = 0.44
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.04 }
+          mat.envMapIntensity = 2.1
+        } else if (vinylMode === 3 && spec.id === 'rx7veil' && /^(matte__ff8e040c1|matte__ff880d0d1)$/i.test(mat.name || '')) {
+          mat.map = null
+          mat.color.setHex(0xea5b0c)
+          mat.roughness = 0.13
+          mat.metalness = 0.36
+          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.045 }
+          mat.envMapIntensity = 1.95
+        } else if (vinylMode === 3 && mat._origMap) {
+          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 1
           mat.map = mat._origMap
           mat.color.setHex(0xffffff)
           mat.roughness = 0.14
@@ -443,6 +468,7 @@
           if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.055 }
           mat.envMapIntensity = 2.15
         } else if (vinylMode === 2) {
+          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.58
@@ -450,6 +476,7 @@
           if ('clearcoat' in mat) { mat.clearcoat = 0.12; mat.clearcoatRoughness = 0.42 }
           mat.envMapIntensity = 0.92
         } else if (vinylMode === 1) {
+          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.08
@@ -457,6 +484,7 @@
           if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.035 }
           mat.envMapIntensity = 2.55
         } else {
+          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
           mat.map = null
           mat.color.copy(col)
           mat.roughness = 0.15

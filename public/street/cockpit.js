@@ -381,6 +381,16 @@
       consoleMat: 'carbon', topStripe: 0xe62028, badgeText: 'SKYLINE GT-R', modelText: 'RB26',
       clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', mfdPod: true,
     },
+    r34ff: {
+      theme: 'jdm', dashLeather: 0x161920, accentLeather: 0x0b48d4, lowerTrim: 0x13161d, seatCol: 0x14223a, carpetCol: 0x0c0e14,
+      consoleMat: 'carbon', topStripe: 0x0a72ff, badgeText: 'SKYLINE 2F2F', modelText: 'RB26 NOS',
+      clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', mfdPod: true, topPods: 3, podCol: '#2498ff',
+    },
+    eclipse95: {
+      theme: 'jdm', dashLeather: 0x171a20, accentLeather: 0x226814, lowerTrim: 0x14171d, seatCol: 0x181b22, carpetCol: 0x0d1014,
+      consoleMat: 'carbon', topStripe: 0x62e818, badgeText: 'ECLIPSE GSX', modelText: '4G63T',
+      clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'round_twin', topPods: 3, podCol: '#66f020',
+    },
     a80: {
       theme: 'jdm', dashLeather: 0x18191e, lowerTrim: 0x15161a, seatCol: 0x17181d, carpetCol: 0x0e0f13,
       consoleMat: 'carbon', topStripe: 0xff6b00, badgeText: 'SUPRA RZ', modelText: '2JZ',
@@ -1430,87 +1440,253 @@
     }
     root.add(driverBody)
 
-    // ===== 5C. SCULPTED 3D BLACK-AND-TAN DOBERMAN CO-PILOT ON RIGHT PASSENGER SEAT =====
-    const dobeBlack = new T.MeshStandardMaterial({ color: 0x111216, roughness: 0.42, metalness: 0.06, envMap: env, envMapIntensity: 0.55 })
-    const dobeTan = new T.MeshStandardMaterial({ color: 0x995224, roughness: 0.56, metalness: 0.03, envMap: env, envMapIntensity: 0.35 })
-    const dobeNose = new T.MeshStandardMaterial({ color: 0x090a0d, roughness: 0.18, metalness: 0.15, envMap: env, envMapIntensity: 0.95 })
-    const dobeEye = new T.MeshStandardMaterial({ color: 0x3b1f0e, roughness: 0.08, metalness: 0.12, envMap: env, envMapIntensity: 1.5 })
-    const dobeCollar = new T.MeshStandardMaterial({ color: 0x7c1418, roughness: 0.48, metalness: 0.14 })
-    const dobeGold = new T.MeshStandardMaterial({ color: 0xe6b842, roughness: 0.20, metalness: 0.92, envMap: env, envMapIntensity: 1.6 })
-
+    // ===== 5C. PHOTOREALISTIC SCULPTED DOBERMAN CO-PILOT (real textured GLB + velvety short-fur sheen + standing ears + leather collar!) =====
     const dobeGroup = new T.Group()
-    // Seated clearly on the front-right passenger bucket cushion — full head, collar & chest clear of speedometer!
-    dobeGroup.position.set(ex + 0.14, yFloor + 0.215, 0.28)
-    dobeGroup.scale.setScalar(0.66)
-    dobeGroup.rotation.y = 0.50
-    // Haunches & seated rump
-    const rump = add(new T.SphereGeometry(0.115, 22, 18), dobeBlack, -0.10, 0.09, 0, 0, 0, 0, dobeGroup)
-    rump.scale.set(1.18, 0.92, 0.88)
-    // Folded hind legs + rust-tan paws
-    for (const s of [-0.075, 0.075]) {
-      barBetween([-0.11, 0.09, s], [-0.01, 0.04, s * 1.15], 0.046, 0.030, dobeBlack, 12, dobeGroup)
-      add(new T.SphereGeometry(0.028, 12, 10), dobeTan, 0.02, 0.018, s * 1.15, 0, 0, 0, dobeGroup).scale.set(1.35, 0.65, 0.85)
-    }
-    // Lean tucked Doberman ribcage / chest (breathes gently!)
+    dobeGroup.name = 'dobeCoPilot'
+    // Seated cleanly on the front-right passenger bucket cushion — zero dash clipping, full head & standing ears framed!
+    dobeGroup.position.set(ex + 0.14, yFloor + 0.055, 0.29)
+    dobeGroup.rotation.y = 0.28
     const dobeChest = new T.Group()
-    dobeChest.position.set(-0.02, 0.17, 0)
-    barBetween([-0.06, -0.05, 0], [0.05, 0.19, 0], 0.090, 0.100, dobeBlack, 18, dobeChest)
-    const sternum = add(new T.SphereGeometry(0.096, 22, 18), dobeBlack, 0.055, 0.17, 0, 0, 0, 0, dobeChest)
-    sternum.scale.set(1.06, 1.24, 0.82)
-    // Sleek smooth rust-tan Doberman chest markings (blended tight to sternum)
-    for (const s of [-0.033, 0.033]) {
-      const blaze = add(new T.SphereGeometry(0.032, 14, 12), dobeTan, 0.125, 0.155, s, 0, 0, -0.22, dobeChest)
-      blaze.scale.set(0.42, 1.15, 0.82)
-    }
-    // Sleek straight front legs + tan lower socks & paws resting neatly forward
-    for (const s of [-0.064, 0.064]) {
-      barBetween([0.068, 0.12, s], [0.128, -0.08, s * 0.94], 0.030, 0.022, dobeBlack, 14, dobeChest)
-      barBetween([0.128, -0.08, s * 0.94], [0.148, -0.155, s * 0.94], 0.020, 0.017, dobeTan, 12, dobeChest)
-      const paw = add(new T.SphereGeometry(0.024, 12, 10), dobeTan, 0.165, -0.158, s * 0.94, 0, 0, 0, dobeChest)
-      paw.scale.set(1.35, 0.62, 0.92)
-    }
-    dobeGroup.add(dobeChest)
-
-    // Proud arched neck + crimson leather collar with silver studs & round gold ID tag
-    barBetween([0.03, 0.34, 0], [0.06, 0.49, 0], 0.062, 0.048, dobeBlack, 18, dobeGroup)
-    const tanThroat = add(new T.SphereGeometry(0.028, 14, 12), dobeTan, 0.095, 0.42, 0, 0, 0, 0, dobeGroup)
-    tanThroat.scale.set(0.38, 1.25, 0.78)
-    add(new T.TorusGeometry(0.058, 0.010, 12, 28), dobeCollar, 0.050, 0.415, 0, PI / 2 - 0.18, 0, 0, dobeGroup)
-    for (let si = 0; si < 10; si++) {
-      const a = (si / 10) * PI * 2
-      add(new T.SphereGeometry(0.0052, 8, 8), chromeMat, 0.050 + Math.cos(a) * 0.067, 0.415 + Math.sin(a) * 0.010, Math.sin(a) * 0.067, 0, 0, 0, dobeGroup)
-    }
-    add(new T.CylinderGeometry(0.015, 0.015, 0.004, 18), dobeGold, 0.118, 0.388, 0, 0, 0, PI / 2 - 0.15, dobeGroup)
-
-    // Sculpted sleek aristocratic Doberman head (smooth tapered snout, crisp upright cropped ears!)
     const dobeHead = new T.Group()
-    dobeHead.position.set(0.065, 0.50, 0)
-    const skull = add(new T.SphereGeometry(0.060, 24, 18), dobeBlack, 0.012, 0.016, 0, 0, 0, 0, dobeHead)
-    skull.scale.set(1.24, 0.94, 0.80)
-    // Seamless tapered upper muzzle bridge (smooth elongated ellipsoid — zero sausage cylinders!)
-    const snout = add(new T.SphereGeometry(0.044, 22, 16), dobeBlack, 0.098, 0.002, 0, 0, 0, -0.06, dobeHead)
-    snout.scale.set(1.85, 0.66, 0.72)
-    // Sleek lower jaw & subtle rust-tan muzzle cheeks blended tight inside silhouette
-    const jaw = add(new T.SphereGeometry(0.032, 18, 14), dobeTan, 0.098, -0.018, 0, 0, 0, -0.04, dobeHead)
-    jaw.scale.set(1.90, 0.42, 0.68)
-    for (const s of [-0.022, 0.022]) {
-      const cheek = add(new T.SphereGeometry(0.022, 14, 12), dobeTan, 0.088, -0.010, s, 0, 0, 0, dobeHead)
-      cheek.scale.set(1.45, 0.56, 0.48)
-      // Signature Doberman rust-tan eyebrow dot («подпалина»)
-      add(new T.SphereGeometry(0.0072, 10, 8), dobeTan, 0.062, 0.044, s * 1.18, 0, 0, 0, dobeHead)
-      // Expressive dark amber eye + crisp specular catchlight
-      add(new T.SphereGeometry(0.0088, 12, 10), dobeEye, 0.064, 0.026, s * 1.62, 0, 0, 0, dobeHead)
-      add(new T.SphereGeometry(0.0026, 6, 6), new T.MeshBasicMaterial({ color: 0xffffff }), 0.071, 0.029, s * 1.80, 0, 0, 0, dobeHead)
-      // Alert TALL UPRIGHT cropped pointed Doberman ears!
-      const ear = add(new T.ConeGeometry(0.016, 0.096, 12), dobeBlack, -0.012, 0.096, s * 1.48, Math.sign(s) * 0.14, 0, -0.08, dobeHead)
-      ear.scale.set(0.62, 1.0, 0.88)
-      const earIn = add(new T.ConeGeometry(0.009, 0.068, 10), dobeTan, -0.004, 0.090, s * 1.40, Math.sign(s) * 0.14, 0, -0.08, dobeHead)
-      earIn.scale.set(0.48, 1.0, 0.65)
+    dobeGroup.add(dobeChest)
+    dobeChest.add(dobeHead)
+
+    function getShortFurBumpTex() {
+      if (texCache.__dobeFurBump) return texCache.__dobeFurBump
+      const S = 512
+      const cv = document.createElement('canvas')
+      cv.width = cv.height = S
+      const g = cv.getContext('2d')
+      g.fillStyle = '#808080'; g.fillRect(0, 0, S, S)
+      // Ultra-short sleek Doberman micro-hairs laid uniformly along coat direction
+      for (let i = 0; i < 24000; i++) {
+        const x = Math.random() * S, y = Math.random() * S
+        const len = 3.2 + Math.random() * 5.2
+        const v = 96 + Math.floor(Math.random() * 68)
+        g.strokeStyle = `rgba(${v},${v},${v},0.48)`
+        g.lineWidth = 0.85
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + (Math.random() - 0.5) * 1.4, y + len)
+        g.stroke()
+      }
+      const tx = new T.CanvasTexture(cv)
+      tx.wrapS = tx.wrapT = T.RepeatWrapping
+      tx.repeat.set(4, 4)
+      tx.anisotropy = 8
+      return (texCache.__dobeFurBump = tx)
     }
-    // Glossy dark nose leather at tip of tapered snout
-    const nose = add(new T.SphereGeometry(0.0155, 16, 12), dobeNose, 0.172, 0.000, 0, 0, 0, 0, dobeHead)
-    nose.scale.set(0.86, 0.72, 1.08)
-    dobeGroup.add(dobeHead)
+
+    function getCollarLeatherTex() {
+      if (texCache.__dobeCollarTex2) return texCache.__dobeCollarTex2
+      const cv = document.createElement('canvas')
+      cv.width = 512; cv.height = 128
+      const g = cv.getContext('2d')
+      // Rich dark saddle-oxblood leather strap with fine natural pebbled grain
+      g.fillStyle = '#331214'; g.fillRect(0, 0, 512, 128)
+      for (let i = 0; i < 4200; i++) {
+        const d = (Math.random() - 0.5) * 14
+        g.fillStyle = `rgb(${clamp(51 + d, 0, 255) | 0},${clamp(18 + d * 0.4, 0, 255) | 0},${clamp(20 + d * 0.4, 0, 255) | 0})`
+        g.fillRect(Math.random() * 512, Math.random() * 128, 2.2, 2.2)
+      }
+      // Subtle antique-gold edge saddle stitching
+      g.fillStyle = '#b99352'
+      for (let x = 6; x < 512; x += 22) {
+        g.fillRect(x, 14, 11, 5)
+        g.fillRect(x, 109, 11, 5)
+      }
+      const tx = new T.CanvasTexture(cv)
+      tx.colorSpace = T.SRGBColorSpace
+      tx.wrapS = T.RepeatWrapping; tx.wrapT = T.ClampToEdgeWrapping
+      tx.repeat.set(4, 1); tx.anisotropy = 8
+      return (texCache.__dobeCollarTex2 = tx)
+    }
+
+    function getIdTagTex() {
+      if (texCache.__dobeTagTex2) return texCache.__dobeTagTex2
+      const cv = document.createElement('canvas')
+      cv.width = cv.height = 128
+      const g = cv.getContext('2d')
+      const gr = g.createRadialGradient(54, 48, 8, 64, 64, 62)
+      gr.addColorStop(0, '#fae08a'); gr.addColorStop(1, '#aa7620')
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+      g.strokeStyle = '#5c3d0c'; g.lineWidth = 6
+      g.beginPath(); g.arc(64, 64, 54, 0, PI * 2); g.stroke()
+      g.fillStyle = '#2d1a04'; g.font = '900 34px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+      g.fillText('REX', 64, 58)
+      g.font = '700 13px Arial, sans-serif'
+      g.fillText('MINSK', 64, 86)
+      const tx = new T.CanvasTexture(cv)
+      tx.colorSpace = T.SRGBColorSpace
+      tx.anisotropy = 4
+      return (texCache.__dobeTagTex2 = tx)
+    }
+
+    function mountRealDoberman(gltf) {
+      const model = gltf.scene.clone(true)
+      const furBump = getShortFurBumpTex()
+      let eyeCenter = null
+      let bodyMesh = null
+      model.traverse((o) => {
+        if (!o.isMesh) return
+        o.frustumCulled = false
+        o.layers.enable(1)
+        const mn = (o.material?.name || '').toLowerCase()
+        if (mn.includes('eye')) {
+          o.material = new T.MeshPhysicalMaterial({
+            color: 0x3b1b0a,
+            emissive: new T.Color(0x1f0d04),
+            emissiveIntensity: 0.42,
+            roughness: 0.02,
+            metalness: 0.16,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.015,
+            envMap: env,
+            envMapIntensity: 3.4,
+            transparent: true,
+            opacity: 0.90,
+            depthWrite: false,
+          })
+          o.updateMatrixWorld(true)
+          const eb = new T.Box3().setFromObject(o)
+          eyeCenter = eb.getCenter(new T.Vector3())
+        } else {
+          bodyMesh = o
+          const orig = o.material || {}
+          if (orig.map) orig.map.anisotropy = 8
+          o.material = new T.MeshPhysicalMaterial({
+            color: 0xffffff,
+            map: orig.map || null,
+            normalMap: orig.normalMap || null,
+            normalScale: new T.Vector2(0.45, 0.45),
+            bumpMap: furBump,
+            bumpScale: 0.0042,
+            roughness: 0.56,
+            metalness: 0.03,
+            sheen: 0.82,
+            sheenRoughness: 0.40,
+            sheenColor: new T.Color(0x5c3820),
+            clearcoat: 0.08,
+            clearcoatRoughness: 0.62,
+            envMap: env,
+            envMapIntensity: 0.72,
+          })
+        }
+      })
+
+      model.updateMatrixWorld(true)
+      const rawBox = new T.Box3().setFromObject(model)
+      const rawSz = rawBox.getSize(new T.Vector3())
+      const rawCtr = rawBox.getCenter(new T.Vector3())
+
+      // Normalize height to 0.70 m (tall regal Doberman seated upright on passenger bucket cushion)
+      const targetH = 0.70
+      const sc = targetH / Math.max(0.001, rawSz.y)
+      const align = new T.Group()
+      align.add(model)
+      model.position.set(-rawCtr.x, -rawBox.min.y, -rawCtr.z)
+      // Automatically face head straight forward along car +X using eyeClear offset!
+      if (eyeCenter) {
+        const dx = eyeCenter.x - rawCtr.x
+        const dz = eyeCenter.z - rawCtr.z
+        const curYaw = Math.atan2(dz, dx)
+        align.rotation.y = curYaw // maps dog's nose (+dir) onto +X car forward!
+      }
+      align.scale.setScalar(sc)
+      // Slight natural upright posture so proud chest & alert head sit centered inside passenger frame
+      align.updateMatrixWorld(true)
+      const nb = new T.Box3().setFromObject(align)
+      // Shift hind legs back cleanly so chest & head frame right next to driver without poking windshield
+      align.position.set(-nb.max.x + 0.14, -0.02, 0)
+      dobeHead.add(align)
+
+      // Measure EXACT neck vertex slice directly from bodyMesh in dobeHead space so leather collar hugs fur tightly!
+      align.updateMatrixWorld(true)
+      const neckY = targetH * 0.675
+      let minX = 99, maxX = -99, minZ = 99, maxZ = -99, hit = 0
+      if (bodyMesh?.geometry?.attributes?.position) {
+        const pAttr = bodyMesh.geometry.attributes.position
+        const vTmp = new T.Vector3()
+        const toHead = new T.Matrix4().copy(dobeHead.matrixWorld).invert().multiply(bodyMesh.matrixWorld)
+        for (let vi = 0; vi < pAttr.count; vi++) {
+          vTmp.fromBufferAttribute(pAttr, vi).applyMatrix4(toHead)
+          if (Math.abs(vTmp.y - neckY) < 0.020 && vTmp.x > -0.25 && vTmp.x < 0.18) {
+            if (vTmp.x < minX) minX = vTmp.x
+            if (vTmp.x > maxX) maxX = vTmp.x
+            if (vTmp.z < minZ) minZ = vTmp.z
+            if (vTmp.z > maxZ) maxZ = vTmp.z
+            hit++
+          }
+        }
+      }
+      const nCx = hit > 8 ? (minX + maxX) * 0.5 : -0.072
+      const nCz = hit > 8 ? (minZ + maxZ) * 0.5 : 0
+      const rx = Math.min(0.088, hit > 8 ? (maxX - minX) * 0.5 + 0.016 : 0.074)
+      const rz = Math.min(0.066, hit > 8 ? (maxZ - minZ) * 0.5 + 0.014 : 0.058)
+
+      const collarMat = new T.MeshPhysicalMaterial({
+        color: 0xffffff,
+        map: getCollarLeatherTex(),
+        roughness: 0.50,
+        metalness: 0.06,
+        clearcoat: 0.14,
+        clearcoatRoughness: 0.58,
+        envMap: env,
+        envMapIntensity: 0.72,
+      })
+      const steelMat = new T.MeshStandardMaterial({ color: 0xd8e0ea, roughness: 0.16, metalness: 0.94, envMap: env, envMapIntensity: 1.9 })
+
+      const collarGroup = new T.Group()
+      collarGroup.position.set(nCx + 0.012, neckY + 0.004, nCz)
+      collarGroup.rotation.z = 0.24 // matches upward-back angle of Doberman neck!
+      // Sleek 2.0 cm flat stitched dark-leather collar band hugging fur snugly outside skin!
+      const bandGeo = new T.CylinderGeometry(1.0, 1.02, 0.020, 36, 1, true)
+      const band = new T.Mesh(bandGeo, collarMat)
+      band.scale.set(rx, 1.0, rz)
+      band.material.side = T.DoubleSide
+      band.layers.enable(1); collarGroup.add(band)
+      // Thin crisp leather edge welts
+      for (const dy of [-0.010, 0.010]) {
+        const rim = new T.Mesh(new T.TorusGeometry(1.01, 0.028, 8, 36), collarMat)
+        rim.rotation.x = PI / 2
+        rim.position.y = dy
+        rim.scale.set(rx, rz, 0.055)
+        rim.layers.enable(1); collarGroup.add(rim)
+      }
+      // Subtle brushed-steel rivets around snug leather collar
+      for (let ri = 0; ri < 8; ri++) {
+        const a = (ri / 8) * PI * 2
+        if (Math.abs(Math.sin(a)) < 0.30 && Math.cos(a) > 0) continue
+        const rv = new T.Mesh(new T.SphereGeometry(0.0026, 8, 6), steelMat)
+        rv.position.set(Math.cos(a) * (rx + 0.0025), 0, Math.sin(a) * (rz + 0.0025))
+        rv.layers.enable(1); collarGroup.add(rv)
+      }
+      // Front brushed-steel buckle + D-ring + right-side-up engraved brass ID tag ("REX")!
+      const buckle = new T.Mesh(new T.BoxGeometry(0.006, 0.022, 0.020), steelMat)
+      buckle.position.set(rx + 0.003, 0, 0); buckle.layers.enable(1); collarGroup.add(buckle)
+      const dring = new T.Mesh(new T.TorusGeometry(0.0075, 0.0018, 8, 18), steelMat)
+      dring.position.set(rx + 0.008, -0.011, 0); dring.rotation.y = PI / 2
+      dring.layers.enable(1); collarGroup.add(dring)
+      const tag = new T.Mesh(new T.CircleGeometry(0.0125, 24), new T.MeshStandardMaterial({ color: 0xffffff, map: getIdTagTex(), roughness: 0.22, metalness: 0.85, side: T.DoubleSide, envMap: env, envMapIntensity: 1.6 }))
+      tag.position.set(rx + 0.012, -0.026, 0)
+      tag.rotation.y = PI / 2
+      tag.layers.enable(1); collarGroup.add(tag)
+      const tagBack = new T.Mesh(new T.CylinderGeometry(0.0125, 0.0125, 0.0025, 24), new T.MeshStandardMaterial({ color: 0xc99632, roughness: 0.26, metalness: 0.88, envMap: env, envMapIntensity: 1.5 }))
+      tagBack.position.set(rx + 0.010, -0.026, 0)
+      tagBack.rotation.z = PI / 2
+      tagBack.layers.enable(1); collarGroup.add(tagBack)
+      dobeHead.add(collarGroup)
+    }
+
+    if (Street._dobeGLB) {
+      mountRealDoberman(Street._dobeGLB)
+    } else {
+      Street._dobeGLBP ||= (window.__g?.loadGLB ? window.__g.loadGLB('models/dogs/doberman.glb') : Promise.reject(new Error('no loader')))
+      Street._dobeGLBP.then((gltf) => {
+        Street._dobeGLB = gltf
+        mountRealDoberman(gltf)
+      }).catch((err) => console.warn('Doberman GLB failed:', err))
+    }
     root.add(dobeGroup)
 
     // ===== 6. SEALED A-PILLARS, ROOF HEADER, ROLL CAGE, FULL DOOR CARDS, MIRRORS, WIPERS & HOOD =====
@@ -1662,14 +1838,14 @@
     // Alive Doberman co-pilot breathing + corner-anticipating head turn!
     if (ck.dobeChest && ck.dobeHead) {
       const t = api.U?.uTime?.value ?? performance.now() * 0.001
-      const breath = 1 + Math.sin(t * 2.1) * 0.022
-      ck.dobeChest.scale.set(1, 1 + (breath - 1) * 0.35, breath)
-      const lookYaw = -(p.st || 0) * 0.45 + 0.14 + Math.sin(t * 0.55) * 0.08
-      const lookPitch = -0.02 + Math.sin(t * 0.85) * 0.025 + Math.min(0.08, Math.abs(p.v || 0) * 0.002)
-      const lookRoll = -(p.st || 0) * 0.18 + Math.sin(t * 0.42) * 0.04
-      ck.dobeHead.rotation.y += (lookYaw - ck.dobeHead.rotation.y) * Math.min(1, dt * 6)
-      ck.dobeHead.rotation.z += (lookPitch - ck.dobeHead.rotation.z) * Math.min(1, dt * 6)
-      ck.dobeHead.rotation.x += (lookRoll - ck.dobeHead.rotation.x) * Math.min(1, dt * 6)
+      const breath = 1 + Math.sin(t * 2.0) * 0.016
+      ck.dobeChest.scale.set(1, 1 + (breath - 1) * 0.45, breath)
+      const lookYaw = -(p.st || 0) * 0.28 + 0.08 + Math.sin(t * 0.55) * 0.055
+      const lookPitch = Math.sin(t * 0.82) * 0.014 + Math.min(0.04, Math.abs(p.v || 0) * 0.0012)
+      const lookRoll = -(p.st || 0) * 0.08 + Math.sin(t * 0.40) * 0.018
+      ck.dobeHead.rotation.y += (lookYaw - ck.dobeHead.rotation.y) * Math.min(1, dt * 5)
+      ck.dobeHead.rotation.z += (lookPitch - ck.dobeHead.rotation.z) * Math.min(1, dt * 5)
+      ck.dobeHead.rotation.x += (lookRoll - ck.dobeHead.rotation.x) * Math.min(1, dt * 5)
     }
     const gNum = typeof p.gear === 'number' ? p.gear : 0
     const sx = gNum === 0 ? -0.14 : gNum % 2 ? 0.10 : -0.10

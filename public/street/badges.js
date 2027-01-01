@@ -28,6 +28,8 @@
     challenger: 'dodge',
     rx7veil: 'mazda',
     gtr35: 'nissan',
+    r34ff: 'nissan',
+    eclipse95: 'mitsubishi',
   }
 
   function drawChromeRing(ctx, cx, cy, r, thickness = 16) {
@@ -274,10 +276,12 @@
   function isHeadlightMat(carId, matName) {
     const nl = String(matName || '').toLowerCase()
     if (/wheel|tire|tyre|rim|llanta|rueda|caliper|disc|rotor|seat|door|mirror|windshield|defroster/i.test(nl)) return false
-    if (carId === 'eclipse' && matName === 'Material') return true
+    if ((carId === 'eclipse' || carId === 'eclipse95') && matName === 'Material') return true
     if (carId === 'z350' && /^headlight_headlight/i.test(nl)) return true
     if (carId === 'rx7veil' && /^(hdlightbulbs|vehiclelights[23])/i.test(nl)) return true
     if (carId === 'challenger' && /^material\.003$/i.test(nl)) return true
+    if (carId === 'r34ff' && /^material\.008$/i.test(nl)) return true
+    if (carId === 'charger70' && /^lights_pod$/i.test(nl)) return true
     if (/base|fondo|dullplastic|plastic|molding|chrome|cromo|borde|lateral|reflector|interior|rear|tras|brake|stop|rojo|red|reverse|tail|back_light|glass|cristal|ventan|parabris|grille|reja|parrilla/i.test(nl)) {
       if (carId === 'db9' && /^(low_beams|high_beams|day_lights)$/i.test(matName)) return true
       if (carId === 'p997' && /^(ext_front_light|ext_flat_light|ext_at_light)/i.test(matName)) return true
@@ -293,11 +297,12 @@
   function isTaillightMat(carId, matName) {
     const nl = String(matName || '').toLowerCase()
     if (/wheel|tire|tyre|rim|llanta|rueda|caliper|disc|rotor|interior|seat|door|mirror|windshield|defroster|chrome|cromo|molding|housing|base|fondo|dullplastic/i.test(nl)) return false
-    if (carId === 'eclipse' && matName === 'Material.004') return true
+    if ((carId === 'eclipse' || carId === 'eclipse95') && matName === 'Material.004') return true
     if (carId === 'z350' && (/brakelightglass/i.test(nl) || /^sy_basic_plastic(_dull)?_red$/i.test(nl))) return true
     if (carId === 'slr' && matName === 'Material.002') return true
     if (carId === 'challenger' && /^(light_red|material\.004|material\.015)$/i.test(nl)) return true
     if (carId === 'gtr35' && /^material\.008$/i.test(nl)) return true
+    if (carId === 'r34ff' && /^material\.009$/i.test(nl)) return true
     if (carId === 'rx7veil' && /^rx7_kit00_brake/i.test(nl)) return true
     return /(?<!e)tail|rear.?l(ight|amp)|brake.?l(ight|amp)|stop.?l(ight|amp)|faro.?_?tras|faros_tras|rojo_faros_tras|rojo_luces_tras|luces_traseras|luces_trras|luz_caj|luz_cjuela|luztras|back_light|glass_red/i.test(nl)
       || matName === '__db9_tail'
