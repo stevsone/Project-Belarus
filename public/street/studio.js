@@ -62,10 +62,198 @@ Street.studio = function (canvas) {
   underLight.position.set(0, 0.22, 0)
   scene.add(underLight)
 
-  // Glowing NFS Underground 2 holographic turntable ring on garage floor
+  // ===== AAA SHOWROOM ROTATING TURNTABLE PODIUM (Forza / GT / NFS style!) =====
+  // Rotates car + shadows + headlight cones + machined circular slate/metal deck in locked harmony!
+  const stageGroup = new T.Group()
+  scene.add(stageGroup)
+
+  function buildPodiumDeckTexture() {
+    const c = document.createElement('canvas')
+    c.width = c.height = 1024
+    const g = c.getContext('2d')
+    const cx = 512, cy = 512
+    // Rich dark brushed graphite / wet slate radial gradient
+    const bg = g.createRadialGradient(cx, cy, 40, cx, cy, 512)
+    bg.addColorStop(0, '#222833')
+    bg.addColorStop(0.55, '#171c25')
+    bg.addColorStop(0.84, '#11151d')
+    bg.addColorStop(0.95, '#1d2430')
+    bg.addColorStop(1, '#0c0f15')
+    g.fillStyle = bg
+    g.fillRect(0, 0, 1024, 1024)
+
+    // Subtle concentric machined lathe grooves
+    for (let r = 80; r < 504; r += 6) {
+      g.strokeStyle = r % 24 === 0 ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.018)'
+      g.lineWidth = r % 24 === 0 ? 1.5 : 0.8
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke()
+    }
+    // Fine brushed radial grain streaks so smooth rotation reads effortlessly!
+    for (let i = 0; i < 180; i++) {
+      const a = (i / 180) * Math.PI * 2
+      g.strokeStyle = i % 5 === 0 ? 'rgba(220,235,255,0.045)' : 'rgba(0,0,0,0.09)'
+      g.lineWidth = i % 5 === 0 ? 2 : 1
+      g.beginPath()
+      g.moveTo(cx + Math.cos(a) * 160, cy + Math.sin(a) * 160)
+      g.lineTo(cx + Math.cos(a) * 498, cy + Math.sin(a) * 498)
+      g.stroke()
+    }
+    // Technical recessed ring bands & crisp degree ticks near outer edge
+    g.strokeStyle = 'rgba(255,255,255,0.16)'
+    g.lineWidth = 3
+    g.beginPath(); g.arc(cx, cy, 444, 0, Math.PI * 2); g.stroke()
+    g.strokeStyle = 'rgba(255,255,255,0.10)'
+    g.lineWidth = 2
+    g.beginPath(); g.arc(cx, cy, 392, 0, Math.PI * 2); g.stroke()
+    for (let deg = 0; deg < 360; deg += 5) {
+      const a = (deg * Math.PI) / 180
+      const major = deg % 90 === 0
+      const mid = deg % 30 === 0
+      const r0 = major ? 416 : mid ? 426 : 434
+      const r1 = 446
+      g.strokeStyle = major ? 'rgba(255,255,255,0.62)' : mid ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.16)'
+      g.lineWidth = major ? 4.5 : mid ? 2.5 : 1.3
+      g.beginPath()
+      g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0)
+      g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1)
+      g.stroke()
+    }
+    // Subtle dark tire-bay crosshairs + front/rear accent dashes along car axis (X)
+    for (const ang of [0, Math.PI]) {
+      g.save(); g.translate(cx, cy); g.rotate(ang)
+      g.strokeStyle = 'rgba(235,245,255,0.52)'
+      g.lineWidth = 6
+      g.beginPath(); g.arc(0, 0, 466, -0.22, 0.22); g.stroke()
+      g.restore()
+    }
+    const tx = new T.CanvasTexture(c)
+    tx.colorSpace = T.SRGBColorSpace
+    tx.anisotropy = 8
+    return tx
+  }
+
+  const podiumDeckTex = buildPodiumDeckTexture()
+  const podiumDeck = new T.Mesh(
+    new T.CylinderGeometry(2.94, 2.98, 0.078, 96, 1, false),
+    [
+      new T.MeshStandardMaterial({ color: 0x141821, roughness: 0.50, metalness: 0.48, envMap: studioEnv, envMapIntensity: 0.72 }),
+      new T.MeshPhysicalMaterial({ map: podiumDeckTex, roughness: 0.28, metalness: 0.30, clearcoat: 0.78, clearcoatRoughness: 0.20, envMap: studioEnv, envMapIntensity: 1.25 }),
+      new T.MeshStandardMaterial({ color: 0x0b0e14, roughness: 0.85, metalness: 0.15 }),
+    ],
+  )
+  podiumDeck.position.y = -0.042 // top surface kisses y = -0.003 right beneath carContainer (y = 0)!
+  stageGroup.add(podiumDeck)
+
+  // Thin chamfered metallic inner ring rotating with deck (catches subtle skyline highlights!)
+  const deckTrim = new T.Mesh(
+    new T.TorusGeometry(2.92, 0.012, 10, 96),
+    new T.MeshStandardMaterial({ color: 0x626c7e, roughness: 0.30, metalness: 0.82, envMap: studioEnv, envMapIntensity: 1.35 }),
+  )
+  deckTrim.rotation.x = Math.PI / 2
+  deckTrim.position.y = -0.002
+  stageGroup.add(deckTrim)
+
+  // Stationary sleek low-profile satin graphite bezel collar + soft ground contact AO on wet asphalt!
+  const podiumBase = new T.Group()
+  const outerCollar = new T.Mesh(
+    new T.CylinderGeometry(3.04, 3.16, 0.082, 96, 1, true),
+    new T.MeshStandardMaterial({ color: 0x131720, roughness: 0.58, metalness: 0.42, side: T.DoubleSide, envMap: studioEnv, envMapIntensity: 0.55 }),
+  )
+  outerCollar.position.y = -0.052
+  podiumBase.add(outerCollar)
+  const outerLip = new T.Mesh(
+    new T.RingGeometry(2.96, 3.06, 96),
+    new T.MeshStandardMaterial({ color: 0x1b202b, roughness: 0.46, metalness: 0.52, envMap: studioEnv, envMapIntensity: 0.75 }),
+  )
+  outerLip.rotation.x = -Math.PI / 2
+  outerLip.position.y = -0.012
+  podiumBase.add(outerLip)
+
+  // Live animated neon-lime / style-accent LED halo rim & wet-asphalt glow spill shader!
+  const podiumLedMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(0xc8ff00) },
+      uTime: { value: 0 },
+      uPulse: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: 'varying vec3 vPos;void main(){vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      uniform float uPulse;
+      varying vec3 vPos;
+      void main() {
+        float a = atan(vPos.y, vPos.x);
+        float sweep = 0.58 + 0.42 * pow(0.5 + 0.5 * sin(a * 2.0 - uTime * 1.15), 2.2);
+        float glow = (0.78 + 0.22 * sweep) * uPulse;
+        gl_FragColor = vec4(uColor * glow * 1.25, 0.90);
+      }
+    `,
+  })
+  const podiumLedRing = new T.Mesh(new T.TorusGeometry(2.99, 0.017, 12, 96), podiumLedMat)
+  podiumLedRing.rotation.x = Math.PI / 2
+  podiumLedRing.position.y = -0.010
+  podiumBase.add(podiumLedRing)
+
+  const podiumGlowMat = new T.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new T.Color(0xc8ff00) },
+      uTime: { value: 0 },
+      uPulse: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      uniform float uPulse;
+      varying vec2 vUv;
+      void main() {
+        float r = length(vUv);
+        float a = atan(vUv.y, vUv.x);
+        // Tight soft glow halo just outside podium skirt (skirt radius ~3.16 / 4.8 = 0.658)
+        float outerRing = smoothstep(0.60, 0.67, r) * smoothstep(0.98, 0.68, r);
+        float sweep = 0.65 + 0.35 * sin(a * 2.0 - uTime * 1.15);
+        float alpha = outerRing * sweep * 0.24 * uPulse;
+        if (alpha < 0.004) discard;
+        gl_FragColor = vec4(uColor * 1.10, alpha);
+      }
+    `,
+  })
+  const podiumGlowDisc = new T.Mesh(new T.PlaneGeometry(9.6, 9.6), podiumGlowMat)
+  podiumGlowDisc.rotation.x = -Math.PI / 2
+  podiumGlowDisc.position.y = -0.092
+  podiumGlowDisc.renderOrder = -1
+  podiumBase.add(podiumGlowDisc)
+
+  // Deep soft radial contact shadow underneath the turntable base so it anchors into wet asphalt!
+  const pAoCv = document.createElement('canvas'); pAoCv.width = pAoCv.height = 256
+  const pax = pAoCv.getContext('2d')
+  const pag = pax.createRadialGradient(128, 128, 60, 128, 128, 126)
+  pag.addColorStop(0, 'rgba(0,0,0,0.82)')
+  pag.addColorStop(0.62, 'rgba(0,0,0,0.58)')
+  pag.addColorStop(0.84, 'rgba(0,0,0,0.18)')
+  pag.addColorStop(1, 'rgba(0,0,0,0)')
+  pax.fillStyle = pag; pax.fillRect(0, 0, 256, 256)
+  const podiumGroundAo = new T.Mesh(
+    new T.PlaneGeometry(8.0, 8.0),
+    new T.MeshBasicMaterial({ map: new T.CanvasTexture(pAoCv), transparent: true, depthWrite: false, opacity: 0.92 }),
+  )
+  podiumGroundAo.rotation.x = -Math.PI / 2
+  podiumGroundAo.position.y = -0.096
+  podiumGroundAo.renderOrder = -2
+  podiumBase.add(podiumGroundAo)
+  scene.add(podiumBase)
+
+  // Keep subtle rotating outer holographic tick ring optional for cyber tune mode
   const ringMat = new T.ShaderMaterial({
     uniforms: {
-      uColor: { value: new T.Color(0x00e8ff) },
+      uColor: { value: new T.Color(0xc8ff00) },
       uTime: { value: 0 },
     },
     transparent: true,
@@ -94,6 +282,7 @@ Street.studio = function (canvas) {
   turntable.rotation.x = -Math.PI / 2
   turntable.position.y = 0.012
   turntable.renderOrder = 2
+  turntable.visible = false
   scene.add(turntable)
 
   // Hardened grounded underbody + smooth centered oval AO shadow (zero rectangular clipping edge!)
@@ -120,7 +309,7 @@ Street.studio = function (canvas) {
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.002
   shadow.renderOrder = 1
-  scene.add(shadow)
+  stageGroup.add(shadow)
 
   // Keep subtle optional neon uniform holder for compatibility
   const shadowMat = new T.ShaderMaterial({
@@ -133,7 +322,7 @@ Street.studio = function (canvas) {
   neonPlane.rotation.x = -Math.PI / 2
   neonPlane.position.y = 0.001
   neonPlane.renderOrder = 1
-  scene.add(neonPlane)
+  stageGroup.add(neonPlane)
 
   // 4 Tight Dark Per-Wheel Tire Contact-AO Ovals (directly under every wheel's tread!)
   const tireAoCanvas = document.createElement('canvas')
@@ -157,7 +346,7 @@ Street.studio = function (canvas) {
     tireShadowGroup.add(m)
     return m
   })
-  scene.add(tireShadowGroup)
+  stageGroup.add(tireShadowGroup)
 
   // Soft wet-asphalt headlight beam pool stretching ahead of the car
   const hlPoolMat = new T.ShaderMaterial({
@@ -168,28 +357,30 @@ Street.studio = function (canvas) {
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader: 'varying vec2 vUv;varying vec2 vLocal;void main(){vUv=uv;vec4 lp=modelMatrix*vec4(position,1.);vLocal=lp.xz;gl_Position=projectionMatrix*viewMatrix*lp;}',
     fragmentShader: `
       uniform vec3 uColor;
       uniform float uPower;
       varying vec2 vUv;
+      varying vec2 vLocal;
       void main() {
-        // vUv.x = 0 at bumper -> 1 far forward; vUv.y = 0.5 center
-        float fwd = smoothstep(0.0, 0.08, vUv.x) * pow(1.0 - vUv.x, 1.65);
-        float w = 0.14 + vUv.x * 0.34;
-        float beamL = exp(-pow((vUv.y - 0.60) / w, 2.0) * 2.2);
-        float beamR = exp(-pow((vUv.y - 0.40) / w, 2.0) * 2.2);
-        float a = fwd * clamp(beamL + beamR, 0.0, 1.25) * uPower * 0.42;
+        // Clip cleanly to rotating circular turntable radius (2.88m) so beams never float off-edge!
+        float podMask = smoothstep(2.90, 2.30, length(vLocal));
+        float fwd = smoothstep(0.0, 0.12, vUv.x) * pow(1.0 - vUv.x, 1.45);
+        float w = 0.16 + vUv.x * 0.34;
+        float beamL = exp(-pow((vUv.y - 0.62) / w, 2.0) * 2.2);
+        float beamR = exp(-pow((vUv.y - 0.38) / w, 2.0) * 2.2);
+        float a = fwd * clamp(beamL + beamR, 0.0, 1.25) * uPower * 0.44 * podMask;
         if (a < 0.003) discard;
         gl_FragColor = vec4(uColor * (1.05 + (1.0 - vUv.x) * 0.5), a);
       }
     `,
   })
-  const hlPool = new T.Mesh(new T.PlaneGeometry(8.5, 4.4), hlPoolMat)
+  const hlPool = new T.Mesh(new T.PlaneGeometry(5.4, 3.6), hlPoolMat)
   hlPool.rotation.x = -Math.PI / 2
-  hlPool.position.set(6.2, 0.010, 0)
+  hlPool.position.set(4.1, 0.008, 0)
   hlPool.renderOrder = 3
-  scene.add(hlPool)
+  stageGroup.add(hlPool)
 
   // TRUE LIVE PLANAR REFLECTION MIRROR FLOOR (WebGLRenderTarget mirrored camera!)
   const reflRT = new T.WebGLRenderTarget(768, 768, {
@@ -233,7 +424,8 @@ Street.studio = function (canvas) {
       varying vec3 vWorld;
       void main() {
         float dist = length(vWorld.xz);
-        float fade = 1.0 - smoothstep(2.4, 9.2, dist);
+        // Clip planar reflection cleanly to the circular glossy turntable deck radius (2.92m)!
+        float fade = 1.0 - smoothstep(2.40, 2.92, dist);
         if (fade < 0.004) discard;
         vec2 uv = vReflUv.xy / max(vReflUv.w, 0.001);
         // Subtle wet-pavement ripple distortion on mirrored car reflection
@@ -333,7 +525,7 @@ Street.studio = function (canvas) {
   scene.add(motes)
 
   const carContainer = new T.Group()
-  scene.add(carContainer)
+  stageGroup.add(carContainer)
 
   // Headlight glow sprites in showroom
   const glowCanvas = document.createElement('canvas')
@@ -379,14 +571,14 @@ Street.studio = function (canvas) {
     const s = new T.Sprite(hlSpriteMat)
     s.scale.set(0.42, 0.24, 1)
     s.renderOrder = 10
-    scene.add(s)
+    stageGroup.add(s)
     return s
   })
   const hlStreaks = [-1, 1].map(() => {
     const s = new T.Sprite(hlStreakMat)
     s.scale.set(0.95, 0.11, 1)
     s.renderOrder = 10
-    scene.add(s)
+    stageGroup.add(s)
     return s
   })
 
@@ -400,6 +592,8 @@ Street.studio = function (canvas) {
   })
 
   let transition = 0,
+    swapStart = 0,
+    spinAngle = 0.0,
     angle = -0.68,
     height = 0.14,
     dist = 1.18,
@@ -408,8 +602,13 @@ Street.studio = function (canvas) {
     lastCar = null,
     lastModel = null,
     lastTime = performance.now()
+  const accentColor = new T.Color(0xc8ff00)
 
   function cloneForShowroom(src) {
+    // CRITICAL: zero stageGroup rotation while measuring wheel/badge boxes so tire contact-AO ovals stay dead-center under every tire!
+    const prevRotY = stageGroup.rotation.y
+    stageGroup.rotation.y = 0
+    stageGroup.updateMatrixWorld(true)
     carContainer.clear()
     const spec = src.sp
     const setup = spec.setup
@@ -716,8 +915,10 @@ Street.studio = function (canvas) {
     hlSprites[1].position.set(lx, ly, -lz)
     hlStreaks[0].position.set(lx + 0.02, ly, lz)
     hlStreaks[1].position.set(lx + 0.02, ly, -lz)
-    hlPool.position.set(lx + 4.1, 0.004, 0)
+    hlPool.position.set(lx + 1.45, 0.006, 0)
     shadow.scale.set(spec.body.L / 4.5, spec.body.W / 1.9, 1)
+    stageGroup.rotation.y = prevRotY
+    stageGroup.updateMatrixWorld(true)
     lastCar = src
     lastModel = src.model || null
   }
@@ -811,11 +1012,10 @@ Street.studio = function (canvas) {
     streetMode = isHome || page === 'fleet' || page === 'tune'
     if (mode !== page) {
       mode = page
-      // User request: main menu & fleet cars sit ROCK-SOLID static on wet Minsk/Moscow asphalt (zero auto-spin, zero sway!)
-      autoSpin = page === 'tune' || page === 'inspect' ? false : false
+      autoSpin = false
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.055 : page === 'tune' ? 0.14 : 0.10
-      baseZoom = isHome ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.22
+      basePitch = isHome ? 0.115 : page === 'tune' ? 0.14 : 0.12
+      baseZoom = isHome ? 1.44 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.32
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -827,6 +1027,35 @@ Street.studio = function (canvas) {
     }
 
     const sec = now * 0.001
+    // Smooth, weighted showroom turntable rotation (stops only in manual tune/inspect drag mode!)
+    const spinning = isHome || page === 'fleet'
+    let swapBoost = 0
+    let pulse = 1.0
+    if (swapStart > 0) {
+      const u = Math.min(1, (now - swapStart) / 680)
+      if (u >= 1) swapStart = 0
+      else {
+        swapBoost = Math.pow(1 - u, 2.2) * 1.45
+        pulse = 1.0 + Math.sin(u * Math.PI) * 1.35
+      }
+    }
+    if (spinning) {
+      spinAngle += (0.18 + swapBoost) * dt
+      stageGroup.rotation.y = spinAngle
+    } else if (page === 'tune' || page === 'inspect') {
+      stageGroup.rotation.y = 0
+    }
+
+    // Live style accent color sync (Realism lime, Cyberpunk cyan, Comic red, GTA SA amber, etc.)
+    const stAcc = Street.styles?.get?.()?.accent || '#c8ff00'
+    accentColor.set(stAcc)
+    podiumLedMat.uniforms.uColor.value.copy(accentColor)
+    podiumLedMat.uniforms.uTime.value = sec
+    podiumLedMat.uniforms.uPulse.value = pulse
+    podiumGlowMat.uniforms.uColor.value.copy(accentColor)
+    podiumGlowMat.uniforms.uTime.value = sec
+    podiumGlowMat.uniforms.uPulse.value = pulse
+
     ringMat.uniforms.uTime.value = sec
     reflFloorMat.uniforms.uTime.value = sec
     reflFloorMat.uniforms.uStreetMode.value = streetMode ? 1.0 : 0.0
@@ -836,28 +1065,28 @@ Street.studio = function (canvas) {
     const lockedStatic = isHome || page === 'fleet'
     const blend = lockedStatic ? 0 : Math.max(0, (transition - now) / 420) ** 3
     if (!blend) transition = 0
-    // Strictly ZERO sway / breathing / rotation on Home & Fleet — car sits firmly parked!
+    // Camera stays rock-solid while the car gracefully rotates on the 3D showroom turntable!
     const azimuth = lockedStatic ? baseAngle : angle - 0.45 * blend
     const useDist = lockedStatic ? baseZoom : dist
     const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
-    const rad = useDist * Math.max(5.8, (isHome ? 7.8 : 8.4) / Math.max(0.75, camera.aspect)) * carLen
+    const rad = useDist * Math.max(6.2, (isHome ? 8.1 : 8.5) / Math.max(0.75, camera.aspect)) * carLen
 
-    // Shift camera target toward screen-LEFT on widescreen Home so car sits heroically RIGHT & ABOVE bottom text!
+    // Shift camera target toward screen-LEFT on widescreen Home so car + turntable sit heroically RIGHT & ABOVE bottom text!
     const fwdX = -Math.cos(azimuth)
     const fwdZ = -Math.sin(azimuth)
     const rightX = -fwdZ
     const rightZ = fwdX
-    const leftOffset = isHome && camera.aspect >= 1.18 ? 1.14 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
+    const leftOffset = isHome && camera.aspect >= 1.18 ? 1.02 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
     const tgtX = -rightX * leftOffset
     const tgtZ = -rightZ * leftOffset
-    const tgtY = isHome ? 0.80 : 0.56
-    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.58 + (isHome ? 0.092 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
+    const tgtY = isHome ? 0.42 : 0.44
+    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.52 + (isHome ? 0.165 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
     camera.lookAt(tgtX, tgtY, tgtZ)
     camera.updateMatrixWorld()
 
-    const showCyber = !isHome && false // keep photorealistic street stage across home/fleet/tune
+    const showCyber = false // physical 3D turntable podium replaces flat holographic ring
 
-    // PASS 1: Render REAL mirrored Planar Reflection of the 3D car onto reflRT!
+    // PASS 1: Render REAL mirrored Planar Reflection of the rotating 3D car onto reflRT!
     reflCam.copy(camera)
     reflCam.position.y = -camera.position.y
     reflCam.up.set(0, -1, 0)
@@ -865,6 +1094,9 @@ Street.studio = function (canvas) {
     reflCam.updateMatrixWorld()
     reflMatrix.copy(biasMatrix).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse)
     reflFloor.visible = false
+    podiumDeck.visible = false
+    deckTrim.visible = false
+    podiumBase.visible = false
     shadow.visible = false
     neonPlane.visible = false
     tireShadowGroup.visible = false
@@ -878,6 +1110,9 @@ Street.studio = function (canvas) {
     renderer.render(scene, reflCam)
     renderer.setRenderTarget(null)
     reflFloor.visible = true
+    podiumDeck.visible = true
+    deckTrim.visible = true
+    podiumBase.visible = true
     shadow.visible = true
     neonPlane.visible = true
     tireShadowGroup.visible = true
@@ -930,6 +1165,7 @@ Street.studio = function (canvas) {
     resize: size,
     reveal() {
       transition = performance.now() + 420
+      swapStart = performance.now()
     },
     rotate(delta) {
       angle += delta
