@@ -200,7 +200,8 @@
     grp.name = 'minskOsmProps'
     const dummy = new T.Object3D()
     const surf = (x, z) => C.surf(x, z, 60)
-    const R = 1280
+    const pid = Street.perf?.state?.active?.id || 'win_balanced'
+    const R = pid === 'mobile_fast' ? 820 : pid === 'eco_laptop' ? 980 : pid === 'apple_cool' ? 1200 : 1480
     const usedCells = new Set()
     const skipCustom = (wx, wz) => Math.hypot(wx + 4350, wz + 1060) < 280 // Pushkinskaya custom intersection kit
     let skipped = 0

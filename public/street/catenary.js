@@ -84,7 +84,8 @@
       }
     }
 
-    const R = 950
+    const pid = Street.perf?.state?.active?.id || 'win_balanced'
+    const R = pid === 'mobile_fast' ? 620 : pid === 'eco_laptop' ? 760 : pid === 'apple_cool' ? 900 : 1150
     const wires = [] // {x,y,z,len,yaw,pitch}
     const spans = [] // {x,y,z,len,yaw}
     const masts = [] // {x,y,z}

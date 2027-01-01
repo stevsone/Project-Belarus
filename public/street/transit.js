@@ -114,6 +114,7 @@
     flixbus:    { name: 'FlixBus',     plate: 'D',   bg: '#6ac428', accent: '#ff7800', fg: '#ffffff', dest: 'МІНСК — ВАРШАВА — БЕРЛІН',   seat: 0x265c2c },
     ecolines:   { name: 'ECOLINES',    plate: 'LV',  bg: '#f4efe2', accent: '#0e2c64', fg: '#d49d1e', dest: 'МІНСК — ВІЛЬНЮС — РЫГА',     seat: 0x1e3562 },
     lux:        { name: 'LUX EXPRESS', plate: 'EST', bg: '#e3e8ee', accent: '#b91c2c', fg: '#b91c2c', dest: 'МІНСК — ВІЛЬНЮС — ТАЛІН',    seat: 0x4b1d26 },
+    kautra:     { name: 'KAUTRA',      plate: 'LT',  bg: '#f4f6f9', accent: '#16a34a', fg: '#15803d', dest: 'ВІЛЬНЮС — КАЎНАС — МІНСК',   seat: 0x166534 },
     minsktrans: { name: 'МІНСКTRANS',  plate: 'BY',  bg: '#0f4c9c', accent: '#f4f7fb', fg: '#ffd224', dest: 'МІНСК — МАСКВА · СМАЛЕНСК',  seat: 0x1a3f78 },
     ruexpress:  { name: 'РФ-ЭКСПРЕСС', plate: 'RUS', bg: '#f2f5f9', accent: '#1d4ed8', fg: '#dc2626', dest: 'МАСКВА — МІНСК · ЭКСПРЭС',   seat: 0x1f3a70 },
     polonus:    { name: 'POLONUS',     plate: 'PL',  bg: '#f4f4f6', accent: '#dc2626', fg: '#b91c1c', dest: 'ВАРШАВА — БРЭСТ — МІНСК',    seat: 0x6b1d22 },
@@ -960,6 +961,7 @@
         ['bus:100:B',       'BY',  'minsktrans', 'Минсктранс · Минск — Москва'],
         ['trolleybus:36:A', 'RUS', 'ruexpress',  'РФ-Экспресс · Москва — Минск'],
         ['bus:73:A',        'PL',  'polonus',    'Polonus · Варшава — Минск'],
+        ['bus:40:A',        'LT',  'kautra',     'Kautra · Вильнюс — Минск'],
       ]
       for (const [srcId, num, carrier, title] of coachSpecs) {
         const sr = byId.get(srcId)
@@ -1015,8 +1017,8 @@
     m1Group = new T.Group()
     m1Group.name = 'm1SemiTrucks'
     api.scene.add(m1Group)
-    const m1Coaches = ['ecolines', 'flixbus', 'minsktrans', 'ruexpress']
-    for (let i = 0; i < 8; i++) {
+    const m1Coaches = ['ecolines', 'flixbus', 'minsktrans', 'ruexpress', 'kautra', 'polonus']
+    for (let i = 0; i < 10; i++) {
       const isCoach = i >= 4
       const vis = isCoach ? buildCoachMesh(T, m1Coaches[i - 4]) : buildSemiTruckMesh(T, i % 2 === 1)
       m1Group.add(vis.group)

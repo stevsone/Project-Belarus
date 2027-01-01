@@ -149,10 +149,10 @@
     return new T.MeshStandardMaterial({
       map: s?.map || null,
       normalMap: s?.normalMap || null,
-      normalScale: new T.Vector2(0.85, 0.85),
+      normalScale: new T.Vector2(0.22, 0.22),
       roughnessMap: s?.roughnessMap || null,
-      roughness: 0.92, metalness: 0.05, side: T.DoubleSide,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      roughness: 0.96, metalness: 0.02, side: T.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
     })
   }
 
@@ -487,6 +487,35 @@
       h.cyl(0.12, 0.2, 17, 10, fx, 8.5, fz, 0xdce4ee, 0.25, 0.72)
       stripes.forEach((col, si) => h.box(0.14, 0.92, 4.8, fx, 16.0 - si * 0.92, fz + 2.4, col, 0.68, 0.04))
     }
+    // Customs/Duty-Free pavilion, TIR truck customs lane & parked semi-trucks + Belarusian & Russian fuel stations!
+    const glass = makeGlassMat(T, 0x24567e, 0.72, 0.12, env)
+    // Belarus-side «БЕЛАРУСНЕФТЬ» АЗС (west of border arch, x=-56)
+    h.box(18, 0.7, 11, -56, 5.6, 25, 0x16803c, 0.28, 0.22)
+    h.box(18.2, 0.35, 11.2, -56, 6.05, 25, 0xf2c818, 0.4, 0.2)
+    for (const px of [-63, -49]) { h.cyl(0.32, 0.36, 5.4, 10, px, 2.7, 21, 0xd8dfe6); h.cyl(0.32, 0.36, 5.4, 10, px, 2.7, 29, 0xd8dfe6) }
+    for (const fx of [-60, -56, -52]) h.box(0.8, 2.2, 1.3, fx, 1.1, 25, 0x16803c, 0.35, 0.2)
+    h.sign('БЕЛОРУСНЕФТЬ · АЗС', 13, 1.9, -56, 5.7, 19.3, PI, '#f2c818', '#0f6a30')
+    h.box(12, 4.4, 8, -56, 2.2, 35, pbrFacadeMat(T, '#eef2f6', '#2a4a6a', 1, 4, false, 1, 1, env))
+    // Customs / Duty Free / Café Pavilion between control islands
+    h.box(22, 4.8, 9.5, 0, 2.4, -31, 0xf1f5f9, 0.4, 0.18)
+    h.box(22.6, 0.65, 10.2, 0, 5.05, -31, 0x1656b8, 0.35, 0.22)
+    h.box(18.0, 2.4, 0.22, 0, 1.9, -26.2, glass)
+    h.sign('ТАМОЖНЯ · DUTY FREE · ОБМЕН ВАЛЮТ', 16, 1.6, 0, 5.15, -25.8, 0, '#ffffff', '#0e48a0')
+    // TIR Freight Truck customs bay & 2 parked heavy semi-trucks waiting clearance
+    for (const tx of [-28, 28]) {
+      h.box(2.6, 2.5, 2.5, tx + 4.8, 1.8, 22, tx < 0 ? 0x1e4a96 : 0x3b424c, 0.3, 0.3)
+      h.box(11.6, 2.8, 2.55, tx - 2.6, 2.2, 22, tx < 0 ? 0xf2f5f9 : 0xe2e8f0, 0.4, 0.15)
+      h.box(14.5, 0.6, 2.2, tx - 0.8, 0.7, 22, 0x161a20, 0.85, 0.2)
+    }
+    // Tall border plaza floodlight masts
+    for (const [mx, mz] of [[-38, -28], [38, -28], [-38, 28], [38, 28]]) {
+      h.cyl(0.18, 0.26, 16, 8, mx, 8.0, mz, 0x94a3b8, 0.35, 0.65)
+      h.box(2.4, 0.36, 0.8, mx, 16.0, mz, h.mat(0xfff6dc, 0.2, 0.1, 0xffe8a8, 1.8))
+    }
+    // Overhead lane control gantry (STOP / 20 km/h)
+    h.sign('STOP · 20 км/ч · КОНТРОЛЬ', 11, 1.5, -24, 6.2, -12, -PI / 2, '#ffffff', '#dc2626')
+    h.sign('STOP · 20 км/ч · КАНТРОЛЬ', 11, 1.5, 24, 6.2, 12, PI / 2, '#ffffff', '#dc2626')
+    // Russia-side «РОСНЕФТЬ» АЗС
     h.box(18, 0.7, 11, 52, 5.6, -25, 0xf5b818, 0.28, 0.22)
     h.box(18.2, 0.35, 11.2, 52, 6.05, -25, 0x181c22, 0.4, 0.2)
     for (const px of [45, 59]) { h.cyl(0.32, 0.36, 5.4, 10, px, 2.7, -21, 0xd8dfe6); h.cyl(0.32, 0.36, 5.4, 10, px, 2.7, -29, 0xd8dfe6) }
@@ -1060,8 +1089,8 @@
         if (hypot(mx - wx, mz - wz) > R + segL * 0.5) continue
         const fx = (x2 - x1) / segL, fz = (z2 - z1) / segL
         const rx = -fz, rz = fx
-        // Subdivide long spine segments into <= 120m terrain-hugging quads so road NEVER clips hills!
-        const steps = Math.max(1, Math.min(40, Math.ceil(segL / 110)))
+        // Subdivide long spine segments into <= 45m terrain-hugging quads lifted +0.36m above hills -> ZERO grass poking through M1!
+        const steps = Math.max(1, Math.min(60, Math.ceil(segL / 45)))
         for (let st = 0; st < steps; st++) {
           const t0 = st / steps, t1 = (st + 1) / steps
           const ax = x1 + (x2 - x1) * t0 - (st === 0 ? fx * 3 : 0)
@@ -1071,10 +1100,10 @@
           if (hypot((ax + bx) * 0.5 - wx, (az + bz) * 0.5 - wz) > R) continue
           const subL = hypot(bx - ax, bz - az)
           const uLen = subL / 32
-          const yAL = hAt(ax - rx * halfW, az - rz * halfW)
-          const yAR = hAt(ax + rx * halfW, az + rz * halfW)
-          const yBL = hAt(bx - rx * halfW, bz - rz * halfW)
-          const yBR = hAt(bx + rx * halfW, bz + rz * halfW)
+          const yAL = hAt(ax - rx * halfW, az - rz * halfW) + 0.36
+          const yAR = hAt(ax + rx * halfW, az + rz * halfW) + 0.36
+          const yBL = hAt(bx - rx * halfW, bz - rz * halfW) + 0.36
+          const yBR = hAt(bx + rx * halfW, bz + rz * halfW) + 0.36
           pos.push(
             ax - rx * halfW, yAL, az - rz * halfW,
             ax + rx * halfW, yAR, az + rz * halfW,

@@ -1163,6 +1163,7 @@ Street.init = () => {
       Street.updatePDD?.(dt)
       Street.updateTransit?.(dt)
       Street.updateTrains?.(dt)
+      Street.updateM1Corridor?.(dt)
       Street.updateCatenary?.(dt)
       Street.updateMultiplayer?.(dt)
     }
