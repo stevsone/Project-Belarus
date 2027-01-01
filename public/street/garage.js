@@ -43,15 +43,8 @@ Street.init = () => {
   let wxCycleIdx = 0
   let menuBgMode = 'minsk'
   try {
-    const saved = localStorage.pbMenuScene
-    if (saved === 'minsk' || saved === 'moscow' || saved === 'last') menuBgMode = saved
+    if (localStorage.pbMenuScene === 'moscow') menuBgMode = 'moscow'
   } catch {}
-  let lastDrivenSpot = null
-  try {
-    const raw = JSON.parse(localStorage.pbLastSpot || 'null')
-    if (raw && typeof raw.x === 'number' && typeof raw.z === 'number') lastDrivenSpot = raw
-  } catch {}
-  let lastSaveTimer = 0
   let userPickedWeather = false
 
   // Clean monochrome outline SVG icons matching reference menu!
@@ -146,17 +139,16 @@ Street.init = () => {
       </div>
     </nav>
 
-    <!-- Bottom-Left Location & Backdrop Switcher (Минск / Москва / Последнее) + Bottom-Right Car Spec -->
+    <!-- Bottom-Left Location & Backdrop Switcher (Минск / Москва) + Bottom-Right Car Spec -->
     <div id="uHomeFooter">
       <div class="u-p3-loc-wrap">
-        <button id="uHomeLocBtn" class="u-p3-loc" title="Нажмите, чтобы сменить точку старта">
+        <button id="uHomeLocBtn" class="u-p3-loc" title="Переключить город: Минск / Москва">
           <span class="u-p3-pin">${ICONS.pin}</span>
           <span id="uHomeSpot">Минск • Ворота Минска</span>
         </button>
         <div class="u-bg-pills" id="uBgPills" role="group" aria-label="Фон главного меню">
           <button type="button" data-bgmode="minsk">Минск</button>
           <button type="button" data-bgmode="moscow">Москва</button>
-          <button type="button" data-bgmode="last">Последнее место</button>
         </div>
       </div>
       <div class="u-p3-spec" id="uHomeSpec">
@@ -544,14 +536,13 @@ Street.init = () => {
     document.querySelectorAll('#uBgPills [data-bgmode]').forEach((b) => {
       b.classList.toggle('on', b.dataset.bgmode === menuBgMode)
     })
-    if (menuBgMode === 'minsk') {
-      if (spotIdx === 3 || spotIdx === 4) spotIdx = 0
-      start = 'Минск • Ворота Минска'
-    } else if (menuBgMode === 'moscow') {
+    if (menuBgMode === 'moscow') {
       spotIdx = 3
       start = 'Москва • Кремль'
-    } else if (menuBgMode === 'last') {
-      start = lastDrivenSpot?.name || 'Последнее место • Минск'
+    } else {
+      menuBgMode = 'minsk'
+      if (spotIdx === 3 || spotIdx === 4) spotIdx = 0
+      start = 'Минск • Ворота Минска'
     }
     if ($('#uHomeSpot')) $('#uHomeSpot').textContent = start
   }
@@ -611,24 +602,17 @@ Street.init = () => {
     syncMenuBackdrop()
   })
   $('#uHomeLocBtn').onclick = () => {
-    // Cycle Minsk -> Moscow -> Last driven spot smoothly!
-    const order = ['minsk', 'moscow', 'last']
-    menuBgMode = order[(order.indexOf(menuBgMode) + 1) % order.length]
+    menuBgMode = menuBgMode === 'minsk' ? 'moscow' : 'minsk'
     try { localStorage.pbMenuScene = menuBgMode } catch {}
     syncMenuBackdrop()
   }
 
-  // Primary Drive CTA honors chosen background/location (Minsk / Moscow / Last Driven Place!)
+  // Primary Drive CTA honors chosen city (Minsk / Moscow!)
   $('#uDriveBtn').onclick = (e) => {
     e.stopImmediatePropagation()
     if (menuBgMode === 'moscow') {
       const msc = QUICK_SPOTS[3]
       api.travel(msc.x, msc.z, { name: msc.label, snap: msc.snap, a: msc.a })
-    } else if (menuBgMode === 'last' && lastDrivenSpot) {
-      const curX = (api.P.x || 0) + (api.C?.ox || 0)
-      const curZ = (api.P.z || 0) + (api.C?.oz || 0)
-      if (Math.hypot(curX - lastDrivenSpot.x, curZ - lastDrivenSpot.z) < 40) $('#go').click()
-      else api.travel(lastDrivenSpot.x, lastDrivenSpot.z, { name: lastDrivenSpot.name, snap: false, a: lastDrivenSpot.a || 0 })
     } else {
       const sp = QUICK_SPOTS[spotIdx]
       if (spotIdx === 0) $('#go').click()
@@ -826,25 +810,9 @@ Street.init = () => {
   Street.initTransit?.()
   Street.radio?.syncUI?.()
 
-  function saveLastSpot() {
-    try {
-      const p = api.P
-      if (!p || !api.C) return
-      const streetTxt = $('#st b')?.textContent?.trim() || 'Минск'
-      lastDrivenSpot = {
-        x: Math.round((p.x || 0) + (api.C.ox || 0)),
-        z: Math.round((p.z || 0) + (api.C.oz || 0)),
-        a: Number((p.a || 0).toFixed(3)),
-        name: streetTxt.replace(/\s*·\s*/g, ' • '),
-      }
-      localStorage.pbLastSpot = JSON.stringify(lastDrivenSpot)
-    } catch {}
-  }
-
   Street.frame = (dt) => {
     if (api.S.mode === 'menu') {
       if (prev === 'play' || prev === 'pick') {
-        saveLastSpot()
         saveStats()
         togglePauseDrawer(false)
         if (page !== 'fleet') page = 'home'
@@ -864,7 +832,6 @@ Street.init = () => {
       if (prev === 'play') rec.fines += Math.max(0, (p.dmg || 0) - lastDmg) * 1000
       lastDmg = p.dmg || 0
       if ((timer += dt) > 5) { saveStats(); timer = 0 }
-      if ((lastSaveTimer += dt) > 2.5) { saveLastSpot(); lastSaveTimer = 0 }
       dial(p, 1)
       Street.weather?.update(dt)
       Street.onFoot?.update(dt)

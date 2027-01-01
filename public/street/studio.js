@@ -96,33 +96,68 @@ Street.studio = function (canvas) {
   turntable.renderOrder = 2
   scene.add(turntable)
 
-  // Ground contact shadow + subtle optional neon underglow (zero cyan tint when neon is OFF!)
-  const shadowMat = new T.ShaderMaterial({
-    uniforms: {
-      uNeon: { value: new T.Color(0x00e8ff) },
-      uNeonOn: { value: 0.0 },
-    },
-    transparent: true,
-    depthWrite: false,
-    vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `
-      uniform vec3 uNeon;
-      uniform float uNeonOn;
-      varying vec2 v;
-      void main() {
-        float d = length(pow(abs(v), vec2(2.4)));
-        float sh = 0.88 * (1.0 - smoothstep(0.08, 0.64, d));
-        float ng = uNeonOn * 0.28 * (1.0 - smoothstep(0.28, 0.94, d)) * smoothstep(0.20, 0.56, d);
-        vec3 col = mix(vec3(0.004, 0.006, 0.010), uNeon * 1.15, clamp(ng * 1.4, 0.0, 1.0));
-        gl_FragColor = vec4(col, clamp(max(sh, ng), 0.0, 0.88));
-      }
-    `,
-  })
-  const shadow = new T.Mesh(new T.PlaneGeometry(6.6, 3.4), shadowMat)
+  // Hardened grounded underbody + smooth centered oval AO shadow (zero rectangular clipping edge!)
+  const aoCanvas = document.createElement('canvas')
+  aoCanvas.width = 256; aoCanvas.height = 128
+  const aox = aoCanvas.getContext('2d')
+  aox.clearRect(0, 0, 256, 128)
+  aox.save()
+  aox.translate(128, 64)
+  aox.scale(1.0, 0.48)
+  const gAo = aox.createRadialGradient(0, 0, 14, 0, 0, 122)
+  gAo.addColorStop(0, 'rgba(2, 4, 8, 0.96)')
+  gAo.addColorStop(0.58, 'rgba(2, 4, 8, 0.82)')
+  gAo.addColorStop(0.82, 'rgba(2, 4, 8, 0.34)')
+  gAo.addColorStop(1, 'rgba(2, 4, 8, 0)')
+  aox.fillStyle = gAo
+  aox.beginPath()
+  aox.arc(0, 0, 122, 0, Math.PI * 2)
+  aox.fill()
+  aox.restore()
+  const aoTex = new T.CanvasTexture(aoCanvas)
+  const bodyAoMat = new T.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, depthTest: true, opacity: 0.96 })
+  const shadow = new T.Mesh(new T.PlaneGeometry(5.6, 2.8), bodyAoMat)
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = 0.006
-  shadow.renderOrder = 2
+  shadow.position.y = 0.002
+  shadow.renderOrder = 1
   scene.add(shadow)
+
+  // Keep subtle optional neon uniform holder for compatibility
+  const shadowMat = new T.ShaderMaterial({
+    uniforms: { uNeon: { value: new T.Color(0x00e8ff) }, uNeonOn: { value: 0.0 } },
+    transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 uNeon;uniform float uNeonOn;varying vec2 v;void main(){if(uNeonOn<0.01)discard;float d=length(pow(abs(v),vec2(2.4)));float ng=uNeonOn*0.26*(1.-smoothstep(0.32,0.96,d))*smoothstep(0.22,0.52,d);if(ng<0.005)discard;gl_FragColor=vec4(uNeon,ng);}',
+  })
+  const neonPlane = new T.Mesh(new T.PlaneGeometry(6.0, 3.2), shadowMat)
+  neonPlane.rotation.x = -Math.PI / 2
+  neonPlane.position.y = 0.001
+  neonPlane.renderOrder = 1
+  scene.add(neonPlane)
+
+  // 4 Tight Dark Per-Wheel Tire Contact-AO Ovals (directly under every wheel's tread!)
+  const tireAoCanvas = document.createElement('canvas')
+  tireAoCanvas.width = tireAoCanvas.height = 128
+  const tactx = tireAoCanvas.getContext('2d')
+  const tag = tactx.createRadialGradient(64, 64, 8, 64, 64, 60)
+  tag.addColorStop(0, 'rgba(0,0,0,1.0)')
+  tag.addColorStop(0.55, 'rgba(0,0,0,0.88)')
+  tag.addColorStop(0.82, 'rgba(0,0,0,0.38)')
+  tag.addColorStop(1, 'rgba(0,0,0,0)')
+  tactx.fillStyle = tag
+  tactx.fillRect(0, 0, 128, 128)
+  const tireAoTex = new T.CanvasTexture(tireAoCanvas)
+  const tireAoMat = new T.MeshBasicMaterial({ map: tireAoTex, transparent: true, depthWrite: false, depthTest: true, opacity: 1.0 })
+  const tireShadowGroup = new T.Group()
+  const tirePatches = [0, 1, 2, 3].map(() => {
+    const m = new T.Mesh(new T.PlaneGeometry(1.15, 0.72), tireAoMat)
+    m.rotation.x = -Math.PI / 2
+    m.position.y = 0.004
+    m.renderOrder = 2
+    tireShadowGroup.add(m)
+    return m
+  })
+  scene.add(tireShadowGroup)
 
   // Soft wet-asphalt headlight beam pool stretching ahead of the car
   const hlPoolMat = new T.ShaderMaterial({
@@ -229,7 +264,7 @@ Street.studio = function (canvas) {
   reflFloorMat.uniforms.uStreetMode = { value: 1.0 }
   const reflFloor = new T.Mesh(new T.PlaneGeometry(24, 24), reflFloorMat)
   reflFloor.rotation.x = -Math.PI / 2
-  reflFloor.position.y = -0.003
+  reflFloor.position.y = 0.0
   reflFloor.renderOrder = 0
   scene.add(reflFloor)
 
@@ -313,17 +348,43 @@ Street.studio = function (canvas) {
   gctx.fillRect(0, 0, 128, 128)
   const glowTex = new T.CanvasTexture(glowCanvas)
 
+  // Crisp Optical Projector Headlight Coronas + Thin Horizontal Flare (no giant white blobs!)
   const hlSpriteMat = new T.SpriteMaterial({
     map: glowTex,
-    color: 0xdcf0ff,
+    color: 0xe6f4ff,
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    opacity: 0.85,
+    opacity: 0.68,
+  })
+  const flareCanvas = document.createElement('canvas')
+  flareCanvas.width = 256; flareCanvas.height = 64
+  const fctx = flareCanvas.getContext('2d')
+  const fgrad = fctx.createRadialGradient(128, 32, 1, 128, 32, 124)
+  fgrad.addColorStop(0, 'rgba(255,255,255,0.95)')
+  fgrad.addColorStop(0.25, 'rgba(180,225,255,0.48)')
+  fgrad.addColorStop(1, 'rgba(90,175,255,0)')
+  fctx.fillStyle = fgrad
+  fctx.fillRect(0, 0, 256, 64)
+  const flareTex = new T.CanvasTexture(flareCanvas)
+  const hlStreakMat = new T.SpriteMaterial({
+    map: flareTex,
+    color: 0xd8efff,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    opacity: 0.34,
   })
   const hlSprites = [-1, 1].map(() => {
     const s = new T.Sprite(hlSpriteMat)
-    s.scale.set(0.95, 0.52, 1)
+    s.scale.set(0.42, 0.24, 1)
+    s.renderOrder = 10
+    scene.add(s)
+    return s
+  })
+  const hlStreaks = [-1, 1].map(() => {
+    const s = new T.Sprite(hlStreakMat)
+    s.scale.set(0.95, 0.11, 1)
     s.renderOrder = 10
     scene.add(s)
     return s
@@ -369,12 +430,14 @@ Street.studio = function (canvas) {
     reflFloorMat.uniforms.uNeon.value.setHex(neonHex)
     volBeamMat.uniforms.uColor.value.setHex(neonOn ? neonHex : 0x8cd8ff)
     hlSpriteMat.color.setHex(lc.hex)
+    hlStreakMat.color.setHex(lc.hex)
     hlPoolMat.uniforms.uColor.value.setHex(lc.hex)
+    let replacedFactoryLogo = false
 
     const drop = (setup.stance || 0) * 0.032
 
     if (src.model) {
-      // Render REAL high-detail GLB model with clean studio PBR materials!
+      // Render REAL high-detail GLB model with crisp projector headlights, taillights & brand emblems!
       const matMap = new Map()
       const makeStudioMat = (origMat) => {
         if (matMap.has(origMat)) return matMap.get(origMat)
@@ -383,20 +446,23 @@ Street.studio = function (canvas) {
         const isGlass =
           (/glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
           name === '__db9_glass'
-        const isHead =
-          (/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) &&
-            !/base|fondo|tras|rear|brake|stop|rojo|dullplastic|moldings|glass|cristal/i.test(nl)) ||
-          name === '__db9_head'
-        const isTail =
-          /(?<!e)tail|rear.?l|brake.?l|stop.?l|faro.?_?tras|luz_caj|rojo.?_?faro/i.test(nl) ||
-          (spec.id === 'slr' && name === 'Material.002') ||
-          name === '__db9_tail'
+        const isHead = Street.badges?.isHeadlightMat
+          ? Street.badges.isHeadlightMat(spec.id, name)
+          : ((/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) &&
+              !/base|fondo|tras|rear|brake|stop|rojo|dullplastic|moldings|glass|cristal/i.test(nl)) ||
+              name === '__db9_head')
+        const isTail = Street.badges?.isTaillightMat
+          ? Street.badges.isTaillightMat(spec.id, name)
+          : (/(?<!e)tail|rear.?l|brake.?l|stop.?l|faro.?_?tras|luz_caj|rojo.?_?faro/i.test(nl) ||
+              (spec.id === 'slr' && name === 'Material.002') ||
+              name === '__db9_tail')
+        const isLogo = Street.badges?.isLogoMat ? Street.badges.isLogoMat(name) : false
         const isSlrSeat = spec.id === 'slr' && name === 'Material.007'
         const isGrille = name === '__db9_grille' || /parrilla|reja|rejilla|grille/i.test(nl)
         const isMustangBase = spec.id === 'mustang' && /base.?faro/i.test(nl)
-        const isPaint = (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille' && name !== '__db9_head' && name !== '__db9_tail'
+        const isPaint = !isLogo && !isHead && !isTail && (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille'
         const isRim = (src.model.rimMats || []).includes(origMat)
-        const isChrome = /chrome|cromo|espejo|mirror/i.test(nl)
+        const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
         const m = new T.MeshStandardMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
@@ -440,16 +506,41 @@ Street.studio = function (canvas) {
           m.roughness = 0.14
           m.envMapIntensity = 1.8
           m.emissive.setHex(0x000000)
+        } else if (isLogo && Street.badges?.getBadgeTexture) {
+          // Viper's factory logo UV is a tiny 4-dot atlas — hide replacement & use crisp dedicated front/rear badge!
+          if (spec.id === 'viper') {
+            m.visible = false
+          } else {
+            replacedFactoryLogo = true
+            m.map = Street.badges.getBadgeTexture(T, spec.id)
+            m.color.setHex(0xffffff)
+            m.metalness = 0.65
+            m.roughness = 0.16
+            m.envMapIntensity = 1.6
+            m.transparent = true
+            m.alphaTest = 0.08
+            m.emissive.setHex(0x000000)
+          }
         } else if (isHead) {
-          m.color.setHex(0xdceeff)
+          // Crisp glossy projector headlight optics (procedural dual-ring lens texture when no factory map!)
+          if (origMat.map) {
+            m.map = origMat.map
+            m.color.setHex(0xe8f2ff)
+            m.emissiveIntensity = 0.48
+          } else {
+            m.color.setHex(0x1f2b3a)
+            m.emissiveIntensity = 0.58
+          }
           m.emissive = new T.Color(lc.hex)
-          m.emissiveIntensity = name === '__db9_head' ? 0.95 : 1.75
-          m.roughness = 0.08
+          m.metalness = 0.35
+          m.roughness = 0.06
+          m.envMapIntensity = 2.2
         } else if (isTail) {
-          m.color.setHex(0xb8080c)
-          m.emissive = new T.Color(0xd81010)
-          m.emissiveIntensity = 1.35
-          m.roughness = 0.12
+          m.color.setHex(0x88060a)
+          m.emissive = new T.Color(0xd81018)
+          m.emissiveIntensity = 1.05
+          m.roughness = 0.10
+          m.envMapIntensity = 1.8
         } else if (isChrome) {
           m.metalness = 0.92
           m.roughness = 0.08
@@ -523,6 +614,7 @@ Street.studio = function (canvas) {
       })
       carContainer.add(bodyGroup)
 
+      const wheelBoxes = []
       for (const w of src.model.wheels) {
         const wg = new T.Group()
         wg.position.copy(w.h.position)
@@ -540,9 +632,50 @@ Street.studio = function (canvas) {
           wg.add(mesh)
         })
         carContainer.add(wg)
+        wg.updateMatrixWorld(true)
+        const wb = new T.Box3().setFromObject(wg)
+        if (!wb.isEmpty()) wheelBoxes.push(wb)
+      }
+
+      // GROUNDING FIX: snap carContainer mathematically so the LOWEST tire tread kisses y = 0.000!
+      carContainer.position.y = 0
+      carContainer.updateMatrixWorld(true)
+      let minWheelY = Infinity
+      for (const wb of wheelBoxes) minWheelY = Math.min(minWheelY, wb.min.y)
+      if (!Number.isFinite(minWheelY)) {
+        const cb = new T.Box3().setFromObject(carContainer)
+        minWheelY = cb.isEmpty() ? 0 : cb.min.y
+      }
+      carContainer.position.y = -minWheelY
+      carContainer.updateMatrixWorld(true)
+
+      // Update 4 tight per-wheel tire contact-AO ovals flush on y = 0.003 directly under each wheel!
+      for (let i = 0; i < tirePatches.length; i++) {
+        const wb = wheelBoxes[i]
+        if (wb) {
+          const cx = (wb.min.x + wb.max.x) * 0.5
+          const cz = (wb.min.z + wb.max.z) * 0.5
+          const wLen = Math.max(0.65, (wb.max.x - wb.min.x) * 1.15)
+          const wWid = Math.max(0.32, (wb.max.z - wb.min.z) * 1.45)
+          tirePatches[i].position.set(cx, 0.003, cz)
+          tirePatches[i].scale.set(wLen / 0.92, wWid / 0.54, 1)
+          tirePatches[i].visible = true
+        } else {
+          tirePatches[i].visible = false
+        }
+      }
+
+      // Attach crisp front/rear brand emblem if factory GLB had no dedicated logo material (or Viper UV atlas!)
+      if (!replacedFactoryLogo && Street.badges?.buildCarBadgeMeshes) {
+        const bBox = new T.Box3().setFromObject(bodyGroup)
+        if (!bBox.isEmpty()) {
+          const bm = Street.badges.buildCarBadgeMeshes(T, spec.id, bBox, studioEnv)
+          if (bm) carContainer.add(bm)
+        }
       }
     } else {
       // Quick placeholder while GLB finishes downloading (~100ms)
+      carContainer.position.y = 0
       fallbackMat.color.copy(paintCol)
       for (const node of src.body.children) {
         if (node.isMesh && node.geometry?.attributes?.position && node !== src.kit) {
@@ -554,13 +687,19 @@ Street.studio = function (canvas) {
         mesh.position.set(w.x, w.r, w.z)
         carContainer.add(mesh)
       }
+      tirePatches.forEach((tp) => { tp.visible = false })
     }
 
-    // Position headlight glow coronas + ground light pool
+    // Position crisp headlight glow coronas + horizontal flares + ground light pool
     const lamps = src.lamps || { h: [spec.len[0] - 0.12, 0.65, spec.wid * 0.68] }
-    hlSprites[0].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), Math.max(0.42, lamps.h[2]))
-    hlSprites[1].position.set(lamps.h[0] + 0.08, Math.max(0.45, lamps.h[1] - drop), -Math.max(0.42, lamps.h[2]))
-    hlPool.position.set(lamps.h[0] + 4.15, 0.010, 0)
+    const ly = Math.max(0.42, lamps.h[1] - drop + carContainer.position.y)
+    const lx = lamps.h[0] + 0.05
+    const lz = Math.max(0.42, lamps.h[2])
+    hlSprites[0].position.set(lx, ly, lz)
+    hlSprites[1].position.set(lx, ly, -lz)
+    hlStreaks[0].position.set(lx + 0.02, ly, lz)
+    hlStreaks[1].position.set(lx + 0.02, ly, -lz)
+    hlPool.position.set(lx + 4.1, 0.004, 0)
     shadow.scale.set(spec.body.L / 4.5, spec.body.W / 1.9, 1)
     lastCar = src
     lastModel = src.model || null
@@ -657,8 +796,8 @@ Street.studio = function (canvas) {
       mode = page
       autoSpin = page !== 'inspect' && !isHome
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.085 : page === 'tune' ? 0.14 : 0.12
-      baseZoom = isHome ? 1.32 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.16
+      basePitch = isHome ? 0.055 : page === 'tune' ? 0.14 : 0.12
+      baseZoom = isHome ? 1.24 : page === 'tune' ? 1.12 : page === 'inspect' ? 1.02 : 1.16
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -695,8 +834,8 @@ Street.studio = function (canvas) {
     const leftOffset = isHome && camera.aspect >= 1.18 ? 1.14 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
     const tgtX = -rightX * leftOffset
     const tgtZ = -rightZ * leftOffset
-    const tgtY = isHome ? 0.56 : 0.56
-    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.52 + height * rad, tgtZ + Math.sin(azimuth) * rad)
+    const tgtY = isHome ? 0.80 : 0.56
+    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.58 + (isHome ? 0.092 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
     camera.lookAt(tgtX, tgtY, tgtZ)
     camera.updateMatrixWorld()
 
@@ -711,6 +850,8 @@ Street.studio = function (canvas) {
     reflMatrix.copy(biasMatrix).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse)
     reflFloor.visible = false
     shadow.visible = false
+    neonPlane.visible = false
+    tireShadowGroup.visible = false
     hlPool.visible = false
     turntable.visible = false
     volBeams.visible = false
@@ -722,6 +863,8 @@ Street.studio = function (canvas) {
     renderer.setRenderTarget(null)
     reflFloor.visible = true
     shadow.visible = true
+    neonPlane.visible = true
+    tireShadowGroup.visible = true
     hlPool.visible = true
     turntable.visible = showCyber
     volBeams.visible = showCyber

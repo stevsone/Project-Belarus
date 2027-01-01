@@ -400,8 +400,36 @@
       ctx.beginPath(); ctx.arc(mox, moy, rPx, 0, PI * 2); ctx.stroke()
     }
 
-    // Russia OSM rivers & roads when visible
-    if (data) {
+    // Trigger lazy download of 1:1 OSM M1 (715km) + 33,976 Moscow roads + rivers!
+    Street.loadRuMapData?.()
+
+    // Russia OSM rivers & 1:1 Moscow street network (MKAD, TTK, Garden Ring, every avenue!)
+    const strokeWayList = (ways, col, lw, maxCls = 3) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath()
+      for (const w of ways) {
+        if (w.cls > maxCls || !w.pts || w.pts.length < 2) continue
+        let st = false
+        for (const pt of w.pts) {
+          const [sx, sy] = proj(pt[0], pt[1])
+          if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) { st = false; continue }
+          st ? ctx.lineTo(sx, sy) : (ctx.moveTo(sx, sy), st = true)
+        }
+      }
+      ctx.stroke()
+    }
+    if (Street.ruMapReady) {
+      if (Street.ruMapRiv) {
+        ctx.strokeStyle = '#1b65a8'; ctx.lineWidth = max(2.2, 120 * state.scale); ctx.beginPath()
+        for (const pts of Street.ruMapRiv) {
+          pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+        }
+        ctx.stroke()
+      }
+      if (Street.ruMapMsc) {
+        const mc = state.scale >= 0.022 ? 3 : state.scale >= 0.01 ? 2 : 1
+        strokeWayList(Street.ruMapMsc, 'rgba(195, 212, 232, 0.44)', max(0.75, min(4.8, 16 * state.scale)), mc)
+      }
+    } else if (data) {
       const strokeSegs = (segs, col, lw) => {
         ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath()
         for (const seg of segs) {
@@ -419,17 +447,22 @@
       if (data.mscRoads) strokeSegs(data.mscRoads, 'rgba(190, 206, 224, 0.42)', max(0.9, min(5.5, 20 * state.scale)))
     }
 
-    // Iconic Glowing Yellow M1 Highway Minsk -> Borisov -> Orsha -> Smolensk -> Vyazma -> Moscow (Photo 8!)
+    // Iconic Glowing Yellow 1:1 M1 Highway Minsk -> Borisov -> Orsha -> Smolensk -> Vyazma -> Moscow!
     ctx.save()
-    ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 16
-    ctx.strokeStyle = 'rgba(255, 224, 27, 0.36)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
-    ctx.beginPath()
-    M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
-    ctx.stroke()
-    ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
-    ctx.beginPath()
-    M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
-    ctx.stroke()
+    ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
+    if (Street.ruMapM1 && Street.ruMapM1.length) {
+      strokeWayList(Street.ruMapM1, 'rgba(255, 224, 27, 0.34)', max(6, min(14, 42 * state.scale)), 2)
+      strokeWayList(Street.ruMapM1, '#ffe01b', max(2.8, min(6.5, 18 * state.scale)), 2)
+    } else {
+      ctx.strokeStyle = 'rgba(255, 224, 27, 0.36)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
+      ctx.beginPath()
+      M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+      ctx.stroke()
+      ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
+      ctx.beginPath()
+      M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
+      ctx.stroke()
+    }
     ctx.restore()
 
     // Yellow M1 Highway Shield Badge near Orsha–Smolensk (Photo 8!)
@@ -635,12 +668,26 @@
     if (!ctxM) return
     const pw = playerWorld()
     const w = mm.width, h = mm.height, cx = w * 0.5, cy = h * 0.54
-    if (pw.x > 221000 && Street.moscowData) {
+    if (pw.x > 221000) {
+      Street.loadRuMapData?.()
       const g = window.__g, sc = g?.S?.view === 2 ? 0.065 : 0.14
       ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
       ctxM.fillStyle = '#151a22'; ctxM.fillRect(0, 0, w, h)
       const ca = cos(-pw.a - PI / 2), sa = sin(-pw.a - PI / 2)
       const pt = (x, z) => [cx + ((x - pw.x) * ca - (z - pw.z) * sa) * sc, cy + ((x - pw.x) * sa + (z - pw.z) * ca) * sc]
+      const strokeWays = (ways, col, lw) => {
+        ctxM.strokeStyle = col; ctxM.lineWidth = lw; ctxM.beginPath()
+        for (const way of ways) {
+          const pts = way.pts
+          if (!pts) continue
+          let st = false
+          for (const p0 of pts) {
+            if (Math.abs(p0[0] - pw.x) > 8500 || Math.abs(p0[1] - pw.z) > 8500) { st = false; continue }
+            const [sx, sy] = pt(p0[0], p0[1]); st ? ctxM.lineTo(sx, sy) : (ctxM.moveTo(sx, sy), st = true)
+          }
+        }
+        ctxM.stroke()
+      }
       const stroke = (segs, col, lw) => {
         ctxM.strokeStyle = col; ctxM.lineWidth = lw; ctxM.beginPath()
         for (const seg of segs) {
@@ -654,9 +701,21 @@
         }
         ctxM.stroke()
       }
-      if (Street.moscowData.river) stroke(Street.moscowData.river, '#1b5a96', 16)
-      if (Street.moscowData.mscRoads) stroke(Street.moscowData.mscRoads, '#6e7b8e', 7)
-      if (Street.moscowData.m1) stroke(Street.moscowData.m1, '#ffe01b', 9)
+      if (Street.ruMapRiv) {
+        ctxM.strokeStyle = '#1b5a96'; ctxM.lineWidth = 16; ctxM.beginPath()
+        for (const pts of Street.ruMapRiv) {
+          let st = false
+          for (const p0 of pts) {
+            if (Math.abs(p0[0] - pw.x) > 9500 || Math.abs(p0[1] - pw.z) > 9500) { st = false; continue }
+            const [sx, sy] = pt(p0[0], p0[1]); st ? ctxM.lineTo(sx, sy) : (ctxM.moveTo(sx, sy), st = true)
+          }
+        }
+        ctxM.stroke()
+      } else if (Street.moscowData?.river) stroke(Street.moscowData.river, '#1b5a96', 16)
+      if (Street.ruMapMsc) strokeWays(Street.ruMapMsc, '#7a879a', 6)
+      else if (Street.moscowData?.mscRoads) stroke(Street.moscowData.mscRoads, '#6e7b8e', 7)
+      if (Street.ruMapM1) strokeWays(Street.ruMapM1, '#ffe01b', 9)
+      else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#ffe01b', 9)
       ctxM.restore()
     }
     // Crisp Photo 7 yellow player chevron in center of rounded-square minimap

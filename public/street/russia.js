@@ -591,49 +591,380 @@
     [[644061, -201827], [643800, -206500], [646500, -212000], [652000, -216500], [660000, -218000], [667500, -214500], [670500, -206500], [668000, -198000], [660000, -194500], [651000, -196000], [644061, -201827]],
   ]
 
+  // ===== REAL 1:1 OSM DATA LOADER (M1 715km + 48,450 Moscow Streets + 11,750 Central Buildings) =====
+  const ruCacheName = 'pb-ru-v1'
+  async function loadRuGz(url) {
+    try {
+      if (window.caches) {
+        const c = await caches.open(ruCacheName)
+        const m = await c.match(url)
+        if (m) return await m.json()
+      }
+    } catch {}
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const buf = await res.arrayBuffer()
+    const dec = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+    const text = new TextDecoder().decode(dec)
+    const obj = JSON.parse(text)
+    try {
+      if (window.caches) {
+        caches.open(ruCacheName).then((c) => c.put(url, new Response(text, { headers: { 'Content-Type': 'application/json' } })).catch(() => {}))
+      }
+    } catch {}
+    return obj
+  }
+
+  function decodeRoadWay(w) {
+    // [cls, name, x0, z0, dx, dz, ...]
+    const pts = [[w[2], w[3]]]
+    let px = w[2], pz = w[3]
+    for (let i = 4; i + 1 < w.length; i += 2) {
+      px += w[i]; pz += w[i + 1]
+      pts.push([px, pz])
+    }
+    return { cls: w[0], name: w[1] || '', pts }
+  }
+
+  let m1FullWays = null, m1FullLoading = false
+  let ruIndex = null, ruIndexLoading = false
+  let ruRivers = null
+  const mscRoadTiles = new Map() // key -> { state: 'loading'|'ready', group, segs }
+  const mscBldTiles = new Map()
+  let mscTileRoot = null, mscRiverGroup = null
+
+  const ROAD_WIDTH = { 0: 19, 1: 10.5, 2: 14.5, 3: 11.5, 4: 9.2, 5: 7.4, 6: 6.4, 7: 5.0 }
+
   let roadGrid = null
   const GRID_CELL = 500
-  function ensureRoadGrid() {
-    if (roadGrid) return roadGrid
-    roadGrid = new Map()
-    const addSeg = (x1, z1, x2, z2, halfW) => {
-      const pad = halfW + 4
-      const gx0 = Math.floor((min(x1, x2) - pad) / GRID_CELL)
-      const gx1 = Math.floor((max(x1, x2) + pad) / GRID_CELL)
-      const gz0 = Math.floor((min(z1, z2) - pad) / GRID_CELL)
-      const gz1 = Math.floor((max(z1, z2) + pad) / GRID_CELL)
-      const seg = [x1, z1, x2, z2, halfW]
-      for (let gx = gx0; gx <= gx1; gx++) {
-        for (let gz = gz0; gz <= gz1; gz++) {
-          const k = gx * 65536 + gz
-          let arr = roadGrid.get(k)
-          if (!arr) { arr = []; roadGrid.set(k, arr) }
-          arr.push(seg)
+  function addSegToGrid(x1, z1, x2, z2, halfW, name = '') {
+    if (!roadGrid) ensureRoadGrid()
+    const pad = halfW + 4
+    const gx0 = Math.floor((min(x1, x2) - pad) / GRID_CELL)
+    const gx1 = Math.floor((max(x1, x2) + pad) / GRID_CELL)
+    const gz0 = Math.floor((min(z1, z2) - pad) / GRID_CELL)
+    const gz1 = Math.floor((max(z1, z2) + pad) / GRID_CELL)
+    const seg = [x1, z1, x2, z2, halfW, name]
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gz = gz0; gz <= gz1; gz++) {
+        const k = gx * 65536 + gz
+        let arr = roadGrid.get(k)
+        if (!arr) { arr = []; roadGrid.set(k, arr) }
+        arr.push(seg)
+      }
+    }
+  }
+
+  function ensureM1Full() {
+    if (m1FullWays || m1FullLoading) return
+    m1FullLoading = true
+    loadRuGz('data/ru/m1_full.json.gz')
+      .then((arr) => {
+        if (!arr) { m1FullLoading = false; return }
+        m1FullWays = arr.map(decodeRoadWay)
+        ensureRoadGrid()
+        for (const w of m1FullWays) {
+          const hw = (ROAD_WIDTH[w.cls] || 14) * 0.5 + 1.5
+          for (let i = 0; i < w.pts.length - 1; i++) {
+            const a = w.pts[i], b = w.pts[i + 1]
+            if (a[0] < 216000 && b[0] < 216000) continue
+            addSegToGrid(a[0], a[1], b[0], b[1], hw, w.name || 'Трасса М1 «Беларусь»')
+          }
+        }
+        m1LastX = -1e9 // force immediate rebuild of M1 stream with 1:1 OSM geometry!
+        Street.m1FullWays = m1FullWays
+      })
+      .catch(() => { m1FullLoading = false })
+  }
+
+  function ensureRuIndex() {
+    if (ruIndex || ruIndexLoading) return
+    ruIndexLoading = true
+    fetch('data/ru/index.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((idx) => {
+        if (idx) {
+          idx.roadSet = new Set(idx.roads || [])
+          idx.bldSet = new Set(idx.blds || [])
+          ruIndex = idx
+        } else {
+          ruIndexLoading = false
+        }
+      })
+      .catch(() => { ruIndexLoading = false })
+    loadRuGz('data/ru/msc_rivers.json.gz')
+      .then((r) => {
+        if (!r) return
+        ruRivers = r.map((arr) => {
+          const pts = [[arr[0], arr[1]]]
+          let px = arr[0], pz = arr[1]
+          for (let i = 2; i + 1 < arr.length; i += 2) { px += arr[i]; pz += arr[i + 1]; pts.push([px, pz]) }
+          return pts
+        })
+      })
+      .catch(() => {})
+  }
+
+  // Expose lazy loader for worldmap.js GPS map (M1 715km + all 33,976 Moscow main/secondary/tertiary roads + rivers!)
+  let mapRuLoading = false
+  Street.loadRuMapData = () => {
+    if (Street.ruMapReady || mapRuLoading) return
+    mapRuLoading = true
+    Promise.all([
+      loadRuGz('data/ru/m1_full.json.gz').catch(() => null),
+      loadRuGz('data/ru/msc_main.json.gz').catch(() => null),
+      loadRuGz('data/ru/msc_rivers.json.gz').catch(() => null),
+    ]).then(([m1, main, riv]) => {
+      if (m1) Street.ruMapM1 = m1.map(decodeRoadWay)
+      if (main) Street.ruMapMsc = main.map(decodeRoadWay)
+      if (riv) {
+        Street.ruMapRiv = riv.map((arr) => {
+          const pts = [[arr[0], arr[1]]]
+          let px = arr[0], pz = arr[1]
+          for (let i = 2; i + 1 < arr.length; i += 2) { px += arr[i]; pz += arr[i + 1]; pts.push([px, pz]) }
+          return pts
+        })
+      }
+      Street.ruMapReady = true
+    }).catch(() => { mapRuLoading = false })
+  }
+
+  let mscMajorMat = null, mscLocalMat = null, mscBldMat = null
+  function buildTileRoadsMesh(T, ways, cx, cz) {
+    const posM = [], nrmM = [], uvM = [], idxM = []
+    const posL = [], nrmL = [], uvL = [], idxL = []
+    let vm = 0, vl = 0
+    for (const w of ways) {
+      const major = w.cls <= 3
+      const hw = (ROAD_WIDTH[w.cls] || 7) * 0.5
+      const y = major ? 0.23 : 0.20
+      const pts = w.pts
+      const pos = major ? posM : posL, nrm = major ? nrmM : nrmL, uvs = major ? uvM : uvL, idx = major ? idxM : idxL
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x1 = pts[i][0], z1 = pts[i][1], x2 = pts[i + 1][0], z2 = pts[i + 1][1]
+        const len = hypot(x2 - x1, z2 - z1)
+        if (len < 0.8) continue
+        const fx = (x2 - x1) / len, fz = (z2 - z1) / len
+        const rx = -fz * hw, rz = fx * hw
+        const ax = x1 - cx, az = z1 - cz, bx = x2 - cx, bz = z2 - cz
+        const base = major ? vm : vl
+        const ul = len / (major ? 28 : 20)
+        pos.push(ax - rx, y, az - rz, ax + rx, y, az + rz, bx - rx, y, bz - rz, bx + rx, y, bz + rz)
+        for (let k = 0; k < 4; k++) nrm.push(0, 1, 0)
+        uvs.push(0, 0, 0, 1, ul, 0, ul, 1)
+        idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2)
+        if (major) vm += 4; else vl += 4
+      }
+    }
+    const g = new T.Group()
+    g.position.set(cx, 0, cz)
+    if (!mscMajorMat) mscMajorMat = pbrAsphaltMat(T, 1, 1, true)
+    if (!mscLocalMat) mscLocalMat = pbrAsphaltMat(T, 1, 1, false)
+    if (idxM.length) {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(posM, 3))
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nrmM, 3))
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uvM, 2))
+      geo.setIndex(idxM)
+      const mesh = new T.Mesh(geo, mscMajorMat)
+      mesh.layers.enable(1); g.add(mesh)
+    }
+    if (idxL.length) {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(posL, 3))
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nrmL, 3))
+      geo.setAttribute('uv', new T.Float32BufferAttribute(uvL, 2))
+      geo.setIndex(idxL)
+      const mesh = new T.Mesh(geo, mscLocalMat)
+      mesh.layers.enable(1); g.add(mesh)
+    }
+    return g
+  }
+
+  function buildTileBldsMesh(T, blds, cx, cz) {
+    const pos = [], nrm = [], col = [], idx = []
+    let vc = 0
+    const palette = [
+      [0.84, 0.79, 0.70], [0.76, 0.72, 0.66], [0.80, 0.71, 0.58],
+      [0.72, 0.74, 0.78], [0.68, 0.65, 0.60], [0.78, 0.62, 0.54],
+    ]
+    const tmpCol = new T.Color()
+    for (let bi = 0; bi < blds.length; bi++) {
+      const b = blds[bi]
+      const h = b[0]
+      let px = b[2], pz = b[3]
+      // Skip hero landmark footprints (Kremlin/Red Square/St Basil's/Moscow-City) so zero Z-fighting!
+      if (abs(px - 659776) < 280 && abs(pz + 206028) < 240) continue
+      if (abs(px - 654286) < 240 && abs(pz + 205539) < 240) continue
+      const pts = [[px, pz]]
+      for (let i = 4; i + 1 < b.length; i += 2) { px += b[i]; pz += b[i + 1]; pts.push([px, pz]) }
+      if (pts.length < 3) continue
+      let rgb = palette[bi % palette.length]
+      if (b[1]) {
+        try { tmpCol.set(b[1]); rgb = [tmpCol.r, tmpCol.g, tmpCol.b] } catch {}
+      }
+      // Walls
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], c = pts[(i + 1) % pts.length]
+        const dx = c[0] - a[0], dz = c[1] - a[1]
+        const len = hypot(dx, dz)
+        if (len < 0.8) continue
+        const nx = dz / len, nz = -dx / len
+        const ax = a[0] - cx, az = a[1] - cz, bx = c[0] - cx, bz = c[1] - cz
+        pos.push(ax, 0, az, bx, 0, bz, ax, h, az, bx, h, bz)
+        for (let k = 0; k < 4; k++) {
+          nrm.push(nx, 0, nz)
+          const shade = k < 2 ? 0.72 : 1.0
+          col.push(rgb[0] * shade, rgb[1] * shade, rgb[2] * shade)
+        }
+        idx.push(vc, vc + 1, vc + 2, vc + 1, vc + 3, vc + 2)
+        vc += 4
+      }
+      // Flat roof fan from centroid (only convex-friendly simple cap)
+      let sx = 0, sz = 0
+      for (const p0 of pts) { sx += p0[0] - cx; sz += p0[1] - cz }
+      sx /= pts.length; sz /= pts.length
+      const centerIdx = vc
+      pos.push(sx, h, sz); nrm.push(0, 1, 0); col.push(rgb[0] * 0.56, rgb[1] * 0.56, rgb[2] * 0.58); vc++
+      for (const p0 of pts) {
+        pos.push(p0[0] - cx, h, p0[1] - cz); nrm.push(0, 1, 0); col.push(rgb[0] * 0.56, rgb[1] * 0.56, rgb[2] * 0.58); vc++
+      }
+      for (let i = 0; i < pts.length; i++) {
+        idx.push(centerIdx, centerIdx + 1 + i, centerIdx + 1 + ((i + 1) % pts.length))
+      }
+    }
+    const g = new T.Group()
+    g.position.set(cx, 0, cz)
+    if (!mscBldMat) {
+      mscBldMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.08, side: T.DoubleSide })
+    }
+    if (idx.length) {
+      const geo = new T.BufferGeometry()
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+      geo.setAttribute('normal', new T.Float32BufferAttribute(nrm, 3))
+      geo.setAttribute('color', new T.Float32BufferAttribute(col, 3))
+      geo.setIndex(idx)
+      const mesh = new T.Mesh(geo, mscBldMat)
+      mesh.layers.enable(1); g.add(mesh)
+    }
+    return g
+  }
+
+  function disposeGroup(g) {
+    g?.traverse((o) => { if (o.geometry) o.geometry.dispose() })
+  }
+
+  function updateMoscowTiles(T, root, wx, wz) {
+    if (wx < 626000 || wx > 690000 || wz < -240000 || wz > -170000) {
+      if (mscTileRoot) mscTileRoot.visible = false
+      return
+    }
+    if (!mscTileRoot) { mscTileRoot = new T.Group(); mscTileRoot.name = 'moscow1to1'; root.add(mscTileRoot) }
+    mscTileRoot.visible = true
+    ensureRuIndex()
+    if (ruRivers && !mscRiverGroup) {
+      mscRiverGroup = new T.Group()
+      const waterMat = makeLivePlanarWaterMat(T)
+      const mesh = new T.Mesh(buildMergedRibbon(T, ruRivers, (x, z) => [x - 659776, z + 206028], 130, 0.14, 60, 42000), waterMat)
+      mscRiverGroup.position.set(659776, 0, -206028)
+      mscRiverGroup.add(mesh)
+      mscTileRoot.add(mscRiverGroup)
+    }
+    if (!ruIndex) return
+    const CELL = ruIndex.cell || 4000
+    const px = Math.floor(wx / CELL), pz = Math.floor(wz / CELL)
+    const R = 2
+    for (let dx = -R; dx <= R; dx++) {
+      for (let dz = -R; dz <= R; dz++) {
+        const cx = px + dx, cz = pz + dz
+        const k = `${cx}_${cz}`
+        if (ruIndex.roadSet.has(k) && !mscRoadTiles.has(k)) {
+          mscRoadTiles.set(k, { state: 'loading', group: null })
+          loadRuGz(`data/ru/tiles/r_${k}.json.gz`).then((arr) => {
+            if (!arr || !mscRoadTiles.has(k)) return
+            const ways = arr.map(decodeRoadWay)
+            for (const w of ways) {
+              const hw = (ROAD_WIDTH[w.cls] || 7) * 0.5 + 1.0
+              for (let i = 0; i < w.pts.length - 1; i++) {
+                addSegToGrid(w.pts[i][0], w.pts[i][1], w.pts[i + 1][0], w.pts[i + 1][1], hw, w.name)
+              }
+            }
+            const g = buildTileRoadsMesh(T, ways, cx * CELL, cz * CELL)
+            mscTileRoot.add(g)
+            mscRoadTiles.set(k, { state: 'ready', group: g })
+          }).catch(() => mscRoadTiles.delete(k))
+        }
+        if (ruIndex.bldSet.has(k) && !mscBldTiles.has(k) && abs(dx) <= 1 && abs(dz) <= 1) {
+          mscBldTiles.set(k, { state: 'loading', group: null })
+          loadRuGz(`data/ru/tiles/b_${k}.json.gz`).then((arr) => {
+            if (!arr || !mscBldTiles.has(k)) return
+            const g = buildTileBldsMesh(T, arr, cx * CELL, cz * CELL)
+            mscTileRoot.add(g)
+            mscBldTiles.set(k, { state: 'ready', group: g })
+          }).catch(() => mscBldTiles.delete(k))
         }
       }
     }
-    const indexPoly = (pts, halfW) => {
-      for (let i = 0; i < pts.length - 1; i++) {
-        if (pts[i][0] < 216000 && pts[i + 1][0] < 216000) continue
-        addSeg(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], halfW)
+    // Evict far tiles beyond ±3 cells (12km)
+    for (const [k, v] of mscRoadTiles) {
+      const [cx, cz] = k.split('_').map(Number)
+      if (max(abs(cx - px), abs(cz - pz)) > 3) {
+        if (v.group) { mscTileRoot.remove(v.group); disposeGroup(v.group) }
+        mscRoadTiles.delete(k)
       }
     }
-    indexPoly(M1_SPINE, 17)
-    for (const art of MOSCOW_ARTERIALS) indexPoly(art, 16)
+    for (const [k, v] of mscBldTiles) {
+      const [cx, cz] = k.split('_').map(Number)
+      if (max(abs(cx - px), abs(cz - pz)) > 2) {
+        if (v.group) { mscTileRoot.remove(v.group); disposeGroup(v.group) }
+        mscBldTiles.delete(k)
+      }
+    }
+  }
+
+  function ensureRoadGrid() {
+    if (roadGrid) return roadGrid
+    roadGrid = new Map()
+    const indexPoly = (pts, halfW, name = '') => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i][0] < 216000 && pts[i + 1][0] < 216000) continue
+        addSegToGrid(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], halfW, name)
+      }
+    }
+    indexPoly(M1_SPINE, 17, 'Трасса М1 «Беларусь»')
+    for (const art of MOSCOW_ARTERIALS) indexPoly(art, 16, '')
     const data = Street.moscowData
     if (data?.m1) {
       for (const s of data.m1) {
         const pts = Array.isArray(s[0]) ? s : s[2]
-        if (pts && pts.length >= 2) indexPoly(pts, 16)
+        if (pts && pts.length >= 2) indexPoly(pts, 16, 'Трасса М1 «Беларусь»')
       }
     }
     if (data?.mscRoads) {
       for (const s of data.mscRoads) {
         const pts = Array.isArray(s[0]) ? s : s[2]
-        if (pts && pts.length >= 2) indexPoly(pts, 14)
+        if (pts && pts.length >= 2) indexPoly(pts, 14, '')
       }
     }
     return roadGrid
+  }
+
+  function nearestRoadName(wx, wz) {
+    const g = ensureRoadGrid()
+    const gx = Math.floor(wx / GRID_CELL), gz = Math.floor(wz / GRID_CELL)
+    const list = g.get(gx * 65536 + gz)
+    if (!list) return ''
+    let bestD = 32, bestName = ''
+    for (let i = 0; i < list.length; i++) {
+      const [x1, z1, x2, z2, hw, nm] = list[i]
+      if (!nm) continue
+      const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1
+      let t = ((wx - x1) * dx + (wz - z1) * dz) / l2
+      if (t < 0) t = 0; else if (t > 1) t = 1
+      const d = hypot(wx - (x1 + dx * t), wz - (z1 + dz * t)) - hw
+      if (d < bestD) { bestD = d; bestName = nm }
+    }
+    return bestName
   }
 
   function distToRussiaRoad(wx, wz) {
@@ -690,11 +1021,15 @@
 
     const R = 8200
     const segPolys = [M1_SPINE]
-    const data = Street.moscowData
-    if (data?.m1) {
-      for (const s of data.m1) {
-        const pts = Array.isArray(s[0]) ? s : s[2]
-        if (pts && pts.length >= 2) segPolys.push(pts)
+    if (m1FullWays && m1FullWays.length) {
+      for (const w of m1FullWays) segPolys.push(w.pts)
+    } else {
+      const data = Street.moscowData
+      if (data?.m1) {
+        for (const s of data.m1) {
+          const pts = Array.isArray(s[0]) ? s : s[2]
+          if (pts && pts.length >= 2) segPolys.push(pts)
+        }
       }
     }
 
@@ -1131,19 +1466,20 @@
   function updateRussianHud(wx, wz) {
     const stB = document.querySelector('#st b'), stS = document.querySelector('#st span')
     if (!stB || !stS || wx < 221000) return
+    const liveRoad = nearestRoadName(wx, wz)
     let best = null, bd = 1e9
     for (const p of POIS) {
       const d = hypot(p.x - wx, p.z - wz)
       if (d < bd) { bd = d; best = p }
     }
-    if (best && bd < 6000) {
-      stB.textContent = best.name
+    if (wx > 642000) {
+      stB.textContent = liveRoad || (best && bd < 1800 ? best.name : 'Москва · 1:1 OSM')
+      stS.textContent = best && bd < 2600 ? `Москва · ${best.name}` : 'Россия · Москва 1:1'
+    } else if (best && bd < 5500) {
+      stB.textContent = liveRoad && bd > 900 ? liveRoad : best.name
       stS.textContent = best.sub
-    } else if (wx > 642000) {
-      stB.textContent = 'Москва'
-      stS.textContent = 'Россия · Столица'
     } else {
-      stB.textContent = 'Трасса М1 «Беларусь»'
+      stB.textContent = liveRoad || 'Трасса М1 «Беларусь»'
       stS.textContent = `Россия · ${Math.round(hypot(659776 - wx, -206028 - wz) / 1000)} км до Кремля`
     }
   }
@@ -1189,8 +1525,10 @@
     if (!built.moscow && hypot(wx - 658000, wz + 205000) < 32000)
       built.moscow = buildMoscow(T, rusRoot, env)
 
-    // Stream continuous terrain-hugging M1 4-lane highway corridor anywhere between Belarus border & MKAD!
+    // Stream 1:1 OSM M1 Highway + 48,450 real Moscow streets & 11,750 central buildings!
+    if (wx > 200000) ensureM1Full()
     updateM1Stream(T, rusRoot, wx, wz, C)
+    updateMoscowTiles(T, rusRoot, wx, wz)
 
     let zone = ''
     if (wx > 642000) zone = '🇷🇺 МОСКВА'

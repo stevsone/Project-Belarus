@@ -54842,15 +54842,19 @@ metalnessFactor*=1.-snw;`,
       y = (h.z * x) / 2;
     M.position.x = r.x ?? (e.len[0] + e.len[1]) / 2;
     let w = (C) =>
-      /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
-        ? 0
-        : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|rojo.?_?luces|luces.?_?trr?as|luz.?_?tras|back.?_?light|luz_caj|ext_at_light/i.test(C) || (e.id === "mustang" && /tras|rojo/i.test(C))
-          ? 20
-          : /head.?l|drl|front.?l(ight|amp)|fara|foquito|low.?_?beam|high.?_?beam|day.?_?light|luces.?_?blancas/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro|basefaro|chrome/i.test(C)
-            ? 10
-            : /turn|indicator|blinker/i.test(C)
-              ? 30
-              : 0;
+      Street.badges?.isTaillightMat?.(e.id, C)
+        ? 20
+        : Street.badges?.isHeadlightMat?.(e.id, C)
+          ? 10
+          : /glass|steklo|window|ventana|cristal|parabris|parabria/i.test(C) && !/light|lamp|faro|brake/i.test(C)
+            ? 0
+            : /(?<!e)tail|rear.?l(ight|amp)|brake.?l|stop.?l|faro.?_?tras|rojo.?_?faro|rojo.?_?luces|luces.?_?trr?as|luz.?_?tras|back.?_?light|luz_caj|ext_at_light/i.test(C) || (e.id === "mustang" && /tras|rojo/i.test(C))
+              ? 20
+              : /head.?l|drl|front.?l(ight|amp)|fara|foquito|low.?_?beam|high.?_?beam|day.?_?light|luces.?_?blancas/i.test(C) && !/tras|brake|rear|tail|rojo|base_faro|basefaro|chrome/i.test(C)
+                ? 10
+                : /turn|indicator|blinker/i.test(C)
+                  ? 30
+                  : 0;
     for (let C of o)
       for (let D in r.recol || {})
         new RegExp(D).test(C.mat.name) &&
