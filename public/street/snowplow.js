@@ -150,6 +150,8 @@
       if (group) group.visible = snowy
       if (snowy && plows.length) {
         const sec = now * 0.001
+        const C = api.C
+        const ox = C.ox || 0, oz = C.oz || 0
         for (let i = 0; i < plows.length; i++) {
           const p = plows[i]
           p.dist = (p.dist + p.route.speed * dt) % p.total
@@ -157,13 +159,37 @@
           for (const s of p.segs) { if (p.dist >= s.start) seg = s }
           const t = (p.dist - seg.start) / seg.len
           const dx = seg.b[0] - seg.a[0], dz = seg.b[1] - seg.a[1]
-          const ang = atan2(dz, dx)
-          // Keep right-hand Minsk traffic lane offset (+3.6m right of centerline)
-          const nx = -sin(ang) * 3.6, nz = cos(ang) * 3.6
-          const wx = seg.a[0] + dx * t + nx
-          const wz = seg.a[1] + dz * t + nz
-          const wy = api.C.surf(wx, wz, 60)
-          p.g.position.set(wx, wy, wz)
+          let ang = atan2(dz, dx)
+          let lx = seg.a[0] + dx * t - ox
+          let lz = seg.a[1] + dz * t - oz
+          // Project MTZ tractor strictly onto the nearest loaded OSM asphalt road right-hand lane!
+          let onRoad = false
+          if (C.nearRoad && C.edges?.length) {
+            const nr = C.nearRoad(lx, lz, 32, 5)
+            if (nr) {
+              const e = C.edges[nr.e]
+              if (e && e[0] <= 5) {
+                const x0 = C.X[nr.a], z0 = C.Z[nr.a]
+                const rdx = C.X[nr.b] - x0, rdz = C.Z[nr.b] - z0
+                const L = hypot(rdx, rdz) || 1
+                const proj = max(0, min(1, ((lx - x0) * rdx + (lz - z0) * rdz) / (L * L)))
+                const px = x0 + rdx * proj, pz = z0 + rdz * proj
+                let ux = rdx / L, uz = rdz / L
+                if (ux * cos(ang) + uz * sin(ang) < 0) { ux = -ux; uz = -uz }
+                const hw = e[1] / 20
+                const off = max(0, min(min(2.2, hw * 0.45), max(0, hw - 1.55)))
+                let sx = px - uz * off, sz = pz + ux * off
+                if (C.blAt && C.blAt(sx, sz, 1.2) >= 0) { sx = px; sz = pz }
+                if ((!C.blAt || C.blAt(sx, sz, 1.0) < 0) && (!C.roadDist || C.roadDist(sx, sz) <= 0.7)) {
+                  lx = sx; lz = sz; ang = atan2(uz, ux); onRoad = true
+                }
+              }
+            }
+          }
+          p.g.visible = onRoad
+          if (!onRoad) continue
+          const wy = C.surf(lx, lz, 60)
+          p.g.position.set(lx, wy, lz)
           p.g.rotation.y = -ang
           p.wheelAng += p.route.speed * dt
           for (const w of p.wheels) w.g.rotation.z = -p.wheelAng / w.r

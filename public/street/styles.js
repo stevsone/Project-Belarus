@@ -17,7 +17,7 @@
       driver: {
         name: 'GTA 6',
         skin: 0xc58d68, glove: 0xc58d68, sleeve: 0x262f3a, cuff: 0xd9d2c5, jeans: 0x2b3648,
-        useGloves: false, cyberArm: false, webPattern: false, blocky: false,
+        useGloves: false, cyberArm: false, webPattern: false,
       },
     },
     {
@@ -34,7 +34,7 @@
       driver: {
         name: 'Кибер-гонщик',
         skin: 0xd2b09c, glove: 0x10141c, sleeve: 0x121722, cuff: 0x00f0ff, jeans: 0x161426,
-        useGloves: true, cyberArm: true, webPattern: false, blocky: false,
+        useGloves: true, cyberArm: true, webPattern: false,
       },
     },
     {
@@ -51,7 +51,7 @@
       driver: {
         name: 'Питер Паркер',
         skin: 0xc82028, glove: 0xc82028, sleeve: 0x1c4da8, cuff: 0xc82028, jeans: 0x183c82,
-        useGloves: true, cyberArm: false, webPattern: true, blocky: false,
+        useGloves: true, cyberArm: false, webPattern: true,
       },
     },
     {
@@ -68,7 +68,7 @@
       driver: {
         name: 'CJ',
         skin: 0x613b25, glove: 0x613b25, sleeve: 0xf4f4f0, cuff: 0xe6e6e0, jeans: 0x2c4a78,
-        useGloves: false, cyberArm: false, webPattern: false, blocky: false,
+        useGloves: false, cyberArm: false, webPattern: false,
       },
     },
     {
@@ -85,7 +85,7 @@
       driver: {
         name: 'Blacklist #1',
         skin: 0xc89674, glove: 0x18191d, sleeve: 0x1d1a16, cuff: 0xd9a024, jeans: 0x1c1e22,
-        useGloves: true, cyberArm: false, webPattern: false, blocky: false,
+        useGloves: true, cyberArm: false, webPattern: false,
       },
     },
     {
@@ -102,7 +102,7 @@
       driver: {
         name: 'Bayview',
         skin: 0xc99674, glove: 0x161922, sleeve: 0x261d46, cuff: 0x32f28a, jeans: 0x162238,
-        useGloves: true, cyberArm: false, webPattern: false, blocky: false,
+        useGloves: true, cyberArm: false, webPattern: false,
       },
     },
   ]
@@ -116,6 +116,7 @@
   try {
     const saved = localStorage.byWorldStyle
     if (saved && BY_ID.has(saved)) currentId = saved
+    else if (saved) localStorage.byWorldStyle = 'realism' // actively purge removed legacy styles!
   } catch {}
 
   let overlayEl = null
@@ -156,15 +157,11 @@
       sm.cuff.emissive?.setHex(d.cyberArm ? 0x008899 : d.id === 'nfsu2' ? 0x124428 : 0x000000)
     }
     if (sm.jeans) sm.jeans.color.setHex(d.jeans)
-    // Toggle Spider-Man web accent stripes & Minecraft blocky sleeves!
+    // Update forearm materials for Cyber / Comic / Classic driver skins
     if (ck.driverArms) {
       for (const arm of ck.driverArms) {
         if (arm.fore) {
           arm.fore.material = arm.side === 1 ? (sm.rightFore || arm.fore.material) : (sm.leftFore || arm.fore.material)
-        }
-        if (arm.blockGeo && arm.roundGeo) {
-          if (arm.fore) arm.fore.geometry = d.blocky ? arm.blockGeo : arm.roundGeo
-          if (arm.upper) arm.upper.geometry = d.blocky ? arm.blockGeo : arm.roundGeo
         }
       }
     }
@@ -178,7 +175,6 @@
         else if (/skin|head|face|hand/.test(n)) o.material.color.setHex(d.skin)
       })
     }
-    // Apply subtle comic ink outlines to Minecraft / Comic cockpit trim
     if (ck.webAccent) ck.webAccent.visible = !!d.webPattern
     if (ck.cyberAccent) ck.cyberAccent.visible = !!d.cyberArm
     if (ck.driverName !== d.name) ck.driverName = d.name
@@ -229,7 +225,7 @@
       }
     }
 
-    // Full-screen stylized overlay (halftone dots for Comic, neon edge glow for Cyberpunk, warm haze for SA/MW, subtle pixel grid for Minecraft)
+    // Full-screen stylized overlay (halftone dots for Comic, neon edge glow for Cyberpunk, warm haze for SA/MW)
     const ov = ensureOverlay()
     ov.dataset.style = st.overlay
 

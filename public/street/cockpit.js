@@ -1349,7 +1349,7 @@
     embPlane.position.set(0, 0, 0.034); embPlane.layers.enable(1); wheelSpin.add(embPlane)
 
     // ===== 5B. DRIVER HANDS (GRIPPING 9 & 3 ON WHEEL!), ARTICULATED ARMS, WATCH, BODY & LEGS =====
-    // Dynamically re-skinned by Street.styles (GTA 6 / Cyberpunk chrome arm / Spider-Man / CJ / MW / U2 / Minecraft Steve!)
+    // Dynamically re-skinned by Street.styles (GTA 6 / Cyberpunk chrome arm / Spider-Man / CJ / MW / U2)
     const isRaceCar = prof.theme === 'race_m3' || prof.theme === 'sport'
     const skinMat = new T.MeshStandardMaterial({ color: 0xc58d68, roughness: 0.62, metalness: 0.02, envMap: env, envMapIntensity: 0.45 })
     const handMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x16181e : 0xc58d68, roughness: 0.56, metalness: 0.06, envMap: env, envMapIntensity: 0.52 })
@@ -1387,10 +1387,9 @@
     }
     root.add(wheelPivot)
 
-    // Dynamic articulated forearms, elbows, upper arms & sport wristwatch in root space (supports blocky Minecraft Steve swap!)
+    // Dynamic articulated forearms, elbows, upper arms & sport wristwatch in root space
     const roundForeGeo = new T.CylinderGeometry(0.024, 0.030, 1.0, 14)
     const roundUpperGeo = new T.CylinderGeometry(0.035, 0.042, 1.0, 14)
-    const blockArmGeo = new T.BoxGeometry(0.068, 1.0, 0.068)
     const makeArmSegment = (geo, mat) => {
       const m = new T.Mesh(geo, mat)
       m.layers.enable(1); m.frustumCulled = false
@@ -1412,7 +1411,7 @@
       }
       // Note: inside wheelSpin, side=-1 is world -Z (driver's LEFT).
       const shoulder = new T.Vector3(ex - 0.14, ey - 0.28, ez + side * 0.205)
-      return { side, tip, fore, upper, elbow, cuff, watch, shoulder, roundGeo: roundForeGeo, blockGeo: blockArmGeo }
+      return { side, tip, fore, upper, elbow, cuff, watch, shoulder }
     })
 
     // Visible Driver Lower Torso, Jacket Shoulders, Thighs & Knees (safely below eye height so camera stays unobstructed!)

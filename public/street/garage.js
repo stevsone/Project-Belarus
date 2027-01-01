@@ -106,7 +106,7 @@ Street.init = () => {
       </div>
       <div class="u-p3-right">
         <button class="u-p3-wx" id="uMenuStyleBtn" title="Сменить стиль мира и персонажа">
-          <span class="u-p3-wx-svg">🎨</span>
+          <span class="u-p3-wx-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity="0.28"/></svg></span>
           <span id="uStyleLbl">Реализм</span>
         </button>
         <span class="u-p3-sep">|</span>
@@ -115,7 +115,7 @@ Street.init = () => {
           <span id="uMenuWxLbl">Вечер</span>
         </button>
         <span class="u-p3-sep">|</span>
-        <button class="u-p3-gear" id="uMenuSettingsTop" title="Настройки, управление и оптимизация">${ICONS.gear}</button>
+        <button class="u-p3-gear" id="uMenuSettingsTop" title="Настройки, графика и управление">${ICONS.gear}</button>
       </div>
     </header>
 
@@ -199,9 +199,9 @@ Street.init = () => {
       <div id="uCarSub">4.0 V8 · RWD · 450 л. с.</div>
       <div id="uCarStats"></div>
       <div class="u-card-actions">
-        <button class="u-mini-btn" data-cmd="sound">🔊 Мотор</button>
-        <button class="u-mini-btn" data-nav="tune">🔧 Тюнинг</button>
-        <button class="u-mini-btn go" data-cmd="play">▶ В город</button>
+        <button class="u-mini-btn" data-cmd="sound">Мотор</button>
+        <button class="u-mini-btn" data-nav="tune">Тюнинг</button>
+        <button class="u-mini-btn go" data-cmd="play">В город</button>
       </div>
     </section>
 
@@ -223,8 +223,8 @@ Street.init = () => {
             <input id="uRoom" maxlength="20" placeholder="minsk-1">
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="u-mini-btn go" id="uNetJoin" style="padding:12px 16px">🌐 Войти в онлайн</button>
-            <button class="u-mini-btn" id="uNetCopy" style="padding:12px 16px">🔗 Ссылка для друга</button>
+            <button class="u-mini-btn go" id="uNetJoin" style="padding:12px 16px">Войти в онлайн</button>
+            <button class="u-mini-btn" id="uNetCopy" style="padding:12px 16px">Ссылка для друга</button>
             <button class="u-mini-btn" id="uNetLeave" style="padding:12px 16px">Отключиться</button>
           </div>
           <p id="uNetStatus" style="margin-top:12px;font-size:13px;color:#ffe01b">Готов к подключению</p>
@@ -530,7 +530,7 @@ Street.init = () => {
 
     <!-- Popover: 62-Track Real NFS Soundtrack Radio (from Musicle!) -->
     <div id="uRadPop">
-      <div class="uwx-head"><span>🎵 NFS RADIO · <b id="uRadCount">62 трека</b></span><button class="uwx-x" data-closepop>✕</button></div>
+      <div class="uwx-head"><span>NFS RADIO · <b id="uRadCount">62 трека</b></span><button class="uwx-x" data-closepop>✕</button></div>
       <div class="ur-now">
         <b id="uRadTitle">Riders On The Storm</b>
         <span id="uRadArtist">NFS Soundtrack · 1/62</span>
@@ -539,13 +539,13 @@ Street.init = () => {
         <button id="uRadPrev" title="Предыдущий">⏮</button>
         <button id="uRadPlay" class="primary">▶ Играть</button>
         <button id="uRadNext" title="Следующий">⏭</button>
-        <button id="uRadShuffle" title="Перемешать">🔀</button>
+        <button id="uRadShuffle" title="Перемешать">⇄</button>
         <input id="uRadVol" type="range" min="0" max="100" value="56" aria-label="Громкость музыки">
       </div>
-      <input id="uRadSearch" class="ur-search" placeholder="🔍 Поиск среди 62 треков (MW / U1 / U2)..." spellcheck="false">
+      <input id="uRadSearch" class="ur-search" placeholder="Поиск среди 62 треков (MW / U1 / U2)..." spellcheck="false">
       <div id="uRadList"></div>
       <label class="ur-upload">
-        📂 Добавить ещё MP3
+        + Добавить свои MP3
         <input id="uRadFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
       </label>
     </div>
@@ -697,8 +697,8 @@ Street.init = () => {
     wxCycleIdx = (wxCycleIdx + 1) % WX_CYCLE.length
     applyWeatherQuick(WX_CYCLE[wxCycleIdx][0])
   }
-  $('#uMenuSettingsTop').onclick = () => Street.openHelpModal?.('perf')
-  $('#uMenuSettingsBtn').onclick = () => Street.openHelpModal?.('controls')
+  $('#uMenuSettingsTop').onclick = () => Street.openHelpModal?.('graphics')
+  $('#uMenuSettingsBtn').onclick = () => Street.openHelpModal?.('graphics')
   $('#uMenuMapBtn').onclick = () => {
     if (Street.worldMap) Street.worldMap.toggle(true)
     else { page = 'route'; refresh() }

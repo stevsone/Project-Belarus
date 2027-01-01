@@ -992,18 +992,26 @@
   Street.isOnRussiaRoad = (wx, wz) => wx > 218000 && distToRussiaRoad(wx, wz) <= 3.5
 
   // Authoritative unified physics/collision surface height for Russia, M1 Highway & Moscow!
-  // Eliminates the -40m far.bin drop AND aligns wheels 100% flush with rendered asphalt!
+  // Smooth 6km transition across wx = 332000..338000 eliminates any elevation step between Western M1 & Moscow plateau!
+  function blendM1Y(wx, baseY) {
+    const b = Number.isFinite(baseY) ? baseY : 0
+    if (wx >= 338000) return 0.23
+    if (wx <= 332000) return b + 0.34
+    const u = (wx - 332000) / 6000
+    const s = u * u * (3 - 2 * u)
+    return (b + 0.34) * (1 - s) + 0.23 * s
+  }
+
   Street.russiaSurf = (wx, wz, baseY) => {
-    if (wx < 218000) return baseY
-    // Smooth Moscow + Eastern M1 plateau (wx >= 338000): exact match to buildMoscow() & M1 stream!
+    const b = Number.isFinite(baseY) ? baseY : 0
+    if (wx < 218000) return b
     if (wx >= 338000) {
       if (abs(wx - 659894) < 175 && abs(wz + 206023) < 110) return 0.27 // Red Square
       if (distToRussiaRoad(wx, wz) <= 3.5) return 0.23 // Moscow avenues, MKAD & M1 asphalt
-      return Math.max(0.04, baseY) // Moscow urban ground plane
+      return Math.max(0.04, b) // Moscow urban ground plane
     }
-    // Western M1 (Border 223620 -> Smolensk 294083 -> 338000): rides cleanly on top of terrain-hugging M1 ribbon!
-    if (distToRussiaRoad(wx, wz) <= 3.5) return baseY + 0.34
-    return baseY
+    if (distToRussiaRoad(wx, wz) <= 3.5) return blendM1Y(wx, b)
+    return b
   }
 
   // Dynamic Streaming M1 Highway Corridor: continuous 4-lane PBR asphalt + guardrails all 425 km from Border to MKAD!
@@ -1038,8 +1046,8 @@
     let vc = 0, rvc = 0
     const halfW = 14.5
     const hAt = (x, z) => {
-      if (x >= 338000) return 0.23
-      return (C?.H ? C.H(x - C.ox, z - C.oz) : 0) + 0.34
+      const b = C?.H ? C.H(x - C.ox, z - C.oz) : 0
+      return blendM1Y(x, b)
     }
 
     for (const pts of segPolys) {

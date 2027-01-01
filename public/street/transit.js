@@ -821,7 +821,8 @@
           const ang = Math.atan2(cz1 - cz0, tr.dir * 8)
           const wz = cz0 + tr.laneZ
           const lx = tr.wx - ox, lz = wz - oz
-          const y0 = Street.russiaSurf ? Street.russiaSurf(tr.wx, wz) : C.surf(lx, lz)
+          const baseY = C.surf ? C.surf(lx, lz) : 0
+          const y0 = Street.russiaSurf ? Street.russiaSurf(tr.wx, wz, baseY) : baseY
           tr.vis.group.position.set(lx, y0, lz)
           tr.vis.group.rotation.order = 'YXZ'
           tr.vis.group.rotation.set(0, -ang, 0)

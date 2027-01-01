@@ -72,58 +72,57 @@ Street.studio = function (canvas) {
     c.width = c.height = 1024
     const g = c.getContext('2d')
     const cx = 512, cy = 512
-    // Rich dark brushed graphite / wet slate radial gradient
-    const bg = g.createRadialGradient(cx, cy, 40, cx, cy, 512)
-    bg.addColorStop(0, '#222833')
-    bg.addColorStop(0.55, '#171c25')
-    bg.addColorStop(0.84, '#11151d')
-    bg.addColorStop(0.95, '#1d2430')
-    bg.addColorStop(1, '#0c0f15')
+    g.clearRect(0, 0, 1024, 1024)
+    // Smoked dark obsidian wet-glass disc with subtle translucent center so Minsk/Moscow asphalt glimmers through!
+    const bg = g.createRadialGradient(cx, cy, 40, cx, cy, 508)
+    bg.addColorStop(0, 'rgba(12, 15, 22, 0.56)')
+    bg.addColorStop(0.58, 'rgba(10, 13, 19, 0.48)')
+    bg.addColorStop(0.86, 'rgba(12, 16, 24, 0.68)')
+    bg.addColorStop(0.96, 'rgba(20, 26, 36, 0.84)')
+    bg.addColorStop(1, 'rgba(8, 10, 15, 0.0)')
     g.fillStyle = bg
-    g.fillRect(0, 0, 1024, 1024)
+    g.beginPath(); g.arc(cx, cy, 508, 0, Math.PI * 2); g.fill()
 
-    // Subtle concentric machined lathe grooves
-    for (let r = 80; r < 504; r += 6) {
-      g.strokeStyle = r % 24 === 0 ? 'rgba(255,255,255,0.065)' : 'rgba(255,255,255,0.018)'
-      g.lineWidth = r % 24 === 0 ? 1.5 : 0.8
+    // Subtle concentric machined grooves & radial streaks so smooth rotation reads effortlessly
+    for (let r = 110; r < 498; r += 8) {
+      g.strokeStyle = r % 32 === 0 ? 'rgba(255,255,255,0.085)' : 'rgba(255,255,255,0.022)'
+      g.lineWidth = r % 32 === 0 ? 1.5 : 0.8
       g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke()
     }
-    // Fine brushed radial grain streaks so smooth rotation reads effortlessly!
-    for (let i = 0; i < 180; i++) {
-      const a = (i / 180) * Math.PI * 2
-      g.strokeStyle = i % 5 === 0 ? 'rgba(220,235,255,0.045)' : 'rgba(0,0,0,0.09)'
-      g.lineWidth = i % 5 === 0 ? 2 : 1
+    for (let i = 0; i < 144; i++) {
+      const a = (i / 144) * Math.PI * 2
+      g.strokeStyle = i % 6 === 0 ? 'rgba(230,242,255,0.065)' : 'rgba(0,0,0,0.08)'
+      g.lineWidth = i % 6 === 0 ? 1.8 : 0.9
       g.beginPath()
-      g.moveTo(cx + Math.cos(a) * 160, cy + Math.sin(a) * 160)
-      g.lineTo(cx + Math.cos(a) * 498, cy + Math.sin(a) * 498)
+      g.moveTo(cx + Math.cos(a) * 190, cy + Math.sin(a) * 190)
+      g.lineTo(cx + Math.cos(a) * 494, cy + Math.sin(a) * 494)
       g.stroke()
     }
-    // Technical recessed ring bands & crisp degree ticks near outer edge
-    g.strokeStyle = 'rgba(255,255,255,0.16)'
-    g.lineWidth = 3
-    g.beginPath(); g.arc(cx, cy, 444, 0, Math.PI * 2); g.stroke()
-    g.strokeStyle = 'rgba(255,255,255,0.10)'
-    g.lineWidth = 2
-    g.beginPath(); g.arc(cx, cy, 392, 0, Math.PI * 2); g.stroke()
+    // Clean recessed ring bands & degree ticks near outer edge
+    g.strokeStyle = 'rgba(255,255,255,0.22)'
+    g.lineWidth = 2.6
+    g.beginPath(); g.arc(cx, cy, 456, 0, Math.PI * 2); g.stroke()
+    g.strokeStyle = 'rgba(255,255,255,0.11)'
+    g.lineWidth = 1.6
+    g.beginPath(); g.arc(cx, cy, 404, 0, Math.PI * 2); g.stroke()
     for (let deg = 0; deg < 360; deg += 5) {
       const a = (deg * Math.PI) / 180
       const major = deg % 90 === 0
       const mid = deg % 30 === 0
-      const r0 = major ? 416 : mid ? 426 : 434
-      const r1 = 446
-      g.strokeStyle = major ? 'rgba(255,255,255,0.62)' : mid ? 'rgba(255,255,255,0.34)' : 'rgba(255,255,255,0.16)'
-      g.lineWidth = major ? 4.5 : mid ? 2.5 : 1.3
+      const r0 = major ? 424 : mid ? 436 : 444
+      const r1 = 458
+      g.strokeStyle = major ? 'rgba(255,255,255,0.72)' : mid ? 'rgba(255,255,255,0.36)' : 'rgba(255,255,255,0.15)'
+      g.lineWidth = major ? 4.2 : mid ? 2.4 : 1.2
       g.beginPath()
       g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0)
       g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1)
       g.stroke()
     }
-    // Subtle dark tire-bay crosshairs + front/rear accent dashes along car axis (X)
     for (const ang of [0, Math.PI]) {
       g.save(); g.translate(cx, cy); g.rotate(ang)
-      g.strokeStyle = 'rgba(235,245,255,0.52)'
-      g.lineWidth = 6
-      g.beginPath(); g.arc(0, 0, 466, -0.22, 0.22); g.stroke()
+      g.strokeStyle = 'rgba(255,255,255,0.58)'
+      g.lineWidth = 5
+      g.beginPath(); g.arc(0, 0, 474, -0.20, 0.20); g.stroke()
       g.restore()
     }
     const tx = new T.CanvasTexture(c)
@@ -133,38 +132,39 @@ Street.studio = function (canvas) {
   }
 
   const podiumDeckTex = buildPodiumDeckTexture()
-  // Ultra-flat road-recessed circular showroom pad (flush with wet asphalt perspective — ZERO floating slab!)
+  // Flat road-embedded smoked wet-glass circular pad (flush on wet Minsk/Moscow asphalt — ZERO floating slab!)
   const podiumDeck = new T.Mesh(
-    new T.CylinderGeometry(3.05, 3.08, 0.014, 96, 1, false),
-    [
-      new T.MeshStandardMaterial({ color: 0x0f131a, roughness: 0.85, metalness: 0.15 }),
-      new T.MeshPhysicalMaterial({ map: podiumDeckTex, roughness: 0.34, metalness: 0.22, clearcoat: 0.65, clearcoatRoughness: 0.24, envMap: studioEnv, envMapIntensity: 0.92, transparent: true, opacity: 0.88 }),
-      new T.MeshStandardMaterial({ color: 0x080b10, roughness: 0.95, metalness: 0.05 }),
-    ],
+    new T.CircleGeometry(2.74, 96),
+    new T.MeshPhysicalMaterial({
+      map: podiumDeckTex, roughness: 0.26, metalness: 0.28, clearcoat: 0.72, clearcoatRoughness: 0.18,
+      envMap: studioEnv, envMapIntensity: 0.85, transparent: true, opacity: 0.92, depthWrite: false,
+    }),
   )
-  podiumDeck.position.y = -0.008 // recessed directly into the road plane (top kisses y = -0.001!)
+  podiumDeck.rotation.x = -Math.PI / 2
+  podiumDeck.position.y = -0.002
+  podiumDeck.renderOrder = -1
   stageGroup.add(podiumDeck)
 
   // Hairline brushed steel inlay ring rotating flush on the asphalt
   const deckTrim = new T.Mesh(
-    new T.RingGeometry(2.96, 3.03, 96),
-    new T.MeshStandardMaterial({ color: 0x768196, roughness: 0.32, metalness: 0.72, envMap: studioEnv, envMapIntensity: 1.1, transparent: true, opacity: 0.62 }),
+    new T.RingGeometry(2.69, 2.735, 96),
+    new T.MeshStandardMaterial({ color: 0x8a95a8, roughness: 0.28, metalness: 0.78, envMap: studioEnv, envMapIntensity: 1.15, transparent: true, opacity: 0.56, depthWrite: false }),
   )
   deckTrim.rotation.x = -Math.PI / 2
   deckTrim.position.y = 0.001
   stageGroup.add(deckTrim)
 
-  // Stationary flat recessed asphalt-blended outer halo (NO floating vertical wall/skirt!)
+  // Stationary flat recessed asphalt-blended outer halo
   const podiumBase = new T.Group()
   const outerLip = new T.Mesh(
-    new T.RingGeometry(3.06, 3.24, 96),
-    new T.MeshBasicMaterial({ color: 0x0a0d13, transparent: true, opacity: 0.42, depthWrite: false }),
+    new T.RingGeometry(2.735, 2.92, 96),
+    new T.MeshBasicMaterial({ color: 0x06080c, transparent: true, opacity: 0.36, depthWrite: false }),
   )
   outerLip.rotation.x = -Math.PI / 2
-  outerLip.position.y = -0.002
+  outerLip.position.y = -0.003
   podiumBase.add(outerLip)
 
-  // Thin flush LED inlay strip embedded right into the wet street ring!
+  // Thin flush LED inlay strip embedded cleanly in the wet street ring
   const podiumLedMat = new T.ShaderMaterial({
     uniforms: {
       uColor: { value: new T.Color(0xc8ff00) },
@@ -182,13 +182,13 @@ Street.studio = function (canvas) {
       varying vec3 vPos;
       void main() {
         float a = atan(vPos.y, vPos.x);
-        float sweep = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(a * 2.0 - uTime * 1.15), 2.2);
-        float glow = (0.72 + 0.28 * sweep) * uPulse;
-        gl_FragColor = vec4(uColor * glow * 1.15, 0.82);
+        float sweep = 0.52 + 0.48 * pow(0.5 + 0.5 * sin(a * 2.0 - uTime * 1.15), 2.4);
+        float glow = (0.68 + 0.32 * sweep) * uPulse;
+        gl_FragColor = vec4(uColor * glow * 1.08, 0.78);
       }
     `,
   })
-  const podiumLedRing = new T.Mesh(new T.RingGeometry(3.03, 3.095, 96), podiumLedMat)
+  const podiumLedRing = new T.Mesh(new T.RingGeometry(2.725, 2.775, 96), podiumLedMat)
   podiumLedRing.rotation.x = -Math.PI / 2
   podiumLedRing.position.y = 0.002
   podiumBase.add(podiumLedRing)
@@ -213,34 +213,34 @@ Street.studio = function (canvas) {
         float a = atan(vUv.y, vUv.x);
         float outerRing = smoothstep(0.58, 0.67, r) * smoothstep(0.98, 0.68, r);
         float sweep = 0.65 + 0.35 * sin(a * 2.0 - uTime * 1.15);
-        float alpha = outerRing * sweep * 0.20 * uPulse;
+        float alpha = outerRing * sweep * 0.16 * uPulse;
         if (alpha < 0.004) discard;
-        gl_FragColor = vec4(uColor * 1.05, alpha);
+        gl_FragColor = vec4(uColor * 1.02, alpha);
       }
     `,
   })
-  const podiumGlowDisc = new T.Mesh(new T.PlaneGeometry(9.2, 9.2), podiumGlowMat)
+  const podiumGlowDisc = new T.Mesh(new T.PlaneGeometry(8.1, 8.1), podiumGlowMat)
   podiumGlowDisc.rotation.x = -Math.PI / 2
   podiumGlowDisc.position.y = -0.004
-  podiumGlowDisc.renderOrder = -1
+  podiumGlowDisc.renderOrder = -2
   podiumBase.add(podiumGlowDisc)
 
-  // Soft wide feather fade blending the turntable seamlessly into the wet Minsk/Moscow asphalt photo!
+  // Soft wide feather shadow blending the circular inlay seamlessly into wet asphalt
   const pAoCv = document.createElement('canvas'); pAoCv.width = pAoCv.height = 256
   const pax = pAoCv.getContext('2d')
-  const pag = pax.createRadialGradient(128, 128, 52, 128, 128, 126)
-  pag.addColorStop(0, 'rgba(0,0,0,0.68)')
-  pag.addColorStop(0.68, 'rgba(0,0,0,0.44)')
-  pag.addColorStop(0.86, 'rgba(0,0,0,0.14)')
+  const pag = pax.createRadialGradient(128, 128, 48, 128, 128, 126)
+  pag.addColorStop(0, 'rgba(0,0,0,0.62)')
+  pag.addColorStop(0.66, 'rgba(0,0,0,0.38)')
+  pag.addColorStop(0.86, 'rgba(0,0,0,0.12)')
   pag.addColorStop(1, 'rgba(0,0,0,0)')
   pax.fillStyle = pag; pax.fillRect(0, 0, 256, 256)
   const podiumGroundAo = new T.Mesh(
-    new T.PlaneGeometry(8.6, 8.6),
-    new T.MeshBasicMaterial({ map: new T.CanvasTexture(pAoCv), transparent: true, depthWrite: false, opacity: 0.78 }),
+    new T.PlaneGeometry(7.7, 7.7),
+    new T.MeshBasicMaterial({ map: new T.CanvasTexture(pAoCv), transparent: true, depthWrite: false, opacity: 0.72 }),
   )
   podiumGroundAo.rotation.x = -Math.PI / 2
   podiumGroundAo.position.y = -0.006
-  podiumGroundAo.renderOrder = -2
+  podiumGroundAo.renderOrder = -3
   podiumBase.add(podiumGroundAo)
   scene.add(podiumBase)
 
@@ -1008,8 +1008,8 @@ Street.studio = function (canvas) {
       mode = page
       autoSpin = false
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.068 : page === 'tune' ? 0.12 : 0.095
-      baseZoom = isHome ? 1.38 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.28
+      basePitch = isHome ? 0.056 : page === 'tune' ? 0.11 : 0.085
+      baseZoom = isHome ? 1.32 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.24
       angle = baseAngle
       height = basePitch
       dist = baseZoom
@@ -1063,18 +1063,21 @@ Street.studio = function (canvas) {
     const azimuth = lockedStatic ? baseAngle : angle - 0.45 * blend
     const useDist = lockedStatic ? baseZoom : dist
     const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
-    const rad = useDist * Math.max(6.2, (isHome ? 8.1 : 8.5) / Math.max(0.75, camera.aspect)) * carLen
+    const portrait = camera.aspect < 0.92
+    const rad = useDist * Math.max(portrait ? 8.2 : 6.0, (isHome ? (portrait ? 9.4 : 7.8) : 8.4) / Math.max(0.68, camera.aspect)) * carLen
 
-    // Shift camera target toward screen-LEFT on widescreen Home so car + turntable sit heroically RIGHT & ABOVE bottom text!
+    // Camera-matched low eye-level perspective: horizon line at ~62% viewport height matches bg_minsk.webp & bg_moscow.webp,
+    // planting the flush rotating turntable DOWN ON THE FOREGROUND WET ASPHALT while Minsk/Moscow tower behind!
     const fwdX = -Math.cos(azimuth)
     const fwdZ = -Math.sin(azimuth)
     const rightX = -fwdZ
     const rightZ = fwdX
-    const leftOffset = isHome && camera.aspect >= 1.18 ? 1.02 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
+    const leftOffset = isHome && camera.aspect >= 1.18 ? 0.96 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
     const tgtX = -rightX * leftOffset
     const tgtZ = -rightZ * leftOffset
-    const tgtY = isHome ? 0.88 : 0.60
-    camera.position.set(tgtX + Math.cos(azimuth) * rad, 0.42 + (isHome ? 0.088 : height) * rad, tgtZ + Math.sin(azimuth) * rad)
+    const tgtY = isHome ? (portrait ? 1.38 : 1.32) : 0.88
+    const camY = isHome ? (portrait ? 0.88 : 0.90) : 0.48 + height * rad
+    camera.position.set(tgtX + Math.cos(azimuth) * rad, camY, tgtZ + Math.sin(azimuth) * rad)
     camera.lookAt(tgtX, tgtY, tgtZ)
     camera.updateMatrixWorld()
 

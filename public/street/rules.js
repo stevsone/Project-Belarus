@@ -1,4 +1,4 @@
-// Photo 4 «УПРАВЛЕНИЕ» Controls Screen + Hardware Thermal Optimizer (Mac/Win/Mobile) + Realism & ПДД + Car Optics
+// Apple Dark Frosted Glass Settings Center + Realism & ПДД + Car Optics + Complete System Controls
 ;(() => {
   let saved = {}
   try { saved = JSON.parse(localStorage.byRealism1 || '{}') } catch {}
@@ -33,7 +33,7 @@
       el.id = 'uPddAlert'
       document.body.appendChild(el)
     }
-    el.innerHTML = `<strong>🚨 ГАИ БЕЛАРУСИ · ${title}</strong><span>${detail}${fineByn ? ` · Штраф ${fineByn} BYN` : ''}</span>`
+    el.innerHTML = `<strong>ГАИ БЕЛАРУСИ · ${title}</strong><span>${detail}${fineByn ? ` · Штраф ${fineByn} BYN` : ''}</span>`
     el.classList.add('show')
     clearTimeout(pddAlertTimer)
     pddAlertTimer = setTimeout(() => el.classList.remove('show'), 3400)
@@ -91,7 +91,7 @@
         const stName = document.querySelector('#st b')?.textContent || ''
         if (stName && api.C?.roadDist?.(p.x, p.z) < 6) {
           lastRedX = p.x; lastRedZ = p.z
-          showPddAlert('ПРОЕЗД НА КРАСНЫЙ', 'Останавливайтесь на красный сигнал светофора!', 80)
+          showPddAlert('ПРОЕЗД НА КРАСНЫЙ', 'Останавливайтесь на красный сигнал светофора', 80)
         }
       }
     }
@@ -122,197 +122,344 @@
     window.__g?.toast?.('Свет и сигналы', label, 1.1)
   }
 
-  let activeTab = 'controls'
+  let activeTab = 'graphics'
 
-  // ===== PHOTO 4 SLEEK «УПРАВЛЕНИЕ» + ADAPTIVE HARDWARE OPTIMIZER + REALISM MODAL =====
+  const swBtn = (id, label, desc, extraAttr = '') => `
+    <div class="ag-row">
+      <div class="ag-row-txt">
+        <b>${label}</b>
+        <small>${desc}</small>
+      </div>
+      <button type="button" ${id ? `id="${id}"` : ''} ${extraAttr} class="ag-switch" role="switch" aria-checked="false" aria-label="${label}"><i></i></button>
+    </div>`
+
+  // ===== APPLE DARK FROSTED GLASS SETTINGS CENTER =====
   function ensureModal() {
     let modal = document.getElementById('uHelpModal')
     if (modal) return modal
     modal = document.createElement('div')
     modal.id = 'uHelpModal'
+    modal.className = 'ag-modal'
+    const styleChips = (Street.styles?.list || [])
+      .map((s) => `<button type="button" data-worldstyle="${s.id}" class="${s.id === (Street.styles?.current || 'realism') ? 'on' : ''}">${s.short}</button>`)
+      .join('')
+
     modal.innerHTML = `
-      <div class="uh-card uh-photo4">
-        <div class="uh-banner">
-          <div class="uh-banner-left">
-            <h2 id="uhTitle">УПРАВЛЕНИЕ</h2>
-            <div class="uh-slash"><i></i><i></i><i></i><span></span></div>
+      <div class="ag-sheet" role="dialog" aria-modal="true" aria-labelledby="uhTitle">
+        <header class="ag-head">
+          <div class="ag-head-title">
+            <span class="ag-kicker">PROJECT BELARUS</span>
+            <h2 id="uhTitle">Настройки</h2>
           </div>
-          <div class="uh-tabs">
-            <button data-uhtab="controls" class="on">🎮 Управление</button>
-            <button data-uhtab="perf">💻 Оптимизация</button>
-            <button data-uhtab="realism">🚦 Реализм и ПДД</button>
-          </div>
-          <button id="uHelpClose" class="uh-close" aria-label="Закрыть">✕</button>
-        </div>
+          <nav class="ag-seg" role="tablist" aria-label="Разделы настроек">
+            <button type="button" role="tab" data-uhtab="graphics" class="on">Графика</button>
+            <button type="button" role="tab" data-uhtab="vehicle">Авто и мир</button>
+            <button type="button" role="tab" data-uhtab="audio">Звук</button>
+            <button type="button" role="tab" data-uhtab="controls">Управление</button>
+          </nav>
+          <button type="button" id="uHelpClose" class="ag-close" aria-label="Закрыть">✕</button>
+        </header>
 
-        <!-- TAB 1: EXACT PHOTO 4 3-COLUMN CONTROLS LAYOUT -->
-        <div class="uh-pane" data-uhpane="controls">
-          <div class="uh-cols3">
-            <div class="uh-col">
-              <h3>ВОЖДЕНИЕ</h3>
-              <div class="uh-krow"><span class="uh-caps"><kbd>W / Ц</kbd><kbd>↑</kbd></span><b>Газ</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>S / Ы</kbd><kbd>↓</kbd></span><b>Тормоз / назад</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>A / Ф</kbd><kbd>←</kbd></span><b>Влево</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>D / В</kbd><kbd>→</kbd></span><b>Вправо</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Пробел</kbd></span><b>Ручник</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Shift</kbd></span><b>Нитро</b></div>
+        <div class="ag-body">
+          <!-- TAB 1: GRAPHICS, STYLE & DEVICE OPTIMIZER -->
+          <div class="ag-pane" data-uhpane="graphics">
+            <div class="ag-hw-banner">
+              <div class="ag-hw-meta">
+                <span class="ag-label">ВАШЕ УСТРОЙСТВО</span>
+                <b id="uhHwSummary">Анализ GPU и системы...</b>
+                <small id="uhHwDesc">Оптимальный профиль подбирается автоматически.</small>
+              </div>
+              <span class="ag-pill-badge" id="uhHwActive">АВТО</span>
             </div>
-            <div class="uh-col">
-              <h3>СВЕТ И СИГНАЛЫ</h3>
-              <div class="uh-krow"><span class="uh-caps"><kbd>Q / Й</kbd></span><b>Левый поворотник</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>E / У</kbd></span><b>Правый поворотник</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>X / Ч</kbd></span><b>Аварийка</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>B / И</kbd></span><b>Ближний свет</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>U / Г</kbd></span><b>Дальний свет</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>H / Р</kbd></span><b>Гудок</b></div>
-            </div>
-            <div class="uh-col">
-              <h3>АВТОМОБИЛЬ</h3>
-              <div class="uh-krow"><span class="uh-caps"><kbd>T / Е</kbd></span><b>Багажник</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>K / Л</kbd></span><b>Капот</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>I / Ш</kbd></span><b>Зажигание</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>C / С</kbd></span><b>Смена камеры</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>R / К</kbd></span><b>Вернуть на трассу</b></div>
-              <div class="uh-krow"><span class="uh-caps"><kbd>P / З</kbd></span><b>Пауза</b></div>
-            </div>
-          </div>
-          <div class="uh-note">
-            <span class="uh-dash"></span>
-            <span>Багажник и капот: нажми, чтобы открыть, ещё раз — чтобы закрыть. Также: <b>[F]</b> Выйти пешком · <b>[9]</b> Двери · <b>[M]</b> Карта · <b>[G]</b> Гараж · <b>[Y]</b> Радио.</span>
-          </div>
-        </div>
 
-        <!-- TAB 2: SMART ADAPTIVE HARDWARE & THERMAL OPTIMIZER (MACBOOK M2 / WINDOWS GPU / SMARTPHONE) -->
-        <div class="uh-pane" data-uhpane="perf" hidden>
-          <div class="uh-hw-card">
-            <div>
-              <div class="uh-hw-kicker">АВТО-ОПРЕДЕЛЕНИЕ УСТРОЙСТВА И ОХЛАЖДЕНИЕ</div>
-              <b id="uhHwSummary">Анализ GPU и системы...</b>
-              <small id="uhHwDesc">Подбираю оптимальные настройки под вашу видеокарту и процессор.</small>
+            <div class="ag-sec-title">Профиль производительности</div>
+            <div class="ag-prof-grid" id="uhPerfModes">
+              <button type="button" data-perfmode="auto"><b>Авто</b><small>Подбирается под Mac, Windows или телефон</small></button>
+              <button type="button" data-perfmode="apple_cool"><b>Тихий MacBook</b><small>60 FPS, DPR 1.25× — без перегрева</small></button>
+              <button type="button" data-perfmode="win_ultra"><b>Ультра PBR</b><small>4K тени, MSAA 4×, максимум деталей</small></button>
+              <button type="button" data-perfmode="win_balanced"><b>Баланс</b><small>Стабильные 60 FPS для ноутбуков и ПК</small></button>
+              <button type="button" data-perfmode="eco_laptop"><b>Эко</b><small>Облегчённые шейдеры для встройки</small></button>
+              <button type="button" data-perfmode="mobile_fast"><b>Смартфон</b><small>60 FPS и экономия батареи</small></button>
             </div>
-            <div class="uh-hw-badge" id="uhHwActive">АВТО</div>
-          </div>
-          <div class="uh-perf-grid" id="uhPerfModes">
-            <button data-perfmode="auto"><b>🤖 Авто (под устройство)</b><small>Сам определяет MacBook M2, Windows GPU или смартфон</small></button>
-            <button data-perfmode="apple_cool"><b>❄ Тихий MacBook (M1–M4)</b><small>60 FPS, DPR 1.25× — чётко и без перегрева</small></button>
-            <button data-perfmode="win_ultra"><b>🔥 Ультра PBR (RTX / RX)</b><small>4K тени, MSAA 4×, полные отражения, без лимита FPS</small></button>
-            <button data-perfmode="win_balanced"><b>⚖ Баланс (GTX / Ноут)</b><small>Оптимальная графика 60 FPS для игровых ноутбуков</small></button>
-            <button data-perfmode="eco_laptop"><b>🌿 Эко (Intel / Встройка)</b><small>Плавный ход на встроенной графике без лагов</small></button>
-            <button data-perfmode="mobile_fast"><b>📱 Смартфон / Планшет</b><small>Лёгкие шейдеры, 60 FPS и экономия батареи</small></button>
-          </div>
-          <div class="uh-fx-row">
-            <button data-fxmodal="bloom" class="on">✨ Emissive Bloom</button>
-            <button data-fxmodal="volumetric" class="on">☀ Объёмный свет</button>
-            <button data-fxmodal="grading" class="on">🎨 Цветокоррекция</button>
-            <button data-fxmodal="reflections" class="on">🪞 Отражения</button>
-          </div>
-        </div>
 
-        <!-- TAB 3: REALISM, ПДД & POLICE -->
-        <div class="uh-pane" data-uhpane="realism" hidden>
-          <div class="uh-toggles">
-            <div class="uh-toggle-row">
-              <div>
-                <b>💥 Реализм (повреждения машин)</b>
-                <small>Вмятины кузова, разбитые фары и дым при столкновениях</small>
-              </div>
-              <button id="uTogDamage" class="uh-sw">ВКЛ</button>
+            <div class="ag-sec-title">Стиль мира и персонажа</div>
+            <div class="ag-chip-row" id="uhStyleRow">${styleChips}</div>
+
+            <div class="ag-sec-title">Визуальный пресет NFS Most Wanted</div>
+            <div class="ag-seg-inline" id="uhMwLookRow">
+              <button type="button" data-setmwlook="x360">X360 Enhanced</button>
+              <button type="button" data-setmwlook="clean">Clean</button>
+              <button type="button" data-setmwlook="original">Original 2005</button>
             </div>
-            <div class="uh-toggle-row">
-              <div>
-                <b>🚦 Режим ПДД (светофоры, знаки и ГАИ)</b>
-                <small>Контроль красного света, лимитов скорости (60/80/100) и штрафов</small>
-              </div>
-              <button id="uTogPdd" class="uh-sw">ВЫКЛ</button>
+
+            <div class="ag-sec-title">Эффекты рендера</div>
+            <div class="ag-group">
+              ${swBtn('', 'Emissive Bloom', 'Свечение фар, неона, фонарей и вывесок Минска', 'data-fxmodal="bloom"')}
+              ${swBtn('', 'Объёмный свет', 'Лучи фар и солнца в тумане и на закате', 'data-fxmodal="volumetric"')}
+              ${swBtn('', 'Цветокоррекция', 'Кинематографичный контраст и баланс оттенков', 'data-fxmodal="grading"')}
+              ${swBtn('', 'Отражения', 'Мокрый асфальт и зеркальные фасады зданий', 'data-fxmodal="reflections"')}
             </div>
-            <div class="uh-toggle-row">
-              <div>
-                <b>🛡 Патрули ДАІ в трафике</b>
-                <small>Спокойные машины ДАІ на улицах Минска</small>
-              </div>
-              <button id="uTogCop" class="uh-sw">ВКЛ</button>
+          </div>
+
+          <!-- TAB 2: VEHICLE, AERO, EXHAUST & REALISM -->
+          <div class="ag-pane" data-uhpane="vehicle" hidden>
+            <div class="ag-sec-title">Прострелы выхлопа и пламя</div>
+            <div class="ag-seg-inline" id="uhPopsRow">
+              <button type="button" data-setpops="original">Original</button>
+              <button type="button" data-setpops="realistic">Realistic</button>
+              <button type="button" data-setpops="aggressive">Aggressive</button>
             </div>
-            <div class="uh-toggle-row">
-              <div>
-                <b>🚨 Режим погони ДАІ (Most Wanted)</b>
-                <small>Выкл — полиция спокойно патрулирует. Вкл — погони Heat ×1–×5</small>
+
+            <div class="ag-sec-title">Автомобиль и электроника</div>
+            <div class="ag-group">
+              ${swBtn('uSetAero', 'Активная аэродинамика', 'Выдвижной спойлер и воздушный тормоз SLR / Gallardo / 911')}
+              ${swBtn('uSetTcs', 'Антибукс (TCS)', 'Стабилизация тяги при резком разгоне')}
+              ${swBtn('uSetAbs', 'Система ABS', 'Контроль блокировки колёс при торможении')}
+            </div>
+
+            <div class="ag-sec-title">Реализм, ПДД и полиция</div>
+            <div class="ag-group">
+              ${swBtn('uTogDamage', 'Повреждения кузова', 'Вмятины, разбитые фары и дым при столкновениях')}
+              ${swBtn('uTogPdd', 'Режим ПДД и ГАИ', 'Контроль красного света, лимитов 60/80/100 и штрафов')}
+              ${swBtn('uTogCop', 'Патрули ДАІ', 'Спокойные патрульные экипажи на улицах Минска')}
+              ${swBtn('uTogPursuit', 'Погони ДАІ (Most Wanted)', 'Динамические погони уровня Heat ×1–×5')}
+            </div>
+          </div>
+
+          <!-- TAB 3: SOUND & NFS RADIO -->
+          <div class="ag-pane" data-uhpane="audio" hidden>
+            <div class="ag-sec-title">Автомагнитола NFS (62 трека)</div>
+            <div class="ag-group">
+              <div class="ag-row ag-audio-now">
+                <div class="ag-row-txt">
+                  <span class="ag-label">СЕЙЧАС ИГРАЕТ</span>
+                  <b id="uhRadTitle">Riders On The Storm</b>
+                  <small id="uhRadArtist">NFS Soundtrack</small>
+                </div>
+                <div class="ag-audio-ctrls">
+                  <button type="button" id="uhRadPrev" title="Предыдущий">⏮</button>
+                  <button type="button" id="uhRadPlay" class="primary" title="Играть / Пауза">▶</button>
+                  <button type="button" id="uhRadNext" title="Следующий">⏭</button>
+                  <button type="button" id="uhRadShuf" title="Перемешать">⇄</button>
+                </div>
               </div>
-              <button id="uTogPursuit" class="uh-sw">ВЫКЛ</button>
+              <div class="ag-row ag-slider-row">
+                <div class="ag-slider-top">
+                  <b>Громкость радио</b>
+                  <span id="uhRadVolVal">56%</span>
+                </div>
+                <input id="uhRadVol" type="range" min="0" max="100" value="56" aria-label="Громкость радио">
+              </div>
+            </div>
+
+            <div class="ag-sec-title">Двигатели и озвучка</div>
+            <div class="ag-group">
+              <div class="ag-row">
+                <div class="ag-row-txt">
+                  <b>Оригинальные двигатели NFS Most Wanted (.gin)</b>
+                  <small>17 реальных профилей сэмплов: BMW M3 GTR (P60B40 + вой КПП), SLR McLaren, Mustang GT, Supra, Skyline R34 и др.</small>
+                </div>
+                <span class="ag-pill-badge subtle">17 .GIN</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: CONTROLS & MOBILE TOUCH -->
+          <div class="ag-pane" data-uhpane="controls" hidden>
+            <div class="ag-sec-title">Телефон и сенсорное управление</div>
+            <div class="ag-group" style="margin-bottom: 18px">
+              ${swBtn('uSetTouch', 'Сенсорные кнопки на экране', 'Педали, руль и панель быстрого доступа для смартфона и планшета')}
+              <div class="ag-row">
+                <div class="ag-row-txt">
+                  <b>Режим руления на телефоне</b>
+                  <small>Кнопки ◀ ▶ или плавный слайдер под большой палец</small>
+                </div>
+                <div class="ag-seg-inline compact" id="uhSteerMode">
+                  <button type="button" data-steermode="buttons">Кнопки</button>
+                  <button type="button" data-steermode="slider">Слайдер</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ag-sec-title">Клавиатура (ПК)</div>
+            <div class="uh-cols3">
+              <div class="uh-col">
+                <h3>Вождение</h3>
+                <div class="uh-krow"><span class="uh-caps"><kbd>W</kbd><kbd>↑</kbd></span><b>Газ</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>S</kbd><kbd>↓</kbd></span><b>Тормоз / назад</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>A</kbd><kbd>D</kbd></span><b>Руль влево / вправо</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Пробел</kbd></span><b>Ручник / дрифт</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Shift</kbd></span><b>Нитро (NOS)</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Ctrl</kbd></span><b>Слоу-мо</b></div>
+              </div>
+              <div class="uh-col">
+                <h3>Свет и сигналы</h3>
+                <div class="uh-krow"><span class="uh-caps"><kbd>Q</kbd><kbd>E</kbd></span><b>Поворотники</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>X</kbd></span><b>Аварийка</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>B</kbd></span><b>Ближний свет</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>U</kbd></span><b>Дальний свет</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>H</kbd></span><b>Гудок</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>I</kbd></span><b>Зажигание</b></div>
+              </div>
+              <div class="uh-col">
+                <h3>Мир и автомобиль</h3>
+                <div class="uh-krow"><span class="uh-caps"><kbd>F</kbd></span><b>Выйти пешком / метро</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>C</kbd></span><b>Смена камеры</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>K</kbd><kbd>T</kbd></span><b>Капот / багажник</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>M</kbd></span><b>Карта мира</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>G</kbd></span><b>Гараж и автопарк</b></div>
+                <div class="uh-krow"><span class="uh-caps"><kbd>P</kbd></span><b>Пауза</b></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     `
     document.body.appendChild(modal)
+
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.id === 'uHelpClose') { modal.classList.remove('open'); return }
       const tb = e.target.closest('[data-uhtab]')
       if (tb) { setModalTab(tb.dataset.uhtab); return }
       const pm = e.target.closest('[data-perfmode]')
-      if (pm) { Street.perf?.setMode(pm.dataset.perfmode); syncPerfUI(); return }
+      if (pm) { Street.perf?.setMode(pm.dataset.perfmode); syncAllSettingsUI(); return }
+      const ws = e.target.closest('[data-worldstyle]')
+      if (ws) { Street.styles?.apply(ws.dataset.worldstyle); Street.syncWeatherUI?.(); syncAllSettingsUI(); return }
+      const ml = e.target.closest('[data-setmwlook]')
+      if (ml) { Street.styles?.setMwLook?.(ml.dataset.setmwlook); syncAllSettingsUI(); return }
+      const pop = e.target.closest('[data-setpops]')
+      if (pop) {
+        Street.exhaustPopsMode = pop.dataset.setpops
+        try { localStorage.byExhaustPops = Street.exhaustPopsMode } catch {}
+        document.querySelectorAll('[data-exhpops]').forEach((b) => b.classList.toggle('on', b.dataset.exhpops === Street.exhaustPopsMode))
+        window.__g?.toast?.('Выхлоп', { original: 'Original', realistic: 'Realistic', aggressive: 'Aggressive' }[Street.exhaustPopsMode], 1.4)
+        syncAllSettingsUI()
+        return
+      }
+      const sm = e.target.closest('[data-steermode]')
+      if (sm) { Street.setTouchSteerMode?.(sm.dataset.steermode); syncAllSettingsUI(); return }
       const fm = e.target.closest('[data-fxmodal]')
       if (fm && Street.fx) {
         const k = fm.dataset.fxmodal
         Street.fx[k] = !Street.fx[k]
-        fm.classList.toggle('on', !!Street.fx[k])
+        syncAllSettingsUI()
       }
     })
+
     modal.querySelector('#uTogDamage').onclick = () => Street.setDamageMode(!Street.realism.damage)
     modal.querySelector('#uTogPdd').onclick = () => Street.setPddMode(!Street.realism.pdd)
-    modal.querySelector('#uTogCop').onclick = () => { Street.setPoliceEnabled?.(!Street.police?.enabled); syncRulesModal() }
-    modal.querySelector('#uTogPursuit').onclick = () => { Street.setPursuitMode?.(!Street.police?.pursuitEnabled); syncRulesModal() }
+    modal.querySelector('#uTogCop').onclick = () => { Street.setPoliceEnabled?.(!Street.police?.enabled); syncAllSettingsUI() }
+    modal.querySelector('#uTogPursuit').onclick = () => { Street.setPursuitMode?.(!Street.police?.pursuitEnabled); syncAllSettingsUI() }
+    modal.querySelector('#uSetAero').onclick = () => {
+      Street.activeAero = Street.activeAero === false ? true : false
+      try { localStorage.byActiveAero = Street.activeAero ? '1' : '0' } catch {}
+      const btn = document.getElementById('uPopAero')
+      if (btn) { btn.classList.toggle('on', Street.activeAero); btn.textContent = `Активный спойлер: ${Street.activeAero ? 'ВКЛ' : 'ВЫКЛ'}` }
+      syncAllSettingsUI()
+    }
+    modal.querySelector('#uSetTcs').onclick = () => { Street.setMwTune?.('tcs', !Street.mwTune?.tcs); syncAllSettingsUI() }
+    modal.querySelector('#uSetAbs').onclick = () => { Street.setMwTune?.('abs', !Street.mwTune?.abs); syncAllSettingsUI() }
+    modal.querySelector('#uSetTouch').onclick = () => { Street.toggleTouch?.(); syncAllSettingsUI() }
+    modal.querySelector('#uhRadPrev').onclick = () => { Street.radio?.prev(); syncAllSettingsUI() }
+    modal.querySelector('#uhRadPlay').onclick = () => { Street.radio?.togglePlay(); syncAllSettingsUI() }
+    modal.querySelector('#uhRadNext').onclick = () => { Street.radio?.next(); syncAllSettingsUI() }
+    modal.querySelector('#uhRadShuf').onclick = () => { Street.radio?.toggleShuffle(); syncAllSettingsUI() }
+    modal.querySelector('#uhRadVol').addEventListener('input', (e) => {
+      const v = Number(e.target.value)
+      Street.radio?.setVolume(v / 100)
+      const lbl = document.getElementById('uhRadVolVal')
+      if (lbl) lbl.textContent = v + '%'
+      const rv = document.getElementById('uRadVol')
+      if (rv) rv.value = String(v)
+    })
     return modal
   }
 
+  function setSwitch(el, on) {
+    if (!el) return
+    el.classList.toggle('on', !!on)
+    el.setAttribute('aria-checked', String(!!on))
+  }
+
   function setModalTab(tab) {
+    if (tab === 'perf') tab = 'graphics'
+    if (tab === 'realism') tab = 'vehicle'
     activeTab = tab
     const modal = ensureModal()
-    const titles = { controls: 'УПРАВЛЕНИЕ', perf: 'ОПТИМИЗАЦИЯ', realism: 'РЕАЛИЗМ И ПДД' }
+    const titles = { graphics: 'Графика и стиль', vehicle: 'Авто и мир', audio: 'Звук и радио', controls: 'Управление' }
     const ttl = modal.querySelector('#uhTitle')
-    if (ttl) ttl.textContent = titles[tab] || 'НАСТРОЙКИ'
+    if (ttl) ttl.textContent = titles[tab] || 'Настройки'
     modal.querySelectorAll('[data-uhtab]').forEach((b) => b.classList.toggle('on', b.dataset.uhtab === tab))
     modal.querySelectorAll('[data-uhpane]').forEach((p) => (p.hidden = p.dataset.uhpane !== tab))
-    syncRulesModal()
-    syncPerfUI()
+    syncAllSettingsUI()
   }
 
-  function syncPerfUI() {
+  function syncAllSettingsUI() {
     const perf = Street.perf
-    if (!perf) return
-    const sum = document.getElementById('uhHwSummary')
-    const desc = document.getElementById('uhHwDesc')
-    const act = document.getElementById('uhHwActive')
-    if (sum) sum.textContent = perf.summaryText()
-    if (desc) desc.textContent = perf.state.active.desc + (perf.state.thermalLevel > 0 ? ' (Активен контроль нагрева)' : '')
-    if (act) act.textContent = perf.state.active.short
-    document.querySelectorAll('[data-perfmode]').forEach((b) => b.classList.toggle('on', b.dataset.perfmode === perf.state.mode))
+    if (perf) {
+      const sum = document.getElementById('uhHwSummary')
+      const desc = document.getElementById('uhHwDesc')
+      const act = document.getElementById('uhHwActive')
+      if (sum) sum.textContent = perf.summaryText().replace(/^[^\wА-Яа-яЁё]+\s*/, '')
+      if (desc) desc.textContent = perf.state.active.desc + (perf.state.thermalLevel > 0 ? ' (Контроль нагрева)' : '')
+      if (act) act.textContent = perf.state.active.short
+      document.querySelectorAll('[data-perfmode]').forEach((b) => b.classList.toggle('on', b.dataset.perfmode === perf.state.mode))
+    }
     document.querySelectorAll('[data-fxmodal]').forEach((b) => {
-      if (Street.fx) b.classList.toggle('on', !!Street.fx[b.dataset.fxmodal])
+      if (Street.fx) setSwitch(b, !!Street.fx[b.dataset.fxmodal])
     })
-  }
-  Street.syncPerfUI = syncPerfUI
+    const curStyle = Street.styles?.current || 'realism'
+    document.querySelectorAll('#uhStyleRow [data-worldstyle]').forEach((b) => b.classList.toggle('on', b.dataset.worldstyle === curStyle))
+    const mwLook = Street.styles?.mwLook || 'x360'
+    document.querySelectorAll('[data-setmwlook]').forEach((b) => b.classList.toggle('on', b.dataset.setmwlook === mwLook))
+    const pops = Street.exhaustPopsMode || 'realistic'
+    document.querySelectorAll('[data-setpops]').forEach((b) => b.classList.toggle('on', b.dataset.setpops === pops))
+    const steerMode = Street.getTouchSteerMode?.() || 'buttons'
+    document.querySelectorAll('[data-steermode]').forEach((b) => b.classList.toggle('on', b.dataset.steermode === steerMode))
 
-  function syncRulesModal() {
-    const td = document.getElementById('uTogDamage')
-    const tp = document.getElementById('uTogPdd')
-    const tc = document.getElementById('uTogCop')
-    const tpr = document.getElementById('uTogPursuit')
-    if (td) { td.textContent = Street.realism.damage ? 'ВКЛ' : 'ВЫКЛ'; td.classList.toggle('on', Street.realism.damage) }
-    if (tp) { tp.textContent = Street.realism.pdd ? 'ВКЛ' : 'ВЫКЛ'; tp.classList.toggle('on', Street.realism.pdd) }
-    if (tc) { const on = !!Street.police?.enabled; tc.textContent = on ? 'ВКЛ' : 'ВЫКЛ'; tc.classList.toggle('on', on) }
-    if (tpr) { const on = !!Street.police?.pursuitEnabled; tpr.textContent = on ? 'ВКЛ' : 'ВЫКЛ'; tpr.classList.toggle('on', on) }
-  }
-  Street.syncRulesModal = syncRulesModal
+    setSwitch(document.getElementById('uTogDamage'), Street.realism.damage)
+    setSwitch(document.getElementById('uTogPdd'), Street.realism.pdd)
+    setSwitch(document.getElementById('uTogCop'), !!Street.police?.enabled)
+    setSwitch(document.getElementById('uTogPursuit'), !!Street.police?.pursuitEnabled)
+    setSwitch(document.getElementById('uSetAero'), Street.activeAero !== false)
+    setSwitch(document.getElementById('uSetTcs'), !!Street.mwTune?.tcs)
+    setSwitch(document.getElementById('uSetAbs'), !!Street.mwTune?.abs)
+    setSwitch(document.getElementById('uSetTouch'), document.body.classList.contains('touch-ui'))
 
-  Street.openHelpModal = (tab = 'controls') => {
+    const rad = Street.radio?.getCurrent?.()
+    if (rad) {
+      const rt = document.getElementById('uhRadTitle')
+      const ra = document.getElementById('uhRadArtist')
+      const rp = document.getElementById('uhRadPlay')
+      const rv = document.getElementById('uhRadVol')
+      const rvl = document.getElementById('uhRadVolVal')
+      if (rt) rt.textContent = rad.title || 'NFS Soundtrack'
+      if (ra) ra.textContent = `${rad.artist || 'EA Trax'} · ${(rad.index ?? 0) + 1}/${rad.total || 62}`
+      if (rp) rp.textContent = rad.playing ? '⏸' : '▶'
+      const pct = Math.round((Street.radio?.getVolume?.() ?? 0.56) * 100)
+      if (rv) rv.value = String(pct)
+      if (rvl) rvl.textContent = pct + '%'
+    }
+  }
+  Street.syncPerfUI = syncAllSettingsUI
+  Street.syncRulesModal = syncAllSettingsUI
+
+  Street.openHelpModal = (tab = 'graphics') => {
     const m = ensureModal()
     setModalTab(tab)
     m.classList.add('open')
   }
+  Street.closeHelpModal = () => {
+    document.getElementById('uHelpModal')?.classList.remove('open')
+  }
 
-  // Bonus number-row shortcuts (7/8/9 parts, 1/2/3 signals, F2 controls)
+  // Bonus keyboard shortcuts (7/8/9 parts, 1/2/3 signals, F2 controls, Escape close settings)
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.repeat) return
+    if (e.code === 'Escape') {
+      const m = document.getElementById('uHelpModal')
+      if (m?.classList.contains('open')) { e.preventDefault(); m.classList.remove('open'); return }
+    }
     if (e.code === 'F2') {
       e.preventDefault()
       const m = ensureModal()
