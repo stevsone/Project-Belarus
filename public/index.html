@@ -13,58 +13,253 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#050814;color:#fff;font-family:Manrope,sans-serif;font-weight:700;user-select:none;-webkit-user-select:none;overscroll-behavior:none}canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 button,input{font:inherit;color:inherit;border:0;background:none;outline:0}button{cursor:pointer}
 .sh{text-shadow:0 2px 10px #000a,0 0 2px #000c}#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .3s}.hide{opacity:0!important;pointer-events:none!important}
-#mm{position:absolute;left:28px;bottom:28px;width:190px;height:190px;border-radius:50%;border:4px solid #fff;box-shadow:0 6px 30px #000a;background:#0b1530}
-#spd{position:absolute;right:44px;bottom:34px;text-align:right}#spd b{font:800 76px/1 Unbounded;display:block}#spd span{font-size:22px}#gear{font-size:15px;opacity:.75}
-#rad:not(.hide)~#job{top:130px}#job{position:absolute;right:44px;top:44px;transition:top .3s;text-align:right;max-width:430px}#job i{font:700 15px/1.3 Manrope;color:#ffdf9a;display:block}#job b{font:800 24px/1.2 Unbounded;display:block;margin:4px 0}#job span{font-size:17px;display:block}#pk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;width:min(440px,86vw);padding:22px;border-radius:18px;background:rgba(14,18,26,.88);backdrop-filter:blur(14px);color:#fff;z-index:20}#pk.hide{display:none}#pk h3{font:800 24px/1.2 Unbounded;margin:0 0 6px}#pk button{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-radius:12px;background:#222a38;color:#fff;cursor:pointer}#pk button:hover,#pk button:focus-visible{background:#30405c}#pk kbd{grid-row:1/3;font:700 20px Manrope;background:#fff;color:#111;border-radius:8px;height:40px;display:grid;place-items:center}#pk b{font:700 18px/1.3 Manrope}#pk span{font:500 14px/1.3 Manrope;color:#b9c4d6}#job u{font:700 22px/1.4 Manrope;text-decoration:none;white-space:pre}
-#st{position:absolute;left:238px;bottom:44px}#st b{font:800 25px/1.2 Unbounded;display:block}#st span{color:#00e8ff;font-size:17px}
-.vol{display:flex;align-items:center;gap:12px;font-size:16px}.vol em{font-style:normal;font-weight:700;width:46px}.vol input{-webkit-appearance:none;appearance:none;width:170px;height:28px;cursor:pointer;background:linear-gradient(90deg,#00e8ff var(--v,30%),rgba(255,255,255,.3) 0) center/100% 6px no-repeat}.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}.vol input:focus-visible{outline:2px solid #fff;outline-offset:2px}#vol{position:absolute;right:44px;bottom:176px}#menu .vol input{width:260px}
-#rad{position:absolute;right:40px;top:72px;text-align:right;font-size:15px;transition:opacity .6s}#rad i{color:#00e8ff;font-style:normal;letter-spacing:.04em}#rad b{display:block;font-size:20px}
-#big{position:absolute;left:0;right:0;top:15%;text-align:center;transition:opacity .5s}#big b{font:800 62px/1.1 Unbounded;display:block}#big span{color:#00e8ff;font-size:26px}
-#hint{position:absolute;left:28px;top:64px;font-size:14px;line-height:2;transition:opacity .5s}kbd{display:inline-block;min-width:26px;padding:0 7px;margin-right:7px;border-radius:6px;background:#fff;color:#11151f;text-align:center;font:800 13px/24px Manrope;box-shadow:0 2px 0 #9aa}
-#osm{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.55}#fps{position:absolute;right:12px;top:8px;font-size:12px;opacity:.7}
-.pan{position:fixed;inset:0;transition:opacity .3s;z-index:5}#load{background:#050814;display:grid;place-content:center;text-align:center;z-index:20;transition:opacity .9s}#load h1,#menu h1{font:800 clamp(36px,6vw,78px)/1 Unbounded}#load p{margin:18px 0 26px;color:#9bb1d4}#lb{width:min(420px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00e8ff,#a2ff00);transition:width .3s}
-#menu{padding:0}.srch{position:relative;width:430px;margin-top:26px}.srch input{width:100%;padding:16px 20px;border-radius:16px;background:#fff;color:#11151f;font-size:18px}.srch .res{position:absolute;top:62px;left:0;right:0;background:#fff;color:#11151f;border-radius:12px;overflow:hidden;z-index:3;max-height:300px;overflow-y:auto}.res button{display:block;width:100%;text-align:left;padding:11px 20px}.res button:hover,.res button.on{background:#dfe8ff}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.chip{padding:7px 13px;border-radius:11px;background:#ffffff1c;font-size:14.5px}.chip:hover{background:#ffffff3a}.chip.on{background:#00e8ff;color:#050814}
+#mm{position:absolute;left:22px;bottom:34px;width:172px;height:172px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.62);background:#12171f}
+#spd{display:none!important}
+#rad:not(.hide)~#job{top:130px}#job{position:absolute;right:28px;top:74px;transition:top .3s;text-align:right;max-width:430px}#job i{font:700 15px/1.3 Manrope;color:#ffe01b;display:block}#job b{font:800 22px/1.2 Unbounded;display:block;margin:4px 0}#job span{font-size:16px;display:block}#pk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px;width:min(440px,86vw);padding:22px;border-radius:18px;background:rgba(14,18,26,.88);backdrop-filter:blur(14px);color:#fff;z-index:20}#pk.hide{display:none}#pk h3{font:800 24px/1.2 Unbounded;margin:0 0 6px}#pk button{display:grid;grid-template-columns:40px 1fr;gap:0 12px;align-items:center;text-align:left;padding:12px 14px;border:0;border-radius:12px;background:#222a38;color:#fff;cursor:pointer}#pk button:hover,#pk button:focus-visible{background:#30405c}#pk kbd{grid-row:1/3;font:700 20px Manrope;background:#fff;color:#111;border-radius:8px;height:40px;display:grid;place-items:center}#pk b{font:700 18px/1.3 Manrope}#pk span{font:500 14px/1.3 Manrope;color:#b9c4d6}#job u{font:700 22px/1.4 Manrope;text-decoration:none;white-space:pre}
+#st{position:absolute;left:22px;bottom:214px;padding:6px 13px;border-radius:10px;background:rgba(12,16,22,.76);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);max-width:260px}#st b{font:700 13.5px/1.25 Manrope,sans-serif;display:block;color:#f4f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#st span{display:block;color:rgba(255,255,255,.58);font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol{display:flex;align-items:center;gap:12px;font-size:16px}.vol em{font-style:normal;font-weight:700;width:46px}.vol input{-webkit-appearance:none;appearance:none;width:170px;height:28px;cursor:pointer;background:linear-gradient(90deg,#ffe01b var(--v,30%),rgba(255,255,255,.28) 0) center/100% 6px no-repeat}.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}#vol{display:none!important}
+#rad{position:absolute;right:24px;top:74px;text-align:right;font-size:14px;transition:opacity .6s}#rad i{color:#ffe01b;font-style:normal;letter-spacing:.04em}#rad b{display:block;font-size:18px}
+#big{position:absolute;left:0;right:0;top:15%;text-align:center;transition:opacity .5s}#big b{font:800 54px/1.1 Unbounded;display:block}#big span{color:#ffe01b;font-size:22px}
+#hint{display:none!important}kbd{display:inline-block;min-width:26px;padding:0 7px;margin-right:6px;border-radius:6px;background:rgba(255,255,255,.14);color:#f4f7fc;text-align:center;font:800 12px/22px Manrope;border:1px solid rgba(255,255,255,.28)}
+#osm{position:absolute;left:22px;bottom:14px;font-size:10.5px;opacity:.62;color:#dce4f0;text-shadow:0 1px 4px #000}#fps{position:absolute;right:26px;top:62px;font-size:11px;opacity:.55;font-weight:700}
+.pan{position:fixed;inset:0;transition:opacity .3s;z-index:5}#load{background:#040812;z-index:25;transition:opacity .85s;overflow:hidden}#menu{padding:0}.srch{position:relative;width:430px;margin-top:26px}.srch input{width:100%;padding:16px 20px;border-radius:16px;background:#fff;color:#11151f;font-size:18px}.srch .res{position:absolute;top:62px;left:0;right:0;background:#fff;color:#11151f;border-radius:12px;overflow:hidden;z-index:3;max-height:300px;overflow-y:auto}.res button{display:block;width:100%;text-align:left;padding:11px 20px}.res button:hover,.res button.on{background:#dfe8ff}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.chip{padding:7px 13px;border-radius:11px;background:#ffffff1c;font-size:14.5px}.chip:hover{background:#ffffff3a}.chip.on{background:#ffe01b;color:#0a0d12}
 .lab{margin-top:15px;font-size:14px;color:#9fb0d8}
-#gar{display:none}#go{font:800 22px Unbounded;background:#00e8ff;color:#050814;padding:16px 32px;border-radius:12px}
-#map{background:#070d1f}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#map .top{position:absolute;left:24px;top:24px;max-width:90vw}#map .top b{font:800 28px Unbounded;color:#00e8ff}#map .srch{margin-top:12px}
-.res small{display:block;font-size:13px;opacity:.6;font-weight:500}#trip{background:radial-gradient(#0b1530,#050814);display:grid;place-content:center;text-align:center;z-index:15}#trip b{font:800 clamp(28px,5vw,52px)/1.1 Unbounded}#trip p{margin:14px 0 24px;color:#9bb1d4}#trip div{width:min(380px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#trip i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#00e8ff,#a2ff00);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
+#gar{display:none}#go{font:800 22px Unbounded;background:#d4ff00;color:#0a0d12;padding:16px 32px;border-radius:12px}
+#map{background:#070d1f}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#map .top{position:absolute;left:24px;top:24px;max-width:90vw}#map .top b{font:800 28px Unbounded;color:#ffe01b}#map .srch{margin-top:12px}
+.res small{display:block;font-size:13px;opacity:.6;font-weight:500}#trip{background:radial-gradient(#0b1530,#040812);display:grid;place-content:center;text-align:center;z-index:15}#trip b{font:800 clamp(28px,5vw,52px)/1.1 Unbounded}#trip p{margin:14px 0 24px;color:#9bb1d4}#trip div{width:min(380px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#trip i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe01b,#d4ff00);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
 #hud.dim>*:not(#mm):not(#big){opacity:0}#pick{display:none}
 </style><link rel="stylesheet" href="street/garage.css"><link rel="stylesheet" href="street/district.css"><canvas id="c"></canvas>
-<div id="hud" class="hide"><canvas id="mm" width="380" height="380"></canvas><div id="st" class="sh"><b></b><span></span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
-<div id="hint" class="sh"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>ехать</div><div><kbd>Пробел</kbd>дрифт / ручник</div><div><kbd>Shift</kbd>нитро (NOS)</div><div><kbd>B</kbd>/<kbd>Ctrl</kbd>Speedbreaker (слоу-мо)</div><div><kbd>F</kbd>дальний свет фар</div><div><kbd>V</kbd>вид из салона</div><div><kbd>C</kbd>камера сверху</div><div><kbd>E</kbd>снег&nbsp;&nbsp;<kbd>L</kbd>неон</div><div><kbd>T</kbd>время суток</div><div><kbd>M</kbd>карта</div><div><kbd>G</kbd>гараж</div><div><kbd>H</kbd>сигнал&nbsp;&nbsp;<kbd>X</kbd>ремонт</div><div><kbd>Bksp</kbd>на дорогу&nbsp;&nbsp;<kbd>F1</kbd>скрыть HUD</div></div><div id="osm">карта © участники OpenStreetMap</div><div id="fps"></div></div>
+<div id="hud" class="hide"><canvas id="mm" width="360" height="360"></canvas><div id="st" class="sh"><b>Минск · ул. Кирова</b><span>Центр · Беларусь 1:1</span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
+<div id="hint" class="sh"></div><div id="osm">© Участники OpenStreetMap</div><div id="fps"></div></div>
 <div id="pick" class="hide"><div class="inf"></div><div class="ln"><button class="ar pv">‹</button><div class="row"></div><button class="ar nx">›</button></div><div class="col"></div><button class="ok">Поехали</button><div class="hp"></div></div>
 <div id="map" class="pan hide"><canvas></canvas><div class="top"><b>PROJECT BELARUS · 1:1</b><div class="srch"><input placeholder="Город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="lab">Нажмите на карту, чтобы переместиться. Колесо — масштаб, M — закрыть</div></div></div>
-<div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Глиномесы: лесная грязь рядом с городом</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
-<div id="trip" class="pan hide"><span class="cis-trip-badge">PROJECT BELARUS · 1:1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
+<div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Грунтовые трассы</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
+<div id="trip" class="pan hide"><span class="cis-trip-badge">PROJECT BELARUS · M1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
+
+<!-- Photo 6 Orbital Night Satellite Map Loading Screen -->
 <div id="load" class="pan">
-  <div class="cis-loader">
-    <div class="cis-ld-kicker">OPEN WORLD DRIVING ENGINE · 1:1 SCALE</div>
-    <h1 class="cis-ld-title">PROJECT <span>BELARUS</span></h1>
-    <div class="cis-ld-sub">🇧🇾 БЕЛАРУСЬ · 🛣 ТРАССА М1 / Е30 · 🇷🇺 МОСКВА</div>
-    <svg class="cis-route-svg" viewBox="0 0 640 86" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="cisLine" x1="0" y1="0" x2="640" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#00e8ff"/>
-          <stop offset="48%" stop-color="#a2ff00"/>
-          <stop offset="100%" stop-color="#ff8c1a"/>
-        </linearGradient>
-      </defs>
-      <path d="M52 44 C150 20, 200 58, 286 38 C365 20, 445 54, 588 34" stroke="rgba(255,255,255,0.14)" stroke-width="3" stroke-linecap="round"/>
-      <path class="cis-route-glow" d="M52 44 C150 20, 200 58, 286 38 C365 20, 445 54, 588 34" stroke="url(#cisLine)" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="52" cy="44" r="7" fill="#00e8ff"/><text x="52" y="72" fill="#e6f7ff" font-size="11" font-weight="800" text-anchor="middle" font-family="Unbounded,sans-serif">МИНСК</text>
-      <circle cx="230" cy="42" r="5" fill="#a2ff00"/><text x="230" y="72" fill="#9bb1d4" font-size="10" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif">КРАСНАЯ ГОРКА</text>
-      <circle cx="385" cy="36" r="5" fill="#ffd24a"/><text x="385" y="72" fill="#9bb1d4" font-size="10" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif">СМОЛЕНСК</text>
-      <circle cx="588" cy="34" r="7" fill="#ff7a18"/><text x="588" y="72" fill="#ffe6d0" font-size="11" font-weight="800" text-anchor="middle" font-family="Unbounded,sans-serif">МОСКВА</text>
-    </svg>
-    <p id="lt">Инициализация карты Беларуси 1:1 и PBR-шейдеров</p>
-    <div id="lb"><i></i></div>
-    <div class="cis-ld-tags">
-      <span>PBR-текстуры</span><span>Planar Reflections</span><span>Emissive Bloom</span><span>Объёмный свет</span><span>Цветокоррекция</span><span>19 авто Blacklist</span><span>36 ст. метро</span>
+  <canvas id="uLoadCanvas"></canvas>
+  <div class="u-ld-overlay">
+    <div class="u-ld-brand">
+      <div class="u-ld-row1">PROJECT</div>
+      <div class="u-ld-row2">BELARUS <em>///</em></div>
+      <div class="u-ld-sub">О Т К Р Ы Т Ы Й &nbsp; М И Р</div>
+    </div>
+    <div class="u-ld-bottom">
+      <div class="u-ld-status-row">
+        <div class="u-ld-left">
+          <span class="u-ld-m1">M1</span>
+          <span id="lt">Загрузка дорожной сети</span>
+        </div>
+        <div class="u-ld-pct" id="uLoadPct">12%</div>
+      </div>
+      <div class="u-ld-line"><div id="lb"><i></i></div></div>
+      <div class="u-ld-hint" id="uLoadHint">
+        <kbd>Q</kbd><kbd>E</kbd><span>Поворотники</span>
+      </div>
     </div>
   </div>
 </div>
+
+<script>
+// Live Orbital Night Satellite Map Renderer for Loading Screen (Photo 6!)
+;(() => {
+  const cv = document.getElementById('uLoadCanvas')
+  if (!cv) return
+  const ctx = cv.getContext('2d')
+  let pct = 0.08, targetPct = 0.14, raf = 0, alive = true
+  const HINTS = [
+    ['Q', 'E', 'Поворотники'],
+    ['K', 'T', 'Открыть капот и багажник'],
+    ['C', 'V', 'Смена камеры · Вид из салона'],
+    ['B', 'U', 'Ближний и дальний свет фар'],
+    ['P', 'M', 'Меню и карта Беларусь — М1 — Москва'],
+  ]
+  let hintIdx = 0
+  const hintTimer = setInterval(() => {
+    if (!alive) return clearInterval(hintTimer)
+    hintIdx = (hintIdx + 1) % HINTS.length
+    const el = document.getElementById('uLoadHint')
+    if (el) el.innerHTML = `<kbd>${HINTS[hintIdx][0]}</kbd><kbd>${HINTS[hintIdx][1]}</kbd><span>${HINTS[hintIdx][2]}</span>`
+  }, 2600)
+
+  const stars = Array.from({ length: 160 }, () => [Math.random(), Math.random() * 0.42, 0.5 + Math.random() * 1.3, Math.random()])
+  const clusters = [
+    { x: 0.31, y: 0.66, r: 0.085, name: 'МИНСК', main: true },
+    { x: 0.45, y: 0.55, r: 0.032, name: '' },
+    { x: 0.61, y: 0.42, r: 0.055, name: 'СМОЛЕНСК', main: true },
+    { x: 0.74, y: 0.34, r: 0.030, name: '' },
+    { x: 0.87, y: 0.22, r: 0.105, name: 'МОСКВА', main: true },
+    { x: 0.16, y: 0.74, r: 0.038, name: '' },
+    { x: 0.21, y: 0.52, r: 0.034, name: '' },
+    { x: 0.44, y: 0.79, r: 0.042, name: '' },
+    { x: 0.52, y: 0.28, r: 0.036, name: '' },
+    { x: 0.76, y: 0.54, r: 0.046, name: '' },
+  ]
+  // Deterministic golden city-light road web around each city
+  const webs = clusters.map((c, idx) => {
+    const rays = []
+    let seed = (idx + 1) * 9301
+    const rnd = () => ((seed = (seed * 49297 + 233280) % 233280) / 233280)
+    const count = c.main ? 28 : 12
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + rnd() * 0.25
+      const len = c.r * (0.45 + rnd() * 1.15)
+      rays.push([a, len, (rnd() - 0.5) * 0.35, 0.35 + rnd() * 0.65])
+    }
+    return rays
+  })
+
+  // Cubic spline points along M1 Minsk -> Smolensk -> Moscow
+  const M1_PTS = [
+    [0.31, 0.66], [0.37, 0.63], [0.42, 0.57], [0.49, 0.54], [0.55, 0.48],
+    [0.61, 0.42], [0.68, 0.39], [0.75, 0.36], [0.81, 0.30], [0.87, 0.22],
+  ]
+
+  function sampleRoute(t) {
+    const segs = M1_PTS.length - 1
+    const f = Math.max(0, Math.min(1, t)) * segs
+    const i = Math.min(segs - 1, Math.floor(f))
+    const u = f - i
+    const a = M1_PTS[i], b = M1_PTS[i + 1]
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+  }
+
+  function draw() {
+    if (!alive) return
+    const w = (cv.width = Math.min(1920, Math.round(innerWidth * Math.min(devicePixelRatio, 1.5))))
+    const h = (cv.height = Math.min(1080, Math.round(innerHeight * Math.min(devicePixelRatio, 1.5))))
+    pct += (targetPct - pct) * 0.09
+    const pctEl = document.getElementById('uLoadPct')
+    if (pctEl) pctEl.textContent = Math.round(pct * 100) + '%'
+
+    // Deep orbital night ocean/earth gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, '#02050d')
+    sky.addColorStop(0.18, '#061224')
+    sky.addColorStop(0.55, '#071423')
+    sky.addColorStop(1, '#040912')
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, w, h)
+
+    // Curved Earth atmospheric limb glow at top + sunrise glint near Moscow horizon
+    ctx.save()
+    ctx.beginPath()
+    ctx.ellipse(w * 0.52, h * 1.92, w * 1.35, h * 1.82, 0, Math.PI, Math.PI * 2)
+    ctx.lineWidth = h * 0.032
+    ctx.strokeStyle = 'rgba(56, 150, 255, 0.28)'
+    ctx.shadowColor = '#2890ff'; ctx.shadowBlur = 42
+    ctx.stroke()
+    ctx.restore()
+
+    const sun = ctx.createRadialGradient(w * 0.84, h * 0.06, 4, w * 0.84, h * 0.06, w * 0.26)
+    sun.addColorStop(0, 'rgba(255, 224, 140, 0.65)')
+    sun.addColorStop(0.35, 'rgba(255, 160, 65, 0.20)')
+    sun.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = sun
+    ctx.fillRect(0, 0, w, h * 0.45)
+
+    // Stars above horizon
+    const now = performance.now() * 0.001
+    for (const [sx, sy, sr, ph] of stars) {
+      ctx.fillStyle = `rgba(210, 232, 255, ${0.25 + 0.5 * Math.sin(now * 1.6 + ph * 6)})`
+      ctx.fillRect(sx * w, sy * h, sr, sr)
+    }
+
+    // Golden orbital city lights & arterial road spiderwebs
+    for (let ci = 0; ci < clusters.length; ci++) {
+      const c = clusters[ci]
+      const cx = c.x * w, cy = c.y * h, rad = c.r * w
+      const gr = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad)
+      gr.addColorStop(0, c.main ? 'rgba(255, 218, 96, 0.92)' : 'rgba(255, 192, 72, 0.52)')
+      gr.addColorStop(0.32, c.main ? 'rgba(255, 162, 34, 0.36)' : 'rgba(255, 148, 28, 0.16)')
+      gr.addColorStop(1, 'rgba(255, 120, 10, 0)')
+      ctx.fillStyle = gr
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill()
+
+      ctx.strokeStyle = 'rgba(255, 184, 56, 0.28)'
+      ctx.lineWidth = Math.max(1, w * 0.0011)
+      for (const [a, len, bend, alpha] of webs[ci]) {
+        const ex = cx + Math.cos(a) * len * w
+        const ey = cy + Math.sin(a) * len * w * 0.58
+        const mx = (cx + ex) * 0.5 + Math.cos(a + 1.5) * len * w * bend
+        const my = (cy + ey) * 0.5 + Math.sin(a + 1.5) * len * w * bend * 0.58
+        ctx.globalAlpha = alpha * 0.55
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+    }
+
+    // Dotted future M1 path to Moscow
+    ctx.save()
+    ctx.setLineDash([w * 0.004, w * 0.006])
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'
+    ctx.lineWidth = Math.max(2, w * 0.0022)
+    ctx.beginPath()
+    M1_PTS.forEach(([px, py], i) => (i ? ctx.lineTo(px * w, py * h) : ctx.moveTo(px * w, py * h)))
+    ctx.stroke()
+    ctx.restore()
+
+    // Glowing Golden M1 Progress Line + Arrowhead advancing live with pct!
+    const steps = 64
+    const maxT = Math.max(0.06, Math.min(0.98, pct))
+    ctx.save()
+    ctx.strokeStyle = '#ffe01b'
+    ctx.lineWidth = Math.max(3.5, w * 0.0045)
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    ctx.shadowColor = '#ffbe00'; ctx.shadowBlur = 22
+    ctx.beginPath()
+    for (let s = 0; s <= steps; s++) {
+      const [px, py] = sampleRoute((s / steps) * maxT)
+      s ? ctx.lineTo(px * w, py * h) : ctx.moveTo(px * w, py * h)
+    }
+    ctx.stroke()
+    // Arrowhead at tip
+    const [tx, ty] = sampleRoute(maxT)
+    const [bx, by] = sampleRoute(Math.max(0, maxT - 0.03))
+    const ang = Math.atan2((ty - by) * h, (tx - bx) * w)
+    ctx.translate(tx * w, ty * h); ctx.rotate(ang)
+    ctx.fillStyle = '#ffe84d'
+    ctx.beginPath()
+    const as = Math.max(12, w * 0.015)
+    ctx.moveTo(as * 1.1, 0); ctx.lineTo(-as * 0.7, -as * 0.55); ctx.lineTo(-as * 0.35, 0); ctx.lineTo(-as * 0.7, as * 0.55)
+    ctx.closePath(); ctx.fill()
+    ctx.restore()
+
+    // Callout pins for МИНСК, СМОЛЕНСК, МОСКВА
+    const fs = Math.max(12, Math.round(w * 0.0125))
+    ctx.font = `italic 800 ${fs}px Unbounded, Manrope, sans-serif`
+    for (const c of clusters) {
+      if (!c.main) continue
+      const cx = c.x * w, cy = c.y * h
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(5, w * 0.0055), 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+      const lx = cx + w * 0.018, ly = cy - h * 0.055
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.6
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(lx, ly); ctx.lineTo(lx + w * 0.065, ly); ctx.stroke()
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'
+      ctx.fillText(c.name, lx + 4, ly - 4)
+    }
+
+    raf = requestAnimationFrame(draw)
+  }
+
+  window.Street = window.Street || {}
+  window.Street.onLoadProgress = (val, msg) => {
+    targetPct = Math.max(targetPct, Math.min(1, Number(val) || 0))
+    const lt = document.getElementById('lt')
+    if (lt && msg) lt.textContent = msg
+    if (targetPct >= 1) {
+      setTimeout(() => { alive = false; cancelAnimationFrame(raf) }, 1100)
+    }
+  }
+  raf = requestAnimationFrame(draw)
+})()
+</script>
+
 <script src="street/fleet.js"></script>
+<script src="street/perf.js"></script>
 <script src="street/pbr.js"></script>
 <script src="street/coachwork.js"></script>
 <script src="street/car-fx.js"></script>
@@ -76,6 +271,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <script src="street/handling.js"></script>
 <script src="street/audio.js"></script>
 <script src="street/weather.js"></script>
+<script src="street/music-manifest.js"></script>
 <script src="street/radio.js"></script>
 <script src="street/onfoot.js"></script>
 <script src="street/police.js"></script>

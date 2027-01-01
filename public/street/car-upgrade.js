@@ -61,7 +61,26 @@
 
   function clampVal(v, lo, hi) { return max(lo, min(hi, v)) }
 
-  // ===== 1. SMOOTH SCULPTED DARK EXTERIOR CABIN (NO BLOCKY LEGO BOXES!) =====
+  function makeGtiTartanTex(T) {
+    if (Street._gtiTartanTex) return Street._gtiTartanTex
+    const c = document.createElement('canvas')
+    c.width = c.height = 256
+    const g = c.getContext('2d')
+    g.fillStyle = '#1d2026'; g.fillRect(0, 0, 256, 256)
+    // Classic VW Golf Mk5 GTI Interlagos grey/black/red/white tartan plaid!
+    for (let i = 0; i < 256; i += 64) {
+      g.fillStyle = 'rgba(72,78,88,0.52)'; g.fillRect(i, 0, 26, 256); g.fillRect(0, i, 256, 26)
+      g.fillStyle = 'rgba(18,20,24,0.65)'; g.fillRect(i + 26, 0, 14, 256); g.fillRect(0, i + 26, 256, 14)
+      g.fillStyle = '#c81c24'; g.fillRect(i + 44, 0, 5, 256); g.fillRect(0, i + 44, 256, 5)
+      g.fillStyle = 'rgba(220,226,234,0.55)'; g.fillRect(i + 52, 0, 2, 256); g.fillRect(0, i + 52, 256, 2)
+    }
+    const tx = new T.CanvasTexture(c)
+    tx.wrapS = tx.wrapT = T.RepeatWrapping
+    tx.repeat.set(3, 3)
+    return (Street._gtiTartanTex = tx)
+  }
+
+  // ===== 1. SMOOTH SCULPTED INTERIOR CABIN (STRICTLY CONTAINED INSIDE GLASS — ZERO WINDSHIELD PROTRUSION!) =====
   function buildExteriorCabin(T, spec) {
     const g = new T.Group()
     g.name = 'extCabinFull'
@@ -73,87 +92,96 @@
     const isHatch = id === 'gti'
     const isLowExotic = id === 'gallardo' || id === 'slr'
 
-    // Rich dark automotive tones (realistic sculpted silhouettes through smoked glass — NEVER garish LEGO colors!)
+    // Realistic automotive materials (SLR crimson leather, Golf GTI iconic Interlagos red tartan plaid!)
     const tubMat = mkMat(T, 0x0a0c10, 0.94, 0.03)
-    const dashMat = mkMat(T, 0x13161c, 0.78, 0.08)
-    const seatMat = mkMat(T, id === 'slr' ? 0x4a1216 : 0x14171d, 0.82, 0.04)
-    const stitchTrim = mkMat(T, id === 'slr' ? 0x62181e : 0x1e222b, 0.74, 0.06)
-    const darkAlu = mkMat(T, 0x5c6470, 0.34, 0.78)
+    const dashMat = mkMat(T, 0x161920, 0.76, 0.08)
+    const seatMat = isHatch
+      ? mkMat(T, 0xffffff, 0.84, 0.03, { map: makeGtiTartanTex(T) })
+      : mkMat(T, id === 'slr' ? 0x62151b : 0x171a22, 0.80, 0.05)
+    const stitchTrim = mkMat(T, id === 'slr' ? 0x7c1c24 : isHatch ? 0x1a1d24 : 0x222630, 0.74, 0.06)
+    const darkAlu = mkMat(T, 0x6c7482, 0.32, 0.80)
+    const redAccent = mkMat(T, 0xd41c24, 0.35, 0.25)
 
-    const cabW = min(W * 0.72, 1.30)
-    const floorY = 0.28
-    const dashY = min(H * 0.62, isHatch ? 0.90 : 0.78)
-    const roofY = H * 0.88
+    const cabW = min(W * 0.68, 1.24)
+    const floorY = 0.27
+    // Strictly below windshield cowl slope on EVERY car (zero clipping out front glass!)
+    const dashY = clampVal(H * 0.56, 0.66, isHatch ? 0.82 : 0.74)
 
-    // Sealed dark floorpan + front firewall + curved transmission tunnel (zero sky bleed through underside!)
-    box(T, g, tubMat, -0.10, floorY, 0, isHatch ? 1.82 : 1.66, 0.06, cabW)
-    box(T, g, tubMat, 0.70, floorY + 0.26, 0, 0.08, 0.52, cabW)
-    cyl(T, g, dashMat, -0.02, floorY + 0.14, 0, 0.14, 0.17, 1.44, 'x', 14)
+    // Sealed dark floorpan + lower firewall + curved transmission tunnel (zero sky bleed through underside!)
+    box(T, g, tubMat, -0.14, floorY, 0, isHatch ? 1.64 : 1.50, 0.05, cabW)
+    box(T, g, tubMat, 0.58, floorY + 0.20, 0, 0.06, 0.40, cabW * 0.94)
+    cyl(T, g, dashMat, -0.06, floorY + 0.13, 0, 0.13, 0.15, 1.32, 'x', 14)
 
-    // Smooth curved dashboard cowl + instrument arch (NEVER scale local Y on Z-rotated cylinder!)
-    const dashX = isHatch ? 0.54 : isLowExotic ? 0.40 : 0.50
-    const cowl = cyl(T, g, dashMat, dashX, dashY - 0.06, 0, 0.12, 0.12, cabW * 0.90, 'z', 18)
-    cowl.scale.set(1.45, 1.0, 0.72)
-    const hoodArch = cyl(T, g, dashMat, dashX - 0.05, dashY + 0.01, -0.34, 0.075, 0.075, 0.32, 'z', 16)
-    hoodArch.scale.set(1.20, 1.0, 0.70)
+    // Smooth curved dashboard cowl + instrument binnacle strictly behind windshield base
+    const dashX = isHatch ? 0.46 : isLowExotic ? 0.30 : 0.42
+    const cowl = cyl(T, g, dashMat, dashX, dashY - 0.05, 0, 0.105, 0.105, cabW * 0.88, 'z', 18)
+    cowl.scale.set(1.30, 1.0, 0.68)
+    const hoodArch = cyl(T, g, dashMat, dashX - 0.05, dashY + 0.01, -0.32, 0.065, 0.065, 0.30, 'z', 16)
+    hoodArch.scale.set(1.15, 1.0, 0.68)
+    // Center console stack + gear shifter knob
+    box(T, g, dashMat, dashX - 0.12, floorY + 0.28, 0, 0.16, 0.30, 0.22, 0, 0, -0.18)
+    if (isHatch) box(T, g, redAccent, dashX - 0.20, floorY + 0.40, 0, 0.02, 0.02, 0.18)
+    cyl(T, g, darkAlu, dashX - 0.32, floorY + 0.24, 0, 0.012, 0.014, 0.14, 'y', 10)
+    const knob = new T.Mesh(new T.SphereGeometry(0.026, 12, 10), isHatch ? redAccent : darkAlu)
+    knob.position.set(dashX - 0.32, floorY + 0.32, 0); knob.layers.enable(1); g.add(knob)
 
     // Smooth 3-spoke steering wheel
     const wheelGroup = new T.Group()
-    wheelGroup.position.set(dashX - 0.24, dashY - 0.01, -0.34)
-    wheelGroup.rotation.z = -0.32
-    const rim = new T.Mesh(new T.TorusGeometry(0.155, 0.019, 12, 28), dashMat)
+    wheelGroup.position.set(dashX - 0.22, dashY - 0.01, -0.32)
+    wheelGroup.rotation.z = -0.30
+    const rim = new T.Mesh(new T.TorusGeometry(0.148, 0.018, 12, 28), dashMat)
     rim.rotation.y = PI / 2; rim.layers.enable(1); wheelGroup.add(rim)
-    cyl(T, wheelGroup, darkAlu, 0, 0, 0, 0.014, 0.014, 0.28, 'z', 10)
-    cyl(T, wheelGroup, dashMat, 0.06, 0, 0, 0.042, 0.046, 0.14, 'x', 14)
+    cyl(T, wheelGroup, darkAlu, 0, 0, 0, 0.014, 0.014, 0.26, 'z', 10)
+    cyl(T, wheelGroup, dashMat, 0.05, 0, 0, 0.040, 0.044, 0.12, 'x', 14)
+    if (isHatch) box(T, wheelGroup, redAccent, -0.01, -0.13, 0, 0.024, 0.026, 0.05)
     g.add(wheelGroup)
 
-    // Smooth contoured Recaro bucket seats (strictly contained inside cabW — ZERO protrusion!)
-    const seatX = isHatch ? -0.14 : isLowExotic ? -0.26 : -0.20
-    const seatH = clampVal(H * 0.48, 0.54, 0.68)
-    for (const sz of [-0.34, 0.34]) {
+    // Smooth contoured Recaro / GTI Interlagos bucket seats (strictly contained inside cabW & below roofline!)
+    const seatX = isHatch ? -0.18 : isLowExotic ? -0.28 : -0.22
+    const seatH = clampVal(H * 0.44, 0.50, isHatch ? 0.62 : 0.58)
+    for (const sz of [-0.31, 0.31]) {
       const seat = new T.Group()
-      seat.position.set(seatX, floorY + 0.08, sz)
-      const cush = cyl(T, seat, seatMat, 0.12, 0.07, 0, 0.075, 0.075, 0.38, 'z', 14)
-      cush.scale.set(2.4, 1.0, 0.75)
-      for (const b of [-0.20, 0.20]) {
-        cyl(T, seat, stitchTrim, 0.12, 0.10, b, 0.046, 0.050, 0.40, 'x', 12)
+      seat.position.set(seatX, floorY + 0.06, sz)
+      const cush = cyl(T, seat, seatMat, 0.11, 0.065, 0, 0.070, 0.070, 0.36, 'z', 14)
+      cush.scale.set(2.3, 1.0, 0.72)
+      for (const b of [-0.185, 0.185]) {
+        cyl(T, seat, stitchTrim, 0.11, 0.095, b, 0.044, 0.048, 0.38, 'x', 12)
       }
       const back = new T.Group()
-      back.position.set(-0.08, 0.12, 0)
+      back.position.set(-0.08, 0.11, 0)
       back.rotation.z = 0.22
-      const shell = cyl(T, back, seatMat, 0, seatH * 0.46, 0, 0.062, 0.072, seatH * 0.88, 'y', 14)
-      shell.scale.set(0.85, 1.0, 2.55)
-      for (const b of [-0.19, 0.19]) {
-        cyl(T, back, stitchTrim, 0.025, seatH * 0.44, b, 0.046, 0.054, seatH * 0.78, 'y', 12)
+      const shell = cyl(T, back, seatMat, 0, seatH * 0.45, 0, 0.058, 0.068, seatH * 0.86, 'y', 14)
+      shell.scale.set(0.84, 1.0, 2.45)
+      for (const b of [-0.175, 0.175]) {
+        cyl(T, back, stitchTrim, 0.022, seatH * 0.43, b, 0.044, 0.050, seatH * 0.76, 'y', 12)
       }
-      const hr = new T.Mesh(new T.SphereGeometry(0.105, 16, 12), seatMat)
-      hr.position.set(0.0, seatH + 0.04, 0)
-      hr.scale.set(0.55, 0.92, 1.06)
+      const hr = new T.Mesh(new T.SphereGeometry(0.092, 16, 12), stitchTrim)
+      hr.position.set(0.0, seatH + 0.03, 0)
+      hr.scale.set(0.55, 0.86, 1.04)
       hr.layers.enable(1); back.add(hr)
       seat.add(back)
       g.add(seat)
     }
 
-    // Rear contoured bench & dark rear bulkhead (strictly contained inside cabW * 0.86!)
+    // Rear contoured bench & dark rear bulkhead (strictly inside cabin shell!)
     if (isHatch || id === 'is300' || id === 'mustang') {
-      const rearX = isHatch ? -0.94 : -0.84
-      box(T, g, seatMat, rearX - 0.04, floorY + 0.38, 0, 0.14, seatH * 0.76, cabW * 0.86, 0, 0, 0.18)
-      for (const hz of [-0.32, 0.32]) {
-        const rhr = new T.Mesh(new T.SphereGeometry(0.085, 14, 10), seatMat)
-        rhr.position.set(rearX - 0.07, floorY + 0.66, hz)
-        rhr.scale.set(0.58, 0.80, 1.08); rhr.layers.enable(1); g.add(rhr)
+      const rearX = isHatch ? -0.92 : -0.82
+      box(T, g, seatMat, rearX - 0.04, floorY + 0.34, 0, 0.13, seatH * 0.70, cabW * 0.84, 0, 0, 0.18)
+      for (const hz of [-0.29, 0.29]) {
+        const rhr = new T.Mesh(new T.SphereGeometry(0.078, 14, 10), stitchTrim)
+        rhr.position.set(rearX - 0.06, floorY + 0.60, hz)
+        rhr.scale.set(0.56, 0.76, 1.02); rhr.layers.enable(1); g.add(rhr)
       }
-      box(T, g, tubMat, rearX - 0.30, dashY - 0.08, 0, 0.44, 0.05, cabW * 0.86)
-      box(T, g, tubMat, rearX - 0.48, floorY + 0.26, 0, 0.08, 0.52, cabW * 0.86)
+      box(T, g, tubMat, rearX - 0.26, dashY - 0.10, 0, 0.38, 0.045, cabW * 0.84)
+      box(T, g, tubMat, rearX - 0.42, floorY + 0.22, 0, 0.06, 0.44, cabW * 0.84)
     } else {
-      box(T, g, tubMat, -0.78, floorY + 0.30, 0, 0.08, 0.58, cabW * 0.86)
+      box(T, g, tubMat, -0.74, floorY + 0.26, 0, 0.06, 0.50, cabW * 0.84)
     }
 
-    // Dark door sills & roof headliner blocking any underside sky bleed
+    // Lower dark door sills ONLY (NO roof slab — prevents black rectangle ever poking out sloped windshields!)
     for (const s of [-1, 1]) {
-      box(T, g, tubMat, -0.10, floorY + 0.24, s * (cabW * 0.51), isHatch ? 1.66 : 1.44, 0.44, 0.05)
+      box(T, g, tubMat, -0.14, floorY + 0.20, s * (cabW * 0.49), isHatch ? 1.54 : 1.34, 0.36, 0.045)
     }
-    box(T, g, tubMat, -0.30, roofY, 0, isHatch ? 1.32 : 1.02, 0.04, cabW * 0.70)
     return g
   }
 

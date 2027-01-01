@@ -364,7 +364,7 @@
     gallardo: {
       theme: 'exotic', dashLeather: 0x17181c, lowerTrim: 0x141519, seatCol: 0x16181c, carpetCol: 0x0d0f12,
       consoleMat: 'carbon', topStripe: 0xffa814, badgeText: 'GALLARDO', modelText: 'V10',
-      clusterStyle: 'lambo', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', topPods: 3,
+      clusterStyle: 'lambo', shifterStyle: 'lambo_gate', ventStyle: 'round_triple', topPods: 3, podCol: '#ffbe34',
     },
     p997: {
       theme: 'porsche', dashLeather: 0x1b1c20, lowerTrim: 0x191a1e, seatCol: 0x191b20, carpetCol: 0x111216,
@@ -394,7 +394,7 @@
     se3p: {
       theme: 'jdm', dashLeather: 0x18191e, accentLeather: 0x6e181e, lowerTrim: 0x16171c, seatCol: 0x6e181e, carpetCol: 0x0f1014,
       consoleMat: 'piano', topStripe: 0xd82028, badgeText: 'RX-8', modelText: 'ROTARY',
-      clusterStyle: 'rx8_rotary', shifterStyle: 'chrome_ball', ventStyle: 'round_twin',
+      clusterStyle: 'rx8_rotary', shifterStyle: 'chrome_ball', ventStyle: 'round_twin', topPods: 3, podCol: '#ff3232',
     },
     corvette: {
       theme: 'sport', dashLeather: 0x17191e, accentLeather: 0x6a161c, lowerTrim: 0x14161b, seatCol: 0x181a20, carpetCol: 0x0e1014,
@@ -404,16 +404,16 @@
     evo: {
       theme: 'jdm', dashLeather: 0x17191e, accentLeather: 0x7c161c, lowerTrim: 0x15171c, seatCol: 0x181b22, carpetCol: 0x0e1014,
       consoleMat: 'carbon', topStripe: 0xdc1e26, badgeText: 'LANCER EVO VIII', modelText: '4G63T',
-      clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', topPods: 3,
+      clusterStyle: 'nismo_white', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', topPods: 3, podCol: '#ff4428',
     },
     eclipse: {
       theme: 'jdm', dashLeather: 0x191b22, lowerTrim: 0x16181e, seatCol: 0x1a1d24, carpetCol: 0x0f1116,
       consoleMat: 'alu', topStripe: 0x00d8ff, badgeText: 'ECLIPSE GT', modelText: 'V6 GT',
-      clusterStyle: 'mustang_aqua', shifterStyle: 'chrome_ball', ventStyle: 'round_twin',
+      clusterStyle: 'vw_blue', shifterStyle: 'chrome_ball', ventStyle: 'round_twin', topPods: 3, podCol: '#28c4ff',
     },
     gti: {
       theme: 'gti', dashLeather: 0x17191f, accentLeather: 0x7e161c, lowerTrim: 0x14161b, seatCol: 0x1a1c22, carpetCol: 0x0e1015,
-      consoleMat: 'alu', topStripe: 0xe62028, badgeText: 'GOLF GTI', modelText: 'GTI',
+      consoleMat: 'alu', topStripe: 0xe62028, badgeText: 'GOLF GTI', modelText: 'GTI', tartanSeats: true,
       clusterStyle: 'vw_blue', shifterStyle: 'chrome_ball', ventStyle: 'rect_chrome', mirrorColor: 0x1c46b8,
     },
     is300: {
@@ -787,9 +787,10 @@
     } else if (ck.prof.topPods === 3 || ck.prof.chronoPod) {
       g.fillStyle = '#14171c'; g.fillRect(0, 0, 384, 140)
       const cnt = ck.prof.chronoPod ? 1 : 3
+      const pCol = ck.prof.podCol || '#ffaa28'
       for (let i = 0; i < cnt; i++) {
         drawAnalogDial(g, cnt === 1 ? 192 : 72 + i * 120, 72, 54, i === 0 ? (p.pressure || 0.3) * 1.8 : 0.65, i === 0 ? 2 : 1, {
-          face: '#101318', ring: '#cfd6e0', tickCol: '#ffaa28', numCol: '#ffaa28', needleCol: '#ff2818', majorSteps: 4,
+          face: '#101318', ring: '#cfd6e0', tickCol: pCol, numCol: pCol, needleCol: '#ff2818', majorSteps: 4,
         })
       }
     }
@@ -842,12 +843,34 @@
       roughness: 0.62, metalness: 0.08, envMap: env, envMapIntensity: 0.76, side: T.DoubleSide,
     })
     const seatT = getPerfSeatTex(T, prof.seatCol || 0x181a1e)
+    let gtiTartanMap = null
+    if (prof.tartanSeats) {
+      if (!texCache.gtiTartanCk) {
+        const c = document.createElement('canvas'); c.width = c.height = 256
+        const gg = c.getContext('2d')
+        gg.fillStyle = '#1b1e24'; gg.fillRect(0, 0, 256, 256)
+        for (let i = 0; i < 256; i += 64) {
+          gg.fillStyle = 'rgba(72,78,88,0.52)'; gg.fillRect(i, 0, 26, 256); gg.fillRect(0, i, 256, 26)
+          gg.fillStyle = 'rgba(18,20,24,0.68)'; gg.fillRect(i + 26, 0, 14, 256); gg.fillRect(0, i + 26, 256, 14)
+          gg.fillStyle = '#cc1b22'; gg.fillRect(i + 44, 0, 5, 256); gg.fillRect(0, i + 44, 256, 5)
+          gg.fillStyle = 'rgba(224,230,238,0.58)'; gg.fillRect(i + 52, 0, 2, 256); gg.fillRect(0, i + 52, 256, 2)
+        }
+        const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(3, 3)
+        texCache.gtiTartanCk = tx
+      }
+      gtiTartanMap = texCache.gtiTartanCk
+    }
     const seatMat = prof.theme === 'race_m3'
       ? suedeMat
-      : new T.MeshStandardMaterial({
-          color: 0xffffff, map: seatT.map, bumpMap: seatT.bump, bumpScale: 0.0055,
-          roughness: 0.66, metalness: 0.06, envMap: env, envMapIntensity: 0.68,
-        })
+      : gtiTartanMap
+        ? new T.MeshStandardMaterial({
+            color: 0xffffff, map: gtiTartanMap, bumpMap: seatT.bump, bumpScale: 0.004,
+            roughness: 0.84, metalness: 0.03, envMap: env, envMapIntensity: 0.45,
+          })
+        : new T.MeshStandardMaterial({
+            color: 0xffffff, map: seatT.map, bumpMap: seatT.bump, bumpScale: 0.0055,
+            roughness: 0.66, metalness: 0.06, envMap: env, envMapIntensity: 0.68,
+          })
     const aluPbr = P?.brushedAlu(T, '#c4ccd6')
     const aluT = aluPbr || getBrushedAluTex(T, '#ccd4de')
     const aluMat = new T.MeshStandardMaterial({
@@ -1171,7 +1194,13 @@
       }
     }
 
-    if (prof.ventStyle === 'round_twin') {
+    if (prof.ventStyle === 'round_triple') {
+      // Lamborghini Gallardo 3 sculpted center round vents!
+      addRoundVent(conX - 0.022, yTop - 0.065, conZ - 0.078, 0.032, -0.14)
+      addRoundVent(conX - 0.022, yTop - 0.065, conZ,         0.032, -0.14)
+      addRoundVent(conX - 0.022, yTop - 0.065, conZ + 0.078, 0.032, -0.14)
+      addRoundVent(dx - 0.056, yTop - 0.115, 0.62, 0.034, 0, -0.22)
+    } else if (prof.ventStyle === 'round_twin') {
       addRoundVent(conX - 0.024, yTop - 0.065, conZ - 0.062, 0.040, -0.14)
       addRoundVent(conX - 0.024, yTop - 0.065, conZ + 0.062, 0.040, -0.14)
       addRoundVent(dx - 0.056, yTop - 0.115, 0.62, 0.036, 0, -0.22)
@@ -1236,6 +1265,13 @@
       add(new T.BoxGeometry(0.115, 0.02, 0.034), darkMetal, 0, 0.074, 0, 0, 0, 0, shifterGroup)
       add(new T.CylinderGeometry(0.009, 0.011, 0.22, 14), chromeMat, 0, 0.175, 0, 0, 0, 0, shifterGroup)
       add(new T.CylinderGeometry(0.019, 0.017, 0.092, 18), aluMat, 0, 0.295, 0, 0, 0, 0, shifterGroup)
+    } else if (prof.shifterStyle === 'lambo_gate') {
+      // Lamborghini Gallardo Iconic Polished Aluminum Open-Gate 6-Speed Manual Shifter (NFS-Garage.pdf p. 6)!
+      add(new T.BoxGeometry(0.145, 0.016, 0.115), chromeMat, 0, 0.014, 0, 0, 0, 0, shifterGroup)
+      for (const gz of [-0.032, 0, 0.032]) add(new T.BoxGeometry(0.098, 0.018, 0.010), darkMetal, 0, 0.016, gz, 0, 0, 0, shifterGroup)
+      add(new T.BoxGeometry(0.014, 0.018, 0.074), darkMetal, 0, 0.016, 0, 0, 0, 0, shifterGroup)
+      add(new T.CylinderGeometry(0.008, 0.009, 0.135, 14), chromeMat, 0, 0.082, 0, 0, 0, 0, shifterGroup)
+      add(new T.SphereGeometry(0.026, 20, 16), chromeMat, 0, 0.152, 0, 0, 0, 0, shifterGroup)
     } else if (prof.shifterStyle === 'slr_auto') {
       add(new T.BoxGeometry(0.17, 0.022, 0.10), aluMat, 0, 0.01, 0, 0, 0, 0, shifterGroup)
       add(new T.CylinderGeometry(0.016, 0.024, 0.125, 16), aluMat, 0, 0.08, 0, 0, 0, 0.16, shifterGroup)
@@ -1444,9 +1480,10 @@
       if (ck._fc === 0) { paintConsoleFaceplate(ck.faceCtx, ck.prof, p); ck.faceTex.needsUpdate = true }
     }
 
-    // LIVE WORKING REARVIEW MIRROR RENDER PASS (every 2nd frame, <0.4ms GPU cost!)
+    // LIVE WORKING REARVIEW MIRROR RENDER PASS (thermal-adaptive cadence via perf.js!)
     const renderer = api.renderer, scene = api.scene
-    if (renderer && scene && Street._mirrorRT && Street._mirrorCam && ((ck.mirrorFrame = (ck.mirrorFrame + 1) % 2) === 0)) {
+    const mEvery = Street.perf?.getMirrorEvery ? Street.perf.getMirrorEvery() : 2
+    if (renderer && scene && Street._mirrorRT && Street._mirrorCam && ((ck.mirrorFrame = (ck.mirrorFrame + 1) % mEvery) === 0)) {
       const mCam = Street._mirrorCam
       const ca = Math.cos(p.a || 0), sa = Math.sin(p.a || 0)
       const camH = (p.y || 0) + Math.max(1.30, (car.sp?.h || 1.32) + 0.08)

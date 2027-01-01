@@ -1,4 +1,4 @@
-// NFS Underground 1 & 2 Inspired Menu, Garage, Tuning, Map/Weather, Online Lobby & Quick HUD Bar
+// Photo 3 Clean Main Menu + Photo 7 Minimalist In-Game HUD + [P] Pause/Quick-Action Drawer + Garage, Tuning & 62-Track Radio
 Street.init = () => {
   const api = window.__g,
     $ = (s) => document.querySelector(s),
@@ -23,80 +23,112 @@ Street.init = () => {
     'Индиго', 'Изумруд', 'Бронза', 'Титан',
   ]
 
+  const QUICK_SPOTS = [
+    { id: 'minsk',  label: 'Минск · Ворота Минска',         x: -660,   z: 920,     snap: true,  a: 1.9 },
+    { id: 'mmir',   label: 'Минск · Минск-Мир (МФЦ)',       x: -1015,  z: 3684,    snap: true,  a: 0.0 },
+    { id: 'border', label: 'Трасса М1 · Граница РБ–РФ',     x: 223620, z: -86905,  snap: true,  a: -0.25 },
+    { id: 'moscow', label: 'Москва · Кремль',               x: 659776, z: -206028, snap: false, a: -1.1 },
+    { id: 'mcity',  label: 'Москва · Москва-Сити',          x: 654286, z: -205539, snap: false, a: 0.35 },
+  ]
+  let spotIdx = 0
+
+  const WX_CYCLE = [
+    ['day',      '☀', 'День',       '16°', '14:35'],
+    ['golden',   '🌇', 'Закат',      '14°', '19:40'],
+    ['evening',  '🌆', 'Вечер',      '11°', '21:15'],
+    ['nightFog', '🌫', 'Ночь+Туман', '6°',  '23:50'],
+    ['dawn',     '🌅', 'Утро',       '9°',  '06:45'],
+    ['blizzard', '❄', 'Сугробы',    '-5°', '16:20'],
+  ]
+  let wxCycleIdx = 0
+
   let page = 'home',
     prev = 'menu',
-    start = api.SPOTS()[0][0],
+    start = QUICK_SPOTS[0].label,
     totals = {},
     timer = 0,
     lastDmg = 0
 
-  try {
-    totals = JSON.parse(localStorage.byStats4) || {}
-  } catch {}
+  try { totals = JSON.parse(localStorage.byStats4) || {} } catch {}
   const profile = () => api.P.sp
   const record = () => (totals[profile().id] ??= { meters: 0, top: 0, points: 0, fines: 0 })
-  const saveStats = () => {
-    try {
-      localStorage.byStats4 = JSON.stringify(totals)
-    } catch {}
-  }
+  const saveStats = () => { try { localStorage.byStats4 = JSON.stringify(totals) } catch {} }
   addEventListener('pagehide', saveStats)
 
-  // Inject sleek NFS Underground 1/2 UI structure into #menu
+  // Belarusian geometric ornament SVG strip matching Photo 3!
+  const ORNAMENT_SVG = `
+    <svg class="u-ornament" viewBox="0 0 360 14" fill="none" aria-hidden="true">
+      <defs>
+        <pattern id="byOrn" width="24" height="14" patternUnits="userSpaceOnUse">
+          <path d="M12 1 L17 7 L12 13 L7 7 Z M12 4 L14.5 7 L12 10 L9.5 7 Z M2 7 L5 4 M2 7 L5 10 M22 7 L19 4 M22 7 L19 10 M0 1 L3 1 M21 1 L24 1 M0 13 L3 13 M21 13 L24 13" stroke="#d8ff00" stroke-width="1.35" stroke-linecap="square"/>
+          <rect x="11.2" y="6.2" width="1.6" height="1.6" fill="#ffe01b"/>
+        </pattern>
+      </defs>
+      <rect width="360" height="14" fill="url(#byOrn)"/>
+    </svg>`
+
+  // Inject Photo 3 Clean Main Menu + Garage / Tuning / Online Panels into #menu
   menu.insertAdjacentHTML(
     'beforeend',
     `
     <canvas id="studio" aria-label="3D шоурум автомобиля"></canvas>
 
-    <header id="uTopbar">
-      <div class="u-brand">
-        <div class="u-brand-main">PROJECT <em>BELARUS</em></div>
-        <div class="u-brand-sub">МИНСК · БЕЛАРУСЬ · ТРАССА М1 · МОСКВА · ULTRA PBR</div>
+    <header id="uTopbar" class="u-p3-top">
+      <div class="u-brand-p3">
+        <div class="u-brand-p3-title">PROJECT <em>BELARUS</em></div>
+        ${ORNAMENT_SVG}
       </div>
-      <div class="u-top-pills">
-        <button class="u-pill" data-wxquick="dawn"><span>🌅 Утро</span></button>
-        <button class="u-pill" data-wxquick="day"><span>☀ День</span></button>
-        <button class="u-pill" data-wxquick="golden"><span>🌇 Закат</span></button>
-        <button class="u-pill" data-wxquick="nightFog"><span>🌫 Ночь+Туман</span></button>
-        <button class="u-pill" data-wxquick="blizzard"><span>❄ Сугробы</span></button>
-        <button class="u-pill" id="uTopHelp"><span>❓ Помощь / ПДД</span></button>
-        <button class="u-pill" data-nav="online" id="uTopOnline"><span><i class="u-dot" id="uNetDot"></i><b id="uNetLbl">Онлайн</b></span></button>
+      <div class="u-p3-right">
+        <button class="u-p3-wx" id="uMenuWxBtn" title="Сменить время суток и погоду">
+          <span id="uMenuWxIco">☀</span>
+          <span id="uMenuWxLbl">День</span>
+        </button>
+        <span class="u-p3-sep">|</span>
+        <button class="u-p3-gear" id="uMenuSettingsTop" title="Настройки, управление и оптимизация">⚙</button>
       </div>
     </header>
 
-    <nav id="uHomePanel" aria-label="Главное меню">
-      <div class="u-home-kicker">🏁 ВЫБЕРИТЕ РЕЖИМ · МИНСК — МОСКВА 1:1</div>
-      <button class="u-nav-btn primary" id="uDriveBtn" data-cmd="play">
-        <span class="u-ico">🏁</span>
-        <div><b>Выезд в город</b><small id="uHomeSpot">Свободный заезд · Минск 1:1 (фокус)</small></div>
+    <!-- Photo 3 Clean Left-Column Navigation -->
+    <nav id="uHomePanel" class="u-p3-nav" aria-label="Главное меню">
+      <button class="u-p3-cta" id="uDriveBtn" data-cmd="play">
+        <span class="u-p3-flag">🏁</span>
+        <span>ВЫЕЗД В ГОРОД</span>
       </button>
-      <div class="u-quick-cities">
-        <button class="u-city-chip" data-quickcity="minsk">🇧🇾 Минск · Центр</button>
-        <button class="u-city-chip" data-quickcity="border">🛂 Граница М1</button>
-        <button class="u-city-chip" data-quickcity="moscow">🇷🇺 Москва · Кремль</button>
-        <button class="u-city-chip" data-quickcity="mcity">🏙 Москва-Сити</button>
+      <div class="u-p3-links">
+        <button class="u-p3-link" data-nav="fleet">
+          <span class="u-p3-ico">🚗</span><b>АВТОПАРК</b><em>19</em>
+        </button>
+        <button class="u-p3-link" data-nav="tune">
+          <span class="u-p3-ico">🔧</span><b>ТЮНИНГ</b>
+        </button>
+        <button class="u-p3-link" id="uMenuMapBtn">
+          <span class="u-p3-ico">🗺</span><b>КАРТА</b>
+        </button>
+        <button class="u-p3-link" data-nav="online">
+          <span class="u-p3-ico">🌐</span><b>ОНЛАЙН</b><i class="u-dot" id="uNetDot"></i>
+        </button>
+        <button class="u-p3-link" id="uMenuSettingsBtn">
+          <span class="u-p3-ico">⚙</span><b>НАСТРОЙКИ</b>
+        </button>
       </div>
-      <button class="u-nav-btn" data-nav="fleet">
-        <span class="u-ico">🏎</span>
-        <div><b>Автопарк · 19 машин</b><small>Весь Чёрный список MW + салоны от 1-го лица</small></div>
-      </button>
-      <button class="u-nav-btn" data-nav="tune">
-        <span class="u-ico">🔧</span>
-        <div><b>Тюнинг-ателье</b><small>Краска, винил, неон, фары, физика MW, NOS</small></div>
-      </button>
-      <button class="u-nav-btn" data-nav="route">
-        <span class="u-ico">🗺</span>
-        <div><b>Карта, метро и погода</b><small>Точные улицы, 36 ст. метро, транспорт, РФ и М1</small></div>
-      </button>
-      <button class="u-nav-btn" data-nav="online">
-        <span class="u-ico">🌐</span>
-        <div><b>Онлайн-город</b><small>Совместная езда с друзьями · ПК и телефон</small></div>
-      </button>
     </nav>
+
+    <!-- Photo 3 Bottom-Left Location Pill & Bottom-Right Car Spec -->
+    <div id="uHomeFooter">
+      <button id="uHomeLocBtn" class="u-p3-loc" title="Нажмите, чтобы сменить точку старта">
+        <span class="u-p3-pin">📍</span>
+        <span id="uHomeSpot">Минск · Ворота Минска</span>
+        <small>↻ сменить</small>
+      </button>
+      <div class="u-p3-spec" id="uHomeSpec">
+        <div class="u-p3-spec-name" id="uHomeCarName">BMW M3 GTR</div>
+        <div class="u-p3-spec-meta" id="uHomeCarMeta">450 л. с. &nbsp;/&nbsp; 328 км/ч &nbsp;/&nbsp; RWD</div>
+      </div>
+    </div>
 
     <aside id="uFleetPanel">
       <div class="u-panel-head">
-        <h2>Гараж · 19 авто</h2>
+        <h2>АВТОПАРК · 19</h2>
         <button class="u-back-btn" data-nav="home">← Меню</button>
       </div>
       <div id="uCarList"></div>
@@ -104,17 +136,17 @@ Street.init = () => {
 
     <aside id="uTunePanel">
       <div class="u-panel-head">
-        <h2>Тюнинг-ателье</h2>
-        <button class="u-back-btn" data-nav="fleet">← Гараж</button>
+        <h2>ТЮНИНГ-АТЕЛЬЕ</h2>
+        <button class="u-back-btn" data-nav="fleet">← Автопарк</button>
       </div>
       <div id="uTuneScroll">
-        <div class="u-sec-label">Цвет кузова (при выборе Металлик / Перламутр / Матовый)</div>
+        <div class="u-sec-label">Цвет кузова (Металлик / Перламутр / Матовый)</div>
         <div id="uSwatches"></div>
         <div class="u-sec-label">Неон под днищем (Underground 2)</div>
         <div id="uNeonSwatches"></div>
         <div class="u-sec-label">Детали и апгрейды</div>
         <div id="uKitList"></div>
-        <div class="u-sec-label">Тонкая настройка NFS: Most Wanted (физика!)</div>
+        <div class="u-sec-label">Тонкая настройка NFS: Most Wanted</div>
         <div id="uMwSliders"></div>
         <div class="u-mw-assists">
           <button class="u-mini-btn" id="uMwTcs">TCS: ВКЛ</button>
@@ -139,10 +171,10 @@ Street.init = () => {
 
     <section id="uOnlinePanel">
       <div class="u-panel-head">
-        <h2>Онлайн · Минск Free-Roam</h2>
+        <h2>ОНЛАЙН · МИНСК FREE-ROAM</h2>
         <button class="u-back-btn" data-nav="home">← Меню</button>
       </div>
-      <p style="color:var(--u-dim);font-size:14px">Катайтесь по Минску и всей Беларуси вместе с друзьями на ПК и телефонах в реальном времени.</p>
+      <p style="color:var(--u-dim);font-size:14px">Катайтесь по Беларуси, М1 и Москве вместе с друзьями на ПК и телефонах в реальном времени.</p>
       <div class="u-online-grid">
         <div class="u-card-box">
           <h3>Подключение к серверу</h3>
@@ -159,7 +191,7 @@ Street.init = () => {
             <button class="u-mini-btn" id="uNetCopy" style="padding:12px 16px">🔗 Ссылка для друга</button>
             <button class="u-mini-btn" id="uNetLeave" style="padding:12px 16px">Отключиться</button>
           </div>
-          <p id="uNetStatus" style="margin-top:12px;font-size:13px;color:var(--u-cyan)">Готов к подключению</p>
+          <p id="uNetStatus" style="margin-top:12px;font-size:13px;color:#ffe01b">Готов к подключению</p>
         </div>
         <div class="u-card-box">
           <h3>Игроки в комнате (<span id="uPlayerCount">0</span>)</h3>
@@ -172,12 +204,10 @@ Street.init = () => {
     `,
   )
 
-  // Add back button inside Map & Weather (.t)
   old.querySelector('h1').innerHTML =
     'Карта, Метро и Погода <button class="u-back-btn" data-nav="home" style="float:right;font-size:13px">← В меню</button>'
   old.querySelector('.two .lab').textContent = 'Грунтовые трассы'
 
-  // Expanded 1-to-1 Minsk landmarks list!
   const places = [
     ['Минск-Мир · МФЦ (Зеркальные башни)', -910, 3772, -1015, 3684],
     ['Минск-Мир · Авиа Молл', -811, 3592, -762, 3519],
@@ -190,11 +220,7 @@ Street.init = () => {
     ['Площадь Победы · Обелиск', 875, -943, 810, -895],
     ['Стела «Минск — город-герой»', -1534, -1771, -1535, -1679],
     ['Royal Plaza · пр. Победителей', -809, -807, -740, -760],
-    ['Парк Горького', 757, -752, 783, -773],
-    ['Колесо обозрения', 841, -377, 1122, -456],
-    ['GREEN · Пушкина', -4360, -792, -4335, -793],
-    ['Раковский Кирмаш', -4520, -737, -4523, -708],
-    ['Гостиница «Орбита»', -4425, -925, -4326, -925],
+    ['Раковский Кирмаш · Пушкинская', -4520, -737, -4523, -708],
   ]
 
   const city = Street.minsk
@@ -208,10 +234,7 @@ Street.init = () => {
     field.add(new Option(title, ''))
     field.options[0].disabled = true
     for (const [label] of rows) field.add(new Option(label, label))
-    field.onchange = () => {
-      field.blur()
-      choose(rows[field.selectedIndex - 1])
-    }
+    field.onchange = () => { field.blur(); choose(rows[field.selectedIndex - 1]) }
     field.onkeydown = (e) => e.stopPropagation()
     picker.append(field)
     return field
@@ -226,36 +249,20 @@ Street.init = () => {
   }
 
   const landmarks = selectPlace('🏛 Минск · Топ-места', places, (row) => {
-    stations.selectedIndex = cinemas.selectedIndex = 0
-    portals.hidden = true
-    visit(row)
+    stations.selectedIndex = cinemas.selectedIndex = 0; portals.hidden = true; visit(row)
   })
-  const cinemas = selectPlace(
-    '🎬 Кинотеатры',
-    city.cinemas.map(([x, z, n]) => [n, x, z]),
-    (row) => {
-      stations.selectedIndex = landmarks.selectedIndex = 0
-      portals.hidden = true
-      visit(row)
-    },
-  )
+  const cinemas = selectPlace('🎬 Кинотеатры', city.cinemas.map(([x, z, n]) => [n, x, z]), (row) => {
+    stations.selectedIndex = landmarks.selectedIndex = 0; portals.hidden = true; visit(row)
+  })
   let portals
-  const stations = selectPlace(
-    '🚇 Метро · 36 станций (1:1)',
-    city.stations.map((n) => [n]),
-    ([name]) => {
-      cinemas.selectedIndex = landmarks.selectedIndex = 0
-      const entries = city.entrances.filter((e) => e[3].split('/').includes(name))
-      portals?.remove()
-      portals = selectPlace(
-        'Выход',
-        entries.map(([x, z, a, , ref], i) => [ref ? 'Выход ' + ref : 'Вход · ' + (i + 1), x, z]),
-        (row) => visit(['М. ' + name, ...row.slice(1)]),
-      )
-      portals.selectedIndex = 1
-      portals.onchange()
-    },
-  )
+  const stations = selectPlace('🚇 Метро · 36 станций (1:1)', city.stations.map((n) => [n]), ([name]) => {
+    cinemas.selectedIndex = landmarks.selectedIndex = 0
+    const entries = city.entrances.filter((e) => e[3].split('/').includes(name))
+    portals?.remove()
+    portals = selectPlace('Выход', entries.map(([x, z, a, , ref], i) => [ref ? 'Выход ' + ref : 'Вход · ' + (i + 1), x, z]), (row) => visit(['М. ' + name, ...row.slice(1)]))
+    portals.selectedIndex = 1
+    portals.onchange()
+  })
   portals = selectPlace('Выход', [], () => {})
   portals.hidden = true
 
@@ -278,32 +285,18 @@ Street.init = () => {
     .join('')
 
   $('#uSwatches').innerHTML = Street.paints
-    .map(
-      (col, i) =>
-        `<button class="u-swatch" data-paint="${i}" style="--sw:#${col.toString(16).padStart(6, '0')}" title="${paintNames[i]}" aria-label="${paintNames[i]}"></button>`,
-    )
+    .map((col, i) => `<button class="u-swatch" data-paint="${i}" style="--sw:#${col.toString(16).padStart(6, '0')}" title="${paintNames[i]}" aria-label="${paintNames[i]}"></button>`)
     .join('')
 
   $('#uNeonSwatches').innerHTML = Street.neons
-    .map(
-      (n, i) =>
-        `<button class="u-swatch" data-neon="${i}" style="--sw:${n.css}" title="Неон: ${n.name}" aria-label="Неон: ${n.name}"></button>`,
-    )
+    .map((n, i) => `<button class="u-swatch" data-neon="${i}" style="--sw:${n.css}" title="Неон: ${n.name}" aria-label="Неон: ${n.name}"></button>`)
     .join('')
 
   $('#uKitList').innerHTML = Object.entries(options)
-    .map(
-      ([k, [label]]) => `
-      <div class="u-mod-row" data-mod="${k}">
-        <b>${label}</b>
-        <button data-dir="-1" aria-label="${label} назад">‹</button>
-        <span></span>
-        <button data-dir="1" aria-label="${label} вперёд">›</button>
-      </div>`,
-    )
+    .map(([k, [label]]) => `<div class="u-mod-row" data-mod="${k}"><b>${label}</b><button data-dir="-1" aria-label="${label} назад">‹</button><span></span><button data-dir="1" aria-label="${label} вперёд">›</button></div>`)
     .join('')
 
-  // Populate NFS: Most Wanted Performance Tuning Sliders (-5 .. +5)
+  // NFS: Most Wanted Performance Tuning Sliders (-5 .. +5)
   const mwDefs = [
     ['steering', 'Рулевое', 'Плавный', 'Резкий'],
     ['handling', 'Управляемость', 'Дрифт', 'Держак'],
@@ -324,30 +317,15 @@ Street.init = () => {
         if (inp) inp.value = String(mw[k] ?? 0)
         if (val) val.textContent = (mw[k] > 0 ? '+' : '') + (mw[k] ?? 0)
       })
-      if ($('#uMwTcs')) {
-        $('#uMwTcs').textContent = `TCS: ${mw.tcs ? 'ВКЛ' : 'ВЫКЛ'}`
-        $('#uMwTcs').classList.toggle('go', !!mw.tcs)
-      }
-      if ($('#uMwAbs')) {
-        $('#uMwAbs').textContent = `ABS: ${mw.abs ? 'ВКЛ' : 'ВЫКЛ'}`
-        $('#uMwAbs').classList.toggle('go', !!mw.abs)
-      }
+      if ($('#uMwTcs')) { $('#uMwTcs').textContent = `TCS: ${mw.tcs ? 'ВКЛ' : 'ВЫКЛ'}`; $('#uMwTcs').classList.toggle('go', !!mw.tcs) }
+      if ($('#uMwAbs')) { $('#uMwAbs').textContent = `ABS: ${mw.abs ? 'ВКЛ' : 'ВЫКЛ'}`; $('#uMwAbs').classList.toggle('go', !!mw.abs) }
     }
     mwBox.innerHTML = mwDefs
-      .map(
-        ([k, name, lo, hi]) => `
-        <div class="u-mw-row">
-          <div class="u-mw-top"><b>${name}</b><span data-mwv="${k}">0</span></div>
-          <input type="range" min="-5" max="5" step="1" value="0" data-mw="${k}" aria-label="${name}">
-          <div class="u-mw-ends"><span>${lo}</span><span>${hi}</span></div>
-        </div>`,
-      )
+      .map(([k, name, lo, hi]) => `<div class="u-mw-row"><div class="u-mw-top"><b>${name}</b><span data-mwv="${k}">0</span></div><input type="range" min="-5" max="5" step="1" value="0" data-mw="${k}" aria-label="${name}"><div class="u-mw-ends"><span>${lo}</span><span>${hi}</span></div></div>`)
       .join('')
     mwBox.addEventListener('input', (e) => {
-      const inp = e.target.closest('[data-mw]')
-      if (!inp) return
-      Street.setMwTune?.(inp.dataset.mw, Number(inp.value))
-      syncMwUI()
+      const inp = e.target.closest('[data-mw]'); if (!inp) return
+      Street.setMwTune?.(inp.dataset.mw, Number(inp.value)); syncMwUI()
     })
     $('#uMwTcs').onclick = () => { Street.setMwTune?.('tcs', !Street.mwTune?.tcs); syncMwUI() }
     $('#uMwAbs').onclick = () => { Street.setMwTune?.('abs', !Street.mwTune?.abs); syncMwUI() }
@@ -355,93 +333,122 @@ Street.init = () => {
     syncMwUI()
   }
 
-  // In-game Quick Top HUD Action Bar + Full Weather/Snowdrifts Panel + Car Doors/Optics + NFS Radio + Online Chat
+  // ===== PHOTO 7 MINIMALIST IN-GAME HUD + SLEEK [P] PAUSE/QUICK-ACTION DRAWER =====
   const hud = $('#hud')
   hud.insertAdjacentHTML(
     'beforeend',
     `
-    <div id="uHudBar">
-      <button id="uBtnWx">🌦 Погода</button>
-      <button id="uBtnCar">🔧 Авто</button>
-      <button id="uBtnFoot">🚶 Выйти</button>
-      <button id="uBtnRadio">🎵 Радио</button>
-      <button id="uBtnCam">🎥 Вид</button>
-      <button id="uBtnHelp">❓ ПДД / Помощь</button>
-      <button id="uBtnMap">🗺 Карта</button>
-      <button id="uBtnGar">🏎 Гараж</button>
-      <button id="uBtnChat">💬 Онлайн</button>
-      <button id="uBtnTouch">📱 Руль</button>
-    </div>
+    <!-- Photo 7 Top-Left Minimal Menu Pill -->
+    <button id="uHudMenuBtn" class="u-p7-pill u-p7-left" aria-label="Меню и пауза">
+      <span class="u-p7-burger">☰</span>
+      <span>Меню</span>
+      <kbd>P</kbd>
+    </button>
 
+    <!-- Photo 7 Top-Right Minimal Weather & Time Pill -->
+    <button id="uHudWxPill" class="u-p7-pill u-p7-right" title="Погода и время суток">
+      <span id="uHudWxIco">⛅</span>
+      <b id="uHudTemp">12°</b>
+      <i class="u-p7-div">|</i>
+      <span id="uHudClock">14:35</span>
+    </button>
+
+    <!-- North arrow badge over rounded-square minimap (Photo 7!) -->
+    <div id="uMmNorth" aria-hidden="true"><span>N</span><b>▲</b></div>
+
+    <!-- Sleek Slide-Out [P] Pause & Quick Actions Drawer (replaces cluttered 10-button top bar!) -->
+    <aside id="uPauseDrawer">
+      <div class="upd-head">
+        <b>МЕНЮ · ПАУЗА</b>
+        <button id="uPauseClose" class="u-back-btn">✕ [P]</button>
+      </div>
+      <div class="upd-grid">
+        <button id="uBtnWx">🌦 Погода и сугробы</button>
+        <button id="uBtnRadio">🎵 Радио (62 трека)</button>
+        <button id="uBtnCar">🔧 Капот / Багажник / Оптика</button>
+        <button id="uBtnFoot">🚶 Выйти пешком [F]</button>
+        <button id="uBtnCam">🎥 Смена камеры [C]</button>
+        <button id="uBtnMap">🗺 Карта М1 / Минск [M]</button>
+        <button id="uBtnGar">🏎 Автопарк и Тюнинг [G]</button>
+        <button id="uBtnHelp">🎮 Управление [F2]</button>
+        <button id="uBtnPerf">💻 Оптимизация Mac/ПК</button>
+        <button id="uBtnChat">💬 Онлайн-чат</button>
+        <button id="uBtnTouch">📱 Сенсорный руль</button>
+        <button id="uBtnMainMenu" class="upd-accent">🏠 Главное меню</button>
+      </div>
+    </aside>
+
+    <!-- Popover: Full Weather, Snowdrifts & Graphics -->
     <div id="uWxPop">
+      <div class="uwx-head"><span>🌦 Погода, время суток и сугробы</span><button class="uwx-x" data-closepop>✕</button></div>
       <div class="uwx-sec">Время суток и небо</div>
       <div class="uwx-row">
         <button data-mood="dawn">🌅 Утро</button>
         <button data-mood="day">☀ Ясный день</button>
-        <button data-mood="golden">🌇 Золотой закат</button>
-        <button data-mood="evening">🌆 Сумерки</button>
+        <button data-mood="golden">🌇 Закат</button>
+        <button data-mood="evening">🌆 Вечер</button>
         <button data-mood="night">🌙 Ночь</button>
-        <button data-mood="nightFog">🌫 Ночь + Туман + Блики</button>
-        <button data-mood="neon">💜 Неон-Ночь</button>
+        <button data-mood="nightFog">🌫 Ночь+Туман</button>
+        <button data-mood="neon">💜 Неон</button>
       </div>
       <div class="uwx-sec">Погодные условия</div>
       <div class="uwx-row">
         <button data-cond="dry">✨ Сухо</button>
         <button data-cond="cloudy">☁ Облачно</button>
-        <button data-cond="drizzle">🌦 Лёгкий дождь</button>
-        <button data-cond="storm">⛈ Ливень + Гроза</button>
-        <button data-cond="fog">🌫 Густой туман</button>
-        <button data-cond="snow">❄ Снегопад</button>
-        <button data-cond="blizzard">🌨 Метель + Сугробы</button>
+        <button data-cond="drizzle">🌦 Дождь</button>
+        <button data-cond="storm">⛈ Гроза</button>
+        <button data-cond="fog">🌫 Туман</button>
+        <button data-cond="snow">❄ Снег</button>
+        <button data-cond="blizzard">🌨 Метель</button>
       </div>
       <div class="uwx-sliders">
         <label><span>❄ Сугробы на дорогах: <b id="uDriftVal">0%</b></span><input id="uDriftRng" type="range" min="0" max="100" value="0"></label>
         <label><span>🌫 Плотность тумана / бликов: <b id="uFogVal">0%</b></span><input id="uFogRng" type="range" min="0" max="100" value="0"></label>
       </div>
-      <div class="uwx-sec">Графика ULTRA (PBR · Bloom · Объёмный свет)</div>
-      <div class="uwx-row">
-        <button data-fx="bloom" class="on">✨ Emissive Bloom</button>
-        <button data-fx="volumetric" class="on">☀ Объёмный свет</button>
-        <button data-fx="grading" class="on">🎨 Цветокоррекция</button>
-        <button data-fx="reflections" class="on">🪞 Отражения</button>
-      </div>
     </div>
 
+    <!-- Popover: Car Parts (Hood / Trunk / Doors / Ignition / Optics) -->
     <div id="uCarPop">
-      <div class="uwx-sec">Кузов и Осмотр (можно и пешком!)</div>
+      <div class="uwx-head"><span>🔧 Автомобиль, мотор и свет</span><button class="uwx-x" data-closepop>✕</button></div>
+      <div class="uwx-sec">Кузов и Осмотр (работает и пешком!)</div>
       <div class="uwx-row">
-        <button data-part="hood">🔧 Капот / Мотор [7]</button>
-        <button data-part="trunk">⚡ Багажник / NOS [8]</button>
+        <button data-part="hood">🔧 Капот / Мотор [K]</button>
+        <button data-part="trunk">📦 Багажник [T]</button>
         <button data-part="doors">🚪 Двери [9]</button>
-        <button id="uPopRepair">✨ Ремонт [X]</button>
+        <button id="uPopIgn">🔑 Зажигание [I]</button>
+        <button id="uPopRepair">✨ Ремонт [R]</button>
         <button id="uPopCop">🛡 Погоня ДАІ: ВЫКЛ</button>
       </div>
       <div class="uwx-sec">Оптика и сигналы</div>
       <div class="uwx-row">
-        <button id="uBtnBeam">💡 Дальний [F]</button>
-        <button data-optic="left">◀ Левый [1]</button>
-        <button data-optic="hazard">⚠ Аварийка [2]</button>
-        <button data-optic="right">▶ Правый [3]</button>
+        <button id="uBtnLowBeam" class="on">💡 Ближний [B]</button>
+        <button id="uBtnBeam">🔦 Дальний [U]</button>
+        <button data-optic="left">◀ Левый [Q]</button>
+        <button data-optic="hazard">⚠ Аварийка [X]</button>
+        <button data-optic="right">▶ Правый [E]</button>
       </div>
     </div>
 
+    <!-- Popover: 62-Track Real NFS Soundtrack Radio (from Musicle!) -->
     <div id="uRadPop">
-      <div class="uwx-sec">EA TRAX · Радио NFS (MW / U1 / U2)</div>
+      <div class="uwx-head"><span>🎵 NFS RADIO · <b id="uRadCount">62 трека</b></span><button class="uwx-x" data-closepop>✕</button></div>
       <div class="ur-now">
-        <b id="uRadTitle">ROCKPORT PURSUIT (MW)</b>
-        <span id="uRadArtist">Project Belarus · Breakbeat Electro</span>
+        <b id="uRadTitle">Riders On The Storm</b>
+        <span id="uRadArtist">NFS Soundtrack · 1/62</span>
       </div>
       <div class="ur-ctrl">
-        <button id="uRadPrev">⏮</button>
+        <button id="uRadPrev" title="Предыдущий">⏮</button>
         <button id="uRadPlay" class="primary">▶ Играть</button>
-        <button id="uRadNext">⏭</button>
-        <input id="uRadVol" type="range" min="0" max="100" value="52" aria-label="Громкость музыки">
+        <button id="uRadNext" title="Следующий">⏭</button>
+        <button id="uRadShuffle" title="Перемешать">🔀</button>
+        <input id="uRadVol" type="range" min="0" max="100" value="56" aria-label="Громкость музыки">
       </div>
+      <input id="uRadSearch" class="ur-search" placeholder="🔍 Поиск среди 62 треков (MW / U1 / U2)..." spellcheck="false">
+      <div id="uRadList"></div>
       <label class="ur-upload">
-        📂 Добавить свои MP3 (NFS MW / U1 / U2)
+        📂 Добавить ещё MP3
         <input id="uRadFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden>
       </label>
-      <div id="uRadList"></div>
     </div>
 
     <div id="uChatBox">
@@ -457,6 +464,15 @@ Street.init = () => {
     }
   }
 
+  function togglePauseDrawer(force) {
+    const dr = $('#uPauseDrawer')
+    if (!dr) return
+    const next = typeof force === 'boolean' ? force : !dr.classList.contains('open')
+    dr.classList.toggle('open', next)
+    if (!next) closePopovers()
+  }
+  Street.togglePauseDrawer = togglePauseDrawer
+
   function applyWeatherQuick(mode) {
     if (!Street.weather) return
     if (Street.weather.MOODS[mode]) Street.weather.setMood(mode)
@@ -465,12 +481,31 @@ Street.init = () => {
     syncWeatherButtons()
   }
 
+  const MOOD_INFO = {
+    dawn:     ['🌅', 'Утро',       '9°',  '06:45'],
+    day:      ['☀', 'День',       '16°', '14:35'],
+    golden:   ['🌇', 'Закат',      '14°', '19:40'],
+    evening:  ['🌆', 'Вечер',      '11°', '21:15'],
+    night:    ['🌙', 'Ночь',       '7°',  '23:30'],
+    nightFog: ['🌫', 'Ночь+Туман', '5°',  '01:15'],
+    neon:     ['💜', 'Неон-Ночь',  '8°',  '00:40'],
+  }
+  const COND_TEMP_OFF = { dry: 0, cloudy: -2, drizzle: -4, storm: -6, fog: -5, snow: -14, blizzard: -20 }
+  const COND_ICO = { dry: null, cloudy: '⛅', drizzle: '🌦', storm: '⛈', fog: '🌫', snow: '❄', blizzard: '🌨' }
+
   function syncWeatherButtons() {
     const ws = Street.weather?.state || { mood: api.S.mood, condition: 'dry', drifts: 0, fogManual: 0 }
-    document.querySelectorAll('[data-wxquick]').forEach((b) => {
-      const k = b.dataset.wxquick
-      b.classList.toggle('active', k === ws.mood || k === ws.condition)
-    })
+    const mi = MOOD_INFO[ws.mood] || MOOD_INFO.day
+    const ico = COND_ICO[ws.condition] || mi[0]
+    const baseT = parseInt(mi[2], 10) || 14
+    const temp = baseT + (COND_TEMP_OFF[ws.condition] || 0)
+
+    if ($('#uMenuWxIco')) $('#uMenuWxIco').textContent = ico
+    if ($('#uMenuWxLbl')) $('#uMenuWxLbl').textContent = ws.condition === 'blizzard' ? 'Сугробы' : mi[1]
+    if ($('#uHudWxIco')) $('#uHudWxIco').textContent = ico
+    if ($('#uHudTemp')) $('#uHudTemp').textContent = `${temp}°`
+    if ($('#uHudClock')) $('#uHudClock').textContent = mi[3]
+
     document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('on', b.dataset.mood === ws.mood))
     document.querySelectorAll('[data-cond]').forEach((b) => b.classList.toggle('on', b.dataset.cond === ws.condition))
     const dPct = Math.round((ws.drifts || 0) * 100)
@@ -483,42 +518,54 @@ Street.init = () => {
   }
   Street.syncWeatherUI = syncWeatherButtons
 
-  // Wire HUD bar & popovers
+  // Wire Photo 3 Menu Top-Right Weather Cycler, Map, Settings & Location cycler
+  $('#uMenuWxBtn').onclick = () => {
+    wxCycleIdx = (wxCycleIdx + 1) % WX_CYCLE.length
+    applyWeatherQuick(WX_CYCLE[wxCycleIdx][0])
+  }
+  $('#uMenuSettingsTop').onclick = () => Street.openHelpModal?.('perf')
+  $('#uMenuSettingsBtn').onclick = () => Street.openHelpModal?.('controls')
+  $('#uMenuMapBtn').onclick = () => {
+    if (Street.worldMap) Street.worldMap.toggle(true)
+    else { page = 'route'; refresh() }
+  }
+  $('#uHomeLocBtn').onclick = () => {
+    spotIdx = (spotIdx + 1) % QUICK_SPOTS.length
+    const sp = QUICK_SPOTS[spotIdx]
+    start = sp.label
+    if ($('#uHomeSpot')) $('#uHomeSpot').textContent = sp.label
+    api.toast?.('Точка старта', sp.label, 1.4)
+  }
+
+  // Override primary Drive CTA to honor selected QUICK_SPOT when not Minsk default
+  $('#uDriveBtn').onclick = (e) => {
+    e.stopImmediatePropagation()
+    const sp = QUICK_SPOTS[spotIdx]
+    if (spotIdx === 0) $('#go').click()
+    else api.travel(sp.x, sp.z, { name: sp.label, snap: sp.snap, a: sp.a })
+  }
+
+  // Wire Photo 7 Minimal HUD Pills & [P] Pause Drawer
+  $('#uHudMenuBtn').onclick = () => togglePauseDrawer()
+  $('#uPauseClose').onclick = () => togglePauseDrawer(false)
+  $('#uHudWxPill').onclick = () => { closePopovers('#uWxPop'); $('#uWxPop').classList.toggle('open'); syncWeatherButtons() }
+  hud.addEventListener('click', (e) => {
+    if (e.target.closest('[data-closepop]')) closePopovers()
+  })
+
   $('#uBtnWx').onclick = () => { closePopovers('#uWxPop'); $('#uWxPop').classList.toggle('open'); syncWeatherButtons() }
   $('#uBtnCar').onclick = () => { closePopovers('#uCarPop'); $('#uCarPop').classList.toggle('open') }
   $('#uBtnRadio').onclick = () => { closePopovers('#uRadPop'); $('#uRadPop').classList.toggle('open'); Street.radio?.syncUI?.() }
-  $('#uBtnFoot').onclick = () => { closePopovers(); Street.onFoot?.toggle() }
-  $('#uBtnHelp').onclick = () => { closePopovers(); Street.openHelpModal?.() }
-  $('#uTopHelp').onclick = () => Street.openHelpModal?.()
+  $('#uBtnFoot').onclick = () => { togglePauseDrawer(false); Street.onFoot?.toggle() }
+  $('#uBtnHelp').onclick = () => { togglePauseDrawer(false); Street.openHelpModal?.('controls') }
+  $('#uBtnPerf').onclick = () => { togglePauseDrawer(false); Street.openHelpModal?.('perf') }
+  $('#uBtnMainMenu').onclick = () => { togglePauseDrawer(false); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG' })) }
 
   $('#uWxPop').addEventListener('click', (e) => {
     const bm = e.target.closest('[data-mood]')
     if (bm) return Street.weather?.setMood(bm.dataset.mood)
     const bc = e.target.closest('[data-cond]')
     if (bc) return Street.weather?.setCondition(bc.dataset.cond)
-    const bf = e.target.closest('[data-fx]')
-    if (bf && Street.fx) {
-      const k = bf.dataset.fx
-      Street.fx[k] = !Street.fx[k]
-      bf.classList.toggle('on', !!Street.fx[k])
-      api.toast?.('Графика ULTRA', `${bf.textContent.trim()}: ${Street.fx[k] ? 'ВКЛ' : 'ВЫКЛ'}`, 1.4)
-    }
-  })
-
-  // Quick-launch city buttons right on the Main Menu!
-  menu.addEventListener('click', (e) => {
-    const qc = e.target.closest('[data-quickcity]')
-    if (!qc) return
-    const id = qc.dataset.quickcity
-    const spots = {
-      minsk:  ['Минск · Центр (Ворота Минска)', -660, 920, true, 1.9],
-      border: ['Граница РБ–РФ · Красная Горка', 223620, -86905, true, -0.25],
-      moscow: ['Москва · Кремль и Красная площадь', 659776, -206028, false, -1.1],
-      mcity:  ['Москва-Сити (ММДЦ)', 654286, -205539, false, 0.35],
-    }
-    const target = spots[id]
-    if (!target) return
-    api.travel(target[1], target[2], { name: target[0], snap: target[3], a: target[4] })
   })
   $('#uDriftRng').addEventListener('input', (e) => Street.weather?.setSnowdrifts(Number(e.target.value) / 100))
   $('#uFogRng').addEventListener('input', (e) => Street.weather?.setFog(Number(e.target.value) / 100))
@@ -529,24 +576,29 @@ Street.init = () => {
     const bo = e.target.closest('[data-optic]')
     if (bo) return Street.toggleOptic?.(bo.dataset.optic)
   })
-  $('#uPopRepair').onclick = () => {
-    api.repair?.()
-    api.toast?.('Ремонт выполнен', 'Кузов и фары как новые!', 1.5)
+  $('#uPopIgn').onclick = () => {
+    Street.ignitionOff = !Street.ignitionOff
+    if (api.P) api.P.en = Street.ignitionOff ? 0 : 1
+    api.toast?.(Street.ignitionOff ? 'Двигатель заглушен' : 'Зажигание ВКЛ', '[I]', 1.4)
   }
-  $('#uPopCop').onclick = () => {
-    Street.setPursuitMode?.(!Street.police?.pursuitEnabled)
+  $('#uPopRepair').onclick = () => { api.repair?.(); api.toast?.('Ремонт выполнен', 'Кузов и фары как новые!', 1.5) }
+  $('#uPopCop').onclick = () => Street.setPursuitMode?.(!Street.police?.pursuitEnabled)
+  $('#uBtnLowBeam').onclick = () => {
+    Street.lowBeam = Street.lowBeam === false ? true : false
+    $('#uBtnLowBeam').classList.toggle('on', Street.lowBeam)
   }
   $('#uBtnBeam').onclick = () => {
     Street.highBeam = !Street.highBeam
     $('#uBtnBeam').classList.toggle('on', Street.highBeam)
-    api.toast?.(Street.highBeam ? 'Дальний свет' : 'Ближний свет', Street.highBeam ? 'Ксенон прожекторы ВКЛ' : 'Стандартный режим', 1.4)
   }
 
-  // Radio controls & local MP3 upload
+  // 62-Track Real NFS Soundtrack Radio Controls
   $('#uRadPlay').onclick = () => Street.radio?.togglePlay()
   $('#uRadPrev').onclick = () => Street.radio?.prev()
   $('#uRadNext').onclick = () => Street.radio?.next()
+  $('#uRadShuffle').onclick = () => Street.radio?.toggleShuffle()
   $('#uRadVol').addEventListener('input', (e) => Street.radio?.setVolume(Number(e.target.value) / 100))
+  $('#uRadSearch').addEventListener('input', (e) => Street.radio?.setSearch(e.target.value))
   $('#uRadFiles').addEventListener('change', (e) => {
     if (e.target.files?.length) Street.radio?.addLocalFiles(e.target.files)
     e.target.value = ''
@@ -557,40 +609,41 @@ Street.init = () => {
   })
 
   $('#uBtnCam').onclick = () => {
+    togglePauseDrawer(false)
     if (Street.onFoot?.active) Street.onFoot.toggle()
     api.S.view = (api.S.view + 1) % 3
     api.toast?.('Камера', ['От 3-го лица', 'Вид из салона', 'Вид сверху'][api.S.view], 1.2)
   }
   $('#uBtnMap').onclick = () => {
-    closePopovers()
+    togglePauseDrawer(false)
     if (Street.worldMap) Street.worldMap.toggle(true)
     else dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' }))
   }
   $('#uBtnGar').onclick = () => {
-    closePopovers()
+    togglePauseDrawer(false)
     if (Street.onFoot?.active) Street.onFoot.toggle()
+    page = 'fleet'
     dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG' }))
   }
   $('#uBtnChat').onclick = () => {
+    togglePauseDrawer(false)
     $('#uChatBox').classList.toggle('open')
-    $('#uBtnChat').classList.toggle('on', $('#uChatBox').classList.contains('open'))
   }
   $('#uBtnTouch').onclick = () => {
-    const on = Street.toggleTouch?.()
-    $('#uBtnTouch').classList.toggle('on', !!on)
+    togglePauseDrawer(false)
+    Street.toggleTouch?.()
   }
 
   const studio = Street.studio($('#studio'))
   Street.studioInstance = studio
-  Street.onModelLoaded = () => {
-    studio.update()
-  }
+  Street.onModelLoaded = () => studio.update()
 
   function refresh() {
-    const c = profile(),
-      o = c.setup
+    const c = profile(), o = c.setup
     menu.dataset.screen = page
-    $('#uHomeSpot').textContent = 'Старт: ' + start
+    if ($('#uHomeSpot')) $('#uHomeSpot').textContent = start
+    if ($('#uHomeCarName')) $('#uHomeCarName').textContent = c.name.toUpperCase()
+    if ($('#uHomeCarMeta')) $('#uHomeCarMeta').innerHTML = `${c.hp} л. с. &nbsp;/&nbsp; ${c.max} км/ч &nbsp;/&nbsp; ${c.drive}`
     $('#uCarRank').textContent = c.blacklist + (c.driver ? ' · ' + c.driver : '')
     $('#uCarTitle').textContent = c.name
     $('#uCarSub').textContent = `${c.kind} · ${c.drive} · ${c.hp} л. с.`
@@ -599,24 +652,12 @@ Street.init = () => {
       ['Ускорение', c.acc.toFixed(1), Math.min(100, (c.acc / 11.2) * 100)],
       ['Управляемость', c.grip.toFixed(1), Math.min(100, (c.grip / 19.5) * 100)],
     ]
-      .map(
-        ([lbl, val, pct]) => `
-        <div class="u-stat-row">
-          <div class="u-stat-head"><span>${lbl}</span><strong>${val}</strong></div>
-          <div class="u-bar"><i style="--pct:${pct.toFixed(1)}%"></i></div>
-        </div>`,
-      )
+      .map(([lbl, val, pct]) => `<div class="u-stat-row"><div class="u-stat-head"><span>${lbl}</span><strong>${val}</strong></div><div class="u-bar"><i style="--pct:${pct.toFixed(1)}%"></i></div></div>`)
       .join('')
 
-    $('#uCarList')
-      .querySelectorAll('button')
-      .forEach((el, i) => el.setAttribute('aria-pressed', String(api.S.car === i)))
-    $('#uSwatches')
-      .querySelectorAll('button')
-      .forEach((el, i) => el.setAttribute('aria-pressed', String(o.paint === i)))
-    $('#uNeonSwatches')
-      .querySelectorAll('button')
-      .forEach((el, i) => el.setAttribute('aria-pressed', String((o.neon || 0) === i)))
+    $('#uCarList').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String(api.S.car === i)))
+    $('#uSwatches').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String(o.paint === i)))
+    $('#uNeonSwatches').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String((o.neon || 0) === i)))
 
     for (const [k, [, names]] of Object.entries(options)) {
       const el = $(`[data-mod="${k}"] span`)
@@ -639,7 +680,6 @@ Street.init = () => {
   function fit(k, v) {
     const c = profile()
     c.setup[k] = v
-    // If user explicitly picks a paint color while Blacklist livery (vinyl===3) is active, switch to Metallic so they see their chosen color immediately!
     if (k === 'paint' && c.setup.vinyl === 3) c.setup.vinyl = 0
     api.fit(k)
     refresh()
@@ -654,71 +694,35 @@ Street.init = () => {
     const el = e.target.closest('button')
     if (!el) return
     const d = el.dataset
-    if (d.wxquick) return applyWeatherQuick(d.wxquick)
-    if (d.nav) {
-      page = d.nav
-      refresh()
-      return
-    }
+    if (d.nav) { page = d.nav; refresh(); return }
     if (d.cmd === 'play') return $('#go').click()
-    if (d.cmd === 'sound') {
-      api.rev()
-      return
-    }
+    if (d.cmd === 'sound') { api.rev(); return }
     if (d.index !== undefined) return choose(+d.index)
     if (d.paint !== undefined) return fit('paint', +d.paint)
     if (d.neon !== undefined) return fit('neon', +d.neon)
     if (d.dir) return increment(el.parentElement.dataset.mod, +d.dir)
     if (el.id === 'uResetStock') {
-      const c = profile()
-      c.setup = { ...c.defaults }
-      api.fit('reset')
-      refresh()
+      const c = profile(); c.setup = { ...c.defaults }; api.fit('reset'); refresh()
     }
-    if (el.closest('#spots,#mud')) {
-      start = el.textContent
-      refresh()
-    }
+    if (el.closest('#spots,#mud')) { start = el.textContent; refresh() }
   })
 
-  // Keyboard shortcuts in menu
   window.addEventListener(
     'keydown',
     (e) => {
-      if (
-        api.S.mode !== 'menu' ||
-        ['INPUT', 'SELECT'].includes(e.target.tagName) ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.metaKey
-      )
-        return
+      if (api.S.mode !== 'menu' || ['INPUT', 'SELECT'].includes(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return
       const k = e.code
       if (['Escape', 'Space', 'Enter', 'KeyG', 'KeyT', 'KeyM', 'KeyR', 'ArrowLeft', 'ArrowRight'].includes(k)) {
-        e.stopImmediatePropagation()
-        e.preventDefault()
+        e.stopImmediatePropagation(); e.preventDefault()
         if (e.repeat || !$('#trip').classList.contains('hide')) return
-        if (k === 'Escape') {
-          page = page === 'tune' ? 'fleet' : 'home'
-          refresh()
-        } else if (k === 'Space' || k === 'Enter') {
-          $('#go').click()
-        } else if (k === 'KeyG') {
-          page = 'fleet'
-          refresh()
-        } else if (k === 'KeyT') {
-          page = 'tune'
-          refresh()
-        } else if (k === 'KeyM') {
-          page = 'route'
-          refresh()
-        } else if (k === 'KeyR') {
-          api.rev()
-        } else if (k === 'ArrowLeft') {
-          choose(api.S.car - 1)
-        } else if (k === 'ArrowRight') {
-          choose(api.S.car + 1)
-        }
+        if (k === 'Escape') { page = page === 'tune' ? 'fleet' : 'home'; refresh() }
+        else if (k === 'Space' || k === 'Enter') $('#uDriveBtn').click()
+        else if (k === 'KeyG') { page = 'fleet'; refresh() }
+        else if (k === 'KeyT') { page = 'tune'; refresh() }
+        else if (k === 'KeyM') Street.worldMap ? Street.worldMap.toggle(true) : ((page = 'route'), refresh())
+        else if (k === 'KeyR') api.rev()
+        else if (k === 'ArrowLeft') choose(api.S.car - 1)
+        else if (k === 'ArrowRight') choose(api.S.car + 1)
       }
     },
     true,
@@ -728,32 +732,30 @@ Street.init = () => {
   Street.initMobile?.()
   Street.initMultiplayer?.()
   Street.initTransit?.()
+  Street.radio?.syncUI?.()
 
   Street.frame = (dt) => {
     if (api.S.mode === 'menu') {
       if (prev === 'play' || prev === 'pick') {
         saveStats()
-        page = 'home'
+        togglePauseDrawer(false)
+        if (page !== 'fleet') page = 'home'
         refresh()
       }
-      if (page !== 'route' && page !== 'online') studio.draw()
+      if (page !== 'route' && page !== 'online' && !Street.worldMap?.state?.open) studio.draw()
     } else if (api.S.mode === 'play') {
       const p = api.P
       const keys = api.keys || {}
-      // Update Speedbreaker slow-mo (KeyB or ControlLeft)
-      Street.updateSpeedbreaker?.(dt, !!(keys.KeyB || keys.ControlLeft), Math.abs(p.v || 0))
-      const rec = record(),
-        speed = Math.abs(p.v),
-        delta = speed * Math.min(0.1, dt)
+      // Speedbreaker on Left/Right Ctrl (KeyB is now Low Beam per Photo 4!)
+      Street.updateSpeedbreaker?.(dt, !!(keys.ControlLeft || keys.ControlRight), Math.abs(p.v || 0))
+      if (Street.ignitionOff) p.en = 0
+      const rec = record(), speed = Math.abs(p.v), delta = speed * Math.min(0.1, dt)
       rec.meters += delta
       rec.points += delta * (1 + speed / 22 + (p.boosting ? 1 : 0) + 2 * (p.drift || 0))
       rec.top = Math.max(speed * 3.6, rec.top)
       if (prev === 'play') rec.fines += Math.max(0, (p.dmg || 0) - lastDmg) * 1000
       lastDmg = p.dmg || 0
-      if ((timer += dt) > 5) {
-        saveStats()
-        timer = 0
-      }
+      if ((timer += dt) > 5) { saveStats(); timer = 0 }
       dial(p, 1)
       Street.weather?.update(dt)
       Street.onFoot?.update(dt)

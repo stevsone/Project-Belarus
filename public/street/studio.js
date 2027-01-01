@@ -453,13 +453,26 @@ Street.studio = function (canvas) {
       const bodyGroup = new T.Group()
       bodyGroup.position.copy(src.model.root.position)
       bodyGroup.position.y = -drop
+      src.model.root.updateMatrixWorld(true)
+      const rootInv = new T.Matrix4().copy(src.model.root.matrixWorld).invert()
+      const relMat = new T.Matrix4()
+      const posV = new T.Vector3(), quatV = new T.Quaternion(), sclV = new T.Vector3()
+      const isVisibleBranch = (node, stopAt) => {
+        for (let cur = node; cur && cur !== stopAt; cur = cur.parent) {
+          if (cur.visible === false) return false
+        }
+        return true
+      }
       src.model.root.traverse((obj) => {
         if (!obj.isMesh || !obj.geometry) return
+        if (!isVisibleBranch(obj, src.model.root)) return
         if (obj.geometry.type === 'PlaneGeometry') return // skip license plate custom ShaderMaterial in studio
         const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
-        mesh.position.copy(obj.position)
-        mesh.rotation.copy(obj.rotation)
-        mesh.scale.copy(obj.scale)
+        relMat.multiplyMatrices(rootInv, obj.matrixWorld)
+        relMat.decompose(posV, quatV, sclV)
+        mesh.position.copy(posV)
+        mesh.quaternion.copy(quatV)
+        mesh.scale.copy(sclV)
         bodyGroup.add(mesh)
       })
       carContainer.add(bodyGroup)
@@ -467,12 +480,17 @@ Street.studio = function (canvas) {
       for (const w of src.model.wheels) {
         const wg = new T.Group()
         wg.position.copy(w.h.position)
+        w.m.updateMatrixWorld(true)
+        const wInv = new T.Matrix4().copy(w.m.matrixWorld).invert()
         w.m.traverse((obj) => {
           if (!obj.isMesh || !obj.geometry) return
+          if (!isVisibleBranch(obj, w.m)) return
           const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
-          mesh.position.copy(obj.position)
-          mesh.rotation.copy(obj.rotation)
-          mesh.scale.copy(obj.scale)
+          relMat.multiplyMatrices(wInv, obj.matrixWorld)
+          relMat.decompose(posV, quatV, sclV)
+          mesh.position.copy(posV)
+          mesh.quaternion.copy(quatV)
+          mesh.scale.copy(sclV)
           wg.add(mesh)
         })
         carContainer.add(wg)
@@ -507,10 +525,12 @@ Street.studio = function (canvas) {
     cloneForShowroom(src)
   }
 
+  let dprCap = Math.min(1.5, devicePixelRatio)
   function size() {
     const w = canvas.clientWidth || 1,
       h = canvas.clientHeight || 1
-    renderer.setPixelRatio(Math.min(1.8, devicePixelRatio))
+    const cap = Street.perf?.getShowroomDpr ? Street.perf.getShowroomDpr() : dprCap
+    renderer.setPixelRatio(Math.min(cap, devicePixelRatio))
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
@@ -614,6 +634,7 @@ Street.studio = function (canvas) {
   return {
     update,
     draw,
+    resize: size,
     reveal() {
       transition = performance.now() + 420
     },

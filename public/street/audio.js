@@ -1,13 +1,14 @@
-// Authentic Multi-Cylinder Automotive Engine Synthesizer + Street Ambience:
-// - 18 bespoke Blacklist & Underground engine voices (real firing-order harmonic oscillator bank + sub exhaust + waveshaper grit!)
-// - BMW M3 GTR signature straight-cut spur-gear whine
-// - Mustang GT & SLR McLaren supercharger Kompressor howl
-// - Aston Martin DB9 metallic V12 wail & Lamborghini Gallardo V10 scream
-// - Supra 2JZ / Skyline RB26 / Evo 4G63 twin-turbo spool & flutter blow-off valve ("stututu")
-// - Mazda RX-8 9400 RPM rotary buzz
-// - Urban Street Ambience (city air, distant traffic hum, rain/blizzard gusts)
+// Authentic NFSMW + NFS Underground 1 & 2 Multi-Layer Realistic Engine Audio Synthesizer + Street Ambience:
+// - 18 bespoke combustion acoustic models (real firing-order harmonic stack + cross-plane V8/V10 lope + dual resonant exhaust formants + warm tube waveshaper!)
+// - BMW M3 GTR P60B40 flat-plane 8250 RPM V8 + unmistakable NFSMW straight-cut spur-gear dogbox whine!
+// - Razor Mustang GT & Mercedes-Benz SLR McLaren deep V8 rumble + Kompressor/Whipple supercharger scream!
+// - Nissan Skyline GT-R R34 (NFSU1/2): RB26DETT 8200 RPM inline-6 howl + high-pitch twin-turbo spool + 5-pulse "stututu" BOV flutter!
+// - Nissan 350Z (NFSU2): Signature VQ35DE resonant hollow metallic trumpet/trombone exhaust formant!
+// - Toyota Supra RZ 2JZ-GTE, Lancer Evo VIII 4G63T, RX-8 9400 RPM RENESIS Rotary, DB9 6.0 V12, Gallardo V10, Viper 8.3 V10, Porsche Flat-6!
+// - Ignition start/crank sound ([I]) + realistic upshift/downshift crackle pops + Belarusian city & weather ambience!
 ;(() => {
   const clamp = (v, l = 0, h = 1) => Math.min(h, Math.max(l, v))
+
   const profile = (cyl, idle, red, bass, un, extra = {}) => ({
     cyl,
     idle,
@@ -15,14 +16,20 @@
     un,
     kn: extra.kn ?? 0.044,
     hs: extra.hs ?? 0.12,
-    vol: extra.vol ?? 0.54,
+    vol: extra.vol ?? 0.56,
     cut: extra.cut ?? [980, 4800],
-    whine: extra.whine || 0,       // Straight-cut spur gear whine (BMW M3 GTR)
-    sc: extra.sc || 0,             // Supercharger Kompressor whine (Mustang GT, SLR)
-    flutter: extra.flutter || 0,   // Turbo flutter BOV (Supra, R34, Evo)
-    crackle: extra.crackle || 0.7, // Exhaust pop intensity
-    grit: extra.grit ?? 0.55,      // Harmonic combustion grit
-    subMult: extra.subMult ?? 0.5, // Deep V8/V10 sub-octave growl ratio
+    whine: extra.whine || 0,          // Straight-cut dogbox whine (M3 GTR)
+    sc: extra.sc || 0,                // Supercharger Kompressor howl (Mustang, SLR)
+    flutter: extra.flutter || 0,      // Twin-turbo compressor surge flutter (R34, Supra, Evo)
+    crackle: extra.crackle || 0.78,   // Exhaust overrun pops & bangs
+    grit: extra.grit ?? 0.72,         // Exhaust harmonic saturation
+    lope: extra.lope || 0,            // Uneven cross-plane V8/V10 idle chop!
+    formant1: extra.formant1 || 180,  // Deep chest muffler resonance (Hz)
+    formant2: extra.formant2 || 620,  // Mid-range metallic exhaust bark (Hz)
+    formantQ: extra.formantQ || 2.2,  // Exhaust resonator sharpness (high for VQ35DE trumpet & V10/V12 shriek!)
+    h2: extra.h2 ?? 0.5,              // Sub-octave exhaust ratio
+    h3: extra.h3 ?? 1.5,              // Signature odd/even harmonic multiplier
+    h4: extra.h4 ?? 2.0,              // Upper induction scream multiplier
     wave: extra.wave || 'sawtooth',
     res: [
       [bass, 0.022, 1.0],
@@ -34,77 +41,122 @@
   })
 
   Street.voices = {
-    p60:      profile(8, 1080, 8250, 86, 0.14, { whine: 1.55, crackle: 1.25, vol: 0.64, grit: 0.88 }),  // BMW M3 GTR P60B40 V8 + Iconic Straight-Cut Dogbox!
-    v8muscle: profile(8, 660,  6400, 50, 0.36, { sc: 1.20, crackle: 1.22, vol: 0.66, grit: 0.94, subMult: 0.5 }), // Razor Mustang GT V8 Supercharged
-    slrV8:    profile(8, 720,  7000, 56, 0.32, { sc: 1.48, crackle: 1.32, vol: 0.68, grit: 0.98, subMult: 0.5 }), // SLR McLaren 5.4 Kompressor V8
-    v12aston: profile(12, 840, 7600, 108, 0.12, { whine: 0.16, crackle: 0.95, vol: 0.58, grit: 0.68 }), // Aston Martin DB9 6.0 V12
-    v10:      profile(10, 740, 6200, 56, 0.32, { crackle: 1.15, vol: 0.62, grit: 0.88 }),               // Dodge Viper 8.3L V10
-    v8ls:     profile(8, 700,  6600, 58, 0.30, { crackle: 0.98, vol: 0.58, grit: 0.80 }),               // Corvette C6 LS2 V8
-    v10lambo: profile(10, 980, 8500, 122, 0.10, { whine: 0.24, crackle: 1.12, vol: 0.60, grit: 0.75 }), // Lamborghini Gallardo V10
-    amg:      profile(8, 700,  6550, 55, 0.31, { crackle: 0.95, vol: 0.58, grit: 0.82 }),               // Mercedes CLK 500 AMG V8
-    boxer:    profile(6, 860,  7600, 106, 0.21, { whine: 0.15, crackle: 0.88, grit: 0.62 }),            // Porsche 911 Flat-6
-    boxerS:   profile(6, 910,  7500, 112, 0.19, { crackle: 0.86, grit: 0.60 }),                         // Porsche Cayman S Flat-6
-    fourG:    profile(4, 980,  7900, 104, 0.20, { flutter: 1.05, crackle: 1.18, grit: 0.72 }),          // Lancer Evo VIII 4G63 Turbo
-    mivec:    profile(6, 790,  6950, 89, 0.17, { crackle: 0.72, grit: 0.54 }),                          // Eclipse GT V6
-    rotor:    profile(6, 1240, 9400, 174, 0.028, { crackle: 1.15, cut: [1200, 5800], grit: 0.65, wave: 'triangle' }), // RX-8 RENESIS Rotary
-    jz:       profile(6, 860,  7500, 76, 0.13, { flutter: 1.2, crackle: 1.05, grit: 0.68 }),            // Supra 2JZ-GTE Twin Turbo
-    is6:      profile(6, 820,  6800, 78, 0.14, { crackle: 0.65, grit: 0.52 }),                          // Lexus IS300 2JZ-GE
-    fsi:      profile(4, 870,  6950, 93, 0.14, { flutter: 0.75, crackle: 0.78, grit: 0.58 }),           // Golf GTI 2.0T
-    rb26:     profile(6, 920,  8200, 84, 0.12, { flutter: 1.25, whine: 0.25, crackle: 1.08, grit: 0.70 }), // Skyline R34 RB26DETT
-    vq35:     profile(6, 820,  7200, 96, 0.18, { crackle: 0.88, grit: 0.64 }),                          // Nissan 350Z VQ35DE
+    // #0 HERO BMW M3 GTR E46 — P60B40 4.0L Flat-Plane V8 + Signature NFSMW Straight-Cut Spur-Gear Dogbox Whine!
+    p60:      profile(8, 1080, 8250, 88, 0.12, { whine: 1.75, crackle: 1.32, vol: 0.68, grit: 0.96, lope: 0.12, formant1: 210, formant2: 880, formantQ: 2.8, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // #1 RAZOR Ford Mustang GT — Deep Cross-Plane 4.6L Supercharged V8 Muscle Burble + Blower Scream!
+    v8muscle: profile(8, 640,  6450, 48, 0.38, { sc: 1.38, crackle: 1.28, vol: 0.70, grit: 1.02, lope: 0.52, formant1: 122, formant2: 420, formantQ: 2.1, h2: 0.5, h3: 1.25, h4: 1.75 }),
+    // #2 BULL Mercedes-Benz SLR McLaren — 5.4L AMG Kompressor V8 Side-Pipe Thunder!
+    slrV8:    profile(8, 700,  7050, 52, 0.34, { sc: 1.62, crackle: 1.38, vol: 0.72, grit: 1.05, lope: 0.44, formant1: 130, formant2: 490, formantQ: 2.4, h2: 0.5, h3: 1.25, h4: 2.00 }),
+    // #3 RONNIE Aston Martin DB9 — 6.0L V12 Aristocratic Metallic Wail!
+    v12aston: profile(12, 820, 7650, 108, 0.10, { whine: 0.18, crackle: 1.02, vol: 0.64, grit: 0.80, formant1: 240, formant2: 1120, formantQ: 3.1, h2: 0.5, h3: 2.00, h4: 3.00 }),
+    // #4 JV Dodge Viper SRT-10 — 8.3L Odd-Fire Side-Exit Brute V10!
+    v10:      profile(10, 700, 6250, 54, 0.34, { crackle: 1.22, vol: 0.68, grit: 0.96, lope: 0.46, formant1: 138, formant2: 480, formantQ: 2.3, h2: 0.5, h3: 1.40, h4: 2.20 }),
+    // #5 WEBSTER Chevrolet Corvette C6 — 6.0L LS2 Pushrod V8!
+    v8ls:     profile(8, 680,  6600, 56, 0.32, { crackle: 1.08, vol: 0.64, grit: 0.90, lope: 0.42, formant1: 134, formant2: 455, formantQ: 2.0, h2: 0.5, h3: 1.25, h4: 1.75 }),
+    // #6 MING Lamborghini Gallardo — 5.0L Even-Fire Screaming V10 Opera!
+    v10lambo: profile(10, 960, 8550, 124, 0.08, { whine: 0.28, crackle: 1.22, vol: 0.66, grit: 0.88, formant1: 250, formant2: 1240, formantQ: 3.4, h2: 0.5, h3: 1.50, h4: 2.50 }),
+    // #7 KAZE Mercedes-Benz CLK 500 — Deep German AMG 5.0L V8!
+    amg:      profile(8, 690,  6550, 54, 0.32, { crackle: 1.02, vol: 0.64, grit: 0.90, lope: 0.36, formant1: 136, formant2: 465, formantQ: 2.1, h2: 0.5, h3: 1.25, h4: 2.00 }),
+    // #9 EARL Mitsubishi Lancer Evo VIII — 4G63T Rally Turbo + Loud BOV Flutter + Anti-Lag Pops!
+    fourG:    profile(4, 960,  7950, 102, 0.19, { flutter: 1.35, crackle: 1.34, vol: 0.64, grit: 0.86, formant1: 175, formant2: 760, formantQ: 2.5, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // #10 BARON Porsche Cayman S / #4.5 911 — Metallic Flat-6 Boxer Howl!
+    boxer:    profile(6, 860,  7650, 106, 0.20, { whine: 0.18, crackle: 0.96, vol: 0.64, grit: 0.78, lope: 0.16, formant1: 220, formant2: 960, formantQ: 3.0, h2: 0.5, h3: 1.50, h4: 2.50 }),
+    boxerS:   profile(6, 900,  7550, 112, 0.18, { crackle: 0.94, vol: 0.62, grit: 0.76, lope: 0.15, formant1: 225, formant2: 990, formantQ: 3.0, h2: 0.5, h3: 1.50, h4: 2.50 }),
+    // #11 BIG LOU Mitsubishi Eclipse GT — 3.8L MIVEC V6 Sport!
+    mivec:    profile(6, 780,  6950, 88, 0.16, { crackle: 0.82, vol: 0.60, grit: 0.72, formant1: 175, formant2: 660, formantQ: 2.3, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // #12 IZZY Mazda RX-8 — 1.3L 9400 RPM RENESIS Rotary High-Rev Scream!
+    rotor:    profile(6, 1220, 9450, 178, 0.025, { crackle: 1.28, cut: [1200, 5800], vol: 0.62, grit: 0.82, wave: 'sawtooth', formant1: 310, formant2: 1420, formantQ: 3.6, h2: 0.5, h3: 2.00, h4: 3.00 }),
+    // #13 VIC Toyota Supra RZ — 3.0L 2JZ-GTE Inline-6 + Big Turbo Spool + 5-Pulse Stututu Flutter!
+    jz:       profile(6, 840,  7650, 74, 0.12, { flutter: 1.55, crackle: 1.22, vol: 0.66, grit: 0.86, formant1: 185, formant2: 780, formantQ: 2.7, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // #14 TAZ Lexus IS 300 — 3.0L 2JZ-GE Smooth Inline-6!
+    is6:      profile(6, 800,  6850, 78, 0.13, { crackle: 0.76, vol: 0.58, grit: 0.70, formant1: 170, formant2: 690, formantQ: 2.4, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // #15 SONNY VW Golf GTI Mk5 — 2.0L TFSI Turbo + DSG Shift Burp!
+    fsi:      profile(4, 860,  7000, 92, 0.14, { flutter: 0.92, crackle: 0.96, vol: 0.60, grit: 0.76, formant1: 165, formant2: 620, formantQ: 2.2, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // NFSU1 EDDIE Nissan Skyline GT-R R34 — Iconic RB26DETT 8200 RPM Inline-6 + Twin-Turbo Surge Flutter!
+    rb26:     profile(6, 900,  8250, 82, 0.11, { flutter: 1.65, whine: 0.30, crackle: 1.24, vol: 0.68, grit: 0.88, formant1: 195, formant2: 860, formantQ: 3.1, h2: 0.5, h3: 1.50, h4: 2.00 }),
+    // NFSU2 RACHEL Nissan 350Z — Unmistakable VQ35DE Hollow Metallic Trumpet/Trombone V6 Rasp!
+    vq35:     profile(6, 810,  7250, 94, 0.17, { crackle: 1.02, vol: 0.66, grit: 0.86, formant1: 235, formant2: 610, formantQ: 4.4, h2: 0.5, h3: 1.50, h4: 2.25 }),
   }
 
   let nodes = null,
     prevLoad = 0,
     prevGear = 1,
+    prevEngOn = true,
     lastPopTime = 0
 
-  function makeDistortionCurve(amount = 22) {
+  function makeWarmDistortion(amount = 24) {
     const n = 512, curve = new Float32Array(n)
     for (let i = 0; i < n; i++) {
       const x = (i * 2) / n - 1
-      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x))
+      // Asymmetric automotive exhaust clipping (generates rich even+odd combustion overtones!)
+      const shaped = Math.tanh(x * (1.8 + amount * 0.08)) + 0.14 * Math.tanh((x + 0.2) * 3.0)
+      curve[i] = clamp(shaped * 0.88, -1, 1)
     }
     return curve
   }
 
+  function triggerIgnitionCrank(ctx, out, voice) {
+    const t = ctx.currentTime
+    // Authentic starter motor 3-pulse crank + V8/I6 catch bark!
+    for (let i = 0; i < 3; i++) {
+      const st = t + i * 0.115
+      const o = ctx.createOscillator(), g = ctx.createGain()
+      o.type = 'sawtooth'
+      o.frequency.setValueAtTime(125 + i * 14, st)
+      o.frequency.exponentialRampToValueAtTime(92, st + 0.08)
+      g.gain.setValueAtTime(0.06, st)
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.095)
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 540
+      o.connect(lp).connect(g).connect(out)
+      o.start(st); o.stop(st + 0.10)
+    }
+    const catchT = t + 0.35
+    const bark = ctx.createOscillator(), bg = ctx.createGain()
+    bark.type = 'sawtooth'
+    const f0 = clamp((voice.idle / 60) * (voice.cyl / 2) * 2.1, 65, 280)
+    bark.frequency.setValueAtTime(f0, catchT)
+    bark.frequency.exponentialRampToValueAtTime(f0 * 0.52, catchT + 0.42)
+    bg.gain.setValueAtTime(0.14, catchT)
+    bg.gain.exponentialRampToValueAtTime(0.001, catchT + 0.46)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 920
+    bark.connect(lp).connect(bg).connect(out)
+    bark.start(catchT); bark.stop(catchT + 0.48)
+  }
+
   function triggerPop(ctx, out, mix, intensity) {
     const t = ctx.currentTime
-    if (t - lastPopTime < 0.085) return
+    if (t - lastPopTime < 0.08) return
     lastPopTime = t
-    const count = intensity > 0.9 ? 2 : 1
+    const count = intensity > 1.05 ? 3 : intensity > 0.85 ? 2 : 1
     for (let i = 0; i < count; i++) {
-      const start = t + i * (0.065 + Math.random() * 0.045)
+      const start = t + i * (0.055 + Math.random() * 0.048)
       const thud = ctx.createOscillator(), g = ctx.createGain()
       thud.type = 'sawtooth'
-      thud.frequency.setValueAtTime(190 + Math.random() * 70, start)
-      thud.frequency.exponentialRampToValueAtTime(34, start + 0.085)
-      g.gain.setValueAtTime(0.15 * mix * intensity, start)
-      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.115)
-      const lp = ctx.createBiquadFilter()
-      lp.type = 'lowpass'
-      lp.frequency.value = 560
+      thud.frequency.setValueAtTime(210 + Math.random() * 85, start)
+      thud.frequency.exponentialRampToValueAtTime(32, start + 0.08)
+      g.gain.setValueAtTime(0.16 * mix * intensity * Math.pow(0.76, i), start)
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.105)
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 640
       thud.connect(lp).connect(g).connect(out)
-      thud.start(start)
-      thud.stop(start + 0.125)
+      thud.start(start); thud.stop(start + 0.115)
     }
   }
 
   function triggerFlutter(ctx, out, mix, boost, flutterAmt) {
     const t = ctx.currentTime
-    const pulses = flutterAmt > 0.6 ? 4 : 1
+    const pulses = flutterAmt > 1.1 ? 5 : flutterAmt > 0.6 ? 4 : 2
     for (let i = 0; i < pulses; i++) {
-      const st = t + i * 0.056
+      const st = t + i * 0.050
       const osc = ctx.createOscillator(), g = ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(1780 - i * 240, st)
-      osc.frequency.exponentialRampToValueAtTime(660 - i * 90, st + 0.05)
-      const amp = 0.016 * boost * mix * Math.pow(0.72, i) * (0.6 + flutterAmt * 0.6)
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(2150 - i * 255, st)
+      osc.frequency.exponentialRampToValueAtTime(720 - i * 95, st + 0.046)
+      const amp = 0.020 * Math.min(3, boost) * mix * Math.pow(0.74, i) * (0.55 + flutterAmt * 0.55)
       g.gain.setValueAtTime(Math.max(0.0002, amp), st)
-      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.054)
-      osc.connect(g).connect(out)
-      osc.start(st)
-      osc.stop(st + 0.06)
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.048)
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1550 - i * 160; bp.Q.value = 2.0
+      osc.connect(bp).connect(g).connect(out)
+      osc.start(st); osc.stop(st + 0.052)
     }
   }
 
@@ -112,65 +164,81 @@
     const t = ctx.currentTime
     Street._audioCtx = ctx
     const voice = Street.voices[p.sp.eng] || Street.voices.p60
+
     if (!nodes) {
       const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2.0, ctx.sampleRate)
       const d = noiseBuf.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
 
-      // 1. Multi-Cylinder Harmonic Combustion Bank (fundamental + sub exhaust + upper harmonic -> waveshaper -> intake filter)
+      // 1. 4-Oscillator Firing-Order Harmonic Bank + Cross-Plane V8 Lope + Warm Exhaust Shaper + Dual Formant Muffler!
       const combOsc1 = ctx.createOscillator() // primary firing order
-      const combOsc2 = ctx.createOscillator() // sub-octave deep exhaust rumble
-      const combOsc3 = ctx.createOscillator() // aggressive upper combustion bark
+      const combOsc2 = ctx.createOscillator() // deep sub-octave exhaust body
+      const combOsc3 = ctx.createOscillator() // odd/even signature harmonic (V10/V12/VQ35/I6)
+      const combOsc4 = ctx.createOscillator() // upper induction shriek
+      const lopeOsc  = ctx.createOscillator() // V8/V10 cam-lope amplitude modulation!
+      const lopeGain = ctx.createGain(); lopeGain.gain.value = 0
+
       combOsc1.type = 'sawtooth'
       combOsc2.type = 'triangle'
       combOsc3.type = 'sawtooth'
-      const combSubG = ctx.createGain(); combSubG.gain.value = 0.72
-      const combTopG = ctx.createGain(); combTopG.gain.value = 0.34
+      combOsc4.type = 'sawtooth'
+      lopeOsc.type  = 'sine'
+
+      const combSubG = ctx.createGain(); combSubG.gain.value = 0.88
+      const combMidG = ctx.createGain(); combMidG.gain.value = 0.44
+      const combTopG = ctx.createGain(); combTopG.gain.value = 0.24
+
       const shaper = ctx.createWaveShaper()
-      shaper.curve = makeDistortionCurve(18)
-      const combFilter = ctx.createBiquadFilter()
-      combFilter.type = 'lowpass'
-      combFilter.Q.value = 2.4
-      const combGain = ctx.createGain()
-      combGain.gain.value = 0
+      shaper.curve = makeWarmDistortion(22)
+      shaper.oversample = '2x'
+
+      // Dual resonant exhaust formants (low chest muffler thump + mid metallic exhaust pipe resonance)
+      const form1 = ctx.createBiquadFilter(); form1.type = 'peaking'; form1.Q.value = 1.6; form1.gain.value = 6.5
+      const form2 = ctx.createBiquadFilter(); form2.type = 'peaking'; form2.Q.value = 2.6; form2.gain.value = 5.5
+      const combFilter = ctx.createBiquadFilter(); combFilter.type = 'lowpass'; combFilter.Q.value = 1.8
+      const combGain = ctx.createGain(); combGain.gain.value = 0
+
       combOsc1.connect(shaper)
       combOsc2.connect(combSubG).connect(shaper)
-      combOsc3.connect(combTopG).connect(shaper)
-      shaper.connect(combFilter).connect(combGain).connect(out)
-      combOsc1.start(); combOsc2.start(); combOsc3.start()
+      combOsc3.connect(combMidG).connect(shaper)
+      combOsc4.connect(combTopG).connect(shaper)
+      lopeOsc.connect(lopeGain).connect(combGain.gain)
+      shaper.connect(form1).connect(form2).connect(combFilter).connect(combGain).connect(out)
 
-      // 2. Turbo Spool Oscillator
+      combOsc1.start(); combOsc2.start(); combOsc3.start(); combOsc4.start(); lopeOsc.start()
+
+      // 2. High-Frequency Turbo Spool Whistle
       const turboOsc = ctx.createOscillator()
-      const turboGain = ctx.createGain()
-      turboGain.gain.value = 0
+      turboOsc.type = 'sine'
+      const turboGain = ctx.createGain(); turboGain.gain.value = 0
       turboOsc.connect(turboGain).connect(out)
       turboOsc.start()
 
-      // 3. BMW M3 GTR straight-cut gearbox / Mustang & SLR supercharger whine
+      // 3. BMW M3 GTR Straight-Cut Dogbox Whine & Mustang/SLR Supercharger Kompressor Scream
       const gearOsc1 = ctx.createOscillator()
       const gearOsc2 = ctx.createOscillator()
       gearOsc1.type = 'triangle'
       gearOsc2.type = 'sawtooth'
-      const gearFilter = ctx.createBiquadFilter()
-      gearFilter.type = 'bandpass'
-      gearFilter.Q.value = 4.2
-      const gearGain = ctx.createGain()
-      gearGain.gain.value = 0
-      gearOsc1.connect(gearFilter)
-      gearOsc2.connect(gearFilter)
+      const gearFilter = ctx.createBiquadFilter(); gearFilter.type = 'bandpass'; gearFilter.Q.value = 4.6
+      const gearGain = ctx.createGain(); gearGain.gain.value = 0
+      gearOsc1.connect(gearFilter); gearOsc2.connect(gearFilter)
       gearFilter.connect(gearGain).connect(out)
       gearOsc1.start(); gearOsc2.start()
 
-      // 4. Shared Filtered Noise: BOV, NOS Jet, High-Speed Wind & City Street Ambience!
+      // 4. Shared Filtered Noise: Intake Roar, BOV Whoosh, NOS Jet, Wind & Street Ambience
       const noise = ctx.createBufferSource()
       noise.buffer = noiseBuf
       noise.loop = true
 
-      const bovFilter = ctx.createBiquadFilter(); bovFilter.type = 'bandpass'; bovFilter.Q.value = 1.6
+      const intakeFilter = ctx.createBiquadFilter(); intakeFilter.type = 'bandpass'; intakeFilter.Q.value = 1.4
+      const intakeGain = ctx.createGain(); intakeGain.gain.value = 0
+      noise.connect(intakeFilter).connect(intakeGain).connect(out)
+
+      const bovFilter = ctx.createBiquadFilter(); bovFilter.type = 'bandpass'; bovFilter.Q.value = 1.8
       const bovGain = ctx.createGain(); bovGain.gain.value = 0
       noise.connect(bovFilter).connect(bovGain).connect(out)
 
-      const nosFilter = ctx.createBiquadFilter(); nosFilter.type = 'bandpass'; nosFilter.frequency.value = 1400; nosFilter.Q.value = 0.9
+      const nosFilter = ctx.createBiquadFilter(); nosFilter.type = 'bandpass'; nosFilter.frequency.value = 1450; nosFilter.Q.value = 0.85
       const nosGain = ctx.createGain(); nosGain.gain.value = 0
       noise.connect(nosFilter).connect(nosGain).connect(out)
 
@@ -178,83 +246,104 @@
       const windGain = ctx.createGain(); windGain.gain.value = 0
       noise.connect(windFilter).connect(windGain).connect(out)
 
-      // Urban Street Ambience (city air, distant traffic hum & blizzard wind)
       const ambFilter = ctx.createBiquadFilter(); ambFilter.type = 'bandpass'; ambFilter.frequency.value = 280; ambFilter.Q.value = 0.65
       const ambGain = ctx.createGain(); ambGain.gain.value = 0
       noise.connect(ambFilter).connect(ambGain).connect(out)
 
       noise.start()
       nodes = {
-        combOsc1, combOsc2, combOsc3, combFilter, combGain,
+        combOsc1, combOsc2, combOsc3, combOsc4, lopeOsc, lopeGain,
+        form1, form2, combFilter, combGain,
         turboOsc, turboGain,
         gearOsc1, gearOsc2, gearFilter, gearGain,
+        intakeFilter, intakeGain,
         bovFilter, bovGain, nosFilter, nosGain,
         windFilter, windGain, ambFilter, ambGain,
       }
     }
 
     const onFoot = !!Street.onFoot?.active
-    const live = s.mode === 'play' && (p.en ?? 1) > 0.02
+    const engOn = !Street.ignitionOff && (p.en ?? 1) > 0.02
+    if (engOn && !prevEngOn && s.mode === 'play') triggerIgnitionCrank(ctx, out, voice)
+    prevEngOn = engOn
+
+    const live = s.mode === 'play' && engOn
     const load = bench ? (p.revTest > 0.88 ? 1 : 0) : live && !onFoot ? p.throttle || p.gas || 0 : 0
     const speed = Math.abs(p.v || 0)
     const boostStage = (p.sp.setup.turbo || 0) + (p.sp.kind.includes('Turbo') ? 1 : 0)
-    const mix = onFoot ? 0.22 : s.view === 1 ? 0.65 : 1.0
+    const mix = onFoot ? 0.24 : s.view === 1 ? 0.68 : 1.0
     const curGear = typeof p.gear === 'number' ? p.gear : 1
     const upshift = live && !onFoot && curGear > prevGear
     const downshift = live && !onFoot && curGear < prevGear && speed > 14
     const pitchScale = Street.timeScale < 0.95 ? 0.62 + 0.38 * Street.timeScale : 1
 
-    // 1. Real Firing-Order Harmonic Combustion Synthesis (each car sounds uniquely like its real engine!)
+    // 1. Multi-Cylinder Combustion + Dual Exhaust Formant Synthesis
     const rpmActual = voice.idle + (voice.red - voice.idle) * clamp((r - 0.12) / 0.88, 0, 1)
-    // 4-stroke firing frequency = (RPM / 60) * (cylinders / 2)
-    const fireHz = clamp((rpmActual / 60) * (voice.cyl / 2) * pitchScale, 28, 920)
+    const fireHz = clamp((rpmActual / 60) * (voice.cyl / 2) * pitchScale, 26, 980)
     nodes.combOsc1.type = voice.wave || 'sawtooth'
-    nodes.combOsc1.frequency.setTargetAtTime(fireHz, t, 0.03)
-    nodes.combOsc2.frequency.setTargetAtTime(fireHz * (voice.subMult || 0.5), t, 0.03)
-    nodes.combOsc3.frequency.setTargetAtTime(fireHz * (voice.cyl === 10 ? 1.505 : voice.cyl === 12 ? 2.004 : 1.498), t, 0.03)
-    nodes.combFilter.frequency.setTargetAtTime(
-      (220 + r * 1480 + load * 1150) * (s.view === 1 ? 0.58 : 1.0),
-      t,
-      0.045,
-    )
-    const combVol = (live || bench) ? mix * (0.048 + load * 0.068 + r * 0.042) * (voice.grit || 0.6) : 0
-    nodes.combGain.gain.setTargetAtTime(combVol, t, 0.05)
+    nodes.combOsc1.frequency.setTargetAtTime(fireHz, t, 0.028)
+    nodes.combOsc2.frequency.setTargetAtTime(fireHz * (voice.h2 || 0.5), t, 0.028)
+    nodes.combOsc3.frequency.setTargetAtTime(fireHz * (voice.h3 || 1.5), t, 0.028)
+    nodes.combOsc4.frequency.setTargetAtTime(fireHz * (voice.h4 || 2.0), t, 0.028)
 
-    // 2. Turbo spool
-    nodes.turboOsc.frequency.setTargetAtTime((440 + r * voice.red * 0.28) * pitchScale, t, 0.06)
+    // Cross-plane V8 / V10 cam-lope rumble at idle & low RPM!
+    const lopeDepth = (live || bench) && voice.lope ? voice.lope * (1 - r * 0.65) * 0.018 * mix : 0
+    nodes.lopeOsc.frequency.setTargetAtTime(clamp((rpmActual / 60) * 0.5, 5, 32), t, 0.05)
+    nodes.lopeGain.gain.setTargetAtTime(lopeDepth, t, 0.05)
+
+    // Resonant exhaust muffler formants track load & RPM smoothly (giving 350Z VQ trumpet, R34 RB26 howl, M3 GTR rasp, Mustang bass!)
+    const f1 = voice.formant1 * (0.85 + r * 0.45)
+    const f2 = voice.formant2 * (0.78 + r * 0.85 + load * 0.25)
+    nodes.form1.frequency.setTargetAtTime(f1, t, 0.05)
+    nodes.form2.frequency.setTargetAtTime(f2, t, 0.05)
+    nodes.form2.Q.setTargetAtTime(voice.formantQ || 2.4, t, 0.06)
+    nodes.combFilter.frequency.setTargetAtTime(
+      (260 + r * 1850 + load * 1450) * (s.view === 1 ? 0.56 : 1.0),
+      t,
+      0.04,
+    )
+    const combVol = (live || bench) ? mix * (0.068 + load * 0.095 + r * 0.058) * (voice.grit || 0.72) : 0
+    nodes.combGain.gain.setTargetAtTime(combVol, t, 0.04)
+
+    // Mechanical air-intake induction roar under throttle load
+    nodes.intakeFilter.frequency.setTargetAtTime((360 + r * 1450) * pitchScale, t, 0.05)
+    nodes.intakeGain.gain.setTargetAtTime((live || bench) ? mix * load * (0.014 + r * 0.028) : 0, t, 0.05)
+
+    // 2. High-RPM Turbo Spool Whistle
+    nodes.turboOsc.frequency.setTargetAtTime((520 + r * voice.red * 0.34) * pitchScale, t, 0.055)
     nodes.turboGain.gain.setTargetAtTime(
-      (live || bench) ? mix * (0.002 + boostStage * 0.0038) * load * r * r : 0,
+      (live || bench) ? mix * (0.002 + boostStage * 0.0046) * load * r * r : 0,
       t,
       0.05,
     )
 
-    // 3. Signature BMW M3 GTR straight-cut gearbox whine & Mustang/SLR supercharger howl!
+    // 3. BMW M3 GTR Straight-Cut Dogbox Whine & Mustang/SLR Supercharger Kompressor Scream
     const whineStrength = voice.whine || voice.sc || 0
     if (whineStrength > 0.05 && (live || bench)) {
       const freq = voice.whine
-        ? (680 + speed * 42 + r * 950) * pitchScale
-        : (920 + r * 2850) * pitchScale
-      nodes.gearOsc1.frequency.setTargetAtTime(freq, t, 0.04)
-      nodes.gearOsc2.frequency.setTargetAtTime(freq * 1.502, t, 0.04)
-      nodes.gearFilter.frequency.setTargetAtTime(freq * 1.15, t, 0.05)
+        ? (640 + speed * 46 + r * 1020) * pitchScale
+        : (880 + r * 3100) * pitchScale
+      nodes.gearOsc1.frequency.setTargetAtTime(freq, t, 0.038)
+      nodes.gearOsc2.frequency.setTargetAtTime(freq * 1.502, t, 0.038)
+      nodes.gearFilter.frequency.setTargetAtTime(freq * 1.15, t, 0.045)
       const gAmt = voice.whine
-        ? clamp(speed / 18, 0, 1) * (0.45 + 0.55 * load) * 0.036 * voice.whine
-        : load * r * 0.028 * voice.sc
-      nodes.gearGain.gain.setTargetAtTime(mix * gAmt * (live ? 1 : 0.55), t, 0.04)
+        ? clamp(speed / 16, 0, 1) * (0.42 + 0.58 * load) * 0.042 * voice.whine
+        : load * r * 0.034 * voice.sc
+      nodes.gearGain.gain.setTargetAtTime(mix * gAmt * (live ? 1 : 0.60), t, 0.04)
     } else {
       nodes.gearGain.gain.setTargetAtTime(0, t, 0.08)
     }
 
-    // 4. NOS pressurized jet whoosh
-    nodes.nosFilter.frequency.setTargetAtTime(1100 + r * 2200, t, 0.04)
-    nodes.nosGain.gain.setTargetAtTime(live ? mix * (p.boost || 0) * 0.092 : 0, t, 0.05)
+    // 4. NOS Pressurized Jet Whoosh
+    nodes.nosFilter.frequency.setTargetAtTime(1150 + r * 2350, t, 0.04)
+    nodes.nosGain.gain.setTargetAtTime(live ? mix * (p.boost || 0) * 0.095 : 0, t, 0.05)
 
-    // 5. High-speed aerodynamic wind rush
+    // 5. High-Speed Aerodynamic Wind Rush
     const windAmt = live && !onFoot ? clamp((speed * 3.6 - 110) / 180, 0, 1) : 0
     nodes.windFilter.frequency.setTargetAtTime(320 + windAmt * 980, t, 0.08)
     nodes.windGain.gain.setTargetAtTime(windAmt * windAmt * 0.048 * mix, t, 0.09)
 
-    // 6. Dynamic Belarusian City Street & Weather Ambience!
+    // 6. Dynamic Belarusian City Street & Weather Ambience
     const wx = Street.weather?.state
     const blizzard = wx?.condition === 'blizzard' ? 1 : wx?.condition === 'storm' ? 0.85 : 0
     const ambLevel = s.mode === 'play' ? (onFoot ? 0.048 : 0.022) + blizzard * 0.055 : 0
@@ -262,21 +351,21 @@
     nodes.ambFilter.frequency.setTargetAtTime(blizzard ? 520 + 260 * Math.sin(t * 0.9) : 260, t, 0.2)
     nodes.ambGain.gain.setTargetAtTime(ambLevel * gust, t, 0.18)
 
-    // 7. Blow-off valve / turbo flutter on shift or throttle lift
-    nodes.bovFilter.frequency.setTargetAtTime(920 + r * 2100, t, 0.03)
-    if ((upshift || (prevLoad > 0.58 && load <= 0.45)) && boostStage && r > 0.34) {
+    // 7. Blow-Off Valve / Turbo Compressor Surge Flutter ("stututu" on Skyline R34, Supra, Evo!)
+    nodes.bovFilter.frequency.setTargetAtTime(980 + r * 2200, t, 0.03)
+    if ((upshift || (prevLoad > 0.56 && load <= 0.42)) && boostStage && r > 0.30) {
       nodes.bovGain.gain.cancelScheduledValues(t)
-      nodes.bovGain.gain.setValueAtTime(0.04 * boostStage * mix, t)
-      nodes.bovGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24)
+      nodes.bovGain.gain.setValueAtTime(0.044 * boostStage * mix, t)
+      nodes.bovGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
       if (voice.flutter > 0.3) triggerFlutter(ctx, out, mix, boostStage, voice.flutter)
     }
 
-    // 8. Exhaust backfire pops on upshift, downshift, or high-RPM decel
-    if (upshift || downshift || (prevLoad > 0.65 && load < 0.15 && r > 0.62)) {
-      triggerPop(ctx, out, mix, voice.crackle || 0.8)
+    // 8. Exhaust Backfire Pops & Crackle on Upshift, Downshift, or High-RPM Overrun
+    if (upshift || downshift || (prevLoad > 0.62 && load < 0.15 && r > 0.58)) {
+      triggerPop(ctx, out, mix, voice.crackle || 0.85)
     }
 
-    // 9. Belarusian ГАИ Police Siren Synth (live two-tone wail modulated by closest cruiser distance!)
+    // 9. Belarusian ДАІ Police Siren Synth
     if (Street._sirenLevel > 0.01 && s.mode === 'play') {
       if (!nodes.sirenOsc) {
         const so = ctx.createOscillator(), sg = ctx.createGain(), sf = ctx.createBiquadFilter()

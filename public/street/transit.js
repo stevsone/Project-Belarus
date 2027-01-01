@@ -1,7 +1,10 @@
-// 1-to-1 Belarusian City Transit (Minsktrans):
-// - ZERO Z-fighting (strictly separated panels, inset transparent glass, real recessed wheel-well cutouts so tires NEVER clip body!)
-// - Smooth lookahead curve steering, pitch-to-terrain alignment, and REAL hinged articulation on БКМ E433 / 43303A!
-// - Smart tram/bus anti-bunching & headway spacing + short 2.6s stop dwell with distance cooldown (zero tram pile-ups or stalls!)
+// Photo 9 1-to-1 Belarusian City Transit (Minsktrans) + Articulated Heavy Semi-Trucks («ФУРЫ»):
+// - Yellow МАЗ-303 city bus (100 Минск) with modern black wrap-around face, angled LED DRLs, МАЗ emblem & wheelchair decals
+// - White & Turquoise МАЗ-303Т20 trolleybus (2 Минск) with roof pods & twin overhead collector poles
+// - Red & Black 3-section articulated БКМ Т856 «Метелица» tram (1 Минск) with TWO hinged accordion bellows & red pantograph
+// - Blue МАЗ-5440 Tractor + White Refrigerated Semi-Trailer (diagonal blue stripe, triple rear axles, hinged fifth-wheel!)
+// - Charcoal-Grey Tractor + Mirror-Chrome Cylindrical Fuel Tanker Semi-Trailer (safety-orange stripe, catwalk, rear ladder, triple axles!)
+// - Drives smoothly on real Minsk routes AND along the entire M1 Highway corridor to Moscow (zero Z-fighting, zero wheel clipping, zero stalls!)
 ;(() => {
   const LAT0 = 53.90005, LON0 = 27.56148, KY = 111320.0, KX = 111320.0 * Math.cos((53.9 * Math.PI) / 180)
   const gps = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KY]
@@ -9,116 +12,144 @@
 
   const FALLBACK_ROUTES = [
     {
-      num: '100', type: 'maz203', title: 'ДС СЛАВІНСКАГА — МІНСК-ПАЎДНЁВЫ',
-      color: 0xf2c81c, accent: 0x161a20, count: 3, fleet: '2041',
+      num: '100', type: 'maz303', title: 'Мінск · пр. Незалежнасці',
+      color: 0xf4c414, upperColor: 0xf4c414, accent: 0x161a20, count: 3, fleet: '3031',
       pts: [
-        [53.9438, 27.6562, 'ДС Славинского'], [53.9344, 27.6512, 'ст. м. Восток'],
-        [53.9310, 27.6435, 'Национальная библиотека'], [53.9278, 27.6275, 'ст. м. Московская'],
-        [53.9242, 27.6135, 'ст. м. Парк Челюскинцев'], [53.9218, 27.5992, 'ст. м. Академия наук'],
-        [53.9156, 27.5832, 'пл. Якуба Коласа'], [53.9086, 27.5750, 'пл. Победы'],
-        [53.9022, 27.5618, 'Октябрьская пл.'], [53.8962, 27.5490, 'пл. Независимости'],
-        [53.8906, 27.5512, 'Вокзал · Бобруйская'], [53.8860, 27.5390, 'Институт Культуры'],
-        [53.8765, 27.5438, 'ул. Чкалова'], [53.8685, 27.5485, 'Аэродромная · Минск-Мир'],
+        [53.9438, 27.6562], [53.9344, 27.6512], [53.9310, 27.6435], [53.9278, 27.6275],
+        [53.9242, 27.6135], [53.9218, 27.5992], [53.9156, 27.5832], [53.9086, 27.5750],
+        [53.9022, 27.5618], [53.8962, 27.5490], [53.8906, 27.5512], [53.8860, 27.5390],
+        [53.8765, 27.5438], [53.8685, 27.5485],
       ],
     },
     {
-      num: '1', type: 'e433', title: 'ВАКЗАЛ — ДС ВЯСНЯНКА',
-      color: 0xf4c918, accent: 0x14181e, count: 2, fleet: '4331',
+      num: '2', type: 'bkm433', title: 'Мінск · Вакзал — Уручча',
+      color: 0x18a89d, upperColor: 0xf0f4f8, accent: 0x14181e, count: 3, fleet: '303Т',
       pts: [
-        [53.8909, 27.5512, 'Вокзал · Ворота Минска'], [53.8962, 27.5490, 'пл. Независимости'],
-        [53.9052, 27.5528, 'ст. м. Немига'], [53.9078, 27.5490, 'Дворец спорта'],
-        [53.9156, 27.5385, 'Стела «Минск — город-герой»'], [53.9262, 27.5150, 'Дворец Независимости'],
-        [53.9354, 27.4840, 'Минск-Арена'], [53.9380, 27.4720, 'ДС Веснянка'],
+        [53.8907, 27.5510], [53.8938, 27.5590], [53.8895, 27.5835],
+        [53.8748, 27.6295], [53.8688, 27.6485], [53.8620, 27.6745],
       ],
     },
     {
-      num: '46', type: 'maz303', title: 'ВАКЗАЛ — ЗЯЛЁНЫ ЛУГ-6',
-      color: 0xb0d892, accent: 0x15191f, count: 2, fleet: '3032',
+      num: '1', type: 'tram', title: 'Мінск · Зялёны Луг — Мяснікова',
+      color: 0xd81c24, upperColor: 0xd81c24, accent: 0x11141a, count: 3, fleet: '856',
       pts: [
-        [53.8908, 27.5515, 'Вокзал · Бобруйская'], [53.8934, 27.5582, 'ул. Свердлова'],
-        [53.9022, 27.5618, 'Октябрьская'], [53.9086, 27.5750, 'пл. Победы'],
-        [53.9218, 27.5992, 'Академия наук'], [53.9344, 27.6512, 'Восток'],
+        [53.8950, 27.5415], [53.8914, 27.5490], [53.8895, 27.5578], [53.8938, 27.5625],
+        [53.9012, 27.5735], [53.9135, 27.5818], [53.9380, 27.6115],
+      ],
+    },
+  ]
+
+  // Minsk Ring & Freight Boulevards for Articulated Heavy Semi-Trucks («Фуры»)
+  const MINSK_TRUCK_ROUTES = [
+    {
+      num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · МАЗ-5440',
+      pts: [
+        [53.8908, 27.5522], [53.8936, 27.5598], [53.9022, 27.5622], [53.9088, 27.5754],
+        [53.9220, 27.5994], [53.9344, 27.6512], [53.9440, 27.6850], [53.9180, 27.6900],
+        [53.8748, 27.6300], [53.8895, 27.5835], [53.8908, 27.5522],
       ],
     },
     {
-      num: '3', type: 'bkm433', title: 'ВАКЗАЛ — ДС АНГАРСКАЯ-4',
-      color: 0xaed4b0, accent: 0x14181e, count: 2, fleet: '3676',
+      num: 'БНХ', type: 'semi_tanker', title: 'АВТОЦИСТЕРНА · М1',
       pts: [
-        [53.8907, 27.5510, 'Вокзал · Бобруйская'], [53.8938, 27.5590, 'ул. Свердлова'],
-        [53.8895, 27.5835, 'ст. м. Пролетарская'], [53.8748, 27.6295, 'ст. м. Партизанская'],
-        [53.8688, 27.6485, 'ст. м. Автозаводская'], [53.8620, 27.6745, 'ст. м. Могилёвская'],
+        [53.8910, 27.5485], [53.8962, 27.5492], [53.9052, 27.5528], [53.9156, 27.5385],
+        [53.9262, 27.5150], [53.9354, 27.4840], [53.9090, 27.4560], [53.9082, 27.4980],
+        [53.9010, 27.5260], [53.8910, 27.5485],
       ],
     },
     {
-      num: '1', type: 'tram', title: 'ПЛОШЧА МЯСНІКОВА — ЗЯЛЁНЫ ЛУГ',
-      color: 0x26b2be, accent: 0xf4f8fa, count: 2, fleet: '124',
+      num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · КАЛЬЦАВАЯ',
       pts: [
-        [53.8950, 27.5415, 'пл. Мясникова'],
-        [53.8914, 27.5490, 'Бобруйская · Вокзал'],
-        [53.8895, 27.5578, 'Бобруйская · Galileo'],
-        [53.8938, 27.5625, 'ул. Ульяновская'],
-        [53.9012, 27.5735, 'ул. Первомайская'],
-        [53.9135, 27.5818, 'пл. Якуба Коласа'],
-        [53.9380, 27.6115, 'Зелёный Луг'],
+        [53.8688, 27.5488], [53.8860, 27.5392], [53.8910, 27.5515], [53.8942, 27.5615],
+        [53.8825, 27.6020], [53.8620, 27.6745], [53.8540, 27.6120], [53.8688, 27.5488],
       ],
     },
   ]
 
   const texCache = {}
   function makeLedTexture(T, num, title, badgeTxt) {
-    const k = `led|${num}|${title}|${badgeTxt}`
+    const k = `led9|${num}|${title}`
     if (texCache[k]) return texCache[k]
     const c = document.createElement('canvas'); c.width = 512; c.height = 96
     const g = c.getContext('2d')
-    g.fillStyle = '#0c0f12'; g.fillRect(0, 0, 512, 96)
-    g.fillStyle = '#ffaa24'; g.font = '900 62px Unbounded, Arial Black, sans-serif'
-    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(num, 14, 52, 125)
-    g.fillStyle = '#ffd25a'; g.font = '700 26px Manrope, Arial, sans-serif'
-    g.fillText(title, 148, 34, 352)
-    g.fillStyle = '#d4e2ee'; g.font = '600 18px Manrope, Arial, sans-serif'
-    g.fillText(badgeTxt, 148, 68, 352)
+    g.fillStyle = '#090c10'; g.fillRect(0, 0, 512, 96)
+    g.fillStyle = '#ffaa20'; g.font = '800 58px Unbounded, Arial Black, sans-serif'
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(num, 18, 50, 145)
+    g.fillStyle = '#ffc94a'; g.font = '700 40px Manrope, Arial, sans-serif'
+    g.fillText('Минск', 176, 50, 320)
     const tex = new T.CanvasTexture(c); tex.anisotropy = 4
     return (texCache[k] = tex)
   }
 
-  function makeNumPlate(T, text, fg = '#111') {
-    const k = `np|${text}|${fg}`
+  function makeBadgeTex(T, text, fg = '#eef4fa') {
+    const k = `bg9|${text}|${fg}`
     if (texCache[k]) return texCache[k]
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96
+    const c = document.createElement('canvas'); c.width = 256; c.height = 84
     const g = c.getContext('2d')
-    g.fillStyle = fg; g.font = '900 68px Manrope, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.fillText(text, 128, 50)
+    g.fillStyle = fg; g.font = 'italic 900 54px Unbounded, Arial Black, sans-serif'
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillText(text, 128, 44)
     return (texCache[k] = new T.CanvasTexture(c))
   }
 
-  // Visible Interior (floor, seats, yellow handrails, ceiling LEDs & driver cab) — strictly inset from outer skin!
+  function makeAccessDecalTex(T) {
+    if (texCache.access9) return texCache.access9
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128
+    const g = c.getContext('2d')
+    g.fillStyle = '#1868c8'; g.beginPath(); g.roundRect(8, 8, 112, 112, 16); g.fill()
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8
+    g.beginPath(); g.arc(58, 82, 22, 0.2, Math.PI * 1.45); g.stroke()
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(62, 34, 10, 0, PI * 2); g.fill()
+    g.beginPath(); g.moveTo(62, 46); g.lineTo(62, 72); g.lineTo(86, 72); g.lineTo(94, 96); g.stroke()
+    return (texCache.access9 = new T.CanvasTexture(c))
+  }
+
+  function makeReeferSideTex(T) {
+    if (texCache.reefer9) return texCache.reefer9
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256
+    const g = c.getContext('2d')
+    // Clean white corrugated reefer side panel with signature diagonal blue stripes at rear (Photo 9!)
+    const bg = g.createLinearGradient(0, 0, 0, 256)
+    bg.addColorStop(0, '#eef2f6'); bg.addColorStop(0.5, '#e2e8ef'); bg.addColorStop(1, '#cfd7e0')
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 256)
+    g.strokeStyle = 'rgba(130, 145, 165, 0.16)'; g.lineWidth = 2
+    for (let x = 24; x < 1024; x += 28) { g.beginPath(); g.moveTo(x, 12); g.lineTo(x, 244); g.stroke() }
+    // Bold diagonal blue + bright cobalt stripes at rear third (matching Photo 9!)
+    g.fillStyle = '#1b50a8'
+    g.beginPath(); g.moveTo(760, 256); g.lineTo(945, 0); g.lineTo(1024, 0); g.lineTo(1024, 256); g.closePath(); g.fill()
+    g.fillStyle = '#2472d8'
+    g.beginPath(); g.moveTo(718, 256); g.lineTo(902, 0); g.lineTo(936, 0); g.lineTo(752, 256); g.closePath(); g.fill()
+    g.fillStyle = '#f2f6fa'
+    g.beginPath(); g.moveTo(748, 256); g.lineTo(932, 0); g.lineTo(944, 0); g.lineTo(760, 256); g.closePath(); g.fill()
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 4
+    return (texCache.reefer9 = tx)
+  }
+
+  // Visible Passenger Cabin Interior (seats, yellow handrails, ceiling LEDs & driver cab)
   function addInterior(T, grp, x0, x1, W, floorY, seatCol) {
-    const floorMat = new T.MeshStandardMaterial({ color: 0x343940, roughness: 0.92 })
+    const floorMat = new T.MeshStandardMaterial({ color: 0x2e333a, roughness: 0.92 })
     const seatMat = new T.MeshStandardMaterial({ color: seatCol, roughness: 0.68 })
     const poleMat = new T.MeshStandardMaterial({ color: 0xf4c81c, roughness: 0.28, metalness: 0.45 })
-    const dashMat = new T.MeshStandardMaterial({ color: 0x1c2026, roughness: 0.72 })
+    const dashMat = new T.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.72 })
     const ceilLed = new T.MeshBasicMaterial({ color: 0xfff6dc })
 
     const len = Math.max(1, x1 - x0), cx = (x0 + x1) * 0.5
     const floor = new T.Mesh(new T.BoxGeometry(len, 0.12, W - 0.56), floorMat)
     floor.position.set(cx, floorY, 0); grp.add(floor)
-
     for (const sz of [-0.46, 0.46]) {
       const strip = new T.Mesh(new T.BoxGeometry(Math.max(0.5, len - 0.7), 0.04, 0.11), ceilLed)
       strip.position.set(cx, 2.54, sz); grp.add(strip)
     }
-
-    for (let sx = x0 + 0.85; sx < x1 - 1.35; sx += 0.92) {
+    for (let sx = x0 + 0.85; sx < x1 - 1.35; sx += 0.96) {
       for (const sd of [-1, 1]) {
-        if (sd > 0 && (Math.abs(sx - (x1 - 1.4)) < 0.7 || Math.abs(sx - cx) < 0.65)) continue
-        const base = new T.Mesh(new T.BoxGeometry(0.40, 0.32, 0.42), seatMat)
-        base.position.set(sx, floorY + 0.30, sd * (W * 0.5 - 0.44)); grp.add(base)
-        const back = new T.Mesh(new T.BoxGeometry(0.09, 0.54, 0.40), seatMat)
-        back.position.set(sx - 0.15, floorY + 0.62, sd * (W * 0.5 - 0.44)); grp.add(back)
+        if (sd > 0 && Math.abs(sx - cx) < 0.75) continue
+        const base = new T.Mesh(new T.BoxGeometry(0.40, 0.30, 0.40), seatMat)
+        base.position.set(sx, floorY + 0.28, sd * (W * 0.5 - 0.44)); grp.add(base)
+        const back = new T.Mesh(new T.BoxGeometry(0.09, 0.52, 0.38), seatMat)
+        back.position.set(sx - 0.15, floorY + 0.60, sd * (W * 0.5 - 0.44)); grp.add(back)
       }
     }
-
-    for (let sx = x0 + 1.1; sx < x1 - 1.0; sx += 1.75) {
+    for (let sx = x0 + 1.1; sx < x1 - 1.0; sx += 1.80) {
       for (const sd of [-0.36, 0.36]) {
         const vp = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 1.98, 6), poleMat)
         vp.position.set(sx, floorY + 1.02, sd); grp.add(vp)
@@ -128,36 +159,28 @@
       const hp = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, Math.max(0.5, len - 1.5), 6), poleMat)
       hp.rotation.z = PI / 2; hp.position.set(cx, 2.34, sd); grp.add(hp)
     }
-
-    if (x1 > 3.2) {
-      const dash = new T.Mesh(new T.BoxGeometry(0.72, 0.80, W - 0.54), dashMat)
-      dash.position.set(x1 - 0.50, floorY + 0.46, 0); grp.add(dash)
-      const wheel = new T.Mesh(new T.TorusGeometry(0.22, 0.028, 8, 16), dashMat)
-      wheel.position.set(x1 - 0.94, floorY + 0.94, -0.66); wheel.rotation.y = PI / 2; wheel.rotation.x = 0.35; grp.add(wheel)
-      const drvSeat = new T.Mesh(new T.BoxGeometry(0.44, 0.88, 0.46), seatMat)
-      drvSeat.position.set(x1 - 1.24, floorY + 0.54, -0.66); grp.add(drvSeat)
-      const part = new T.Mesh(new T.BoxGeometry(0.06, 1.82, 0.82), dashMat)
-      part.position.set(x1 - 1.72, floorY + 0.94, -0.74); grp.add(part)
+    if (x1 > 2.8) {
+      const dash = new T.Mesh(new T.BoxGeometry(0.68, 0.78, W - 0.54), dashMat)
+      dash.position.set(x1 - 0.48, floorY + 0.44, 0); grp.add(dash)
+      const wheel = new T.Mesh(new T.TorusGeometry(0.22, 0.026, 8, 16), dashMat)
+      wheel.position.set(x1 - 0.88, floorY + 0.92, -0.64); wheel.rotation.y = PI / 2; wheel.rotation.x = 0.35; grp.add(wheel)
     }
   }
 
-  // Build ZERO-Z-FIGHTING section with real recessed wheel-arch cutouts!
+  // Build ZERO-Z-FIGHTING Modern Photo 9 Bus / Trolleybus / Tram Section with Recessed Wheel Wells
   function buildVehicleSection(T, opts) {
-    const { L, W, paintMat, blackMat, glassMat, roofMat, darkWellMat, seatCol, isFront, isRear, type, route, localAxles = [] } = opts
+    const { L, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol, isFront, isRear, type, route, localAxles = [] } = opts
     const sec = new T.Group()
     const halfL = L * 0.5, halfW = W * 0.5
-
-    // 1. LOWER BODY SKIRT WITH REAL WHEEL-WELL CUTOUTS (prevents wheels EVER clipping through flat side walls!)
     const sortedAx = [...localAxles].sort((a, b) => a - b)
     const wheelHalf = type === 'tram' ? 0.52 : 0.62
-    const archTop = type === 'tram' ? 0.88 : 1.04
-    const skirtBot = 0.38, skirtTop = 1.26
+    const archTop = type === 'tram' ? 0.84 : 1.04
+    const skirtBot = 0.36, skirtTop = 1.24
 
-    // Inner recessed chassis core (strictly narrower than wheel track so tires NEVER touch it!)
-    const core = new T.Mesh(new T.BoxGeometry(L - 0.16, skirtTop - skirtBot, W - 0.84), darkWellMat)
+    // Inner recessed chassis core (narrower than wheel track -> zero tire clipping!)
+    const core = new T.Mesh(new T.BoxGeometry(L - 0.16, skirtTop - skirtBot, W - 0.86), darkWellMat)
     core.position.set(0, (skirtBot + skirtTop) * 0.5, 0); sec.add(core)
 
-    // Side skirt strips split cleanly around every wheel arch + solid painted upper wheelbrow above each wheel!
     const spans = []
     let cursor = -halfL
     for (const ax of sortedAx) {
@@ -175,114 +198,101 @@
       for (const [s0, s1, isArch] of spans) {
         const sl = s1 - s0, sc = (s0 + s1) * 0.5
         if (!isArch) {
-          const panel = new T.Mesh(new T.BoxGeometry(sl, skirtTop - skirtBot, wallThick), paintMat)
+          const panel = new T.Mesh(new T.BoxGeometry(sl, skirtTop - skirtBot, wallThick), lowerMat)
           panel.position.set(sc, (skirtBot + skirtTop) * 0.5, sideZ); sec.add(panel)
         } else {
-          // Painted body strip ABOVE the wheel well + recessed dark arch backing + rubber flare lip
           const browH = skirtTop - archTop
           if (browH > 0.04) {
-            const brow = new T.Mesh(new T.BoxGeometry(sl, browH, wallThick), paintMat)
+            const brow = new T.Mesh(new T.BoxGeometry(sl, browH, wallThick), lowerMat)
             brow.position.set(sc, archTop + browH * 0.5, sideZ); sec.add(brow)
           }
-          const flare = new T.Mesh(new T.BoxGeometry(sl + 0.04, 0.06, 0.04), blackMat)
-          flare.position.set(sc, archTop + 0.02, sd * (halfW + 0.02)); sec.add(flare)
+          const flare = new T.Mesh(new T.BoxGeometry(sl + 0.04, 0.055, 0.035), blackMat)
+          flare.position.set(sc, archTop + 0.02, sd * (halfW + 0.015)); sec.add(flare)
         }
       }
     }
 
-    // 2. NON-OVERLAPPING UPPER CANTRAIL & ROOF (strictly separated Y bands: 1.26..1.35 botTrim, 1.35..2.51 windows, 2.51..2.60 topTrim, 2.60..2.92 cantrail, 2.92..3.04 roof!)
-    const upper = new T.Mesh(new T.BoxGeometry(L - 0.04, 0.32, W - 0.04), paintMat)
-    upper.position.set(0, 2.76, 0); sec.add(upper)
+    // Two-tone White+Turquoise separator line on МАЗ-303Т20 trolleybus (Photo 9!)
+    const whiteMat = new T.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.30, metalness: 0.10 })
+    const upper = new T.Mesh(new T.BoxGeometry(L - 0.04, 0.34, W - 0.04), upperMat)
+    upper.position.set(0, 2.75, 0); sec.add(upper)
     const roof = new T.Mesh(new T.BoxGeometry(L - 0.20, 0.12, W - 0.22), roofMat)
     roof.position.set(0, 2.98, 0); sec.add(roof)
 
-    // 3. SIDE WINDOW FRAMES, INSET TRANSPARENT GLASS & PILLARS (zero overlapping faces!)
-    const stripeWhite = type === 'tram' ? new T.MeshStandardMaterial({ color: 0xf4f8fa, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 }) : null
-    const stripeRed = type === 'maz303' ? new T.MeshBasicMaterial({ color: 0xd9252d, polygonOffset: true, polygonOffsetFactor: -2 }) : null
-
+    const accessMat = new T.MeshBasicMaterial({ map: makeAccessDecalTex(T), polygonOffset: true, polygonOffsetFactor: -2 })
     for (const sd of [-1, 1]) {
-      // Strictly separated horizontal frame bands (no overlap with lower skirt or upper cantrail!)
       const topTrim = new T.Mesh(new T.BoxGeometry(L - 0.02, 0.10, 0.08), blackMat)
-      topTrim.position.set(0, 2.55, sd * (halfW - 0.02)); sec.add(topTrim)
-      const botTrim = new T.Mesh(new T.BoxGeometry(L - 0.02, 0.09, 0.08), blackMat)
-      botTrim.position.set(0, 1.305, sd * (halfW - 0.02)); sec.add(botTrim)
+      topTrim.position.set(0, 2.53, sd * (halfW - 0.02)); sec.add(topTrim)
+      const botTrim = new T.Mesh(new T.BoxGeometry(L - 0.02, 0.09, 0.08), type === 'bkm433' ? whiteMat : blackMat)
+      botTrim.position.set(0, 1.285, sd * (halfW - 0.02)); sec.add(botTrim)
 
-      // Transparent glass recessed cleanly 4.5cm inside outer skin (ZERO Z-fighting with pillars!)
-      const gl = new T.Mesh(new T.PlaneGeometry(L - 0.24, 1.15), glassMat)
-      gl.position.set(0, 1.925, sd * (halfW - 0.065))
+      const gl = new T.Mesh(new T.PlaneGeometry(L - 0.22, 1.15), glassMat)
+      gl.position.set(0, 1.91, sd * (halfW - 0.065))
       if (sd < 0) gl.rotation.y = PI
-      gl.renderOrder = 4
-      sec.add(gl)
+      gl.renderOrder = 4; sec.add(gl)
 
-      // Slim vertical window pillars clearly outside the glass plane!
-      const step = type === 'maz303' ? 1.85 : 1.55
+      const step = 1.68
       for (let px = -halfL + 0.85; px <= halfL - 0.70; px += step) {
-        const p = new T.Mesh(new T.BoxGeometry(0.09, 1.16, 0.045), blackMat)
-        p.position.set(px, 1.925, sd * (halfW - 0.02)); sec.add(p)
+        const p = new T.Mesh(new T.BoxGeometry(0.085, 1.16, 0.045), blackMat)
+        p.position.set(px, 1.91, sd * (halfW - 0.02)); sec.add(p)
       }
-
-      // Clean exterior accent stripe with 3.5cm clearance outside skirt!
-      if (stripeWhite) {
-        for (const [s0, s1, isArch] of spans) {
-          if (isArch) continue
-          const tr = new T.Mesh(new T.BoxGeometry(s1 - s0, 0.16, 0.03), stripeWhite)
-          tr.position.set((s0 + s1) * 0.5, 0.72, sd * (halfW + 0.02)); sec.add(tr)
-        }
-      } else if (stripeRed) {
-        const sw = new T.Mesh(new T.BoxGeometry(L * 0.42, 0.055, 0.03), stripeRed)
-        sw.position.set(L * 0.16, 1.18, sd * (halfW + 0.02)); sec.add(sw)
+      // Blue wheelchair/stroller accessibility decals on passenger doors (Photo 9!)
+      if (sd > 0 && L >= 5.5) {
+        const d1 = new T.Mesh(new T.PlaneGeometry(0.24, 0.24), accessMat)
+        d1.position.set(0.2, 0.92, halfW + 0.018); sec.add(d1)
       }
     }
 
-    // Visible Interior strictly inside!
     addInterior(T, sec, -halfL + 0.18, halfL - 0.18, W, 0.44, seatCol)
 
-    // 4. FRONT FACE (strictly separated planes in X!)
+    // Modern Sculpted Photo 9 Front Mask (Black wrap-around fascia, angled LED DRL headlights, МАЗ/БКМ badge, amber LED matrix!)
     if (isFront) {
       const fx = halfL
-      const bumper = new T.Mesh(new T.BoxGeometry(0.16, 0.84, W - 0.04), blackMat)
-      bumper.position.set(fx + 0.02, 0.82, 0); sec.add(bumper)
-      const ws = new T.Mesh(new T.PlaneGeometry(W - 0.28, 1.32), glassMat)
+      const maskMat = blackMat
+      const bumper = new T.Mesh(new T.BoxGeometry(0.18, 0.86, W - 0.04), maskMat)
+      bumper.position.set(fx + 0.03, 0.82, 0); sec.add(bumper)
+      // Painted lower corner cheeks matching Photo 9 МАЗ-303 & БКМ Т856!
+      for (const sd of [-1, 1]) {
+        const cheek = new T.Mesh(new T.BoxGeometry(0.14, 0.46, 0.44), lowerMat)
+        cheek.position.set(fx + 0.06, 0.62, sd * (halfW - 0.24)); sec.add(cheek)
+      }
+      // Sloped panoramic front windshield
+      const ws = new T.Mesh(new T.PlaneGeometry(W - 0.24, 1.34), glassMat)
       ws.position.set(fx + 0.04, 1.92, 0); ws.rotation.y = PI / 2; ws.renderOrder = 4; sec.add(ws)
       for (const sd of [-1, 1]) {
-        const ap = new T.Mesh(new T.BoxGeometry(0.18, 1.44, 0.14), type === 'bkm433' ? paintMat : blackMat)
+        const ap = new T.Mesh(new T.BoxGeometry(0.18, 1.44, 0.14), blackMat)
         ap.position.set(fx + 0.02, 1.94, sd * (halfW - 0.08)); sec.add(ap)
-        const stalk = new T.Mesh(new T.BoxGeometry(0.42, 0.055, 0.055), blackMat)
-        stalk.position.set(fx + 0.22, 2.38, sd * (halfW + 0.10)); sec.add(stalk)
+        const stalk = new T.Mesh(new T.BoxGeometry(0.42, 0.05, 0.05), blackMat)
+        stalk.position.set(fx + 0.22, 2.36, sd * (halfW + 0.10)); sec.add(stalk)
         const mir = new T.Mesh(new T.BoxGeometry(0.10, 0.42, 0.15), blackMat)
-        mir.position.set(fx + 0.40, 2.15, sd * (halfW + 0.20)); sec.add(mir)
+        mir.position.set(fx + 0.40, 2.13, sd * (halfW + 0.20)); sec.add(mir)
       }
-      const hlMat = new T.MeshBasicMaterial({ color: 0xfff8e2 })
+      // Crisp angled white LED DRL light bars (Photo 9 signature!)
+      const hlMat = new T.MeshBasicMaterial({ color: 0xf4fbff })
       for (const sd of [-1, 1]) {
-        if (type === 'e433' || type === 'bkm433') {
-          const pod = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.06, 14), blackMat)
-          pod.rotation.z = PI / 2; pod.position.set(fx + 0.12, 0.68, sd * 0.86); sec.add(pod)
-          for (const [oy, oz] of [[0.06, -0.06], [0.06, 0.06], [-0.07, 0]]) {
-            const led = new T.Mesh(new T.SphereGeometry(0.044, 8, 8), hlMat)
-            led.position.set(fx + 0.15, 0.68 + oy, sd * 0.86 + oz); sec.add(led)
-          }
-        } else {
-          const hl = new T.Mesh(new T.BoxGeometry(0.06, 0.15, 0.34), hlMat)
-          hl.position.set(fx + 0.11, 0.72, sd * 0.90); sec.add(hl)
-        }
+        const drl = new T.Mesh(new T.BoxGeometry(0.05, 0.09, 0.36), hlMat)
+        drl.position.set(fx + 0.13, 0.78, sd * 0.88)
+        drl.rotation.x = sd * 0.22
+        sec.add(drl)
+        const fog = new T.Mesh(new T.SphereGeometry(0.045, 8, 8), hlMat)
+        fog.position.set(fx + 0.13, 0.54, sd * 0.96); sec.add(fog)
       }
-      if (route.fleet) {
-        const nf = new T.Mesh(new T.PlaneGeometry(0.66, 0.24), new T.MeshBasicMaterial({
-          map: makeNumPlate(T, route.fleet, '#ffffff'), transparent: true, polygonOffset: true, polygonOffsetFactor: -3,
-        }))
-        nf.position.set(fx + 0.13, 0.86, 0); nf.rotation.y = PI / 2; sec.add(nf)
-      }
-      const badge = type === 'tram' ? 'МІНСКТРАНС · ТРАМВАЙ' : type === 'bkm433' ? 'МІНСКТРАНС · БКМ 43303A' : type === 'e433' ? 'ЭЛЕКТРАБУС · БКМ E433' : type === 'maz303' ? 'МІНСКТРАНС · МАЗ-303' : 'МІНСКТРАНС · МАЗ-203'
-      const ledMat = new T.MeshBasicMaterial({ map: makeLedTexture(T, route.num, route.title, badge) })
-      const fLed = new T.Mesh(new T.PlaneGeometry(1.86, 0.28), ledMat)
+      // Silver МАЗ / БКМ badge right in center of black front fascia!
+      const brandTxt = type === 'tram' ? 'БКМ' : 'МАЗ'
+      const bMesh = new T.Mesh(new T.PlaneGeometry(0.56, 0.18), new T.MeshBasicMaterial({
+        map: makeBadgeTex(T, brandTxt, '#eef4fa'), transparent: true, polygonOffset: true, polygonOffsetFactor: -3,
+      }))
+      bMesh.position.set(fx + 0.135, 0.82, 0); bMesh.rotation.y = PI / 2; sec.add(bMesh)
+
+      const ledMat = new T.MeshBasicMaterial({ map: makeLedTexture(T, route.num, route.title, brandTxt) })
+      const fLed = new T.Mesh(new T.PlaneGeometry(1.92, 0.30), ledMat)
       fLed.position.set(fx + 0.05, 2.75, 0); fLed.rotation.y = PI / 2; sec.add(fLed)
     }
 
-    // 5. REAR FACE (strictly separated planes in -X!)
     if (isRear) {
       const rx = -halfL
       const tailMat = new T.MeshBasicMaterial({ color: 0xff2218 })
-      const rearPanel = new T.Mesh(new T.BoxGeometry(0.14, 1.10, W - 0.10), paintMat)
+      const rearPanel = new T.Mesh(new T.BoxGeometry(0.14, 1.10, W - 0.10), lowerMat)
       rearPanel.position.set(rx - 0.01, 0.94, 0); sec.add(rearPanel)
       const rw = new T.Mesh(new T.PlaneGeometry(W - 0.42, 0.92), glassMat)
       rw.position.set(rx - 0.04, 2.02, 0); rw.rotation.y = -PI / 2; rw.renderOrder = 4; sec.add(rw)
@@ -291,125 +301,302 @@
         tl.position.set(rx - 0.10, 0.96, sd * 0.96); sec.add(tl)
       }
     }
-
     return sec
   }
 
-  function buildTransitMesh(T, route) {
+  // ===== BUILD PHOTO 9 ARTICULATED HEAVY SEMI-TRUCK («ФУРА»: BLUE МАЗ-5440 REEFER OR CHROME FUEL TANKER!) =====
+  function buildSemiTruckMesh(T, isTanker) {
     const group = new T.Group()
-    const isArtic = route.type === 'e433' || route.type === 'bkm433'
+    const env = window.__g?.scene?.environment || null
+    const W = 2.52
+
+    const cabMat = new T.MeshStandardMaterial({
+      color: isTanker ? 0x3b424c : 0x1e4a96,
+      roughness: 0.24, metalness: isTanker ? 0.52 : 0.38, envMap: env, envMapIntensity: 1.25,
+    })
+    const darkMat = new T.MeshStandardMaterial({ color: 0x161920, roughness: 0.55, metalness: 0.28 })
+    const aluMat = new T.MeshStandardMaterial({ color: 0xd0d8e2, roughness: 0.22, metalness: 0.85, envMap: env })
+    const chromeMat = new T.MeshStandardMaterial({ color: 0xeef5fc, roughness: 0.08, metalness: 0.96, envMap: env, envMapIntensity: 1.9 })
+    const glassMat = new T.MeshStandardMaterial({ color: 0x121e2c, roughness: 0.06, metalness: 0.45, envMap: env })
+    const hlMat = new T.MeshBasicMaterial({ color: 0xf4fbff })
+    const tailMat = new T.MeshBasicMaterial({ color: 0xff2218 })
+    const amberMat = new T.MeshBasicMaterial({ color: 0xff9c14 })
+    const orangeBandMat = new T.MeshStandardMaterial({ color: 0xf26414, roughness: 0.28, metalness: 0.25 })
+
+    const wheels = []
+    const wR = 0.52
+    const wGeo = new T.CylinderGeometry(wR, wR, 0.32, 18); wGeo.rotateX(PI / 2)
+    const rGeo = new T.CylinderGeometry(0.29, 0.29, 0.34, 14); rGeo.rotateX(PI / 2)
+    const wMat = new T.MeshStandardMaterial({ color: 0x14171c, roughness: 0.88 })
+    const addAxle = (parent, ax, halfTrack = 1.06) => {
+      for (const sd of [-1, 1]) {
+        const wg = new T.Group()
+        wg.add(new T.Mesh(wGeo, wMat), new T.Mesh(rGeo, aluMat))
+        wg.position.set(ax, wR, sd * halfTrack)
+        parent.add(wg); wheels.push(wg)
+      }
+    }
+
+    // 1. TRACTOR UNIT (Front cab + sleeper + aero roof fairing + chassis frame + fuel tanks!)
+    const cab = new T.Group()
+    // Chassis frame rails
+    const frame = new T.Mesh(new T.BoxGeometry(6.2, 0.28, 1.04), darkMat)
+    frame.position.set(1.2, 0.82, 0); cab.add(frame)
+    // Fifth-wheel coupling plate at x = -0.85
+    const fifth = new T.Mesh(new T.CylinderGeometry(0.42, 0.44, 0.14, 14), darkMat)
+    fifth.position.set(-0.85, 1.02, 0); cab.add(fifth)
+
+    // Main high-roof sleeper cab (x = 1.2..4.1)
+    const cabBody = new T.Mesh(new T.BoxGeometry(2.70, 2.38, W - 0.08), cabMat)
+    cabBody.position.set(2.65, 2.12, 0); cab.add(cabBody)
+    // Aerodynamic roof spoiler / wind deflector
+    const roofCap = new T.Mesh(new T.BoxGeometry(2.45, 0.44, W - 0.24), cabMat)
+    roofCap.position.set(2.50, 3.48, 0); roofCap.rotation.z = -0.10; cab.add(roofCap)
+    // Front black stepped grille + headlights + bumper
+    const bumper = new T.Mesh(new T.BoxGeometry(0.30, 0.62, W), cabMat)
+    bumper.position.set(3.98, 0.78, 0); cab.add(bumper)
+    const grille = new T.Mesh(new T.BoxGeometry(0.14, 1.18, W - 0.56), darkMat)
+    grille.position.set(3.98, 1.66, 0); cab.add(grille)
+    for (let gi = 0; gi < 5; gi++) {
+      const slat = new T.Mesh(new T.BoxGeometry(0.06, 0.045, W - 0.74 - gi * 0.08), isTanker ? chromeMat : aluMat)
+      slat.position.set(4.06, 1.28 + gi * 0.20, 0); cab.add(slat)
+    }
+    const badge = new T.Mesh(new T.PlaneGeometry(0.68, 0.22), new T.MeshBasicMaterial({
+      map: makeBadgeTex(T, isTanker ? 'V' : 'МАЗ', '#eef5fc'), transparent: true, polygonOffset: true, polygonOffsetFactor: -3,
+    }))
+    badge.position.set(4.08, 2.02, 0); badge.rotation.y = PI / 2; cab.add(badge)
+
+    // Panoramic windshield + sun visor + side windows + mirrors
+    const ws = new T.Mesh(new T.BoxGeometry(0.10, 0.92, W - 0.26), glassMat)
+    ws.position.set(3.98, 2.74, 0); cab.add(ws)
+    const visor = new T.Mesh(new T.BoxGeometry(0.34, 0.16, W - 0.14), darkMat)
+    visor.position.set(4.08, 3.24, 0); visor.rotation.z = -0.22; cab.add(visor)
+    for (const sd of [-1, 1]) {
+      const sw = new T.Mesh(new T.BoxGeometry(1.15, 0.86, 0.06), glassMat)
+      sw.position.set(3.18, 2.72, sd * (W * 0.5 - 0.03)); cab.add(sw)
+      const mir = new T.Mesh(new T.BoxGeometry(0.12, 0.58, 0.16), darkMat)
+      mir.position.set(3.86, 2.52, sd * (W * 0.5 + 0.22)); cab.add(mir)
+      const hl = new T.Mesh(new T.BoxGeometry(0.08, 0.20, 0.42), hlMat)
+      hl.position.set(4.12, 0.84, sd * 0.92); cab.add(hl)
+      // Cylindrical aluminum fuel tank between tractor axles!
+      const tank = new T.Mesh(new T.CylinderGeometry(0.30, 0.30, 1.48, 14), aluMat)
+      tank.rotation.z = PI / 2; tank.position.set(0.75, 0.72, sd * 0.96); cab.add(tank)
+    }
+    addAxle(cab, 2.85, 1.08)
+    addAxle(cab, -0.75, 1.08)
+    group.add(cab)
+
+    // 2. HINGED SEMI-TRAILER PIVOTING CLEANLY AT FIFTH-WHEEL KINGPIN (x = -0.85)!
+    const rearPivot = new T.Group()
+    rearPivot.position.set(-0.85, 0, 0)
+    group.add(rearPivot)
+
+    // Trailer chassis beam + side under-run guards + TRIPLE REAR AXLES (Photo 9!)
+    const tFrame = new T.Mesh(new T.BoxGeometry(11.6, 0.26, 1.24), darkMat)
+    tFrame.position.set(-4.8, 1.08, 0); rearPivot.add(tFrame)
+    for (const sd of [-1, 1]) {
+      const guard = new T.Mesh(new T.BoxGeometry(5.2, 0.32, 0.05), aluMat)
+      guard.position.set(-3.4, 0.76, sd * 1.12); rearPivot.add(guard)
+    }
+    addAxle(rearPivot, -6.9, 1.08)
+    addAxle(rearPivot, -8.1, 1.08)
+    addAxle(rearPivot, -9.3, 1.08)
+
+    if (isTanker) {
+      // PHOTO 9 BOTTOM-RIGHT: GLEAMING MIRROR-CHROME CYLINDRICAL FUEL TANKER + SAFETY-ORANGE STRIPE + CATWALK + REAR LADDER!
+      const tLen = 11.4, tRad = 1.14, tY = 2.42, tCx = -4.8
+      const cyl = new T.Mesh(new T.CylinderGeometry(tRad, tRad, tLen, 26), chromeMat)
+      cyl.rotation.z = PI / 2; cyl.position.set(tCx, tY, 0); rearPivot.add(cyl)
+      // Safety-orange horizontal hazard band along tank sides!
+      const band = new T.Mesh(new T.CylinderGeometry(tRad + 0.015, tRad + 0.015, tLen - 0.16, 26, 1, true, 0, PI * 2), orangeBandMat)
+      band.rotation.z = PI / 2; band.position.set(tCx, tY, 0); band.scale.set(0.24, 1, 1.005); rearPivot.add(band)
+      // Rounded stainless front & rear tank end-domes
+      for (const ex of [tCx + tLen * 0.5, tCx - tLen * 0.5]) {
+        const dome = new T.Mesh(new T.SphereGeometry(tRad, 22, 14), chromeMat)
+        dome.scale.set(0.32, 1, 1); dome.position.set(ex, tY, 0); rearPivot.add(dome)
+      }
+      // Top aluminum catwalk + twin safety handrails + 4 manhole domes
+      const walk = new T.Mesh(new T.BoxGeometry(tLen - 0.8, 0.06, 0.72), aluMat)
+      walk.position.set(tCx, tY + tRad + 0.08, 0); rearPivot.add(walk)
+      for (const sd of [-0.40, 0.40]) {
+        const rail = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, tLen - 0.8, 8), chromeMat)
+        rail.rotation.z = PI / 2; rail.position.set(tCx, tY + tRad + 0.36, sd); rearPivot.add(rail)
+      }
+      // Chrome rear access ladder
+      for (const sd of [-0.22, 0.22]) {
+        const lPole = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 2.35, 8), chromeMat)
+        lPole.position.set(tCx - tLen * 0.5 - 0.34, 2.45, sd); rearPivot.add(lPole)
+      }
+      for (let ry = 1.45; ry <= 3.55; ry += 0.32) {
+        const rung = new T.Mesh(new T.BoxGeometry(0.03, 0.03, 0.46), chromeMat)
+        rung.position.set(tCx - tLen * 0.5 - 0.34, ry, 0); rearPivot.add(rung)
+      }
+    } else {
+      // PHOTO 9 BOTTOM-LEFT: WHITE REFRIGERATED SEMI-TRAILER WITH DIAGONAL BLUE STRIPES!
+      const reeferTex = makeReeferSideTex(T)
+      const sideMat = new T.MeshStandardMaterial({ map: reeferTex, roughness: 0.34, metalness: 0.14 })
+      const whiteMat = new T.MeshStandardMaterial({ color: 0xeaf0f6, roughness: 0.36, metalness: 0.12 })
+      const mats = [whiteMat, whiteMat, whiteMat, darkMat, sideMat, sideMat]
+      const box = new T.Mesh(new T.BoxGeometry(12.2, 2.66, W), mats)
+      box.position.set(-4.9, 2.55, 0); rearPivot.add(box)
+      // Front Thermo-King refrigeration unit above fifth wheel
+      const fridge = new T.Mesh(new T.BoxGeometry(0.42, 1.15, 1.64), whiteMat)
+      fridge.position.set(1.32, 3.16, 0); rearPivot.add(fridge)
+      const fGrille = new T.Mesh(new T.BoxGeometry(0.08, 0.72, 1.24), darkMat)
+      fGrille.position.set(1.54, 3.16, 0); rearPivot.add(fGrille)
+    }
+
+    // Rear bumper & crisp red taillights + amber side markers
+    const rBump = new T.Mesh(new T.BoxGeometry(0.18, 0.24, W - 0.10), aluMat)
+    rBump.position.set(-10.85, 0.68, 0); rearPivot.add(rBump)
+    for (const sd of [-1, 1]) {
+      const tl = new T.Mesh(new T.BoxGeometry(0.08, 0.18, 0.44), tailMat)
+      tl.position.set(-10.94, 0.72, sd * 0.92); rearPivot.add(tl)
+      for (let mx = -1.5; mx >= -9.5; mx -= 2.6) {
+        const mk = new T.Mesh(new T.BoxGeometry(0.12, 0.06, 0.04), amberMat)
+        mk.position.set(mx, 1.16, sd * (W * 0.5 + 0.01)); rearPivot.add(mk)
+      }
+    }
+
+    group.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.frustumCulled = false } })
+    return { group, wheels, blinkers: [], rearPivot, isSemi: true }
+  }
+
+  function buildTransitMesh(T, route) {
+    if (route.type === 'semi_reefer' || route.type === 'semi_tanker') {
+      return buildSemiTruckMesh(T, route.type === 'semi_tanker')
+    }
+
+    const group = new T.Group()
     const isTrolley = route.type === 'bkm433'
     const isTram = route.type === 'tram'
+    const isArticBus = route.type === 'e433'
     const W = isTram ? 2.48 : 2.55
 
-    const paintMat = new T.MeshStandardMaterial({ color: route.color, roughness: 0.28, metalness: 0.14 })
-    const blackMat = new T.MeshStandardMaterial({ color: 0x15191f, roughness: 0.32, metalness: 0.22 })
-    const darkWellMat = new T.MeshStandardMaterial({ color: 0x12151a, roughness: 0.92, metalness: 0.05 })
-    const roofMat = new T.MeshStandardMaterial({ color: isTrolley ? 0xdde8dd : route.type === 'e433' ? 0xf2c818 : 0xe4e8ea, roughness: 0.45 })
-    // Clean FrontSide glass (NO DoubleSide sorting flicker!)
+    // Photo 9 Exact Minsk Livery Palette!
+    const lowerHex = isTram ? 0xd81c24 : isTrolley ? 0x18a89d : 0xf4c414
+    const upperHex = isTram ? 0xd81c24 : isTrolley ? 0xf2f6fa : 0xf4c414
+    const lowerMat = new T.MeshStandardMaterial({ color: lowerHex, roughness: 0.26, metalness: 0.16 })
+    const upperMat = new T.MeshStandardMaterial({ color: upperHex, roughness: 0.26, metalness: 0.14 })
+    const blackMat = new T.MeshStandardMaterial({ color: 0x14181e, roughness: 0.30, metalness: 0.24 })
+    const darkWellMat = new T.MeshStandardMaterial({ color: 0x101318, roughness: 0.92, metalness: 0.05 })
+    const roofMat = new T.MeshStandardMaterial({ color: isTram ? 0x242830 : isTrolley ? 0xe8eff5 : 0xf2c818, roughness: 0.42 })
+    const redPantoMat = new T.MeshStandardMaterial({ color: 0xd81c24, roughness: 0.32, metalness: 0.45 })
     const glassMat = new T.MeshStandardMaterial({
-      color: 0x1e3244, roughness: 0.08, metalness: 0.30,
+      color: 0x1a2c3d, roughness: 0.08, metalness: 0.32,
       transparent: true, opacity: 0.34, depthWrite: false, side: T.FrontSide,
     })
-    const seatCol = route.type === 'e433' ? 0x1c5c9e : route.type === 'bkm433' ? 0x266c58 : route.type === 'tram' ? 0x1c526e : 0x1f4f8e
+    const seatCol = isTram ? 0x5c2028 : isTrolley ? 0x1d5866 : 0x224c82
 
     const wheels = [], blinkers = []
     const wR = isTram ? 0.36 : 0.47
-    const wGeo = new T.CylinderGeometry(wR, wR, 0.28, 16)
-    wGeo.rotateX(PI / 2)
-    const rGeo = new T.CylinderGeometry(isTram ? 0.20 : 0.28, isTram ? 0.20 : 0.28, 0.30, 12)
-    rGeo.rotateX(PI / 2)
-    const wMat = new T.MeshStandardMaterial({ color: 0x16181c, roughness: 0.88 })
-    const rMat = new T.MeshStandardMaterial({ color: 0xcbd2da, metalness: 0.82, roughness: 0.22 })
+    const wGeo = new T.CylinderGeometry(wR, wR, 0.28, 16); wGeo.rotateX(PI / 2)
+    const rGeo = new T.CylinderGeometry(isTram ? 0.20 : 0.28, isTram ? 0.20 : 0.28, 0.30, 12); rGeo.rotateX(PI / 2)
+    const wMat = new T.MeshStandardMaterial({ color: 0x15181c, roughness: 0.88 })
+    const rMat = new T.MeshStandardMaterial({ color: 0xcfd6de, metalness: 0.84, roughness: 0.20 })
     const addAxleTo = (parent, ax) => {
       for (const sd of [-1, 1]) {
         const wg = new T.Group()
         wg.add(new T.Mesh(wGeo, wMat), new T.Mesh(rGeo, rMat))
-        // Tires sit cleanly inside the carved wheel wells (zero intersection with skirt!)
         wg.position.set(ax, wR, sd * (W * 0.5 - 0.19))
         parent.add(wg); wheels.push(wg)
       }
     }
 
-    let rearPivot = null
-    if (isArtic) {
-      // 18m TRUE ARTICULATED front + flexible bellows + hinged rear trailer!
+    const addBellows = (parent, W0) => {
+      const bellow = new T.Mesh(new T.BoxGeometry(1.18, 2.48, W0 - 0.22), new T.MeshStandardMaterial({ color: 0x20242c, roughness: 0.90 }))
+      bellow.position.set(0, 1.66, 0); parent.add(bellow)
+      for (let rx = -0.46; rx <= 0.46; rx += 0.23) {
+        const rib = new T.Mesh(new T.BoxGeometry(0.055, 2.54, W0 - 0.14), blackMat)
+        rib.position.set(rx, 1.66, 0); parent.add(rib)
+      }
+    }
+
+    let rearPivot = null, midPivot = null
+    if (isTram) {
+      // PHOTO 9 CENTER: RED & BLACK 3-SECTION ARTICULATED БКМ Т856 «МЕТЕЛИЦА» TRAM!
       const frontSec = buildVehicleSection(T, {
-        L: 9.2, W, paintMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        L: 7.4, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        isFront: true, isRear: false, type: 'tram', route, localAxles: [1.6, -1.6],
+      })
+      frontSec.position.x = 4.2; group.add(frontSec)
+      addAxleTo(frontSec, 1.6); addAxleTo(frontSec, -1.6)
+
+      midPivot = new T.Group(); midPivot.position.set(0.1, 0, 0); group.add(midPivot)
+      addBellows(midPivot, W)
+      const midSec = buildVehicleSection(T, {
+        L: 5.6, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        isFront: false, isRear: false, type: 'tram', route, localAxles: [0.0],
+      })
+      midSec.position.x = -3.2; midPivot.add(midSec)
+      addAxleTo(midSec, 0.0)
+
+      rearPivot = new T.Group(); rearPivot.position.set(-6.4, 0, 0); midPivot.add(rearPivot)
+      addBellows(rearPivot, W)
+      const rearSec = buildVehicleSection(T, {
+        L: 6.6, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        isFront: false, isRear: true, type: 'tram', route, localAxles: [1.2, -1.4],
+      })
+      rearSec.position.x = -3.7; rearPivot.add(rearSec)
+      addAxleTo(rearSec, 1.2); addAxleTo(rearSec, -1.4)
+
+      // Signature Crimson-Red Diamond Roof Pantograph (Photo 9!)
+      const pBase = new T.Mesh(new T.BoxGeometry(1.1, 0.14, 0.9), blackMat); pBase.position.set(4.8, 3.11, 0); group.add(pBase)
+      const arm1 = new T.Mesh(new T.BoxGeometry(0.08, 1.72, 0.08), redPantoMat); arm1.position.set(4.4, 3.88, 0); arm1.rotation.z = -0.52; group.add(arm1)
+      const arm2 = new T.Mesh(new T.BoxGeometry(0.08, 1.72, 0.08), redPantoMat); arm2.position.set(5.2, 3.88, 0); arm2.rotation.z = 0.52; group.add(arm2)
+      const bar = new T.Mesh(new T.BoxGeometry(0.12, 0.08, 1.45), blackMat); bar.position.set(4.8, 4.60, 0); group.add(bar)
+    } else if (isArticBus) {
+      const frontSec = buildVehicleSection(T, {
+        L: 9.2, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
         isFront: true, isRear: false, type: route.type, route, localAxles: [2.0, -3.4],
       })
       frontSec.position.x = 3.2; group.add(frontSec)
       addAxleTo(frontSec, 2.0); addAxleTo(frontSec, -3.4)
-
-      // Articulated pivot right at accordion joint x = -2.05
-      rearPivot = new T.Group()
-      rearPivot.position.set(-2.05, 0, 0)
-      group.add(rearPivot)
-
-      const bellow = new T.Mesh(new T.BoxGeometry(1.36, 2.48, W - 0.24), new T.MeshStandardMaterial({ color: 0x20242a, roughness: 0.92 }))
-      bellow.position.set(0, 1.66, 0); rearPivot.add(bellow)
-      for (let rx = -0.52; rx <= 0.52; rx += 0.26) {
-        const rib = new T.Mesh(new T.BoxGeometry(0.055, 2.54, W - 0.16), blackMat)
-        rib.position.set(rx, 1.66, 0); rearPivot.add(rib)
-      }
-
+      rearPivot = new T.Group(); rearPivot.position.set(-2.05, 0, 0); group.add(rearPivot)
+      addBellows(rearPivot, W)
       const rearSec = buildVehicleSection(T, {
-        L: 6.4, W, paintMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        L: 6.4, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
         isFront: false, isRear: true, type: route.type, route, localAxles: [-0.55],
       })
       rearSec.position.x = -3.85; rearPivot.add(rearSec)
       addAxleTo(rearSec, -0.55)
     } else {
-      const len = isTram ? 13.8 : 11.8
-      const axList = isTram ? [4.6, 3.2, -3.2, -4.6] : [3.2, -2.9]
+      // PHOTO 9 TOP-LEFT (Yellow МАЗ-303) & TOP-RIGHT (White & Turquoise МАЗ-303Т20 Trolleybus)
       const body = buildVehicleSection(T, {
-        L: len, W, paintMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
-        isFront: true, isRear: true, type: route.type, route, localAxles: axList,
+        L: 12.0, W, lowerMat, upperMat, blackMat, glassMat, roofMat, darkWellMat, seatCol,
+        isFront: true, isRear: true, type: route.type, route, localAxles: [3.2, -2.9],
       })
       group.add(body)
-      for (const ax of axList) addAxleTo(body, ax)
+      addAxleTo(body, 3.2); addAxleTo(body, -2.9)
     }
 
-    // Roof HVAC / battery fairing / trolleybus booms / tram pantograph (sitting cleanly above roof y=3.04!)
-    const hvac = new T.Mesh(new T.BoxGeometry(3.2, 0.30, 1.52), roofMat)
-    hvac.position.set(isArtic ? 3.8 : 1.0, 3.19, 0); group.add(hvac)
-    if (route.type === 'e433') {
-      const bat = new T.Mesh(new T.BoxGeometry(6.6, 0.28, 2.08), paintMat)
-      bat.position.set(3.2, 3.18, 0); group.add(bat)
-    } else if (isTrolley) {
+    // Roof HVAC pods + Trolleybus Twin Collector Booms
+    const hvac = new T.Mesh(new T.BoxGeometry(3.2, 0.28, 1.54), roofMat)
+    hvac.position.set(isTram ? -2.8 : isArticBus ? 3.8 : 1.0, 3.18, 0); group.add(hvac)
+    if (isTrolley) {
+      const pod2 = new T.Mesh(new T.BoxGeometry(2.4, 0.26, 1.48), roofMat)
+      pod2.position.set(-2.6, 3.17, 0); group.add(pod2)
       const poleMat = new T.MeshStandardMaterial({ color: 0xc2ccd4, metalness: 0.72, roughness: 0.3 })
       for (const s of [-0.34, 0.34]) {
         const base = new T.Mesh(new T.CylinderGeometry(0.11, 0.14, 0.24, 8), blackMat)
-        base.position.set(1.2, 3.16, s); group.add(base)
+        base.position.set(0.8, 3.16, s); group.add(base)
         const pole = new T.Mesh(new T.CylinderGeometry(0.025, 0.036, 5.4, 6), poleMat)
-        pole.position.set(-1.1, 4.48, s); pole.rotation.z = 1.08; group.add(pole)
+        pole.position.set(-1.5, 4.48, s); pole.rotation.z = 1.08; group.add(pole)
       }
-    } else if (isTram) {
-      const pm = new T.MeshStandardMaterial({ color: 0xd0d6dc, metalness: 0.8 })
-      const pBase = new T.Mesh(new T.BoxGeometry(1.2, 0.14, 0.9), blackMat); pBase.position.set(0.6, 3.11, 0); group.add(pBase)
-      const arm1 = new T.Mesh(new T.BoxGeometry(0.08, 1.75, 0.08), pm); arm1.position.set(0.2, 3.92, 0); arm1.rotation.z = -0.5; group.add(arm1)
-      const arm2 = new T.Mesh(new T.BoxGeometry(0.08, 1.75, 0.08), pm); arm2.position.set(1.0, 3.92, 0); arm2.rotation.z = 0.5; group.add(arm2)
-      const bar = new T.Mesh(new T.BoxGeometry(0.12, 0.08, 1.4), blackMat); bar.position.set(0.6, 4.65, 0); group.add(bar)
     }
 
     const amberMat = new T.MeshBasicMaterial({ color: 0xffa614 })
     const bFront = new T.Mesh(new T.BoxGeometry(0.12, 0.15, 0.14), amberMat)
-    bFront.position.set(isArtic ? 7.6 : 5.7, 0.68, W * 0.5 + 0.04); bFront.visible = false
+    bFront.position.set(isTram ? 7.6 : isArticBus ? 7.6 : 5.8, 0.68, W * 0.5 + 0.04); bFront.visible = false
     group.add(bFront); blinkers.push(bFront)
 
-    const bRearParent = rearPivot || group
-    const bRear = new T.Mesh(new T.BoxGeometry(0.12, 0.15, 0.14), amberMat)
-    bRear.position.set(isArtic ? -6.9 : -5.7, 0.68, W * 0.5 + 0.04); bRear.visible = false
-    bRearParent.add(bRear); blinkers.push(bRear)
-
     group.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.frustumCulled = false } })
-    return { group, wheels, blinkers, glassMat, rearPivot }
+    return { group, wheels, blinkers, glassMat, rearPivot, midPivot }
   }
 
-  let fleet = [], transitGroup = null, initialized = false
+  let fleet = [], m1Trucks = [], transitGroup = null, m1Group = null, initialized = false
 
   function preprocessRoute(pts, stops, oneWay) {
-    // Filter micro-jitter vertices (< 2.5m apart) so headings NEVER twitch!
     const clean = []
     for (const pt of pts) {
       if (!clean.length || Math.hypot(pt[0] - clean[clean.length - 1][0], pt[1] - clean[clean.length - 1][1]) >= 2.5) {
@@ -426,7 +613,6 @@
       const d = Math.max(0.5, Math.hypot(b[0] - a[0], b[1] - a[1]))
       segLens.push(d); totalLen += d; cumDist.push(totalLen)
     }
-    // Map stop positions to exact route distances (with >= 180m spacing so stops NEVER cluster!)
     const stopDists = []
     for (const s of (stops || [])) {
       const sx = s[0], sz = s[1]
@@ -438,8 +624,7 @@
       if (bd < 45) {
         const sd = cumDist[bi] || 0
         if (!stopDists.some((x) => Math.abs(x - sd) < 180)) {
-          stopDists.push(sd)
-          nodes[bi].stop = true
+          stopDists.push(sd); nodes[bi].stop = true
         }
       }
     }
@@ -451,7 +636,6 @@
     const tot = route._total
     const d0 = ((dist % tot) + tot) % tot
     const nodes = route._nodes, cum = route._cumDist
-    // Binary search segment index O(log N)
     let lo = 0, hi = route._segLens.length - 1
     while (lo < hi) {
       const mid = (lo + hi) >> 1
@@ -465,21 +649,18 @@
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
   }
 
-  // Smooth curve position + lookahead heading (eliminates sharp angular snaps at OSM nodes!)
   function sampleSmooth(route, dist) {
     const tot = route._total
     const d = ((dist % tot) + tot) % tot
-    // Clamp lookahead near open ends of one-way routes so vehicles don't whip at wrap seam!
     const dBack = route._oneWay ? Math.max(0, d - 5.0) : d - 5.0
     const dFwd = route._oneWay ? Math.min(tot - 0.2, d + 6.5) : d + 6.5
     const pMid = samplePoint(route, d)
     const pBack = samplePoint(route, dBack)
     const pFwd = samplePoint(route, dFwd)
-    // Blended smooth point (gentle corner rounding!)
     const sx = pMid[0] * 0.64 + (pBack[0] + pFwd[0]) * 0.18
     const sz = pMid[1] * 0.64 + (pBack[1] + pFwd[1]) * 0.18
     const ang = Math.atan2(pFwd[1] - pBack[1], pFwd[0] - pBack[0])
-    const off = route._oneWay ? (route.type === 'tram' ? 0 : 1.6) : 3.4
+    const off = route._oneWay ? (route.type === 'tram' ? 0 : 1.7) : 3.4
     const rx = -Math.sin(ang) * off, rz = Math.cos(ang) * off
     return { x: sx + rx, z: sz + rz, a: ang, d }
   }
@@ -499,65 +680,92 @@
     transitGroup.name = 'minsktransFleet'
     api.scene.add(transitGroup)
 
+    // 1. Minsk Buses (Yellow МАЗ-303), Trolleybuses (White/Turquoise МАЗ-303Т20) & 3-Section Red/Black БКМ Trams!
     const srcRoutes = (Street.transitRoutes && Street.transitRoutes.length) ? Street.transitRoutes : null
     if (srcRoutes) {
-      let tramPhaseIdx = 0
+      let idx = 0
       for (const sr of srcRoutes) {
         if (!sr.pts || sr.pts.length < 10) continue
-        const type = sr.vtype || (sr.mode === 'tram' ? 'tram' : sr.mode === 'trolleybus' ? 'bkm433' : 'maz203')
-        const color = type === 'tram' ? 0x26b2be : type === 'bkm433' ? 0xaed4b0 : type === 'e433' ? 0xf4c918 : type === 'maz303' ? 0xb0d892 : 0xf2c81c
-        const fleetNum = type === 'tram' ? String(120 + (tramPhaseIdx % 30)) : type === 'bkm433' ? '3676' : type === 'e433' ? '4331' : '3032'
+        const type = sr.mode === 'tram' ? 'tram' : sr.mode === 'trolleybus' ? 'bkm433' : (sr.vtype === 'e433' ? 'e433' : 'maz303')
         const pre = preprocessRoute(sr.pts, sr.stops, true)
         if (!pre) continue
         const routeObj = {
-          num: sr.num, type, title: sr.title || '', color, accent: 0x15191f, fleet: fleetNum, sched: sr.sched, id: sr.id,
+          num: sr.num, type, title: sr.title || '', id: sr.id, sched: sr.sched,
           _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: pre.stopDists, _total: pre.total, _oneWay: true,
         }
-        // Balanced fleet count: max 2 per tram branch (prevents 15-tram pile-up on Bobruyskaya!), 1-2 per bus/trolleybus!
         const peakMin = sr.sched?.peak || 12
-        const cnt = type === 'tram'
-          ? (pre.total > 7500 ? 2 : 1)
-          : Math.max(1, Math.min(2, Math.round(18 / peakMin)))
-        // Golden-ratio stagger across routes so shared corridors have evenly spaced vehicles!
-        const baseOff = ((tramPhaseIdx++ * 0.381966) % 1) * routeObj._total
+        const cnt = type === 'tram' ? (pre.total > 7500 ? 2 : 1) : Math.max(1, Math.min(2, Math.round(18 / peakMin)))
+        const baseOff = ((idx++ * 0.381966) % 1) * routeObj._total
         for (let k = 0; k < cnt; k++) {
           const vis = buildTransitMesh(T, routeObj)
           transitGroup.add(vis.group)
           const initD = (baseOff + (routeObj._total * k) / cnt) % routeObj._total
           const sm = sampleSmooth(routeObj, initD)
           fleet.push({
-            route: routeObj, vis, dist: initD,
-            speed: type === 'tram' ? 10.4 : 11.4,
+            route: routeObj, vis, dist: initD, speed: type === 'tram' ? 10.4 : 11.4,
             stopTimer: 0, stopCooldown: 0, waitTimer: 0,
-            x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, initPos: false,
+            x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
           })
         }
       }
-      Street.transitFleet = fleet
-      return
+    } else {
+      for (const route of FALLBACK_ROUTES) {
+        const fwd = route.pts.map(([lat, lon]) => gps(lat, lon))
+        const allPts = [...fwd, ...[...fwd].reverse().slice(1, -1)]
+        const pre = preprocessRoute(allPts, fwd, false)
+        if (!pre) continue
+        Object.assign(route, { _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: pre.stopDists, _total: pre.total, _oneWay: false })
+        for (let k = 0; k < route.count; k++) {
+          const vis = buildTransitMesh(T, route)
+          transitGroup.add(vis.group)
+          const initD = (route._total * k) / route.count
+          const sm = sampleSmooth(route, initD)
+          fleet.push({
+            route, vis, dist: initD, speed: 10.8, stopTimer: 0, stopCooldown: 0, waitTimer: 0,
+            x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
+          })
+        }
+      }
     }
-    for (const route of FALLBACK_ROUTES) {
-      const fwd = route.pts.map(([lat, lon]) => gps(lat, lon))
-      const rev = [...fwd].reverse().slice(1, -1)
-      const allPts = [...fwd, ...rev]
-      const stops = route.pts.map(([lat, lon]) => gps(lat, lon))
-      const pre = preprocessRoute(allPts, stops, false)
-      if (!pre) continue
-      route._nodes = pre.nodes; route._segLens = pre.segLens; route._cumDist = pre.cumDist
-      route._stopDists = pre.stopDists; route._total = pre.total; route._oneWay = false
 
-      for (let k = 0; k < route.count; k++) {
-        const vis = buildTransitMesh(T, route)
+    // 2. Heavy Articulated Belarusian Semi-Trucks («ФУРЫ») in Minsk!
+    for (const tr of MINSK_TRUCK_ROUTES) {
+      const pts = tr.pts.map(([lat, lon]) => gps(lat, lon))
+      const pre = preprocessRoute(pts, [], false)
+      if (!pre) continue
+      const rObj = {
+        num: tr.num, type: tr.type, title: tr.title,
+        _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: [], _total: pre.total, _oneWay: false,
+      }
+      for (let k = 0; k < 2; k++) {
+        const vis = buildTransitMesh(T, rObj)
         transitGroup.add(vis.group)
-        const initD = (route._total * k) / route.count
-        const sm = sampleSmooth(route, initD)
+        const initD = (rObj._total * (k + 0.15)) / 2
+        const sm = sampleSmooth(rObj, initD)
         fleet.push({
-          route, vis, dist: initD, speed: 10.8,
-          stopTimer: 0, stopCooldown: 0, waitTimer: 0,
-          x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, initPos: false,
+          route: rObj, vis, dist: initD, speed: 13.8, stopTimer: 0, stopCooldown: 99, waitTimer: 0,
+          x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
         })
       }
     }
+
+    // 3. Dedicated M1 Highway Freight Convoy («Фуры» driving Minsk -> Border -> Smolensk -> Moscow!)
+    m1Group = new T.Group()
+    m1Group.name = 'm1SemiTrucks'
+    api.scene.add(m1Group)
+    for (let i = 0; i < 6; i++) {
+      const isTanker = i % 2 === 1
+      const vis = buildSemiTruckMesh(T, isTanker)
+      m1Group.add(vis.group)
+      const dir = i < 3 ? 1 : -1 // 3 eastbound toward Moscow, 3 westbound toward Minsk!
+      m1Trucks.push({
+        vis, dir, laneZ: dir > 0 ? 4.2 : -4.2,
+        speed: 22.5 + (i % 3) * 2.2, // 81-96 km/h realistic highway cruise!
+        offsetX: (i % 3 - 1) * 210 + (dir > 0 ? 90 : -90),
+        wx: 240000 + i * 180,
+      })
+    }
+
     Street.transitFleet = fleet
   }
 
@@ -566,71 +774,104 @@
     const api = window.__g
     if (!initialized || !api?.C || !api?.P) return
     const C = api.C, P = api.P
-    const inMinsk = Math.abs(C.ox || 0) < 25000 && Math.abs(C.oz || 0) < 25000
-    if (transitGroup) transitGroup.visible = inMinsk
-    if (!inMinsk) return
+    const ox = C.ox || 0, oz = C.oz || 0
+    const playerWX = P.x + ox, playerWZ = P.z + oz
+    const inMinsk = Math.abs(ox) < 25000 && Math.abs(oz) < 25000
+    const onM1 = playerWX > 12000 && playerWX < 646000 && Street.m1CenterZ
 
     const cdt = Math.min(0.05, dt || 0.016)
     const night = api.U?.uNight?.value ?? 0
     blinkClock += cdt
 
+    // Update M1 Highway Semi-Trucks («Фуры» streaming smoothly along Minsk <-> Moscow highway!)
+    if (m1Group) {
+      m1Group.visible = !!onM1
+      if (onM1) {
+        const initOffsets = [65, 220, -140, 110, 290, -210]
+        for (let ti = 0; ti < m1Trucks.length; ti++) {
+          const tr = m1Trucks[ti]
+          if (Math.abs(tr.wx - playerWX) > 900) {
+            tr.wx = playerWX + initOffsets[ti % initOffsets.length]
+          }
+          tr.wx += tr.dir * tr.speed * cdt
+          // Recycle smoothly ahead/behind player so M1 always feels alive with passing Belarusian & Russian freight trucks!
+          if (Math.abs(tr.wx - playerWX) > 460) {
+            tr.wx = playerWX + (tr.dir > 0 ? -360 : 360) + (Math.random() - 0.5) * 90
+          }
+          const cz0 = Street.m1CenterZ(tr.wx)
+          const cz1 = Street.m1CenterZ(tr.wx + tr.dir * 8)
+          const ang = Math.atan2(cz1 - cz0, tr.dir * 8)
+          const wz = cz0 + tr.laneZ
+          const lx = tr.wx - ox, lz = wz - oz
+          const y0 = Street.russiaSurf ? Street.russiaSurf(tr.wx, wz) : C.surf(lx, lz)
+          tr.vis.group.position.set(lx, y0, lz)
+          tr.vis.group.rotation.order = 'YXZ'
+          tr.vis.group.rotation.set(0, -ang, 0)
+          if (tr.vis.rearPivot) {
+            const czB = Street.m1CenterZ(tr.wx - tr.dir * 10)
+            const angB = Math.atan2(cz0 - czB, tr.dir * 10)
+            tr.vis.rearPivot.rotation.y = Math.max(-0.32, Math.min(0.32, -wrapAngle(angB - ang)))
+          }
+          const wStep = (tr.speed / 0.52) * cdt
+          for (let wi = 0; wi < tr.vis.wheels.length; wi++) tr.vis.wheels[wi].rotation.z -= wStep
+          if (night > 0.35 && Math.hypot(lx - P.x, lz - P.z) < 220 && api.li) {
+            api.li.head(lx + Math.cos(ang) * 4.5, lz + Math.sin(ang) * 4.5, ang, 30, 0.95)
+          }
+        }
+      }
+    }
+
+    if (transitGroup) transitGroup.visible = inMinsk
+    if (!inMinsk) return
+
     for (let i = 0; i < fleet.length; i++) {
       const v = fleet[i]
       const isTram = v.route.type === 'tram'
-      const cruise = isTram ? 10.6 : v.route.type === 'bkm433' ? 11.2 : 12.2
+      const isSemi = v.vis.isSemi
+      const cruise = isSemi ? 14.2 : isTram ? 10.6 : v.route.type === 'bkm433' ? 11.2 : 12.2
 
-      // Wrap smoothly at end of one-way route (reset initPos so it doesn't lerp 10km across the city!)
       const prevDist = v.dist
       const sm = sampleSmooth(v.route, v.dist)
-      const lx = sm.x - (C.ox || 0), lz = sm.z - (C.oz || 0)
+      const lx = sm.x - ox, lz = sm.z - oz
       const dPlayer = Math.hypot(lx - P.x, lz - P.z)
       const visible = dPlayer < 680
 
-      // 1. Stop detection with strict distance cooldown (2.6s crisp boarding dwell, NEVER infinite!)
       if (v.stopCooldown > 0) v.stopCooldown -= cdt
       let targetSpeed = cruise
-      if (v.stopTimer > 0) {
-        v.stopTimer -= cdt
-        targetSpeed = 0
-        if (v.stopTimer <= 0) v.stopCooldown = 14.0
-      } else if (v.stopCooldown <= 0 && v.route._stopDists.length) {
-        for (let si = 0; si < v.route._stopDists.length; si++) {
-          const sd = v.route._stopDists[si]
-          const delta = sd - sm.d
-          if (delta > 0 && delta < 18) targetSpeed = Math.min(targetSpeed, Math.max(2.6, cruise * (delta / 18)))
-          if (Math.abs(delta) < 3.2) { v.stopTimer = 2.6; targetSpeed = 0; break }
+      if (!isSemi) {
+        if (v.stopTimer > 0) {
+          v.stopTimer -= cdt; targetSpeed = 0
+          if (v.stopTimer <= 0) v.stopCooldown = 14.0
+        } else if (v.stopCooldown <= 0 && v.route._stopDists.length) {
+          for (let si = 0; si < v.route._stopDists.length; si++) {
+            const sd = v.route._stopDists[si]
+            const delta = sd - sm.d
+            if (delta > 0 && delta < 18) targetSpeed = Math.min(targetSpeed, Math.max(2.6, cruise * (delta / 18)))
+            if (Math.abs(delta) < 3.2) { v.stopTimer = 2.6; targetSpeed = 0; break }
+          }
         }
       }
 
-      // 2. Anti-bunching headway spacing against other transit vehicles moving in the SAME direction!
       let blocked = false
       const ca0 = Math.cos(sm.a), sa0 = Math.sin(sm.a)
       if (targetSpeed > 0) {
         for (let j = 0; j < fleet.length; j++) {
           if (i === j) continue
           const o = fleet[j]
-          if (!o.initPos) continue
-          // Only check same category (trams space from trams; buses/trolleys from road transit)
-          if ((o.route.type === 'tram') !== isTram) continue
+          if (!o.initPos || (o.route.type === 'tram') !== isTram) continue
           const dx = o.x - lx, dz = o.z - lz
           if (dx * dx + dz * dz > 1600) continue
-          // Must be traveling roughly same heading (dot > 0.65)
           if (ca0 * Math.cos(o.a) + sa0 * Math.sin(o.a) < 0.65) continue
           const fwd = dx * ca0 + dz * sa0
           const lat = Math.abs(-dx * sa0 + dz * ca0)
-          if (fwd > 0 && fwd < 34 && lat < 3.2) {
-            if (fwd < 20) {
-              // If stuck behind another vehicle for > 3.5s, softly stagger forward/bypass instead of gridlocking!
-              if (v.waitTimer < 3.5) { targetSpeed = 0; blocked = true }
-            } else {
-              targetSpeed = Math.min(targetSpeed, Math.max(2.5, (o.speed || 4) * ((fwd - 18) / 16)))
-            }
+          if (fwd > 0 && fwd < 36 && lat < 3.3) {
+            if (fwd < 22) { if (v.waitTimer < 3.5) { targetSpeed = 0; blocked = true } }
+            else targetSpeed = Math.min(targetSpeed, Math.max(2.5, (o.speed || 4) * ((fwd - 18) / 18)))
             break
           }
         }
       }
 
-      // 3. Yield politely to player car directly in front (with 3.5s anti-deadlock timeout so trams never stall forever!)
       if (targetSpeed > 0 && dPlayer < 24) {
         const dx = P.x - lx, dz = P.z - lz
         const fwd = dx * ca0 + dz * sa0
@@ -642,37 +883,27 @@
       }
       v.waitTimer = blocked ? v.waitTimer + cdt : Math.max(0, v.waitTimer - cdt * 2)
 
-      // 4. Smooth acceleration / braking physics
       const rate = targetSpeed < v.speed ? 3.4 : 1.75
       v.speed += (targetSpeed - v.speed) * Math.min(1, cdt * rate)
       if (targetSpeed === 0 && v.speed < 0.12) v.speed = 0
       v.dist += v.speed * cdt
-      if (v.dist >= v.route._total) {
-        v.dist %= v.route._total
-        v.initPos = false // clean teleport to route start out of sight
-      }
+      if (v.dist >= v.route._total) { v.dist %= v.route._total; v.initPos = false }
 
       v.vis.group.visible = visible
-      if (!visible) {
-        v.x = lx; v.z = lz; v.a = sm.a; v.initPos = true
-        continue
-      }
+      if (!visible) { v.x = lx; v.z = lz; v.a = sm.a; v.initPos = true; continue }
 
-      // 5. Smoothly filtered position, heading & terrain-following pitch (ZERO snapping or jumping!)
       const yNow = C.surf(lx, lz)
       const yFront = C.surf(lx + ca0 * 4.5, lz + sa0 * 4.5)
       const yRear = C.surf(lx - ca0 * 4.5, lz - sa0 * 4.5)
       const targetPitch = Math.max(-0.14, Math.min(0.14, Math.atan2(yFront - yRear, 9.0)))
 
       if (!v.initPos || Math.hypot(lx - v.x, lz - v.z) > 40 || prevDist > v.dist) {
-        v.x = lx; v.y = yNow; v.z = lz; v.a = sm.a; v.pitch = targetPitch; v.hinge = 0; v.initPos = true
+        v.x = lx; v.y = yNow; v.z = lz; v.a = sm.a; v.pitch = targetPitch; v.hinge = 0; v.hinge2 = 0; v.initPos = true
       } else {
-        const posAlpha = 1 - Math.exp(-14 * cdt)
-        const angAlpha = 1 - Math.exp(-7.5 * cdt)
-        v.x += (lx - v.x) * posAlpha
-        v.z += (lz - v.z) * posAlpha
+        v.x += (lx - v.x) * (1 - Math.exp(-14 * cdt))
+        v.z += (lz - v.z) * (1 - Math.exp(-14 * cdt))
         v.y += (yNow - v.y) * (1 - Math.exp(-12 * cdt))
-        v.a = wrapAngle(v.a + wrapAngle(sm.a - v.a) * angAlpha)
+        v.a = wrapAngle(v.a + wrapAngle(sm.a - v.a) * (1 - Math.exp(-7.5 * cdt)))
         v.pitch += (targetPitch - v.pitch) * (1 - Math.exp(-6 * cdt))
       }
 
@@ -680,16 +911,24 @@
       v.vis.group.rotation.order = 'YXZ'
       v.vis.group.rotation.set(0, -v.a, v.pitch)
 
-      // 6. Real hinged articulation angle on 18m buses & trolleybuses!
-      if (v.vis.rearPivot) {
-        const rearSm = sampleSmooth(v.route, Math.max(0, v.dist - 7.4))
+      // Smooth Hinged Articulation (3-section БКМ tram uses midPivot + rearPivot; 18m bus & semi-trucks use rearPivot!)
+      if (v.vis.midPivot && v.vis.rearPivot) {
+        const midSm = sampleSmooth(v.route, Math.max(0, v.dist - 6.8))
+        const rearSm = sampleSmooth(v.route, Math.max(0, v.dist - 13.4))
+        const t1 = Math.max(-0.42, Math.min(0.42, -wrapAngle(midSm.a - v.a)))
+        const t2 = Math.max(-0.42, Math.min(0.42, -wrapAngle(rearSm.a - midSm.a)))
+        v.hinge += (t1 - v.hinge) * (1 - Math.exp(-8 * cdt))
+        v.hinge2 += (t2 - v.hinge2) * (1 - Math.exp(-8 * cdt))
+        v.vis.midPivot.rotation.y = v.hinge
+        v.vis.rearPivot.rotation.y = v.hinge2
+      } else if (v.vis.rearPivot) {
+        const rearSm = sampleSmooth(v.route, Math.max(0, v.dist - (isSemi ? 8.8 : 7.4)))
         const targetHinge = Math.max(-0.48, Math.min(0.48, -wrapAngle(rearSm.a - v.a)))
         v.hinge += (targetHinge - v.hinge) * (1 - Math.exp(-8 * cdt))
         v.vis.rearPivot.rotation.y = v.hinge
       }
 
-      // Spin wheels smoothly
-      const wRad = isTram ? 0.36 : 0.47
+      const wRad = isSemi ? 0.52 : isTram ? 0.36 : 0.47
       const wStep = (v.speed / wRad) * cdt
       for (let wi = 0; wi < v.vis.wheels.length; wi++) v.vis.wheels[wi].rotation.z -= wStep
 

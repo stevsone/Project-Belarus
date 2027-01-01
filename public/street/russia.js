@@ -420,6 +420,31 @@
     return ang
   }
 
+  // Exact M1 Highway Z coordinate lookup for any world X (used by M1 semi-truck convoy & road spawns!)
+  Street.m1CenterZ = (wx) => {
+    const segs = Street.moscowData?.m1
+    if (segs) {
+      let bestZ = null, bestDx = 1e12
+      for (const seg of segs) {
+        const pts = Array.isArray(seg[0]) ? seg : seg[2]
+        if (!pts || pts.length < 2) continue
+        for (let i = 0; i < pts.length - 1; i++) {
+          const x0 = pts[i][0], z0 = pts[i][1], x1 = pts[i + 1][0], z1 = pts[i + 1][1]
+          const lo = min(x0, x1), hi = max(x0, x1)
+          if (wx >= lo && wx <= hi && hi - lo > 0.5) {
+            const t = (wx - x0) / (x1 - x0)
+            return z0 + (z1 - z0) * t
+          }
+          const dx = abs((x0 + x1) * 0.5 - wx)
+          if (dx < bestDx) { bestDx = dx; bestZ = (z0 + z1) * 0.5 }
+        }
+      }
+      if (bestZ !== null) return bestZ
+    }
+    const t = max(0, min(1, (wx - 223620) / (644061 - 223620)))
+    return -86905 + (-201827 + 86905) * t
+  }
+
   // ===== 1. BELARUS–RUSSIA BORDER CHECKPOINT «МАПП КРАСНАЯ ГОРКА / РЕДЬКИ» (FLUSH APRON — ZERO SEAM!) =====
   function buildBorderCheckpoint(T, root, wx, wz, C, env) {
     const roadAng = nearestM1Angle(wx, wz)

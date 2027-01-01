@@ -1,8 +1,9 @@
-// NFS Underground 2 inspired animated neon tachometer, turbo pressure, NOS & Speedbreaker gauge.
+// Photo 7 Minimalist Dark Circular Analog+Digital Tachometer + Blinkers/Headlights + Horizontal N₂O Bar!
 Street.dial = () => {
   const screen = document.createElement('canvas')
   const fixed = document.createElement('canvas')
-  for (const c of [screen, fixed]) c.width = c.height = 620
+  screen.width = fixed.width = 460
+  screen.height = fixed.height = 520
   screen.id = 'tach'
   const hud = document.querySelector('#hud')
   hud.append(screen)
@@ -11,200 +12,159 @@ Street.dial = () => {
   badge.id = 'heatRoad'
   hud.append(badge)
 
-  const cx = 310, cy = 310
+  const cx = 230, cy = 224, R = 198
+  const START = 148, SPAN = 244 // 0..8 RPM sleek sweep (148° -> 392°)
   const rad = (deg) => (deg * Math.PI) / 180
   let g = fixed.getContext('2d')
 
-  function arc(R, a, b, color, width, glow = null) {
-    g.save()
-    if (glow) {
-      g.shadowColor = glow
-      g.shadowBlur = 16
-    }
-    g.beginPath()
-    g.strokeStyle = color
-    g.lineWidth = width
-    g.lineCap = 'round'
-    g.arc(cx, cy, R, rad(a), rad(b))
-    g.stroke()
-    g.restore()
-  }
-
-  function tick(R, a, L, w, color) {
-    g.save()
-    g.translate(cx, cy)
-    g.rotate(rad(a))
-    g.fillStyle = color
-    g.fillRect(R, -w / 2, L, w)
-    g.restore()
-  }
-
-  // Dark translucent carbon dial face
-  const bg = g.createRadialGradient(cx, cy, 40, cx, cy, 245)
-  bg.addColorStop(0, 'rgba(9, 17, 34, 0.92)')
-  bg.addColorStop(0.78, 'rgba(6, 11, 22, 0.90)')
-  bg.addColorStop(1, 'rgba(0, 232, 255, 0.12)')
+  // Smoked translucent dark dial circle (Photo 7!)
+  const bg = g.createRadialGradient(cx, cy, 30, cx, cy, R)
+  bg.addColorStop(0, 'rgba(18, 22, 28, 0.84)')
+  bg.addColorStop(0.84, 'rgba(12, 16, 22, 0.82)')
+  bg.addColorStop(1, 'rgba(8, 11, 16, 0.88)')
   g.fillStyle = bg
-  g.beginPath()
-  g.arc(cx, cy, 246, 0, Math.PI * 2)
-  g.fill()
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill()
 
-  // Subtle concentric rings
-  arc(244, 0, 360, 'rgba(0, 232, 255, 0.42)', 4, '#00e8ff')
-  arc(224, 135, 405, 'rgba(255, 255, 255, 0.13)', 18)
-  // Redline zone (7.5k - 9k)
-  arc(224, 355, 405, 'rgba(255, 34, 102, 0.52)', 18, '#ff2266')
-  // Outer NOS track (right side) & Speedbreaker track (left side)
-  arc(266, 315, 455, 'rgba(0, 232, 255, 0.14)', 14)
-  arc(266, 145, 245, 'rgba(162, 255, 0, 0.14)', 12)
+  // Crisp subtle white outer bezel ring
+  g.strokeStyle = 'rgba(255, 255, 255, 0.72)'
+  g.lineWidth = 3.5
+  g.beginPath(); g.arc(cx, cy, R - 2, 0, Math.PI * 2); g.stroke()
 
-  // Graduations & numbers 0..9
-  g.font = '800 30px Unbounded, Russo, Arial, sans-serif'
-  g.textAlign = 'center'
-  g.textBaseline = 'middle'
-  for (let j = 0; j <= 18; j++) {
-    const a = 135 + j * 15
-    const red = j >= 15
-    tick(206, a, j % 2 ? 12 : 24, j % 2 ? 3 : 5, red ? '#ff3366' : '#d8f6ff')
-    if (j % 2 === 0) {
-      g.fillStyle = red ? '#ff4477' : '#e8faff'
-      g.fillText(String(j / 2), cx + 172 * Math.cos(rad(a)), cy + 172 * Math.sin(rad(a)))
+  // Redline arc (7..8 RPM)
+  const redStart = START + (7 / 8) * SPAN
+  const redEnd = START + SPAN
+  g.strokeStyle = '#e8242e'
+  g.lineWidth = 9
+  g.lineCap = 'round'
+  g.beginPath(); g.arc(cx, cy, R - 14, rad(redStart), rad(redEnd)); g.stroke()
+
+  // Crisp white ticks & numerals 0..8
+  g.font = '700 32px Manrope, Arial, sans-serif'
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  for (let i = 0; i <= 16; i++) {
+    const a = START + (i / 16) * SPAN
+    const isMajor = i % 2 === 0
+    const isRed = i >= 14
+    g.save()
+    g.translate(cx, cy); g.rotate(rad(a))
+    g.fillStyle = isRed ? '#ff3a42' : (isMajor ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.45)')
+    const len = isMajor ? 18 : 10, w = isMajor ? 3.5 : 2
+    g.fillRect(R - 14 - len, -w / 2, len, w)
+    g.restore()
+    if (isMajor) {
+      const n = i / 2
+      const nr = R - 52
+      g.fillStyle = isRed ? '#ff4d54' : 'rgba(255,255,255,0.94)'
+      g.fillText(String(n), cx + Math.cos(rad(a)) * nr, cy + Math.sin(rad(a)) * nr)
     }
   }
 
-  g.font = '700 18px Manrope, Arial, sans-serif'
-  g.fillStyle = 'rgba(0, 232, 255, 0.72)'
-  g.fillText('RPM ×1000', cx, cy - 86)
-  g.fillStyle = 'rgba(162, 255, 0, 0.85)'
-  g.fillText('NOS', cx + 195, cy + 218)
-  g.fillStyle = 'rgba(180, 120, 255, 0.85)'
-  g.fillText('SLOMO', cx - 196, cy + 218)
-
-  // Digital LCD box for speed
-  g.fillStyle = 'rgba(3, 9, 20, 0.88)'
-  g.strokeStyle = 'rgba(0, 232, 255, 0.55)'
-  g.lineWidth = 3
-  g.beginPath()
-  g.roundRect(cx - 102, cy + 56, 204, 96, 14)
-  g.fill()
-  g.stroke()
-
-  g.font = '700 19px Manrope, Arial, sans-serif'
-  g.fillStyle = 'rgba(170, 220, 255, 0.75)'
-  g.fillText('КМ/Ч', cx, cy + 134)
+  // Horizontal dark N₂O bar container cleanly below the circle (Photo 7!)
+  const bx = 42, by = 446, bw = 376, bh = 42
+  g.fillStyle = 'rgba(14, 18, 24, 0.84)'
+  g.strokeStyle = 'rgba(255, 255, 255, 0.22)'
+  g.lineWidth = 2.5
+  g.beginPath(); g.roundRect(bx, by, bw, bh, 21); g.fill(); g.stroke()
+  g.fillStyle = 'rgba(255, 255, 255, 0.86)'
+  g.font = '800 22px Manrope, Arial, sans-serif'
+  g.textAlign = 'left'; g.textBaseline = 'middle'
+  g.fillText('N₂O', bx + 20, by + bh / 2 + 1)
+  // Track background
+  g.fillStyle = 'rgba(255, 255, 255, 0.14)'
+  g.beginPath(); g.roundRect(bx + 86, by + 13, bw - 108, 16, 8); g.fill()
 
   g = screen.getContext('2d')
   let last = ''
 
-  return (p, heat) => {
+  function drawArrowIcon(x, y, dir, lit) {
+    g.save()
+    g.translate(x, y)
+    if (dir < 0) g.scale(-1, 1)
+    g.fillStyle = lit ? '#40f258' : 'rgba(255, 255, 255, 0.28)'
+    if (lit) { g.shadowColor = '#32f250'; g.shadowBlur = 12 }
+    g.beginPath()
+    g.moveTo(16, 0); g.lineTo(2, -12); g.lineTo(2, -5); g.lineTo(-14, -5)
+    g.lineTo(-14, 5); g.lineTo(2, 5); g.lineTo(2, 12); g.closePath()
+    g.fill()
+    g.restore()
+  }
+
+  function drawBeamIcon(x, y, lowOn, highOn) {
+    g.save()
+    g.translate(x, y)
+    const col = highOn ? '#38b4ff' : lowOn ? '#3cf264' : 'rgba(255, 255, 255, 0.28)'
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3; g.lineCap = 'round'
+    if (highOn || lowOn) { g.shadowColor = col; g.shadowBlur = 12 }
+    // D-shaped lamp dome on right
+    g.beginPath()
+    g.arc(4, 0, 10, -Math.PI / 2, Math.PI / 2)
+    g.lineTo(-1, 10); g.lineTo(-1, -10); g.closePath(); g.stroke()
+    // 3 light rays on left (angled down for low beam, straight for high beam)
+    const dy = highOn ? 0 : 4
+    for (const ry of [-6, 0, 6]) {
+      g.beginPath(); g.moveTo(-6, ry); g.lineTo(-17, ry + dy); g.stroke()
+    }
+    g.restore()
+  }
+
+  return (p) => {
     const speed = Math.round(Math.abs(p.v || 0) * 3.6)
-    const voice = Street.voices[p.sp.eng] || { red: 8000 }
-    const rpmNorm = Math.min(1, Math.max(0, (p.rpm || 0.12) * (voice.red / 9000)))
-    const charge = Math.round((p.charge ?? 1) * 140)
-    const sb = Math.round((Street.speedbreaker?.charge ?? 1) * 100)
-    const boost = Math.round((p.pressure || 0) * 100)
-    const stamp = [speed, Math.round(rpmNorm * 180), charge, sb, boost, !!p.boosting, !!Street.speedbreaker?.active, p.gear, p.sp.id].join()
+    const voice = Street.voices?.[p.sp.eng] || { red: 8000 }
+    const rpmNorm = Math.min(1, Math.max(0, (p.rpm || 0.1) * (voice.red / 8000)))
+    const charge = Math.max(0, Math.min(1, p.charge ?? 1))
+    const opt = Street.optics || {}
+    const blinkPhase = (Math.floor(performance.now() / 420) % 2) === 0
+    const leftLit = (opt.left || opt.hazard) && blinkPhase
+    const rightLit = (opt.right || opt.hazard) && blinkPhase
+    const lowOn = Street.lowBeam !== false
+    const highOn = !!Street.highBeam
+    const gearTxt = Street.ignitionOff ? 'OFF' : (speed < 1 && p.gear !== 'R' ? 'N' : String(p.gear || '1'))
+    const stamp = [speed, Math.round(rpmNorm * 160), Math.round(charge * 100), !!p.boosting, leftLit, rightLit, lowOn, highOn, gearTxt, !!Street.speedbreaker?.active].join()
     if (stamp === last) return
     last = stamp
 
-    badge.innerHTML = `<span class="bl-pill">${p.sp.blacklist || 'STREET'}</span>${Street.highBeam ? '<span class="hb-pill">ДАЛЬНИЙ</span>' : ''}${Street.speedbreaker?.active ? '<span class="sb-pill">SPEEDBREAKER</span>' : ''}`
+    badge.innerHTML = Street.speedbreaker?.active ? '<span class="sb-pill">SPEEDBREAKER</span>' : ''
 
-    g.clearRect(0, 0, 620, 620)
+    g.clearRect(0, 0, 460, 520)
     g.drawImage(fixed, 0, 0)
 
-    // Animated RPM neon sweep arc
-    const rpmEnd = 135 + rpmNorm * 270
-    const rpmCol = rpmNorm > 0.82 ? '#ff2468' : '#00e8ff'
+    // Sweeping Yellow Needle (Photo 7!)
+    const ang = START + rpmNorm * SPAN
     g.save()
-    g.shadowColor = rpmCol
-    g.shadowBlur = 18
+    g.translate(cx, cy); g.rotate(rad(ang))
+    g.shadowColor = 'rgba(255, 224, 27, 0.72)'; g.shadowBlur = 12
+    g.fillStyle = '#ffe01b'
     g.beginPath()
-    g.strokeStyle = rpmCol
-    g.lineWidth = 10
-    g.lineCap = 'round'
-    g.arc(cx, cy, 224, rad(135), rad(rpmEnd))
-    g.stroke()
+    g.moveTo(76, -4.5); g.lineTo(R - 18, -2.5); g.lineTo(R - 18, 2.5); g.lineTo(76, 4.5)
+    g.closePath(); g.fill()
     g.restore()
 
-    // NOS neon arc (right outer)
-    if (p.sp.setup.nitro && charge > 1) {
-      const nosCol = p.boosting ? '#00f2ff' : '#a2ff00'
-      g.save()
-      g.shadowColor = nosCol
-      g.shadowBlur = p.boosting ? 26 : 14
-      g.beginPath()
-      g.strokeStyle = nosCol
-      g.lineWidth = 14
-      g.lineCap = 'round'
-      g.arc(cx, cy, 266, rad(455 - charge), rad(455))
-      g.stroke()
-      g.restore()
-    }
+    // Digital Speed Readout (crisp bold white)
+    g.fillStyle = p.boosting ? '#fff49a' : '#ffffff'
+    g.font = '800 84px Manrope, Unbounded, sans-serif'
+    g.textAlign = 'center'; g.textBaseline = 'middle'
+    g.fillText(String(speed), cx, cy - 8)
+    g.fillStyle = 'rgba(255, 255, 255, 0.68)'
+    g.font = '600 22px Manrope, sans-serif'
+    g.fillText('км/ч', cx, cy + 44)
 
-    // Speedbreaker arc (left outer)
-    if (sb > 1) {
-      const sbCol = Street.speedbreaker?.active ? '#ff44cc' : '#9c5cff'
-      g.save()
-      g.shadowColor = sbCol
-      g.shadowBlur = Street.speedbreaker?.active ? 24 : 10
-      g.beginPath()
-      g.strokeStyle = sbCol
-      g.lineWidth = 11
-      g.lineCap = 'round'
-      g.arc(cx, cy, 266, rad(145), rad(145 + sb))
-      g.stroke()
-      g.restore()
-    }
+    // Bright Yellow Italic Gear Readout (N / 1..6 / R)
+    g.fillStyle = gearTxt === 'R' ? '#ff444d' : '#ffe01b'
+    g.font = 'italic 800 44px Manrope, Unbounded, sans-serif'
+    g.fillText(gearTxt, cx, cy + 94)
 
-    // Turbo boost mini arc inside dial
-    if (boost > 2) {
-      g.save()
-      g.beginPath()
-      g.strokeStyle = '#ffb800'
-      g.lineWidth = 7
-      g.arc(cx, cy, 134, rad(195), rad(195 + (boost / 100) * 150))
-      g.stroke()
-      g.restore()
-    }
+    // Bottom Indicator Icons inside circle: Left Blinker · Headlight · Right Blinker
+    drawArrowIcon(cx - 72, cy + 144, -1, leftLit)
+    drawBeamIcon(cx + 2, cy + 144, lowOn, highOn)
+    drawArrowIcon(cx + 72, cy + 144, 1, rightLit)
 
-    // Glowing needle
+    // Sleek Horizontal Yellow N₂O Fill Bar
+    const fillW = Math.max(8, (bw - 108) * charge)
     g.save()
-    g.translate(cx, cy)
-    g.rotate(rad(rpmEnd))
-    g.shadowColor = rpmCol
-    g.shadowBlur = 16
-    g.fillStyle = '#ffffff'
-    g.beginPath()
-    g.moveTo(-26, -4)
-    g.lineTo(202, -2)
-    g.lineTo(202, 2)
-    g.lineTo(-26, 4)
-    g.closePath()
-    g.fill()
-    g.restore()
-
-    // Center hub + Gear badge
-    g.fillStyle = '#0c162b'
-    g.strokeStyle = '#00e8ff'
-    g.lineWidth = 4
-    g.beginPath()
-    g.arc(cx, cy, 42, 0, Math.PI * 2)
-    g.fill()
-    g.stroke()
-
-    g.font = '800 40px Unbounded, Russo, Arial, sans-serif'
-    g.fillStyle = p.gear === 'R' ? '#ff3366' : '#a2ff00'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.fillText(String(p.gear), cx, cy + 2)
-
-    // Crisp digital speed readout
-    g.save()
-    g.font = '800 62px Unbounded, Russo, Arial, sans-serif'
-    g.fillStyle = p.boosting ? '#76f8ff' : '#ffffff'
-    g.shadowColor = p.boosting ? '#00e8ff' : 'rgba(0, 232, 255, 0.55)'
-    g.shadowBlur = p.boosting ? 22 : 10
-    g.fillText(String(speed).padStart(3, '0'), cx, cy + 96)
+    g.fillStyle = p.boosting ? '#fff16b' : '#ffe01b'
+    g.shadowColor = p.boosting ? '#ffe01b' : 'rgba(255, 224, 27, 0.45)'
+    g.shadowBlur = p.boosting ? 18 : 8
+    g.beginPath(); g.roundRect(bx + 86, by + 13, fillW, 16, 8); g.fill()
     g.restore()
   }
 }

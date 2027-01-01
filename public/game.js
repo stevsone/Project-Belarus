@@ -54992,22 +54992,66 @@ metalnessFactor*=1.-snw;`,
           })
           .filter(Boolean);
       },
+      // Check if an unnamed 4-wheel mesh has ALL triangles strictly inside the 4 wheel-well corners (catches is300, gti, r34 BBS rims!)
+      isFourCornerWheelMesh = (geo, maxY) => {
+        let pos = geo.attributes.position,
+          idx = geo.index,
+          triCount = Math.floor((idx ? idx.count : pos.count) / 3);
+        if (triCount < 16) return false;
+        let qMask = 0;
+        for (let t0 = 0; t0 < triCount; t0++) {
+          let a0 = idx ? idx.getX(t0 * 3) : t0 * 3,
+            a1 = idx ? idx.getX(t0 * 3 + 1) : t0 * 3 + 1,
+            a2 = idx ? idx.getX(t0 * 3 + 2) : t0 * 3 + 2,
+            cx = (pos.getX(a0) + pos.getX(a1) + pos.getX(a2)) / 3,
+            cy = (pos.getY(a0) + pos.getY(a1) + pos.getY(a2)) / 3,
+            cz = (pos.getZ(a0) + pos.getZ(a1) + pos.getZ(a2)) / 3;
+          if (Math.abs(cx) < 0.62 || Math.abs(cz) < 0.36 || cy > maxY || cy < -0.05) return false;
+          qMask |= 1 << ((cx >= 0 ? 0 : 2) + (cz >= 0 ? 0 : 1));
+        }
+        return qMask === 15;
+      },
       V = [];
     // Pre-expand merged multi-wheel meshes (4-wheel quads or 2-wheel axle pairs) cleanly with compacted bounds!
     let oExp = [];
+    let isNonWheelPart = (tag) =>
+      /caliper|brembo|pinza|brake_1|steer|volante|interior|salon|spare|body|glass|light|exhaust|mirror|seat|spoiler|engine|hood|cofre|windshield|faro/i.test(tag);
     for (let C of o) {
       C.q.computeBoundingBox();
       let D = C.q.boundingBox,
         I = D.getSize(new U()),
         B = D.getCenter(new U()),
-        isWhlName = /wheel|llanta|rueda|rines|tapa_rin|birlos/i.test(C.nm + " " + (C.mat.name || ""));
-      if (isWhlName && I.x > 1.65 && I.z > 1.1 && D.max.y < e.h * 0.72) {
+        tag0 = C.nm + " " + (C.mat.name || ""),
+        isWhlName =
+          !isNonWheelPart(tag0) &&
+          /wheel|llanta|rueda|rin(es)?\b|tapa[_ ]?rin|birlos|tire|tyre|neumat|jante|rim\b|_rim|bbs_style|oz_style|enkei_style|roja_style|adr_style|mp003|bling_bling/i.test(tag0);
+      if (
+        !isNonWheelPart(tag0) &&
+        I.x > 1.55 &&
+        I.z > 1.05 &&
+        D.max.y < e.h * 0.74 &&
+        (isWhlName || isFourCornerWheelMesh(C.q, e.h * 0.66))
+      ) {
         let parts = splitWheelQuad(C.q);
         if (parts.length === 4) {
-          for (let pt0 of parts) oExp.push({ q: pt0.q, mat: C.mat, nm: C.nm + " wheel_" + pt0.qi });
-          continue;
+          let okAll = parts.every((pt0) => {
+            let sz = pt0.q.boundingBox.getSize(new U());
+            return sz.x > 0.16 && sz.x < 1.08 && sz.y > 0.16 && sz.y < 1.08 && sz.z < 0.66;
+          });
+          if (okAll) {
+            for (let pt0 of parts) oExp.push({ q: pt0.q, mat: C.mat, nm: C.nm + " wheel_" + pt0.qi });
+            continue;
+          }
         }
-      } else if (I.z > 1.05 && I.x > 0.35 && I.x < 1.05 && Math.abs(I.x - I.y) < 0.24 && Math.abs(B.x) > 0.65 && D.max.y < e.h * 0.68) {
+      } else if (
+        !isNonWheelPart(tag0) &&
+        I.z > 1.02 &&
+        I.x > 0.24 &&
+        I.x < 1.06 &&
+        Math.abs(I.x - I.y) < 0.26 &&
+        Math.abs(B.x) > 0.62 &&
+        D.max.y < e.h * 0.70
+      ) {
         let parts = splitWheelAxle(C.q);
         if (parts.length === 2) {
           let axleTag = B.x >= 0 ? "f" : "b";
@@ -55021,15 +55065,15 @@ metalnessFactor*=1.-snw;`,
     o = oExp;
     f = o.some((C) => /wheel_\d|wheel_[fb][lr]/i.test(C.nm));
     let isValidWheel = (D, I, B) =>
-      I.x > 0.22 &&
+      I.x > 0.16 &&
       I.x < 1.08 &&
-      I.y > 0.22 &&
+      I.y > 0.16 &&
       I.y < 1.08 &&
       I.z < 0.68 &&
-      Math.abs(B.z) > y * 0.42 &&
+      Math.abs(B.z) > y * 0.40 &&
       Math.abs(B.x) > 0.55 &&
-      B.y > 0.08 &&
-      B.y < e.h * 0.58;
+      B.y > 0.06 &&
+      B.y < e.h * 0.60;
     for (let C of o) {
       // Strip Mustang KIT04 ugly vertical black rear AND front bumper crash/bull bars
       if (e.id === "mustang" && C.mat?.name === "Material") {
@@ -55061,21 +55105,21 @@ metalnessFactor*=1.-snw;`,
         O = /wheel_(\d|[fb][lr])/i.exec(C.nm),
         wTag = C.nm + " " + (C.mat.name || ""),
         isExplicitWheel =
-          /llanta|neumat|ext_rim|ext_tyre|tyre_|_rim_|wheel/i.test(wTag) &&
-          !/caliper|disc|brake|hub|steer|valve|spare|interior|salon|volante/i.test(wTag);
+          /llanta|neumat|ext_rim|ext_tyre|tyre|tire|_rim_|rim\b|wheel|rin(es)?\b|tapa[_ ]?rin|birlos|jante|rueda|bbs_style|oz_style|enkei_style|roja_style|adr_style|mp003|bling_bling/i.test(wTag) &&
+          !/caliper|brembo|pinza|brake_1|brake_disc|disc|disk|freno|hub|steer|spare|interior|salon|volante/i.test(wTag);
       if (
         isValidWheel(D, I, B) &&
         (isExplicitWheel ||
           (f
             ? !!O
-            : !/steer|salon|interior|spare|volante|caliper|disc|brake/i.test(wTag) &&
+            : !/steer|salon|interior|spare|volante|caliper|brembo|pinza|disc|disk|brake|freno/i.test(wTag) &&
               Math.abs(I.x - I.y) < 0.18 * Math.max(I.x, I.y) &&
               I.x > F * 0.35 &&
               I.x < F * 2.2 &&
               B.y < F * 1.25 &&
               I.z < I.x)) &&
-        Math.abs(I.x - I.y) < 0.22 * Math.max(I.x, I.y) &&
-        I.z < I.x * 1.05
+        Math.abs(I.x - I.y) < 0.24 * Math.max(I.x, I.y) &&
+        I.z < I.x * 1.15
       ) {
         let qKey = (B.x >= 0 ? "f" : "b") + (B.z >= 0 ? "r" : "l"),
           X = V.find((le) => le.k === qKey);
@@ -65294,7 +65338,8 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
   function nc() {
     let n = innerWidth,
       e = innerHeight,
-      t = Math.min(devicePixelRatio, 1.5) * yt.scale * (yt.rs || 1);
+      dprMax = Street.perf?.getDprCap ? Street.perf.getDprCap() : 1.5,
+      t = Math.min(devicePixelRatio, dprMax) * yt.scale * (yt.rs || 1);
     (je.setPixelRatio(t),
       Br.setSize(n, e),
       (_e.aspect = n / e),
@@ -65521,22 +65566,22 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
         t = e.getExtension("WEBGL_debug_renderer_info");
       n = e.getParameter(t ? t.UNMASKED_RENDERER_WEBGL : e.RENDERER);
     } catch {}
-    return (
-      (Se.gpu = n),
-      /swiftshader|basic render|llvmpipe/i.test(n)
-        ? "mini"
-        : /RTX|RX\s?[5-9]\d{3}|GTX\s?(10[678]0|16\d0)|Arc.{0,8}[AB]\d{3}/i.test(
-              n,
-            )
-          ? /RTX.{0,6}[2-5]0[5]0|GTX\s?1(060|650)|RX\s?5[5-9]0\b/i.test(n)
-            ? "medium"
-            : "high"
-          : /GTX|GeForce MX|RX\s?\d{3}|Iris|Radeon.{0,6}[67]\d0M/i.test(n)
-            ? "low"
-            : /Intel|UHD|HD Graphics|Vega|Radeon|GeForce/i.test(n)
-              ? "mini"
-              : "medium"
-    );
+    Se.gpu = n;
+    if (Street.perf?.detect) {
+      let det = Street.perf.detect(n);
+      if (det?.preset) return det.preset;
+    }
+    return /swiftshader|basic render|llvmpipe/i.test(n)
+      ? "mini"
+      : /RTX|RX\s?[5-9]\d{3}|GTX\s?(10[678]0|16\d0)|Arc.{0,8}[AB]\d{3}/i.test(n)
+        ? /RTX.{0,6}[2-5]0[5]0|GTX\s?1(060|650)|RX\s?5[5-9]0\b/i.test(n)
+          ? "medium"
+          : "high"
+        : /GTX|GeForce MX|RX\s?\d{3}|Iris|Radeon.{0,6}[67]\d0M/i.test(n)
+          ? "low"
+          : /Intel|UHD|HD Graphics|Vega|Radeon|GeForce/i.test(n)
+            ? "mini"
+            : "medium";
   }
   function ZA(n) {
     let e = W8[n],
@@ -70150,7 +70195,12 @@ L+=sk*vec3(.10,.035,.02)*max(0.,.5-abs(n))*uSun;float r=pow(1.-max(dot(N,V),0.),
         u.g.gain.setTargetAtTime(Math.sin((h ? f : 1 - f) * 1.5708), o, 0.06));
     }),
       Pn.g.gain.setTargetAtTime(
-        r ? l.vol * (0.3 + 0.26 * e + 0.44 * Pn.ld) * (a ? 0.55 : 0.8) : 0,
+        r
+          ? l.vol *
+              (Street.voices?.[n] ? 0.42 : 1.0) *
+              (0.3 + 0.26 * e + 0.44 * Pn.ld) *
+              (a ? 0.52 : 0.78)
+          : 0,
         o,
         0.08,
       ),
@@ -79158,14 +79208,11 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     if (b.x + j.ox > 221000) return;
     let e = wt("#mm"),
       t = e.getContext("2d"),
-      i = 380;
+      i = e.width || 360;
     (t.save(),
-      (t.fillStyle = "#0b1530"),
+      (t.fillStyle = "#12171f"),
       t.fillRect(0, 0, i, i),
-      t.beginPath(),
-      t.arc(i / 2, i / 2, i / 2, 0, 7),
-      t.clip(),
-      t.translate(i / 2, i * 0.62),
+      t.translate(i / 2, i * 0.56),
       t.rotate(-b.a - Math.PI / 2));
     let s = me.view === 2 ? 1.4 : 5;
     t.scale(s, s);
@@ -79191,15 +79238,15 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     (WS(t, l, s),
       t.restore(),
       t.save(),
-      t.translate(i / 2, i * 0.62),
-      (t.fillStyle = "#3a7bff"),
-      (t.strokeStyle = "#fff"),
-      (t.lineWidth = 5),
+      t.translate(i / 2, i * 0.56),
+      (t.fillStyle = "#ffe01b"),
+      (t.strokeStyle = "#0b0f15"),
+      (t.lineWidth = 4.5),
       t.beginPath(),
-      t.moveTo(0, -24),
-      t.lineTo(17, 18),
-      t.lineTo(0, 8),
-      t.lineTo(-17, 18),
+      t.moveTo(0, -22),
+      t.lineTo(16, 16),
+      t.lineTo(0, 7),
+      t.lineTo(-16, 16),
       t.closePath(),
       t.stroke(),
       t.fill(),
@@ -80227,64 +80274,79 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       e === "Enter" && wt("#go").click();
       return;
     }
-    if (
-      (e === "KeyV" &&
-        ((me.view = me.view === 1 ? 0 : 1),
-        (it.yaw = it.pit = 0),
-        (it.init = !1)),
-      e === "KeyC" &&
-        ((me.view = me.view === 2 ? 0 : 2), (it.init = !1), (it.h = 0)),
-      e === "KeyE" &&
-        ((me.snowT = me.snowT ? 0 : 1),
-        (me.rainT = me.snowT ? 0 : 1),
-        Di(
-          "\u0421\u041D\u0415\u0413 = " + me.snowT,
-          me.snowT
-            ? "\u0432\u043A\u043B\u044E\u0447\u0435\u043D\u043E"
-            : "\u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E",
-          2.2,
-        )),
-      e === "KeyT")
-    ) {
-      if (Street.weather) {
-        Street.weather.cycleMood();
+    if (e === "KeyV") {
+      me.view = me.view === 1 ? 0 : 1;
+      it.yaw = it.pit = 0;
+      it.init = !1;
+      Di("Камера", me.view === 1 ? "Вид из салона" : "От 3-го лица", 1.2);
+    } else if (e === "KeyC") {
+      if (Street.onFoot?.active) Street.onFoot.toggle();
+      me.view = (me.view + 1) % 3;
+      it.yaw = it.pit = 0;
+      it.init = !1;
+      it.h = 0;
+      Di("Камера", ["От 3-го лица", "Вид из салона", "Вид сверху"][me.view], 1.2);
+    } else if (e === "KeyQ") {
+      Street.toggleOptic?.("left");
+    } else if (e === "KeyE" && !Street.onFoot?.active) {
+      Street.toggleOptic?.("right");
+    } else if (e === "KeyX") {
+      Street.toggleOptic?.("hazard");
+    } else if (e === "KeyB") {
+      Street.lowBeam = Street.lowBeam === false ? true : false;
+      Di(Street.lowBeam ? "Ближний свет ВКЛ" : "Ближний свет ВЫКЛ", "Оптика автомобиля", 1.3);
+    } else if (e === "KeyU") {
+      Street.highBeam = !Street.highBeam;
+      Di(
+        Street.highBeam ? "Дальний свет ВКЛ" : "Ближний свет",
+        Street.highBeam ? "Ксенон прожекторы на максимум" : "Стандартный луч фар",
+        1.5,
+      );
+    } else if (e === "KeyT") {
+      Street.toggleCarPart?.("trunk");
+    } else if (e === "KeyK") {
+      Street.toggleCarPart?.("hood");
+    } else if (e === "KeyI") {
+      Street.ignitionOff = !Street.ignitionOff;
+      b.en = Street.ignitionOff ? 0 : 1;
+      Di(
+        Street.ignitionOff ? "Двигатель заглушен" : "Зажигание ВКЛ",
+        Street.ignitionOff ? "Нажмите [I] для запуска" : `${b.sp?.name || "Авто"} запущен`,
+        1.6,
+      );
+    } else if (e === "KeyR" || e === "Backspace") {
+      s6();
+      io(b.x, b.z, b.a);
+      Di("Возврат на трассу", "Авто возвращено на дорогу и отремонтировано", 1.6);
+    } else if (e === "KeyP") {
+      Street.togglePauseDrawer ? Street.togglePauseDrawer() : ET();
+    } else if (e === "KeyF") {
+      Street.onFoot?.toggle?.();
+    } else if (e === "KeyY") {
+      Street.radio ? Street.radio.togglePlay() : g6(nn.on + 1);
+    } else if (e === "KeyL") {
+      wT();
+    } else if (e === "KeyG" || e === "Escape") {
+      if (document.getElementById("uPauseDrawer")?.classList.contains("open")) {
+        Street.togglePauseDrawer?.(false);
+      } else if (document.getElementById("uHelpModal")?.classList.contains("open")) {
+        document.getElementById("uHelpModal").classList.remove("open");
       } else {
-        me.neon && (me.neon = 0);
-        let t = ["evening", "night", "day"];
-        yf(t[(t.indexOf(me.mood) + 1) % 3]);
+        ET();
       }
+    } else if (e === "KeyJ") {
+      gx();
+    } else if (e === "KeyN") {
+      Di(
+        Nb() ? "Салют!" : "Тишина",
+        "С праздником, Минск!",
+        2.2,
+      );
+    } else if (e === "KeyH") {
+      Nm(1, b.sp.mass > 4);
+    } else if (e === "F1") {
+      wt("#hud").classList.toggle("hide");
     }
-    (e === "KeyQ" && ET(),
-      e === "KeyL" && wT(),
-      e === "KeyR" && (Street.radio ? Street.radio.togglePlay() : g6(nn.on + 1)),
-      (e === "KeyG" || e === "Escape") && ET(),
-      
-      e === "KeyJ" && gx(),
-      e === "KeyN" &&
-        Di(
-          Nb()
-            ? "\u0421\u0430\u043B\u044E\u0442!"
-            : "\u0422\u0438\u0448\u0438\u043D\u0430",
-          "\u0421 \u043D\u0430\u0441\u0442\u0443\u043F\u0430\u044E\u0449\u0438\u043C, \u041C\u0438\u043D\u0441\u043A!",
-          2.2,
-        ),
-      e === "KeyF" &&
-        ((Street.highBeam = !Street.highBeam),
-        Di(
-          Street.highBeam ? "Дальний свет ВКЛ" : "Ближний свет",
-          Street.highBeam ? "Ксенон прожекторы на максимум" : "Стандартный луч фар",
-          1.6,
-        )),
-      e === "KeyH" && Nm(1, b.sp.mass > 4),
-      e === "F1" && wt("#hud").classList.toggle("hide"),
-      e === "Backspace" && (s6(), io(b.x, b.z, b.a)),
-      e === "KeyX" &&
-        (s6(),
-        Di(
-          "\u041C\u0430\u0448\u0438\u043D\u0430 \u043A\u0430\u043A \u043D\u043E\u0432\u0430\u044F",
-          "\u041A\u0443\u0437\u043E\u0432 \u0432\u044B\u043F\u0440\u0430\u0432\u043B\u0435\u043D, \u0433\u0440\u044F\u0437\u044C \u0441\u043C\u044B\u0442\u0430",
-          2,
-        )));
   });
   addEventListener("keyup", (n) => {
     ((Ni[n.code] = 0), n.code === "KeyH" && Nm(0));
@@ -80510,8 +80572,22 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     ie.ck.r && ((ie.ck.g.visible = !0), (ie.ck.r = 0));
     ie.richCockpit?._mr && ((ie.richCockpit.group.visible = !0), (ie.richCockpit._mr = 0));
   };
+  window.__g.applyQuality = (preset, rs = 1) => {
+    yt.rs = rs;
+    G0(preset);
+    Street.studioInstance?.resize?.();
+  };
+  window.__g.resizeRenderer = () => nc();
+  let lastFrameMs = 0;
   function bT(n) {
     if ((requestAnimationFrame(bT), ST)) return;
+    // Smart Thermal Frame Pacer (e.g. 60 FPS cap on 120Hz MacBook M2 ProMotion so MacBook stays cool & silent!)
+    let targetFps = Street.perf?.getTargetFps ? Street.perf.getTargetFps() : 0;
+    if (targetFps > 0 && lastFrameMs > 0) {
+      let minInterval = 1000 / targetFps - 1.5;
+      if (n - lastFrameMs < minInterval) return;
+    }
+    lastFrameMs = n;
     let e = (n - aT) / 1e3 || 0.016,
       t = Math.min(0.05, e),
       ts = me.mode === "play" ? (Street.timeScale || 1) : 1;
@@ -80523,6 +80599,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       s1 > 0.5 &&
         ((wt("#fps").textContent = Math.round(Mg / s1) + " \u043A/\u0441"),
         (window.__g.fps = Mg / s1),
+        Street.perf?.sampleFps?.(Mg / s1),
         (s1 = Mg = 0)));
   }
   (async () => {
@@ -80601,14 +80678,15 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         let r = setInterval(() => {
           Ih(i[1], i[2], _e.position);
           let a = qh(i[1], i[2]);
-          ((wt("#lb i").style.width = a * 100 + "%"),
+          (wt("#lb i") && (wt("#lb i").style.width = a * 100 + "%"),
+            Street.onLoadProgress?.(Math.min(0.86, 0.14 + a * 0.72), "Загрузка дорожной сети"),
             a > 0.985 && (clearInterval(r), s()));
         }, 16);
       }),
       io(i[1], i[2], i[3]),
       await t,
-      (wt("#lt").textContent =
-        "\u0413\u043E\u0442\u043E\u0432\u043B\u044E \u043A\u0430\u0440\u0442\u0438\u043D\u043A\u0443"),
+      (wt("#lt").textContent = "Компиляция PBR-материалов и 3D-авто"),
+      Street.onLoadProgress?.(0.92, "Подготовка графики и автомобилей"),
       await Promise.race([oT, new Promise((s) => setTimeout(s, 9e3))]),
       (Se.live = Se.cover = 1));
     for (let s = 0; s < 14; s++)
@@ -80616,6 +80694,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     await KA();
     for (let s = 0; s < 12; s++)
       (Rg(0.016), await new Promise((r) => setTimeout(r, 16)));
+    Street.onLoadProgress?.(1.0, "Готово · Добро пожаловать в Минск");
     ((Se.cover = 0),
       yi("#load", 0),
       setTimeout(() => wt("#load").remove(), 1e3),

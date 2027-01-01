@@ -13,7 +13,7 @@ Street.initMobile = () => {
     </div>
     <div class="ut-pad ut-pedals">
       <div class="ut-col">
-        <button class="ut-btn ut-slomo" data-key="KeyB" aria-label="Слоу-мо">СЛОУ</button>
+        <button class="ut-btn ut-slomo" data-key="ControlLeft" aria-label="Слоу-мо">СЛОУ</button>
         <button class="ut-btn ut-nos" data-key="ShiftLeft" aria-label="Нитро">NOS</button>
         <button class="ut-btn ut-drift" data-key="Space" aria-label="Дрифт">ДРИФТ</button>
       </div>
