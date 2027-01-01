@@ -41537,6 +41537,28 @@ transformed=whR(transformed,false);
       night: 0,
       exp: 1,
     },
+    dawn: {
+      top: 2376818,
+      mid: 7565742,
+      hor: 14987688,
+      glow: 12082510,
+      amb: 11841488,
+      ambG: 6774128,
+      city: 1445136,
+      night: 0.25,
+      exp: 1,
+    },
+    golden: {
+      top: 2905736,
+      mid: 9272712,
+      hor: 15308168,
+      glow: 14388044,
+      amb: 13939376,
+      ambG: 7558730,
+      city: 1971216,
+      night: 0.22,
+      exp: 1,
+    },
   };
   var bU = "ABEIKMHOPCTX",
     A0 = () => bU[Math.floor(Math.random() * 12)],
@@ -65898,7 +65920,7 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
             : "medium";
   }
   function ZA(n) {
-    let e = W8[n],
+    let e = W8[n] || W8.day,
       t = (o, l) => z[o].value.setHex(l, et);
     (t("uSkyTop", e.top),
       t("uSkyMid", e.mid),

@@ -415,25 +415,6 @@ Street.init = () => {
       <span id="uHudClock" class="u-p7-clk">12:00</span>
     </button>
 
-    <!-- Automotive Head-Unit Mini-Player (top-right, auto-shows whenever music is playing in city!) -->
-    <div id="uCarStereo" class="u-cs" aria-label="Автомагнитола">
-      <div class="u-cs-accent" aria-hidden="true"></div>
-      <div class="u-cs-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="u-cs-meta" id="uCsOpen" title="Открыть плейлист (62 трека)">
-        <div class="u-cs-kick"><span>EA TRAX · NFS</span><em id="uCsIdx">1/62</em></div>
-        <b id="uCsTitle">Riders On The Storm</b>
-        <span id="uCsArtist">Snoop Dogg, The Doors</span>
-      </div>
-      <div class="u-cs-btns">
-        <button type="button" id="uCsPrev" title="Предыдущий">⏮</button>
-        <button type="button" id="uCsPlay" class="u-cs-play" title="Пауза / Играть">⏸</button>
-        <button type="button" id="uCsNext" title="Следующий">⏭</button>
-        <button type="button" id="uCsList" title="Список треков">≡</button>
-      </div>
-      <div class="u-cs-prog" id="uCsProg" title="Перемотка"><i id="uCsBar"></i></div>
-      <span class="u-cs-time" id="uCsTime">0:00</span>
-    </div>
-
     <!-- North arrow badge over minimap -->
     <div id="uMmNorth" aria-hidden="true"><span>N</span><b>▲</b></div>
 
@@ -932,19 +913,7 @@ Street.init = () => {
     $('#uBtnBeam').classList.toggle('on', Street.highBeam)
   }
 
-  // In-Car Stereo Mini-Player Controls (top-right corner during city driving)
-  $('#uCsPrev')?.addEventListener('click', () => Street.radio?.prev())
-  $('#uCsPlay')?.addEventListener('click', () => Street.radio?.togglePlay())
-  $('#uCsNext')?.addEventListener('click', () => Street.radio?.next())
-  const openStereoList = () => { closePopovers('#uRadPop'); $('#uRadPop')?.classList.toggle('open'); Street.radio?.syncUI?.() }
-  $('#uCsList')?.addEventListener('click', openStereoList)
-  $('#uCsOpen')?.addEventListener('click', openStereoList)
-  $('#uCsProg')?.addEventListener('click', (e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    if (r.width > 0) Street.radio?.seek?.((e.clientX - r.left) / r.width)
-  })
-
-  // 62-Track Real NFS Soundtrack Radio Controls
+  // 62-Track Real NFS Soundtrack Radio Controls (accessible inside Pause [P] menu only)
   $('#uRadPlay').onclick = () => Street.radio?.togglePlay()
   $('#uRadPrev').onclick = () => Street.radio?.prev()
   $('#uRadNext').onclick = () => Street.radio?.next()

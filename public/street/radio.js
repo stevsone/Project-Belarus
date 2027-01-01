@@ -1,10 +1,34 @@
-// Authentic NFS Most Wanted / Underground 1 & 2 Radio — Powered Exclusively by All 62 Real Tracks from Musicle!
-// ZERO procedural placeholder synth tracks — 100% genuine licensed soundtrack library (audio/music/track_01.m4a..track_62.m4a)
-// with Shuffle, Next/Prev, live playlist search, EA Trax "Now Playing" toast & optional extra MP3 drag-in.
+// Authentic NFS Most Wanted / Underground 1 & 2 Radio — Heavy Industrial / Metal / Rock Priority!
+// Zero visible HUD/loading player widgets; seamless auto-playback powered by all 62 genuine tracks in audio/music/.
 ;(() => {
+  const HEAVY_PRIORITY_IDS = [
+    'm49', // Static-X — Skinnyman
+    'm50', // Static-X — The Only
+    'm41', // Rob Zombie — Two-Lane Blacktop
+    'm33', // Ministry — No W - Live
+    'm14', // Disturbed — Decadence
+    'm06', // Bullet For My Valentine — Hand Of Blood
+    'm04', // Avenged Sevenfold — Blinded in Chains
+    'm34', // Mudvayne — Determined
+    'm32', // Mastodon — Blood and Thunder
+    'm29', // Killing Joke — The Death Resurrection Show
+    'm59', // The Prodigy — You'll Be Under My Wheels
+    'm09', // Celldweller, Styles Of Beyond — Shapeshifter
+    'm44', // Skindred — Nobody
+    'm52', // Styles Of Beyond — Nine Thou
+    'm15', // Element Eighty — Broken Promises
+    'm43', // Sin — Hard Ebm
+  ]
+
   const buildPlaylist = () => {
     const src = Array.isArray(Street.musicTracks) ? Street.musicTracks : []
-    return src.map((t) => ({
+    const rank = new Map(HEAVY_PRIORITY_IDS.map((id, i) => [id, i]))
+    const ordered = [...src].sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id) : 999
+      const rb = rank.has(b.id) ? rank.get(b.id) : 999
+      return ra - rb
+    })
+    return ordered.map((t) => ({
       id: t.id,
       kind: 'audio',
       url: t.file,
@@ -20,7 +44,6 @@
   let volume = 0.56
   let searchQuery = ''
   let audioEl = null
-  let bannerTimer = null
 
   function ensurePlaylist() {
     if (!playlist.length && Array.isArray(Street.musicTracks) && Street.musicTracks.length) {
@@ -37,26 +60,10 @@
     return audioEl
   }
 
-  function updateStereoProgress() {
-    const bar = document.getElementById('uCsBar')
-    const curEl = document.getElementById('uCsTime')
-    if (!audioEl) return
-    const dur = audioEl.duration
-    const cur = audioEl.currentTime || 0
-    if (bar && Number.isFinite(dur) && dur > 0) {
-      bar.style.width = Math.min(100, (cur / dur) * 100).toFixed(2) + '%'
-    }
-    if (curEl) {
-      const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-      curEl.textContent = Number.isFinite(dur) && dur > 0 ? `${fmt(cur)} / ${fmt(dur)}` : fmt(cur)
-    }
-  }
-
   function attachAudioEvents(el) {
     if (el._pbRadBound) return
     el._pbRadBound = true
     el.addEventListener('ended', () => Street.radio.next())
-    el.addEventListener('timeupdate', updateStereoProgress)
     el.addEventListener('play', () => { playing = true; syncRadioUI() })
     el.addEventListener('pause', () => { if (!el.ended) { playing = false; syncRadioUI() } })
     el.addEventListener('error', () => {
@@ -67,17 +74,8 @@
     })
   }
 
-  function showTraxBanner(track) {
-    // Sleek #uCarStereo head-unit mini-player now replaces the old overlapping popup banner!
-    const stereo = document.getElementById('uCarStereo')
-    if (stereo) {
-      stereo.classList.remove('track-flash')
-      void stereo.offsetWidth
-      stereo.classList.add('track-flash')
-      clearTimeout(bannerTimer)
-      bannerTimer = setTimeout(() => stereo.classList.remove('track-flash'), 1200)
-      return
-    }
+  function showTraxBanner() {
+    // Visible corner head-unit player removed per user request; music plays seamlessly in background.
   }
 
   function startCurrent(showBanner = true) {
@@ -116,22 +114,7 @@
     if (artEl) artEl.textContent = `${tr.artist} · ${index + 1}/${playlist.length}`
     if (btnPlay) btnPlay.textContent = playing ? '⏸ Пауза' : '▶ Играть'
     if (btnShuf) btnShuf.classList.toggle('on', shuffle)
-    if (cntEl) cntEl.textContent = `${playlist.length} треков (MW · U1 · U2)`
-
-    // Sync sleek top-right In-Car Stereo Mini-Player (#uCarStereo) shown when music plays in city!
-    const stereo = document.getElementById('uCarStereo')
-    if (stereo) {
-      stereo.classList.toggle('on', playing)
-      const csTitle = document.getElementById('uCsTitle')
-      const csArtist = document.getElementById('uCsArtist')
-      const csCnt = document.getElementById('uCsIdx')
-      const csPlay = document.getElementById('uCsPlay')
-      if (csTitle) csTitle.textContent = tr.title
-      if (csArtist) csArtist.textContent = tr.artist
-      if (csCnt) csCnt.textContent = `${index + 1}/${playlist.length}`
-      if (csPlay) csPlay.textContent = playing ? '⏸' : '▶'
-      updateStereoProgress()
-    }
+    if (cntEl) cntEl.textContent = `${playlist.length} треков (Metal · Industrial · NFS)`
 
     if (listEl) {
       const q = searchQuery.trim().toLowerCase()
@@ -220,7 +203,6 @@
     seek(frac) {
       if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return
       audioEl.currentTime = Math.max(0, Math.min(1, frac)) * audioEl.duration
-      updateStereoProgress()
     },
     getVolume: () => volume,
     getTracks: () => (ensurePlaylist(), playlist),

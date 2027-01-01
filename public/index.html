@@ -1,8 +1,4 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06090f"><title>PROJECT BELARUS · 1:1 — Беларусь · М1 · Москва</title><link rel="icon" href="data:,">
-<link rel="preload" as="image" href="street/load/slide1.webp" fetchpriority="high">
-<link rel="preload" as="image" href="street/load/slide2.webp">
-<link rel="preload" as="image" href="street/load/slide3.webp">
-<link rel="preload" as="image" href="street/load/slide4.webp">
 <link rel="preload" as="font" type="font/woff2" href="fonts/unbounded-cyrillic-800-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic-700-normal.woff2" crossorigin>
 <script>
@@ -105,7 +101,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 #map{background:#070d1f}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#map .top{position:absolute;left:24px;top:24px;max-width:90vw}#map .top b{font:800 28px Unbounded;color:#ffe01b}#map .srch{margin-top:12px}
 .res small{display:block;font-size:13px;opacity:.6;font-weight:500}#trip{background:radial-gradient(#0b1530,#040812);display:grid;place-content:center;text-align:center;z-index:15}#trip b{font:800 clamp(28px,5vw,52px)/1.1 Unbounded}#trip p{margin:14px 0 24px;color:#9bb1d4}#trip div{width:min(380px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#trip i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe01b,#d4ff00);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
 #hud.dim>*:not(#mm):not(#big){opacity:0}#pick{display:none}
-</style><link rel="stylesheet" href="street/garage.css?v=30"><link rel="stylesheet" href="street/district.css?v=30"><canvas id="c"></canvas>
+</style><link rel="stylesheet" href="street/garage.css?v=31"><link rel="stylesheet" href="street/district.css?v=31"><canvas id="c"></canvas>
 <div id="hud" class="hide"><canvas id="mm" width="600" height="348"></canvas><div id="st" class="sh"><b>Минск · ул. Кирова</b><span>Центр · Беларусь 1:1</span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
 <div id="hint" class="sh"></div><div id="osm">© Участники OpenStreetMap</div><div id="fps"></div></div>
 <div id="pick" class="hide"><div class="inf"></div><div class="ln"><button class="ar pv">‹</button><div class="row"></div><button class="ar nx">›</button></div><div class="col"></div><button class="ok">Поехали</button><div class="hp"></div></div>
@@ -113,22 +109,9 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Грунтовые трассы</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
 <div id="trip" class="pan hide"><span class="cis-trip-badge">PROJECT BELARUS · M1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
 
-<!-- GTA V × NFS Style Loading Screen (Parallax Slideshow + Seamless NFS Music) -->
+<!-- GTA Style Random 8-Photo Collage Loading Screen (18 Unique Artworks + Seamless Heavy Soundtrack) -->
 <div id="load" class="pan">
-  <div class="gta-stage" id="gtaStage">
-    <div class="gta-slide kb-0 active" data-loc="ВОРОТА МИНСКА · МИНСК">
-      <img src="street/load/slide1.webp" alt="Ворота Минска" decoding="sync" fetchpriority="high">
-    </div>
-    <div class="gta-slide kb-1" data-loc="ПОГОНЯ ДАІ · ПР-Т НЕЗАВИСИМОСТИ">
-      <img src="street/load/slide2.webp" alt="Погоня ДАІ в Минске" decoding="sync">
-    </div>
-    <div class="gta-slide kb-2" data-loc="МЕТРО ПУШКИНСКАЯ · УЛ. ПРИТЫЦКОГО">
-      <img src="street/load/slide3.webp" alt="Станция метро Пушкинская" decoding="sync">
-    </div>
-    <div class="gta-slide kb-3" data-loc="ТРАССА М1 · МИНСК → МОСКВА">
-      <img src="street/load/slide4.webp" alt="Трасса М1 Минск Москва" decoding="sync">
-    </div>
-  </div>
+  <div class="gta-collage" id="gtaCollage" aria-hidden="true"></div>
   <div class="gta-fx"></div>
   <div class="gta-hud">
     <div class="gta-top">
@@ -137,37 +120,14 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
           <b>PROJECT</b>
           <span>BELARUS <em>///</em></span>
         </div>
-        <div class="gta-loc"><i></i><span id="gtaSlideLoc">ВОРОТА МИНСКА · МИНСК</span></div>
-      </div>
-
-      <div class="gta-music" id="gtaMusic">
-        <div class="gta-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="gta-tr-meta">
-          <div class="gta-tr-kicker" id="gtaTrKicker">EA TRAX · NFS SOUNDTRACK</div>
-          <div class="gta-tr-title" id="gtaTrTitle">Riders On The Storm</div>
-          <div class="gta-tr-artist" id="gtaTrArtist">Snoop Dogg, The Doors</div>
-        </div>
-        <div class="gta-m-btns">
-          <button type="button" class="gta-m-btn gta-m-play" id="gtaMusicToggle" title="Включить / выключить музыку NFS" aria-label="Музыка NFS">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          </button>
-          <button type="button" class="gta-m-btn" id="gtaMusicNext" title="Следующий трек" aria-label="Следующий трек">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l10 8-10 8V4zm12 1h2v14h-2V5z"/></svg>
-          </button>
-        </div>
+        <div class="gta-loc"><i></i><span id="gtaSlideLoc">МИНСК · М1 · МОСКВА · 1:1</span></div>
       </div>
     </div>
 
     <div class="gta-bottom">
       <div class="gta-tips">
-        <div class="gta-dots" id="gtaDots">
-          <button type="button" class="gta-dot active" data-s="0" aria-label="Слайд 1"></button>
-          <button type="button" class="gta-dot" data-s="1" aria-label="Слайд 2"></button>
-          <button type="button" class="gta-dot" data-s="2" aria-label="Слайд 3"></button>
-          <button type="button" class="gta-dot" data-s="3" aria-label="Слайд 4"></button>
-        </div>
         <div class="u-ld-hint" id="uLoadHint">
-          <kbd>Q</kbd><kbd>E</kbd><span>Поворотники</span>
+          <kbd>Q</kbd><kbd>E</kbd><span>Поворотники · Аварийка</span>
         </div>
       </div>
 
@@ -190,86 +150,118 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 </div>
 
 <script>
-// GTA V × NFS Loading Controller: Parallax Slideshow + Real Progress + Seamless NFS Music Handoff
+// GTA 8-Photo Random Collage Controller + Seamless Heavy Industrial/Metal Soundtrack Handoff (Zero Visible Player UI)
 ;(() => {
   const loadEl = document.getElementById('load');
   if (!loadEl) return;
-  const slides = [...loadEl.querySelectorAll('.gta-slide')];
-  const dots = [...loadEl.querySelectorAll('.gta-dot')];
+  const collageEl = document.getElementById('gtaCollage');
   const locEl = document.getElementById('gtaSlideLoc');
   const ltEl = document.getElementById('lt');
   const pctEl = document.getElementById('uLoadPct');
   const metaEl = document.getElementById('uLoadMeta');
   const barFill = document.querySelector('#lb i');
   const hintEl = document.getElementById('uLoadHint');
-  const musicBox = document.getElementById('gtaMusic');
-  const kickerEl = document.getElementById('gtaTrKicker');
-  const trTitleEl = document.getElementById('gtaTrTitle');
-  const trArtistEl = document.getElementById('gtaTrArtist');
-  const btnToggle = document.getElementById('gtaMusicToggle');
-  const btnNext = document.getElementById('gtaMusicNext');
+
+  // 18 unique Minsk / Belarus / M1 / Moscow car artworks — picks 8 randomly on every load!
+  const LOAD_GALLERY = [
+    { file: 'street/load/slide1.webp',  loc: 'Ворота Минска · BMW M3 GTR' },
+    { file: 'street/load/slide2.webp',  loc: 'Погоня ГАІ · Пр-т Независимости' },
+    { file: 'street/load/slide3.webp',  loc: 'Метро Пушкинская · Притыцкого' },
+    { file: 'street/load/slide4.webp',  loc: 'Трасса М1 · Минск → Москва' },
+    { file: 'street/load/slide5.webp',  loc: 'Площадь Победы · BMW M3 GTR' },
+    { file: 'street/load/slide6.webp',  loc: 'Москва-Сити · Skyline GT-R R34' },
+    { file: 'street/load/slide7.webp',  loc: 'Нац. библиотека · SLR McLaren' },
+    { file: 'street/load/slide8.webp',  loc: 'Немига · Galleria Minsk' },
+    { file: 'street/load/slide9.webp',  loc: 'Кремль · Dodge Charger R/T' },
+    { file: 'street/load/slide10.webp', loc: 'Минск-Пассажирский · Stadler' },
+    { file: 'street/load/slide11.webp', loc: 'Граница РБ / РФ · Красная Горка' },
+    { file: 'street/load/slide12.webp', loc: 'Пр-т Независимости · МАЗ и троллейбус' },
+    { file: 'street/load/slide13.webp', loc: 'Минск-Мир · Полночь' },
+    { file: 'street/load/slide14.webp', loc: 'Красный костёл · Рассвет' },
+    { file: 'street/load/slide15.webp', loc: 'Воробьёвы горы · МГУ' },
+    { file: 'street/load/slide16.webp', loc: 'Мирский замок · Осень' },
+    { file: 'street/load/slide17.webp', loc: 'Брестская крепость · Сумерки' },
+    { file: 'street/load/slide18.webp', loc: 'Ночной дрифт · Погоня ГАІ' },
+  ];
+
+  // Fisher-Yates shuffle avoiding repeating the exact previous lead tile signature
+  const shuffled = [...LOAD_GALLERY];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  let prevSig = '';
+  try { prevSig = sessionStorage.pbCollageSig || ''; } catch {}
+  let sig = shuffled.slice(0, 8).map((x) => x.file).join('|');
+  if (sig === prevSig && shuffled.length > 8) {
+    shuffled.push(shuffled.shift());
+    sig = shuffled.slice(0, 8).map((x) => x.file).join('|');
+  }
+  try { sessionStorage.pbCollageSig = sig; } catch {}
+  const picked = shuffled.slice(0, 8);
+  window.__pbCollageFiles = picked.map((x) => x.file);
+
+  // Asymmetric 3 + 2 + 3 GTA editorial mosaic (switches cleanly to 2x4 grid on narrow phones via CSS)
+  const ROW_LAYOUT = [
+    { cls: 'r0', flexes: [1.16, 0.94, 0.90], items: picked.slice(0, 3) },
+    { cls: 'r1', flexes: [1.08, 0.92],       items: picked.slice(3, 5) },
+    { cls: 'r2', flexes: [0.90, 1.12, 0.98], items: picked.slice(5, 8) },
+  ];
+  let tileIdx = 0;
+  if (collageEl) {
+    collageEl.innerHTML = '';
+    ROW_LAYOUT.forEach((row, rIdx) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'gta-row ' + row.cls;
+      row.items.forEach((item, cIdx) => {
+        const idx = tileIdx++;
+        const tile = document.createElement('div');
+        tile.className = `gta-tile kb-${idx % 4}`;
+        tile.style.flex = String(row.flexes[cIdx]);
+        tile.style.setProperty('--td', `${idx * 65}ms`);
+
+        const img = document.createElement('img');
+        img.alt = item.loc;
+        img.decoding = 'async';
+        if (rIdx === 1) img.fetchPriority = 'high';
+        const markLoaded = () => {
+          img.classList.add('loaded');
+          tile.classList.add('ready');
+        };
+        img.addEventListener('load', markLoaded, { once: true });
+        img.addEventListener('error', () => {
+          if (img.dataset.retried) { tile.classList.add('ready'); return; }
+          img.dataset.retried = '1';
+          img.src = item.file + '?r=1';
+        });
+        img.src = item.file;
+        if (img.complete && img.naturalWidth > 0) markLoaded();
+        else requestAnimationFrame(() => tile.classList.add('ready'));
+
+        const cap = document.createElement('span');
+        cap.className = 'gta-tile-loc';
+        cap.textContent = item.loc;
+
+        tile.appendChild(img);
+        tile.appendChild(cap);
+        rowEl.appendChild(tile);
+      });
+      collageEl.appendChild(rowEl);
+    });
+  }
+
+  // Gently rotate the top-left badge through the 8 currently displayed artworks
+  let locIdx = 0;
+  if (locEl && picked[0]) locEl.textContent = picked[0].loc.toUpperCase();
+  const locTimer = setInterval(() => {
+    if (!alive || !locEl || !picked.length) return;
+    locIdx = (locIdx + 1) % picked.length;
+    locEl.textContent = picked[locIdx].loc.toUpperCase();
+  }, 3200);
 
   const st = window.__pbLoadState || { pct: 0.04, msg: 'Подключение к карте Беларуси', bytes: 0, total: 0, cached: false, t0: performance.now() };
   let curPct = st.pct, targetPct = st.pct, alive = true, done = false;
-  let slideIdx = 0, hintIdx = 0;
-
-  // Retry failed slide images once with cache-bust so loading slideshow never goes black!
-  slides.forEach((s) => {
-    const img = s.querySelector('img');
-    if (!img) return;
-    img.addEventListener('error', () => {
-      if (img.dataset.retried) return;
-      img.dataset.retried = '1';
-      img.src = img.src.split('?')[0] + '?r=1';
-    });
-  });
-
-  let pendingSlide = null;
-  function activateSlide(idx) {
-    slideIdx = (idx + slides.length) % slides.length;
-    slides.forEach((s, i) => {
-      if (i === slideIdx) {
-        s.classList.remove('active');
-        void s.offsetWidth;
-        s.classList.add('active');
-      } else {
-        s.classList.remove('active');
-      }
-    });
-    dots.forEach((d, i) => {
-      if (i === slideIdx) { d.classList.remove('active'); void d.offsetWidth; d.classList.add('active'); }
-      else d.classList.remove('active');
-    });
-    if (locEl) locEl.textContent = slides[slideIdx].dataset.loc || 'МИНСК · БЕЛАРУСЬ';
-  }
-  function goSlide(nextIdx) {
-    if (!alive && nextIdx !== slideIdx) return;
-    const targetIdx = (nextIdx + slides.length) % slides.length;
-    const targetImg = slides[targetIdx]?.querySelector('img');
-    // Never crossfade off a loaded slide onto an undecoded/missing image (prevents black frame!)
-    if (targetImg && !(targetImg.complete && targetImg.naturalWidth > 0)) {
-      pendingSlide = targetIdx;
-      const onReady = () => {
-        if (pendingSlide === targetIdx && alive) { pendingSlide = null; activateSlide(targetIdx); }
-      };
-      targetImg.addEventListener('load', onReady, { once: true });
-      return;
-    }
-    pendingSlide = null;
-    activateSlide(targetIdx);
-  }
-  dots.forEach((d) => {
-    d.addEventListener('click', (e) => {
-      e.stopPropagation();
-      goSlide(Number(d.dataset.s) || 0);
-      resetSlideTimer();
-    });
-  });
-  let slideTimer = setInterval(() => goSlide(slideIdx + 1), 5200);
-  function resetSlideTimer() {
-    clearInterval(slideTimer);
-    if (alive) slideTimer = setInterval(() => goSlide(slideIdx + 1), 5200);
-  }
+  let hintIdx = 0;
 
   const HINTS = [
     ['Q', 'E', 'Поворотники · Аварийка'],
@@ -277,7 +269,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     ['C', 'V', 'Вид из салона и кинематографичная камера'],
     ['K', 'T', 'Открыть капот и багажник'],
     ['M', 'P', 'Карта Беларусь — М1 — Москва и меню'],
-    ['R', 'NFS', 'Радио Need For Speed (62 трека)'],
+    ['G', 'АВТО', 'Автопарк и тюнинг (19 машин)'],
   ];
   const hintTimer = setInterval(() => {
     if (!alive) return;
@@ -293,104 +285,73 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     }
   }, 3000);
 
-  // Iconic NFS Underground 1 & 2 / Most Wanted Tracks (matches public/street/music-manifest.js IDs!)
-  const NFS_LOAD_TRACKS = [
-    { id: 'm47', file: 'audio/music/track_47.m4a', title: 'Riders On The Storm', artist: 'Snoop Dogg, The Doors' },
-    { id: 'm52', file: 'audio/music/track_52.m4a', title: 'Nine Thou (Superstars Remix)', artist: 'Styles Of Beyond' },
-    { id: 'm58', file: 'audio/music/track_58.m4a', title: 'Born Too Slow', artist: 'The Crystal Method' },
-    { id: 'm30', file: 'audio/music/track_30.m4a', title: 'Get Low', artist: 'Lil Jon & The East Side Boyz' },
-    { id: 'm23', file: 'audio/music/track_23.m4a', title: 'Fired Up', artist: 'Hush' },
-    { id: 'm59', file: 'audio/music/track_59.m4a', title: "You'll Be Under My Wheels", artist: 'The Prodigy' },
+  // Heavy industrial / metal / rock pumping soundtrack (already inside local audio/music/ library!)
+  const HEAVY_LOAD_TRACKS = [
+    { id: 'm49', file: 'audio/music/track_49.m4a', title: 'Skinnyman', artist: 'Static-X' },
+    { id: 'm50', file: 'audio/music/track_50.m4a', title: 'The Only', artist: 'Static-X' },
+    { id: 'm41', file: 'audio/music/track_41.m4a', title: 'Two-Lane Blacktop', artist: 'Rob Zombie' },
+    { id: 'm33', file: 'audio/music/track_33.m4a', title: 'No W - Live', artist: 'Ministry' },
     { id: 'm14', file: 'audio/music/track_14.m4a', title: 'Decadence', artist: 'Disturbed' },
-    { id: 'm48', file: 'audio/music/track_48.m4a', title: 'Black Betty', artist: 'Spiderbait' },
+    { id: 'm06', file: 'audio/music/track_06.m4a', title: 'Hand Of Blood', artist: 'Bullet For My Valentine' },
+    { id: 'm04', file: 'audio/music/track_04.m4a', title: 'Blinded in Chains', artist: 'Avenged Sevenfold' },
+    { id: 'm34', file: 'audio/music/track_34.m4a', title: 'Determined', artist: 'Mudvayne' },
+    { id: 'm32', file: 'audio/music/track_32.m4a', title: 'Blood and Thunder', artist: 'Mastodon' },
+    { id: 'm29', file: 'audio/music/track_29.m4a', title: 'The Death Resurrection Show', artist: 'Killing Joke' },
+    { id: 'm59', file: 'audio/music/track_59.m4a', title: "You'll Be Under My Wheels", artist: 'The Prodigy' },
+    { id: 'm09', file: 'audio/music/track_09.m4a', title: 'Shapeshifter', artist: 'Celldweller, Styles Of Beyond' },
+    { id: 'm44', file: 'audio/music/track_44.m4a', title: 'Nobody', artist: 'Skindred' },
+    { id: 'm52', file: 'audio/music/track_52.m4a', title: 'Nine Thou (Superstars Remix)', artist: 'Styles Of Beyond' },
+    { id: 'm15', file: 'audio/music/track_15.m4a', title: 'Broken Promises', artist: 'Element Eighty' },
+    { id: 'm43', file: 'audio/music/track_43.m4a', title: 'Hard Ebm', artist: 'Sin' },
   ];
-  // Always start NFS music automatically on load (session-only mute toggle so stale storage never silences boot!)
-  let userMuted = false;
   let lastIdx = -1;
   try { lastIdx = Number(sessionStorage.pbLoadTrack ?? -1); } catch {}
-  let trIdx = Math.floor(Math.random() * 3); // Favor Riders / Nine Thou / Born Too Slow on boot
-  if (trIdx === lastIdx) trIdx = (trIdx + 1) % 3;
+  let trIdx = Math.floor(Math.random() * HEAVY_LOAD_TRACKS.length);
+  if (trIdx === lastIdx) trIdx = (trIdx + 1) % HEAVY_LOAD_TRACKS.length;
   try { sessionStorage.pbLoadTrack = String(trIdx); } catch {}
 
   const audio = new Audio();
   audio.preload = 'auto';
-  const LOAD_VOL = 0.44;
+  const LOAD_VOL = 0.46;
   audio.volume = LOAD_VOL;
   let blocked = false;
   let handedOff = false;
+  window.__pbLoadTrackId = HEAVY_LOAD_TRACKS[trIdx].id;
 
-  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
-  function renderMusicMeta() {
-    const tr = NFS_LOAD_TRACKS[trIdx];
-    if (trTitleEl) trTitleEl.textContent = tr.title;
-    if (trArtistEl) trArtistEl.textContent = tr.artist;
-    const isPlaying = !audio.paused && !audio.muted && !userMuted;
-    musicBox?.classList.toggle('playing', isPlaying);
-    musicBox?.classList.toggle('needs-unlock', blocked && !userMuted && audio.paused);
-    if (kickerEl) kickerEl.textContent = blocked && !userMuted && audio.paused ? 'НАЖМИТЕ ДЛЯ ЗВУКА · NFS' : 'EA TRAX · NFS SOUNDTRACK';
-    if (btnToggle) btnToggle.innerHTML = isPlaying ? ICON_ON : ICON_OFF;
-  }
-
-  function loadAndPlay(forceUnmute = false) {
+  function loadAndPlay() {
     if (handedOff) return;
-    if (forceUnmute) { userMuted = false; try { localStorage.pbLoadMute = '0'; } catch {} }
-    const tr = NFS_LOAD_TRACKS[trIdx];
+    const tr = HEAVY_LOAD_TRACKS[trIdx];
+    window.__pbLoadTrackId = tr.id;
     if (audio.getAttribute('data-tid') !== tr.id) {
       audio.src = tr.file;
       audio.setAttribute('data-tid', tr.id);
     }
     audio.muted = false;
     audio.volume = LOAD_VOL;
-    if (userMuted) { renderMusicMeta(); return; }
     const p = audio.play();
     if (p && typeof p.then === 'function') {
-      p.then(() => { blocked = false; renderMusicMeta(); }).catch(() => { blocked = true; renderMusicMeta(); });
-    } else {
-      renderMusicMeta();
+      p.then(() => { blocked = false; }).catch(() => { blocked = true; });
     }
   }
-  audio.addEventListener('play', renderMusicMeta);
-  audio.addEventListener('pause', renderMusicMeta);
   audio.addEventListener('ended', () => {
     if (handedOff) return;
-    trIdx = (trIdx + 1) % NFS_LOAD_TRACKS.length;
-    loadAndPlay(false);
+    trIdx = (trIdx + 1) % HEAVY_LOAD_TRACKS.length;
+    loadAndPlay();
   });
-  renderMusicMeta();
 
-  // Kick off NFS autoplay immediately on boot + retry if tab becomes visible or stream buffers
-  loadAndPlay(false);
-  audio.addEventListener('canplay', () => { if (!userMuted && !handedOff && audio.paused && !blocked) loadAndPlay(false); }, { once: true });
-  window.addEventListener('pageshow', () => { if (!userMuted && !handedOff && audio.paused) loadAndPlay(false); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !userMuted && !handedOff && audio.paused) loadAndPlay(false); });
+  // Start immediately on boot + unlock seamlessly on very first click/tap/key if browser blocks autoplay
+  loadAndPlay();
+  audio.addEventListener('canplay', () => { if (!handedOff && audio.paused && !blocked) loadAndPlay(); }, { once: true });
+  window.addEventListener('pageshow', () => { if (!handedOff && audio.paused) loadAndPlay(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !handedOff && audio.paused) loadAndPlay(); });
 
-  // Instant autoplay unlock on very first click / tap / scroll / keydown anywhere on the screen
-  const onFirstGesture = (ev) => {
-    if (handedOff || userMuted || !audio.paused) return;
-    if (ev.target && ev.target.closest && ev.target.closest('#gtaMusicToggle')) return;
-    loadAndPlay(false);
+  const onFirstGesture = () => {
+    if (handedOff || !audio.paused) return;
+    loadAndPlay();
   };
   document.addEventListener('pointerdown', onFirstGesture, { capture: true });
   document.addEventListener('keydown', onFirstGesture, { capture: true });
   document.addEventListener('touchstart', onFirstGesture, { capture: true });
-
-  btnToggle?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (audio.paused || userMuted) {
-      loadAndPlay(true);
-    } else {
-      userMuted = true;
-      try { localStorage.pbLoadMute = '1'; } catch {}
-      audio.pause();
-      renderMusicMeta();
-    }
-  });
-  btnNext?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    trIdx = (trIdx + 1) % NFS_LOAD_TRACKS.length;
-    loadAndPlay(true);
-  });
 
   // Smooth real-time progress + MB/elapsed HUD loop
   let raf = 0;
@@ -429,66 +390,63 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     document.removeEventListener('pointerdown', onFirstGesture, { capture: true });
     document.removeEventListener('keydown', onFirstGesture, { capture: true });
     document.removeEventListener('touchstart', onFirstGesture, { capture: true });
-    clearInterval(slideTimer);
+    clearInterval(locTimer);
     clearInterval(hintTimer);
-    // Seamless audio handoff into Street.radio so the NFS soundtrack never stops or jumps!
     handedOff = true;
     try {
-      const cur = NFS_LOAD_TRACKS[trIdx];
-      if (!userMuted && window.Street.radio?.adoptAudio) {
+      const cur = HEAVY_LOAD_TRACKS[trIdx];
+      if (window.Street.radio?.adoptAudio) {
         window.Street.radio.adoptAudio(audio, cur.id, !audio.paused, LOAD_VOL);
-        // If browser still blocked audio during loading, try seamlessly when Drive CTA is clicked!
         if (audio.paused && blocked) window.Street.__pbPendingAudioUnlock = true;
       }
     } catch {}
     loadEl.classList.add('gta-exit');
     setTimeout(() => { alive = false; cancelAnimationFrame(raf); }, 820);
   };
-  // Apply any preloaded message already emitted in <head>
   if (st.msg && ltEl) ltEl.textContent = st.msg;
 })();
 </script>
 
-<script src="street/fleet.js?v=30"></script>
-<script src="street/perf.js?v=30"></script>
-<script src="street/pbr.js?v=30"></script>
-<script src="street/coachwork.js?v=30"></script>
-<script src="street/car-fx.js?v=30"></script>
-<script src="street/car-upgrade.js?v=30"></script>
-<script src="street/car-interact.js?v=30"></script>
-<script src="street/styles.js?v=30"></script>
-<script src="street/cockpit.js?v=30"></script>
-<script src="street/volumetric.js?v=30"></script>
-<script src="street/cinematic.js?v=30"></script>
-<script src="street/handling.js?v=30"></script>
-<script src="street/audio.js?v=30"></script>
-<script src="street/weather.js?v=30"></script>
-<script src="street/music-manifest.js?v=30"></script>
-<script src="street/radio.js?v=30"></script>
-<script src="street/onfoot.js?v=30"></script>
-<script src="street/police.js?v=30"></script>
-<script src="street/rules.js?v=30"></script>
-<script src="street/vinyl.js?v=30"></script>
-<script src="street/badges.js?v=30"></script>
-<script src="street/studio.js?v=30"></script>
-<script src="street/dial.js?v=30"></script>
-<script src="street/mobile.js?v=30"></script>
-<script src="street/transit-routes-data.js?v=30"></script>
-<script src="street/transit.js?v=30"></script>
-<script src="street/trains.js?v=30"></script>
-<script src="street/catenary.js?v=30"></script>
-<script src="street/snowplow.js?v=30"></script>
-<script src="street/station-halls.js?v=30"></script>
-<script src="street/metro-sim.js?v=30"></script>
-<script src="street/multiplayer.js?v=30"></script>
-<script src="street/garage.js?v=30"></script>
-<script src="street/minsk-data.js?v=30"></script>
-<script src="street/pushkinskaya.js?v=30"></script>
-<script src="street/minsk.js?v=30"></script>
-<script src="street/minsk-props.js?v=30"></script>
-<script src="street/moscow-data.js?v=30"></script>
-<script src="street/russia.js?v=30"></script>
-<script src="street/m1-corridor.js?v=30"></script>
-<script src="street/worldmap.js?v=30"></script>
-<script src="game.js?v=30"></script>
+<script src="street/fleet.js?v=31"></script>
+<script src="street/perf.js?v=31"></script>
+<script src="street/pbr.js?v=31"></script>
+<script src="street/coachwork.js?v=31"></script>
+<script src="street/car-fx.js?v=31"></script>
+<script src="street/car-upgrade.js?v=31"></script>
+<script src="street/car-interact.js?v=31"></script>
+<script src="street/styles.js?v=31"></script>
+<script src="street/cockpit.js?v=31"></script>
+<script src="street/volumetric.js?v=31"></script>
+<script src="street/cinematic.js?v=31"></script>
+<script src="street/handling.js?v=31"></script>
+<script src="street/audio.js?v=31"></script>
+<script src="street/weather.js?v=31"></script>
+<script src="street/music-manifest.js?v=31"></script>
+<script src="street/radio.js?v=31"></script>
+<script src="street/onfoot.js?v=31"></script>
+<script src="street/police.js?v=31"></script>
+<script src="street/rules.js?v=31"></script>
+<script src="street/vinyl.js?v=31"></script>
+<script src="street/badges.js?v=31"></script>
+<script src="street/studio.js?v=31"></script>
+<script src="street/dial.js?v=31"></script>
+<script src="street/mobile.js?v=31"></script>
+<script src="street/transit-routes-data.js?v=31"></script>
+<script src="street/transit.js?v=31"></script>
+<script src="street/trains.js?v=31"></script>
+<script src="street/catenary.js?v=31"></script>
+<script src="street/snowplow.js?v=31"></script>
+<script src="street/station-halls.js?v=31"></script>
+<script src="street/metro-sim.js?v=31"></script>
+<script src="street/multiplayer.js?v=31"></script>
+<script src="street/garage.js?v=31"></script>
+<script src="street/minsk-data.js?v=31"></script>
+<script src="street/pushkinskaya.js?v=31"></script>
+<script src="street/minsk.js?v=31"></script>
+<script src="street/minsk-props.js?v=31"></script>
+<script src="street/moscow-data.js?v=31"></script>
+<script src="street/russia.js?v=31"></script>
+<script src="street/m1-corridor.js?v=31"></script>
+<script src="street/worldmap.js?v=31"></script>
+<script src="game.js?v=31"></script>
 </html>

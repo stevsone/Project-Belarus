@@ -1449,74 +1449,126 @@ body.touch-ui #hud #osm { display: none; }
   transform: scale(1.045) !important;
   pointer-events: none !important;
 }
-.gta-stage {
+/* ----- GTA 8-PANEL RANDOM COLLAGE MOSAIC ----- */
+.gta-collage {
   position: fixed;
   inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: #04060c;
   overflow: hidden;
-  background: #06090f;
 }
-.gta-slide {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+.gta-row {
+  display: flex;
+  gap: 6px;
+  min-height: 0;
+  width: 100%;
+}
+.gta-row.r0 { flex: 1.00; }
+.gta-row.r1 { flex: 1.14; }
+.gta-row.r2 { flex: 1.00; }
+.gta-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #0b101b 0%, #111827 52%, #090d16 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56);
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 1.15s ease-in-out, visibility 1.15s step-end;
-  will-change: opacity, transform;
-  background-color: #06090f;
+  transform: scale(1.028);
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--td, 0ms);
 }
-.gta-slide.active {
+.gta-tile.ready {
   opacity: 1;
-  visibility: visible;
-  transition: opacity 1.15s ease-in-out, visibility 0s linear;
+  transform: scale(1);
 }
-.gta-slide img {
+.gta-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.08) 0%, transparent 42%, rgba(4, 6, 12, 0.72) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.gta-tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 45%;
+  object-position: center 54%;
   display: block;
-  transform: translate3d(0, 0, 0) scale(1.03);
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
   will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
-.gta-slide.active.kb-0 img { animation: gtaKb0 11s ease-out forwards; }
-.gta-slide.active.kb-1 img { animation: gtaKb1 11s ease-out forwards; }
-.gta-slide.active.kb-2 img { animation: gtaKb2 11s ease-out forwards; }
-.gta-slide.active.kb-3 img { animation: gtaKb3 11s ease-out forwards; }
-@keyframes gtaKb0 {
-  from { transform: translate3d(-1.4%, 0.4%, 0) scale(1.03); }
-  to   { transform: translate3d(1.6%, -0.8%, 0) scale(1.11); }
+.gta-tile img.loaded {
+  opacity: 1;
 }
-@keyframes gtaKb1 {
-  from { transform: translate3d(1.5%, -0.5%, 0) scale(1.05); }
-  to   { transform: translate3d(-1.5%, 0.8%, 0) scale(1.12); }
+.gta-tile.kb-0 img.loaded { animation: gtaTileKb0 16s ease-in-out infinite alternate; }
+.gta-tile.kb-1 img.loaded { animation: gtaTileKb1 18s ease-in-out infinite alternate; }
+.gta-tile.kb-2 img.loaded { animation: gtaTileKb2 15s ease-in-out infinite alternate; }
+.gta-tile.kb-3 img.loaded { animation: gtaTileKb3 19s ease-in-out infinite alternate; }
+@keyframes gtaTileKb0 {
+  from { transform: translate3d(-1.2%, 0.4%, 0) scale(1.04); }
+  to   { transform: translate3d(1.2%, -0.6%, 0) scale(1.11); }
 }
-@keyframes gtaKb2 {
-  from { transform: translate3d(-1.1%, -0.6%, 0) scale(1.04); }
-  to   { transform: translate3d(1.4%, 0.6%, 0) scale(1.11); }
+@keyframes gtaTileKb1 {
+  from { transform: translate3d(1.3%, -0.4%, 0) scale(1.05); }
+  to   { transform: translate3d(-1.1%, 0.6%, 0) scale(1.12); }
 }
-@keyframes gtaKb3 {
-  from { transform: translate3d(1.2%, 0.7%, 0) scale(1.04); }
-  to   { transform: translate3d(-1.3%, -0.7%, 0) scale(1.12); }
+@keyframes gtaTileKb2 {
+  from { transform: translate3d(-0.9%, -0.7%, 0) scale(1.04); }
+  to   { transform: translate3d(1.0%, 0.5%, 0) scale(1.10); }
 }
-/* GTA graphic framing, vignette & subtle angled stripe */
+@keyframes gtaTileKb3 {
+  from { transform: translate3d(1.0%, 0.6%, 0) scale(1.05); }
+  to   { transform: translate3d(-1.2%, -0.6%, 0) scale(1.11); }
+}
+.gta-tile-loc {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 1;
+  font: 700 9.5px/1.15 Manrope, sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(244, 247, 252, 0.86);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* Keep corner tile labels completely hidden behind floating brand, hint & status pills */
+.gta-row.r0 .gta-tile:first-child .gta-tile-loc,
+.gta-row.r2 .gta-tile:last-child .gta-tile-loc,
+.gta-row.r2 .gta-tile:first-child .gta-tile-loc {
+  display: none;
+}
+/* GTA graphic framing & soft corner scrims so brand/progress stay razor sharp without dimming the mosaic */
 .gta-fx {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(115deg, rgba(5, 8, 15, 0.76) 0%, rgba(5, 8, 15, 0.24) 44%, rgba(5, 8, 15, 0.14) 70%, rgba(5, 8, 15, 0.64) 100%),
-    linear-gradient(180deg, rgba(5, 8, 15, 0.56) 0%, rgba(5, 8, 15, 0.04) 28%, rgba(5, 8, 15, 0.05) 64%, rgba(5, 8, 15, 0.90) 100%);
+    radial-gradient(ellipse 40% 30% at 8% 10%, rgba(4, 6, 12, 0.84) 0%, rgba(4, 6, 12, 0.34) 55%, transparent 100%),
+    radial-gradient(ellipse 38% 28% at 92% 92%, rgba(4, 6, 12, 0.78) 0%, transparent 100%),
+    radial-gradient(ellipse 42% 24% at 10% 94%, rgba(4, 6, 12, 0.72) 0%, transparent 100%);
 }
 .gta-fx::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 55% 44%, transparent 48%, rgba(3, 5, 11, 0.58) 100%);
+  background: radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(3, 5, 11, 0.42) 100%);
 }
 .gta-fx::after {
   content: '';
@@ -1524,9 +1576,8 @@ body.touch-ui #hud #osm { display: none; }
   left: 0;
   top: 0;
   bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, #ffe01b 0%, #d8ff00 50%, rgba(255, 224, 27, 0.25) 100%);
-  box-shadow: 0 0 22px rgba(255, 224, 27, 0.55);
+  width: 3px;
+  background: linear-gradient(180deg, rgba(244, 246, 250, 0.85) 0%, rgba(244, 246, 250, 0.35) 55%, rgba(244, 246, 250, 0.1) 100%);
 }
 .gta-hud {
   position: fixed;
@@ -1535,7 +1586,7 @@ body.touch-ui #hud #osm { display: none; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(18px, 3.8vh, 42px) clamp(20px, 3.6vw, 48px) clamp(20px, 3.8vh, 42px);
+  padding: clamp(18px, 3.2vh, 34px) clamp(20px, 3.0vw, 40px) clamp(20px, 3.2vh, 34px);
   pointer-events: none;
 }
 .gta-top {
@@ -1868,13 +1919,30 @@ body.touch-ui #hud #osm { display: none; }
   transition: width 0.22s ease-out;
 }
 @media (max-width: 720px) {
-  .gta-top { flex-direction: column; align-items: stretch; gap: 12px; }
-  .gta-music { max-width: 100%; justify-content: space-between; }
-  .gta-tr-title, .gta-tr-artist { max-width: 48vw; }
-  .gta-bottom { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+  .gta-collage {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 5px;
+    padding: 5px;
+  }
+  .gta-row { display: contents; }
+  .gta-tile { flex: none !important; border-radius: 5px; }
+  .gta-tile-loc { font-size: 8px; left: 7px; right: 7px; bottom: 5px; opacity: 0.88; display: block; }
+  /* On 2x4 mobile grid, only hide labels on tiles physically covered by logo/progress (tiles 1, 7, 8) */
+  .gta-row.r0 .gta-tile:first-child .gta-tile-loc,
+  .gta-row.r2 .gta-tile:nth-child(2) .gta-tile-loc,
+  .gta-row.r2 .gta-tile:last-child .gta-tile-loc { display: none; }
+  .gta-row.r2 .gta-tile:first-child .gta-tile-loc { display: block; }
+  .gta-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .gta-bottom { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
   .gta-tips { max-width: 100%; }
   .gta-status { justify-content: space-between; text-align: left; flex-direction: row-reverse; }
   .gta-st-sub { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gta-tile img.loaded { animation: none !important; }
+  .gta-tile { transition-delay: 0ms !important; }
 }
 
 /* ----- REFERENCE-MATCH FULL-BLEED MAIN MENU (MINSK / MOSCOW) ----- */
@@ -3291,29 +3359,7 @@ body.touch-ui #hud #osm { display: none; }
   top: max(29px, calc(env(safe-area-inset-top) + 11px)) !important;
   right: 174px !important;
 }
-#uCarStereo.u-cs {
-  position: fixed;
-  top: max(66px, calc(env(safe-area-inset-top) + 48px));
-  right: 22px;
-  z-index: 14;
-  width: min(304px, calc(100vw - 44px));
-  padding: 10px 12px 14px 15px;
-  border-radius: 13px;
-  background: rgba(11, 15, 22, 0.84);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: auto;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateX(18px);
-  pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
+#uCarStereo, #uCarStereo.u-cs { display: none !important; }
 #uCarStereo.u-cs.on {
   opacity: 1;
   transform: translateX(0);
