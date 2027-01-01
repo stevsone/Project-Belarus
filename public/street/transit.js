@@ -39,31 +39,15 @@
     },
   ]
 
-  // Minsk Ring & Freight Boulevards for Articulated Heavy Semi-Trucks («Фуры»)
-  const MINSK_TRUCK_ROUTES = [
-    {
-      num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · МАЗ-5440',
-      pts: [
-        [53.8908, 27.5522], [53.8936, 27.5598], [53.9022, 27.5622], [53.9088, 27.5754],
-        [53.9220, 27.5994], [53.9344, 27.6512], [53.9440, 27.6850], [53.9180, 27.6900],
-        [53.8748, 27.6300], [53.8895, 27.5835], [53.8908, 27.5522],
-      ],
-    },
-    {
-      num: 'БНХ', type: 'semi_tanker', title: 'АВТОЦИСТЕРНА · М1',
-      pts: [
-        [53.8910, 27.5485], [53.8962, 27.5492], [53.9052, 27.5528], [53.9156, 27.5385],
-        [53.9262, 27.5150], [53.9354, 27.4840], [53.9090, 27.4560], [53.9082, 27.4980],
-        [53.9010, 27.5260], [53.8910, 27.5485],
-      ],
-    },
-    {
-      num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · КАЛЬЦАВАЯ',
-      pts: [
-        [53.8688, 27.5488], [53.8860, 27.5392], [53.8910, 27.5515], [53.8942, 27.5615],
-        [53.8825, 27.6020], [53.8620, 27.6745], [53.8540, 27.6120], [53.8688, 27.5488],
-      ],
-    },
+  // Heavy Articulated Semi-Trucks («ФУРЫ») in Minsk strictly follow REAL graph-stitched OSM arterial routes
+  // from Street.transitRoutes (ZERO synthetic straight-line polygons cutting across city blocks/buildings!)
+  const MINSK_TRUCK_ARTERY_IDS = [
+    { routeId: 'bus:100:A', num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · ПР. НЕЗАЛЕЖНАСЦІ' },
+    { routeId: 'bus:100:B', num: 'БНХ', type: 'semi_tanker', title: 'АВТОЦИСТЕРНА · ПР. НЕЗАЛЕЖНАСЦІ' },
+    { routeId: 'trolleybus:10:A', num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · ПР. ПУШКІНА — ПРЫТЫЦКАГА' },
+    { routeId: 'trolleybus:10:B', num: 'БНХ', type: 'semi_tanker', title: 'АВТОЦИСТЕРНА · ПРЫТЫЦКАГА' },
+    { routeId: 'trolleybus:3:A', num: 'МАЗ', type: 'semi_reefer', title: 'ФУРА · ПАРТЫЗАНСКІ ПР.' },
+    { routeId: 'bus:1:A', num: 'БНХ', type: 'semi_tanker', title: 'АВТОЦИСТЕРНА · ПР. ПЕРАМОЖЦАЎ' },
   ]
 
   const texCache = {}
@@ -652,17 +636,48 @@
   function sampleSmooth(route, dist) {
     const tot = route._total
     const d = ((dist % tot) + tot) % tot
-    const dBack = route._oneWay ? Math.max(0, d - 5.0) : d - 5.0
-    const dFwd = route._oneWay ? Math.min(tot - 0.2, d + 6.5) : d + 6.5
+    // Tight tangent window (±2.2m) on exact OSM centerline pMid -> ZERO corner-cutting across curbs or buildings!
+    const dBack = route._oneWay ? Math.max(0, d - 2.2) : d - 2.2
+    const dFwd = route._oneWay ? Math.min(tot - 0.1, d + 2.5) : d + 2.5
     const pMid = samplePoint(route, d)
     const pBack = samplePoint(route, dBack)
     const pFwd = samplePoint(route, dFwd)
-    const sx = pMid[0] * 0.64 + (pBack[0] + pFwd[0]) * 0.18
-    const sz = pMid[1] * 0.64 + (pBack[1] + pFwd[1]) * 0.18
     const ang = Math.atan2(pFwd[1] - pBack[1], pFwd[0] - pBack[0])
-    const off = route._oneWay ? (route.type === 'tram' ? 0 : 1.7) : 3.4
+    // Trams ride strictly on exact OSM rail centerline (0 offset); buses/trolleybuses/trucks snap dynamically in updateTransit!
+    const off = route.type === 'tram' ? 0 : 1.1
     const rx = -Math.sin(ang) * off, rz = Math.cos(ang) * off
-    return { x: sx + rx, z: sz + rz, a: ang, d }
+    return { x: pMid[0] + rx, z: pMid[1] + rz, cx: pMid[0], cz: pMid[1], a: ang, d }
+  }
+
+  // Dynamically project every bus, trolleybus & semi-truck strictly onto the nearest loaded OSM asphalt road lane
+  // so NO transit vehicle can EVER touch sidewalks, grass, or buildings!
+  function snapTransitToRoad(C, lx, lz, ang, isSemi) {
+    if (!C?.nearRoad || !C?.edges?.length) return { x: lx, z: lz, a: ang, ok: true }
+    const nr = C.nearRoad(lx, lz, 24, 5)
+    if (!nr) return { x: lx, z: lz, a: ang, ok: false }
+    const e = C.edges[nr.e]
+    if (!e || e[0] > 5) return { x: lx, z: lz, a: ang, ok: false }
+    const x0 = C.X[nr.a], z0 = C.Z[nr.a]
+    const dx = C.X[nr.b] - x0, dz = C.Z[nr.b] - z0
+    const L = Math.hypot(dx, dz) || 1
+    const t = Math.max(0, Math.min(1, ((lx - x0) * dx + (lz - z0) * dz) / (L * L)))
+    const px = x0 + dx * t, pz = z0 + dz * t
+    let ux = dx / L, uz = dz / L
+    // Orient road tangent to match vehicle's travel direction
+    if (ux * Math.cos(ang) + uz * Math.sin(ang) < 0) { ux = -ux; uz = -uz }
+    const hw = e[1] / 20
+    const oneway = !!(e[3] & 1)
+    const halfVeh = isSemi ? 1.42 : 1.38
+    const desiredOff = oneway ? 0 : Math.min(1.85, Math.max(0, hw * 0.5))
+    const clampedOff = Math.max(0, Math.min(desiredOff, Math.max(0, hw - halfVeh)))
+    let sx = px - uz * clampedOff
+    let sz = pz + ux * clampedOff
+    // Final building safety net: if shifted right-lane touches a tight corner building, use road centerline!
+    if (C.blAt && C.blAt(sx, sz, 1.15) >= 0) {
+      sx = px; sz = pz
+    }
+    const ok = (!C.blAt || C.blAt(sx, sz, 0.9) < 0) && (!C.roadDist || C.roadDist(sx, sz) <= 0.8)
+    return { x: sx, z: sz, a: Math.atan2(uz, ux), ok }
   }
 
   function wrapAngle(a) {
@@ -728,22 +743,25 @@
       }
     }
 
-    // 2. Heavy Articulated Belarusian Semi-Trucks («ФУРЫ») in Minsk!
-    for (const tr of MINSK_TRUCK_ROUTES) {
-      const pts = tr.pts.map(([lat, lon]) => gps(lat, lon))
-      const pre = preprocessRoute(pts, [], false)
-      if (!pre) continue
-      const rObj = {
-        num: tr.num, type: tr.type, title: tr.title,
-        _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: [], _total: pre.total, _oneWay: false,
-      }
-      for (let k = 0; k < 2; k++) {
+    // 2. Heavy Articulated Belarusian Semi-Trucks («ФУРЫ») strictly on REAL OSM Minsk arterial avenues!
+    if (srcRoutes) {
+      const byId = new Map(srcRoutes.map((r) => [r.id, r]))
+      let tIdx = 0
+      for (const spec of MINSK_TRUCK_ARTERY_IDS) {
+        const sr = byId.get(spec.routeId)
+        if (!sr || !sr.pts || sr.pts.length < 20) continue
+        const pre = preprocessRoute(sr.pts, [], true)
+        if (!pre) continue
+        const rObj = {
+          num: spec.num, type: spec.type, title: spec.title,
+          _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: [], _total: pre.total, _oneWay: true,
+        }
         const vis = buildTransitMesh(T, rObj)
         transitGroup.add(vis.group)
-        const initD = (rObj._total * (k + 0.15)) / 2
+        const initD = (rObj._total * (((tIdx++ * 0.618033) % 0.8) + 0.1)) % rObj._total
         const sm = sampleSmooth(rObj, initD)
         fleet.push({
-          route: rObj, vis, dist: initD, speed: 13.8, stopTimer: 0, stopCooldown: 99, waitTimer: 0,
+          route: rObj, vis, dist: initD, speed: 13.5, stopTimer: 0, stopCooldown: 99, waitTimer: 0,
           x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
         })
       }
@@ -777,7 +795,7 @@
     const ox = C.ox || 0, oz = C.oz || 0
     const playerWX = P.x + ox, playerWZ = P.z + oz
     const inMinsk = Math.abs(ox) < 25000 && Math.abs(oz) < 25000
-    const onM1 = playerWX > 12000 && playerWX < 646000 && Street.m1CenterZ
+    const onM1 = playerWX > 224000 && playerWX < 642000 && Street.m1CenterZ
 
     const cdt = Math.min(0.05, dt || 0.016)
     const night = api.U?.uNight?.value ?? 0
@@ -832,9 +850,22 @@
 
       const prevDist = v.dist
       const sm = sampleSmooth(v.route, v.dist)
-      const lx = sm.x - ox, lz = sm.z - oz
+      let lx = sm.x - ox, lz = sm.z - oz, targetAng = sm.a
       const dPlayer = Math.hypot(lx - P.x, lz - P.z)
-      const visible = dPlayer < 680
+      let visible = dPlayer < 680
+
+      // Snap ALL rubber-tired transit (buses, trolleybuses, semi-trucks) strictly onto loaded OSM asphalt road lanes!
+      if (visible && !isTram) {
+        const snapped = snapTransitToRoad(C, sm.cx - ox, sm.cz - oz, sm.a, isSemi)
+        lx = snapped.x
+        lz = snapped.z
+        // Blend tangent smoothly with road segment direction so turns never jerk
+        const diffA = wrapAngle(snapped.a - sm.a)
+        targetAng = Math.abs(diffA) < 0.7 ? wrapAngle(sm.a + diffA * 0.65) : sm.a
+        if (!snapped.ok) visible = false
+      } else if (visible && isTram && C.blAt && C.blAt(lx, lz, 0.8) >= 0) {
+        visible = false
+      }
 
       if (v.stopCooldown > 0) v.stopCooldown -= cdt
       let targetSpeed = cruise
@@ -853,7 +884,7 @@
       }
 
       let blocked = false
-      const ca0 = Math.cos(sm.a), sa0 = Math.sin(sm.a)
+      const ca0 = Math.cos(targetAng), sa0 = Math.sin(targetAng)
       if (targetSpeed > 0) {
         for (let j = 0; j < fleet.length; j++) {
           if (i === j) continue
@@ -890,20 +921,20 @@
       if (v.dist >= v.route._total) { v.dist %= v.route._total; v.initPos = false }
 
       v.vis.group.visible = visible
-      if (!visible) { v.x = lx; v.z = lz; v.a = sm.a; v.initPos = true; continue }
+      if (!visible) { v.x = lx; v.z = lz; v.a = targetAng; v.initPos = true; continue }
 
       const yNow = C.surf(lx, lz)
       const yFront = C.surf(lx + ca0 * 4.5, lz + sa0 * 4.5)
       const yRear = C.surf(lx - ca0 * 4.5, lz - sa0 * 4.5)
       const targetPitch = Math.max(-0.14, Math.min(0.14, Math.atan2(yFront - yRear, 9.0)))
 
-      if (!v.initPos || Math.hypot(lx - v.x, lz - v.z) > 40 || prevDist > v.dist) {
-        v.x = lx; v.y = yNow; v.z = lz; v.a = sm.a; v.pitch = targetPitch; v.hinge = 0; v.hinge2 = 0; v.initPos = true
+      if (!v.initPos || Math.hypot(lx - v.x, lz - v.z) > 32 || prevDist > v.dist) {
+        v.x = lx; v.y = yNow; v.z = lz; v.a = targetAng; v.pitch = targetPitch; v.hinge = 0; v.hinge2 = 0; v.initPos = true
       } else {
-        v.x += (lx - v.x) * (1 - Math.exp(-14 * cdt))
-        v.z += (lz - v.z) * (1 - Math.exp(-14 * cdt))
+        v.x += (lx - v.x) * (1 - Math.exp(-16 * cdt))
+        v.z += (lz - v.z) * (1 - Math.exp(-16 * cdt))
         v.y += (yNow - v.y) * (1 - Math.exp(-12 * cdt))
-        v.a = wrapAngle(v.a + wrapAngle(sm.a - v.a) * (1 - Math.exp(-7.5 * cdt)))
+        v.a = wrapAngle(v.a + wrapAngle(targetAng - v.a) * (1 - Math.exp(-9.0 * cdt)))
         v.pitch += (targetPitch - v.pitch) * (1 - Math.exp(-6 * cdt))
       }
 

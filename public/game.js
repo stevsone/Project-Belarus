@@ -52050,13 +52050,34 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
       x =
         (s[1] / 10 - (s[0] < 5 ? 0.8 : 0.4)) /
         (s[3] & 1 ? m : Math.max(2, s[2])),
-      A = s[3] & 1 ? (-x * m) / 2 + x * (i + 0.5) : x * (i + 0.5);
+      A = s[3] & 1 ? (-x * m) / 2 + x * (i + 0.5) : x * (i + 0.5),
+      maxOff = Math.max(0, s[1] / 20 - 1.15);
+    A = Math.max(-maxOff, Math.min(maxOff, A));
     return (
       (y2.x = v - p * A),
       (y2.z = g + d * A),
       (y2.a = Math.atan2(p, d)),
       y2
     );
+  }
+  function projEdgeS(n, e, px, pz) {
+    let s = ue.edges[n],
+      r = Hs(n),
+      bestD = 1e18,
+      bestAlong = 0,
+      acc = 0;
+    for (let o = 9; o < s.length; o++) {
+      let x0 = ue.X[s[o - 1]],
+        z0 = ue.Z[s[o - 1]],
+        dx = ue.X[s[o]] - x0,
+        dz = ue.Z[s[o]] - z0,
+        L = Math.hypot(dx, dz) || 1,
+        t = Math.max(0, Math.min(1, ((px - x0) * dx + (pz - z0) * dz) / (L * L))),
+        dd = (px - (x0 + dx * t)) ** 2 + (pz - (z0 + dz * t)) ** 2;
+      dd < bestD && ((bestD = dd), (bestAlong = acc + L * t));
+      acc += L;
+    }
+    return e > 0 ? bestAlong : Math.max(0, r - bestAlong);
   }
   function aB(n) {
     let e = ue.edges[n.e],
@@ -52278,8 +52299,11 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         }
         ((u.v = Math.min(u.v, 0.4)), (u.br = 1));
         let p = Math.hypot(a, o) || 1,
-          v = (u === i ? -1 : 1) * Math.min(l, 1.6 * n);
-        ((u.x += (a / p) * v), (u.z += (o / p) * v));
+          v = (u === i ? -1 : 1) * Math.min(l, 1.6 * n),
+          nx = u.x + (a / p) * v,
+          nz = u.z + (o / p) * v;
+        // Never shove a traffic car off the asphalt road or into a building!
+        ue.roadDist(nx, nz) <= 0.45 && ue.blAt(nx, nz, 0.8) < 0 && ((u.x = nx), (u.z = nz));
       }
     }
   }
@@ -52309,6 +52333,8 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         p = Math.random() * h,
         v = b2(l.e, u, p, d);
       if (
+        ue.blAt(v.x, v.z, 1.0) >= 0 ||
+        ue.roadDist(v.x, v.z) > 0.35 ||
         (v.x - n) ** 2 + (v.z - e) ** 2 < 750 ||
         Tn.some((x) => (x.x - v.x) ** 2 + (x.z - v.z) ** 2 < 170)
       )
@@ -52657,8 +52683,16 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         continue;
       }
       if (s.hit > 0) {
-        ((s.hit -= n), (s.x += s.vx * n), (s.z += s.vz * n), (s.a += s.w * n));
-        let E = Math.exp(-n * 1.7);
+        let hnx = s.x + s.vx * n,
+          hnz = s.z + s.vz * n;
+        // Never allow bumped traffic cars to slide inside buildings or far off-road!
+        if (ue.blAt(hnx, hnz, 0.95) < 0 && ue.roadDist(hnx, hnz) < 3.0) {
+          ((s.x = hnx), (s.z = hnz));
+        } else {
+          ((s.vx *= -0.2), (s.vz *= -0.2));
+        }
+        ((s.hit -= n), (s.a += s.w * n));
+        let E = Math.exp(-n * 1.9);
         if (
           ((s.vx *= E),
           (s.vz *= E),
@@ -52667,14 +52701,18 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
           (s.br = 1),
           s.hit <= 0 && s.sq === 1)
         ) {
-          let S = ue.nearRoad(s.x, s.z, 14, 5);
-          if (((!S || S.e !== s.e) && (s.hit = S ? 0 : 1), S && S.e !== s.e)) {
+          let S = ue.nearRoad(s.x, s.z, 10, 5);
+          if (!S || S.d > ue.edges[S.e][1] / 20 + 1.2 || ue.blAt(s.x, s.z, 0.8) >= 0) {
+            r > 2500 ? (s.dead = 1) : (s.hit = 1.5);
+          } else {
             let T = ue.edges[S.e];
             ((s.e = S.e),
               (s.d = T[3] & 1 || Math.cos(eh(T, 1) - s.a) > 0 ? 1 : -1),
-              (s.l = 0),
-              (s.s = Hs(S.e) / 2),
+              (s.l = Math.min(s.l, ih(T) - 1)),
+              (s.s = projEdgeS(S.e, s.d, s.x, s.z)),
               (s.nx = null));
+            let snapPt = b2(s.e, s.d, s.s, s.l);
+            ((s.x = snapPt.x), (s.z = snapPt.z), (s.a = snapPt.a));
           }
         } else s.sq < 1 && (s.hit = 1);
         continue;
@@ -52772,7 +52810,7 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
           s.turn > 0.5 ? S - 1 : s.turn < -0.5 ? 0 : Math.min(s.l, S - 1)),
           (s.turn = 0));
       }
-      let g = 3.2 + Ti[s.ty] * 0.55 + s.v * 0.42,
+      let g = Math.min(7.5, 2.4 + Ti[s.ty] * 0.45 + s.v * 0.30),
         m,
         x = Hs(s.e);
       if (s.s + g > x && s.nx) {
@@ -52786,8 +52824,8 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
       } else m = b2(s.e, s.d, s.s + g, s.l);
       let A = Math.atan2(m.z - s.z, m.x - s.x) - s.a;
       A = Math.atan2(Math.sin(A), Math.cos(A));
-      let M = (s.v / (Ti[s.ty] * 1.35)) * 0.75;
-      ((s.a += Math.max(-M, Math.min(M, A * Math.min(3.4, s.v * 0.5))) * n),
+      let M = Math.max(1.25, (s.v / (Ti[s.ty] * 1.05)) * 1.15);
+      ((s.a += Math.max(-M, Math.min(M, A * Math.min(4.8, 1.4 + s.v * 0.55))) * n),
         (s.ro = ((s.ro || 0) + s.v * n) % 2e3),
         (s.stw =
           (s.stw || 0) +
@@ -52797,8 +52835,31 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         (s.z += Math.sin(s.a) * s.v * n));
       let y = b2(s.e, s.d, s.s, s.l),
         w = (y.x - s.x) * Math.cos(s.a) + (y.z - s.z) * Math.sin(s.a);
-      ((s.s -= w * Math.min(1, n * 1.5)),
-        (y.x - s.x) ** 2 + (y.z - s.z) ** 2 > 500 && (s.dead = 1));
+      s.s = Math.max(0, s.s - w * Math.min(1, n * 1.6));
+      // Strict road-lane centering + hard asphalt & building guardrail so NO traffic car ever cuts into sidewalks/textures!
+      let yCur = b2(s.e, s.d, s.s, s.l),
+        edx = s.x - yCur.x,
+        edz = s.z - yCur.z,
+        errDist = Math.hypot(edx, edz),
+        pull = Math.min(1, n * (4.2 + s.v * 0.28));
+      ((s.x -= edx * pull), (s.z -= edz * pull));
+      let hwEdge = (ue.edges[s.e]?.[1] || 70) / 20,
+        maxLat = Math.max(0.35, hwEdge - Os[s.ty] - 0.12),
+        ndx = s.x - yCur.x,
+        ndz = s.z - yCur.z,
+        nErr = Math.hypot(ndx, ndz);
+      if (nErr > maxLat) {
+        let sc = maxLat / nErr;
+        ((s.x = yCur.x + ndx * sc), (s.z = yCur.z + ndz * sc));
+      }
+      if (ue.blAt(s.x, s.z, 0.7) >= 0 || ue.roadDist(s.x, s.z) > 0.75) {
+        if (ue.blAt(yCur.x, yCur.z, 0.7) < 0 && ue.roadDist(yCur.x, yCur.z) <= 0.75) {
+          ((s.x = yCur.x), (s.z = yCur.z), (s.a = yCur.a));
+        } else {
+          s.dead = 1;
+        }
+      }
+      errDist > 8 && (s.dead = 1);
     }
     (uB(n, e), hB(n, t), lw(n, t), cw());
     for (let i in Ai) Ai[i].tn.count = Ai[i].tf.count = 0;
@@ -76241,7 +76302,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       roll: 0,
       by: 0,
     };
-  window.__g = { P: b, S: me, U: z, E: rx, T: K4, THREE: jt, LIST: Yi, Q: yt };
+  window.__g = { P: b, S: me, U: z, E: rx, T: K4, Tn, THREE: jt, LIST: Yi, Q: yt };
   var Ni = {},
     n6 = {},
     ie,

@@ -178,19 +178,141 @@
     if (bt) bt.textContent = `Bounty: ${Math.floor(state.score)}`
   }
 
-  // Find a calm road-snapped patrol position around the player
-  function findRoadPoint(api, px, pz, minDist, maxDist, fallbackAng) {
+  // ===== STRICT OSM ROAD-GRAPH NAVIGATOR FOR POLICE CRUISERS (ZERO OFF-ROAD / ZERO BUILDING CLIPPING!) =====
+  let _adjMap = new Map(), _adjEdgesLen = -1, _adjOX = 1e9, _adjOZ = 1e9
+  const _lenCache = new Map()
+
+  function ensureRoadGraph(C) {
+    if (!C?.edges) return
+    if (_adjEdgesLen === C.edges.length && _adjOX === C.ox && _adjOZ === C.oz) return
+    _adjMap = new Map()
+    _lenCache.clear()
+    _adjEdgesLen = C.edges.length
+    _adjOX = C.ox; _adjOZ = C.oz
+    for (let i = 0; i < C.edges.length; i++) {
+      const e = C.edges[i]
+      if (!e || e[0] > 5 || e.length < 10) continue // only drivable car roads!
+      for (const node of [e[8], e[e.length - 1]]) {
+        let list = _adjMap.get(node)
+        if (!list) { list = []; _adjMap.set(node, list) }
+        list.push(i)
+      }
+    }
+  }
+
+  function edgeLen(C, idx) {
+    let L = _lenCache.get(idx)
+    if (L !== undefined) return L
+    const e = C.edges[idx]
+    if (!e) return 0
+    L = 0
+    for (let i = 9; i < e.length; i++) {
+      L += Math.hypot(C.X[e[i]] - C.X[e[i - 1]], C.Z[e[i]] - C.Z[e[i - 1]])
+    }
+    _lenCache.set(idx, L)
+    return L
+  }
+
+  function sampleEdgeLane(C, idx, dir, s, laneIdx = 0) {
+    const e = C.edges[idx]
+    if (!e || e.length < 10) return null
+    const total = edgeLen(C, idx)
+    let a = dir > 0 ? s : total - s
+    a = Math.max(0, Math.min(total, a))
+    let o = 9
+    for (; o < e.length - 1; o++) {
+      const seg = Math.hypot(C.X[e[o]] - C.X[e[o - 1]], C.Z[e[o]] - C.Z[e[o - 1]])
+      if (a <= seg) break
+      a -= seg
+    }
+    const x0 = C.X[e[o - 1]], z0 = C.Z[e[o - 1]]
+    const dx = C.X[e[o]] - x0, dz = C.Z[e[o]] - z0
+    const h = Math.hypot(dx, dz) || 1
+    let ux = dx / h, uz = dz / h
+    const px = x0 + ux * a, pz = z0 + uz * a
+    if (dir < 0) { ux = -ux; uz = -uz }
+    const oneway = !!(e[3] & 1)
+    const lanes = oneway ? Math.max(1, e[2]) : Math.max(1, e[2] >> 1)
+    const li = Math.max(0, Math.min(lanes - 1, laneIdx))
+    const laneW = (e[1] / 10 - (e[0] < 5 ? 0.8 : 0.4)) / (oneway ? lanes : Math.max(2, e[2]))
+    let off = oneway ? (-laneW * lanes) / 2 + laneW * (li + 0.5) : laneW * (li + 0.5)
+    const maxOff = Math.max(0, e[1] / 20 - 1.15)
+    off = Math.max(-maxOff, Math.min(maxOff, off))
+    return { x: px - uz * off, z: pz + ux * off, a: Math.atan2(uz, ux), total, hw: e[1] / 20 }
+  }
+
+  function pickNextEdge(C, edgeIdx, dir, goalX = null, goalZ = null) {
+    ensureRoadGraph(C)
+    const e = C.edges[edgeIdx]
+    if (!e) return null
+    const endNode = dir > 0 ? e[e.length - 1] : e[8]
+    const prevNode = dir > 0 ? e[e.length - 2] : e[9]
+    const curAng = Math.atan2(C.Z[endNode] - C.Z[prevNode], C.X[endNode] - C.X[prevNode])
+    const cand = (_adjMap.get(endNode) || []).filter((cid) => {
+      if (cid === edgeIdx) return false
+      const ce = C.edges[cid]
+      if (!ce || ce[0] > 5) return false
+      return ce[8] === endNode || !(ce[3] & 1)
+    })
+    if (!cand.length) return (e[3] & 1) ? null : [edgeIdx, -dir]
+
+    const endX = C.X[endNode], endZ = C.Z[endNode]
+    const goalAng = goalX != null ? Math.atan2(goalZ - endZ, goalX - endX) : null
+    let best = null, bestScore = -1e9, totalW = 0
+    const weighted = []
+    for (const cid of cand) {
+      const ce = C.edges[cid]
+      const ndir = ce[8] === endNode ? 1 : -1
+      const n0 = ndir > 0 ? ce[8] : ce[ce.length - 1]
+      const n1 = ndir > 0 ? ce[9] : ce[ce.length - 2]
+      const nang = Math.atan2(C.Z[n1] - C.Z[n0], C.X[n1] - C.X[n0])
+      const align = Math.cos(nang - curAng)
+      if (align < -0.62) continue // avoid sudden U-turns
+      if (goalAng != null) {
+        const gAlign = Math.cos(nang - goalAng) * 2.4 + align * 0.45 + (ce[0] <= 4 ? 0.25 : 0)
+        if (gAlign > bestScore) { bestScore = gAlign; best = [cid, ndir] }
+      } else {
+        const w = Math.max(0.05, align + 0.55) * (ce[0] <= 4 ? 2.0 : 0.4)
+        totalW += w
+        weighted.push([cid, ndir, w])
+      }
+    }
+    if (goalAng != null) return best || ((e[3] & 1) ? null : [edgeIdx, -dir])
+    if (!weighted.length) return (e[3] & 1) ? null : [edgeIdx, -dir]
+    let r = Math.random() * totalW
+    for (const item of weighted) {
+      r -= item[2]
+      if (r <= 0) return [item[0], item[1]]
+    }
+    return [weighted[0][0], weighted[0][1]]
+  }
+
+  // Find a STRICTLY road-snapped OSM edge spawn point near the player (ZERO off-road / ZERO inside buildings!)
+  function findRoadEdgeSpawn(api, px, pz, minDist, maxDist, fallbackAng) {
     const C = api.C
-    for (let k = 0; k < 18; k++) {
-      const ang = fallbackAng + (k - 9) * 0.35 + (Math.random() - 0.5) * 0.4
+    if (!C?.nearRoad || !C?.edges?.length) return null
+    ensureRoadGraph(C)
+    for (let k = 0; k < 28; k++) {
+      const ang = fallbackAng + (k - 14) * 0.26 + (Math.random() - 0.5) * 0.35
       const dist = minDist + Math.random() * (maxDist - minDist)
       const tx = px + Math.cos(ang) * dist
       const tz = pz + Math.sin(ang) * dist
-      const rd = C?.roadDist ? C.roadDist(tx, tz) : 0
-      const inBld = C?.blAt ? C.blAt(tx, tz) >= 0 : false
-      if (rd < 4.5 && !inBld) return { x: tx, z: tz, a: ang + Math.PI / 2 }
+      const nr = C.nearRoad(tx, tz, 32, 5)
+      if (!nr) continue
+      const e = C.edges[nr.e]
+      if (!e || e[0] > 5) continue
+      const L = edgeLen(C, nr.e)
+      if (L < 14) continue
+      const dir = (e[3] & 1) || Math.random() < 0.5 ? 1 : -1
+      const s = Math.random() * L
+      const pt = sampleEdgeLane(C, nr.e, dir, s, 0)
+      if (!pt) continue
+      if (C.blAt && C.blAt(pt.x, pt.z, 1.2) >= 0) continue
+      if (C.roadDist && C.roadDist(pt.x, pt.z) > 0.5) continue
+      if (Math.hypot(pt.x - px, pt.z - pz) < minDist * 0.65) continue
+      return { x: pt.x, z: pt.z, a: pt.a, edgeIdx: nr.e, dir, s, lane: 0 }
     }
-    return { x: px + Math.cos(fallbackAng) * minDist, z: pz + Math.sin(fallbackAng) * minDist, a: fallbackAng }
+    return null
   }
 
   function spawnUnit(api, player, idx, chaseSpawn = false) {
@@ -200,24 +322,28 @@
       api.scene.add(state.group)
     }
     const vis = createCruiserMesh(api.THREE)
-    let x, z, a, v
-    if (chaseSpawn) {
-      const ang = player.a + Math.PI + (idx - 1) * 0.35
-      const dist = 60 + idx * 24
-      x = player.x + Math.cos(ang) * dist
-      z = player.z + Math.sin(ang) * dist
-      a = player.a
-      v = 24
-    } else {
-      const pt = findRoadPoint(api, player.x, player.z, 34 + idx * 32, 85 + idx * 36, player.a + idx * 2.1)
-      x = pt.x; z = pt.z; a = pt.a; v = 11.5 // ~41 km/h calm city cruising!
-    }
+    const pt = findRoadEdgeSpawn(
+      api,
+      player.x,
+      player.z,
+      chaseSpawn ? 55 + idx * 18 : 42 + idx * 28,
+      chaseSpawn ? 110 + idx * 24 : 115 + idx * 32,
+      chaseSpawn ? player.a + Math.PI + (idx - 1) * 0.35 : player.a + idx * 2.1,
+    )
+    const x = pt ? pt.x : player.x + Math.cos(player.a + Math.PI) * 50
+    const z = pt ? pt.z : player.z + Math.sin(player.a + Math.PI) * 50
+    const a = pt ? pt.a : player.a
+    const v = chaseSpawn ? 22 : 11.5
     const y = api.C?.surf ? api.C.surf(x, z, player.y + 3) : player.y
     vis.group.position.set(x, y, z)
     vis.group.rotation.set(0, -a, 0)
     state.group.add(vis.group)
     return {
       x, y, z, a, v, ...vis,
+      edgeIdx: pt ? pt.edgeIdx : -1,
+      dir: pt ? pt.dir : 1,
+      s: pt ? pt.s : 0,
+      lane: pt ? pt.lane : 0,
       phase: idx * 1.7,
       turnCd: 2 + idx * 1.3,
       cruiseDir: idx % 2 === 0 ? 1 : -1,
@@ -328,55 +454,74 @@
     }
   }
 
-  // Calm road-following ambient cruising AI (NO chasing, NO siren, NO wall clipping!)
+  // Strict OSM road-graph patrolling AI: stays 100% glued to real paved road lanes (ZERO sidewalk/grass/building drift!)
   function stepCruiserPatrol(api, u, p, dt, now) {
     const C = api.C
-    // Steer gently to keep unit on the road surface and away from buildings
-    const fwdX = u.x + Math.cos(u.a) * 14
-    const fwdZ = u.z + Math.sin(u.a) * 14
-    const leftX = u.x + Math.cos(u.a - 0.55) * 14
-    const leftZ = u.z + Math.sin(u.a - 0.55) * 14
-    const rightX = u.x + Math.cos(u.a + 0.55) * 14
-    const rightZ = u.z + Math.sin(u.a + 0.55) * 14
+    ensureRoadGraph(C)
 
-    const rdF = C?.roadDist ? C.roadDist(fwdX, fwdZ) : 0
-    const rdL = C?.roadDist ? C.roadDist(leftX, leftZ) : 0
-    const rdR = C?.roadDist ? C.roadDist(rightX, rightZ) : 0
-    const bldF = C?.blAt ? C.blAt(fwdX, fwdZ) >= 0 : false
-
-    if (bldF || rdF > 5.2) {
-      const turnDir = rdL < rdR ? -1 : rdR < rdL ? 1 : u.cruiseDir
-      u.a += turnDir * 2.2 * dt
-      u.v += (6.5 - u.v) * Math.min(1, dt * 2.4)
-    } else {
-      // Gentle lane centering bias on straight roads (~42–52 km/h)
-      if (rdL < rdR - 0.8) u.a -= 0.45 * dt
-      else if (rdR < rdL - 0.8) u.a += 0.45 * dt
-      u.v += (12.8 - u.v) * Math.min(1, dt * 1.4)
+    const relocate = () => {
+      const pt = findRoadEdgeSpawn(api, p.x, p.z, 75, 165, p.a + (Math.random() - 0.5) * 2.6)
+      if (!pt) { u.group.visible = false; return false }
+      u.x = pt.x; u.z = pt.z; u.a = pt.a; u.edgeIdx = pt.edgeIdx; u.dir = pt.dir; u.s = pt.s; u.lane = pt.lane; u.v = 11.0
+      u.y = C.surf(u.x, u.z, p.y + 4)
+      u.group.visible = true
+      return true
     }
 
-    u.x += Math.cos(u.a) * u.v * dt
-    u.z += Math.sin(u.a) * u.v * dt
-    u.y = C?.surf ? C.surf(u.x, u.z, p.y + 4) : p.y
+    if (u.edgeIdx < 0 || !C?.edges?.[u.edgeIdx]) {
+      if (!relocate()) return
+    }
 
-    // Keep patrol cruisers gracefully populated in player's city neighborhood
+    // Check distance to player ahead to yield smoothly
+    let targetV = 12.2 // ~44 km/h calm city patrol
     const dist = Math.hypot(u.x - p.x, u.z - p.z)
-    if (dist > 280) {
-      const pt = findRoadPoint(api, p.x, p.z, 95, 165, p.a + (Math.random() - 0.5) * 2.4)
-      u.x = pt.x; u.z = pt.z; u.a = pt.a
-      u.y = C?.surf ? C.surf(u.x, u.z, p.y + 4) : p.y
+    if (dist < 24 && !Street.onFoot?.active) {
+      const ca = Math.cos(u.a), sa = Math.sin(u.a)
+      const dx = p.x - u.x, dz = p.z - u.z
+      const fwd = dx * ca + dz * sa, lat = Math.abs(-dx * sa + dz * ca)
+      if (fwd > 0 && fwd < 18 && lat < 2.6) targetV = fwd < 8 ? 0 : Math.min(targetV, (fwd - 6) * 0.9)
     }
 
-    // Solid car-to-car separation so parked or cruising police never overlap player
-    if (dist < 5.2 && !Street.onFoot?.active) {
-      const nx = (u.x - p.x) / Math.max(0.4, dist)
-      const nz = (u.z - p.z) / Math.max(0.4, dist)
-      const push = 5.2 - dist
-      u.x += nx * push * 0.85
-      u.z += nz * push * 0.85
-      u.v *= 0.4
+    u.v += (targetV - u.v) * Math.min(1, dt * (targetV < u.v ? 4.2 : 1.6))
+    if (targetV === 0 && u.v < 0.15) u.v = 0
+    u.s += u.v * dt
+
+    const curLen = edgeLen(C, u.edgeIdx)
+    if (u.s >= curLen) {
+      const nxt = pickNextEdge(C, u.edgeIdx, u.dir)
+      if (!nxt) { if (!relocate()) return }
+      else {
+        u.s = Math.max(0, u.s - curLen)
+        u.edgeIdx = nxt[0]
+        u.dir = nxt[1]
+        u.lane = 0
+      }
     }
 
+    const pt = sampleEdgeLane(C, u.edgeIdx, u.dir, u.s, u.lane)
+    if (!pt || (C.blAt && C.blAt(pt.x, pt.z, 1.0) >= 0) || (C.roadDist && C.roadDist(pt.x, pt.z) > 1.2)) {
+      if (!relocate()) return
+    } else {
+      const kPos = 1 - Math.exp(-14 * dt)
+      u.x += (pt.x - u.x) * kPos
+      u.z += (pt.z - u.z) * kPos
+      // Hard clamp strictly onto asphalt lane
+      if (Math.hypot(pt.x - u.x, pt.z - u.z) > Math.max(0.5, pt.hw - 1.05)) {
+        u.x = pt.x; u.z = pt.z
+      }
+      let da = pt.a - u.a
+      while (da > Math.PI) da -= Math.PI * 2
+      while (da < -Math.PI) da += Math.PI * 2
+      u.a += da * (1 - Math.exp(-10 * dt))
+      u.y = C.surf(u.x, u.z, u.y + 2.5)
+    }
+
+    // Recycle smoothly onto another real road if player drove far away
+    if (Math.hypot(u.x - p.x, u.z - p.z) > 270) {
+      relocate()
+    }
+
+    u.group.visible = true
     u.group.position.set(u.x, u.y, u.z)
     u.group.rotation.set(0, -u.a, 0)
 
@@ -435,47 +580,77 @@
       return
     }
 
-    // Active NFS: Most Wanted Pursuit Mode
+    // Active NFS: Most Wanted Pursuit Mode — strictly road-graph routed & building-safe (NEVER drives through buildings or off-road!)
     let closest = 1e9
     const topCopSpeed = 42 + state.heat * 7.5
+    const C = api.C
+    ensureRoadGraph(C)
 
     for (let i = 0; i < state.units.length; i++) {
       const u = state.units[i]
-      const flankOff = i === 0 ? 0 : (i % 2 ? 1 : -1) * 4.8
-      const tx = p.x - Math.sin(p.a) * flankOff
-      const tz = p.z + Math.cos(p.a) * flankOff
-      const dx = tx - u.x, dz = tz - u.z
-      const dist = Math.hypot(dx, dz)
+      const dist = Math.hypot(p.x - u.x, p.z - u.z)
       if (dist < closest) closest = dist
 
-      const desiredA = Math.atan2(dz, dx)
-      let da = desiredA - u.a
-      while (da > Math.PI) da -= Math.PI * 2
-      while (da < -Math.PI) da += Math.PI * 2
-      u.a += clamp(da, -2.6 * dt, 2.6 * dt)
+      const targetV = dist > 90 ? topCopSpeed * 1.1 : dist < 10 ? Math.max(8, Math.abs(p.v || 0) * 0.92) : topCopSpeed
+      u.v += (targetV - u.v) * Math.min(1, dt * 2.2)
 
-      const targetV = dist > 90 ? topCopSpeed * 1.15 : dist < 9 ? Math.max(8, Math.abs(p.v || 0) * 0.92) : topCopSpeed
-      u.v += (targetV - u.v) * Math.min(1, dt * 1.8)
-      u.x += Math.cos(u.a) * u.v * dt
-      u.z += Math.sin(u.a) * u.v * dt
-      u.y = api.C?.surf ? api.C.surf(u.x, u.z, p.y + 4) : p.y
-
-      if (dist > 290 && state.evadeProg < 0.85) {
-        const ang = p.a + Math.PI + (i - 1) * 0.45
-        u.x = p.x + Math.cos(ang) * 145
-        u.z = p.z + Math.sin(ang) * 145
+      // Follow real OSM road graph toward player (zero cutting through buildings or grass!)
+      if (u.edgeIdx < 0 || !C?.edges?.[u.edgeIdx] || dist > 270) {
+        const sp = findRoadEdgeSpawn(api, p.x, p.z, 75, 145, p.a + Math.PI + (i - 1) * 0.4)
+        if (sp) {
+          u.x = sp.x; u.z = sp.z; u.a = sp.a; u.edgeIdx = sp.edgeIdx; u.dir = sp.dir; u.s = sp.s; u.lane = 0
+        }
       }
 
-      if (dist < 5.2 && !Street.onFoot?.active) {
-        const nx = (u.x - p.x) / Math.max(0.4, dist)
-        const nz = (u.z - p.z) / Math.max(0.4, dist)
-        const push = 5.2 - dist
-        u.x += nx * push * 0.90
-        u.z += nz * push * 0.90
+      if (u.edgeIdx >= 0 && C?.edges?.[u.edgeIdx]) {
+        u.s += u.v * dt
+        const curLen = edgeLen(C, u.edgeIdx)
+        if (u.s >= curLen) {
+          const nxt = pickNextEdge(C, u.edgeIdx, u.dir, p.x, p.z)
+          if (nxt) {
+            u.s = Math.max(0, u.s - curLen)
+            u.edgeIdx = nxt[0]
+            u.dir = nxt[1]
+            u.lane = 0
+          } else {
+            u.s = Math.max(0, curLen - 1)
+            u.dir = -u.dir
+          }
+        }
+        const pt = sampleEdgeLane(C, u.edgeIdx, u.dir, u.s, u.lane)
+        if (pt && (!C.blAt || C.blAt(pt.x, pt.z, 1.0) < 0)) {
+          // Allow slight tactical lane-shift within the road width when closing in on player
+          let tx = pt.x, tz = pt.z
+          if (dist < 35 && C.roadDist && C.roadDist(p.x, p.z) < 2.5) {
+            const flank = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.min(2.2, Math.max(0, pt.hw - 1.4))
+            const candX = pt.x - Math.sin(pt.a) * flank, candZ = pt.z + Math.cos(pt.a) * flank
+            if (C.roadDist(candX, candZ) <= 0.5 && C.blAt(candX, candZ, 1.0) < 0) { tx = candX; tz = candZ }
+          }
+          u.x += (tx - u.x) * (1 - Math.exp(-14 * dt))
+          u.z += (tz - u.z) * (1 - Math.exp(-14 * dt))
+          if (C.roadDist && C.roadDist(u.x, u.z) > 1.2) { u.x = pt.x; u.z = pt.z }
+          let da = pt.a - u.a
+          while (da > Math.PI) da -= Math.PI * 2
+          while (da < -Math.PI) da += Math.PI * 2
+          u.a += da * (1 - Math.exp(-10 * dt))
+        }
+      }
+      u.y = C?.surf ? C.surf(u.x, u.z, p.y + 4) : p.y
+
+      const curDist = Math.hypot(u.x - p.x, u.z - p.z)
+      if (curDist < 5.2 && !Street.onFoot?.active) {
+        const nx = (u.x - p.x) / Math.max(0.4, curDist)
+        const nz = (u.z - p.z) / Math.max(0.4, curDist)
+        const push = 5.2 - curDist
+        const px2 = u.x + nx * push * 0.85, pz2 = u.z + nz * push * 0.85
+        if (!C?.blAt || (C.blAt(px2, pz2, 1.0) < 0 && C.roadDist(px2, pz2) <= 1.2)) {
+          u.x = px2; u.z = pz2
+        }
         p.vx -= nx * 9 * dt
         p.vz -= nz * 9 * dt
       }
 
+      u.group.visible = true
       u.group.position.set(u.x, u.y, u.z)
       u.group.rotation.set(0, -u.a, 0)
 
