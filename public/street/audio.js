@@ -10,6 +10,9 @@
     cyl, idle, red, un,
     gin: extra.gin || 'GIN_BMWM3GTR.gin',
     ginVol: extra.ginVol ?? 0.56,
+    ringSprite: extra.ringSprite || null,
+    ringBands: extra.ringBands || 8,
+    ringVol: extra.ringVol ?? 0.80,
     kn: extra.kn ?? 0.044, hs: extra.hs ?? 0.12, vol: extra.vol ?? 0.56,
     cut: extra.cut ?? [980, 4800],
     whine: extra.whine || 0, sc: extra.sc || 0, flutter: extra.flutter || 0,
@@ -25,7 +28,7 @@
   try { if (localStorage.byExhaustPops) Street.exhaustPopsMode = localStorage.byExhaustPops } catch {}
 
   Street.voices = {
-    p60:      profile(8, 1080, 8250, 96, 0.14,  { gin: 'GIN_BMWM3GTR.gin',          ginVol: 0.72, whine: 2.05, crackle: 1.38, grit: 0.92, lope: 0, formant1: 310, formant2: 1420, formantQ: 3.1, h2: 1.0, h3: 2.0, h4: 3.0 }),
+    p60:      profile(8, 1080, 8250, 96, 0.14,  { gin: 'GIN_BMWM3GTR.gin', ringSprite: 'bmwm3gtr_ring.wav', ringBands: 8, ringVol: 0.82, ginVol: 0.68, whine: 2.05, crackle: 1.42, grit: 0.92, lope: 0, formant1: 310, formant2: 1420, formantQ: 3.1, h2: 1.0, h3: 2.0, h4: 3.0 }),
     v8muscle: profile(8, 640,  6450, 48, 0.38,  { gin: 'GIN_MUSTANGGT.gin',         ginVol: 0.58, sc: 1.15, crackle: 1.28, grit: 0.95, lope: 0.45, formant1: 122, formant2: 420 }),
     slrV8:    profile(8, 700,  7050, 52, 0.34,  { gin: 'GIN_AMG.gin',               ginVol: 0.60, sc: 1.40, crackle: 1.38, grit: 0.98, lope: 0.38, formant1: 130, formant2: 490 }),
     v12aston: profile(12, 820, 7650, 108, 0.10, { gin: 'GIN_MURCIELAGOLP670.gin',   ginVol: 0.56, whine: 0.14, crackle: 1.02, formant1: 240, formant2: 1120 }),
@@ -49,6 +52,35 @@
   const XA_C1 = [0.0, 0.9375, 1.796875, 1.53125]
   const XA_C2 = [0.0, 0.0, -0.8125, -0.859375]
   const ginCache = new Map() // filename -> { status, buffer, slices[], minRpm, maxRpm, sr }
+  const ringCache = new Map() // filename -> { status, bands[] }
+
+  // Authentic Nurburgring BMW M3 GTR Onboard 8-band sample-exact WAV loader (SoundCloud / Hewland dogbox + P60B40 V8!)
+  function loadRingSprite(ctx, file, numBands = 8) {
+    if (ringCache.has(file)) return ringCache.get(file)
+    const entry = { status: 'loading', bands: null }
+    ringCache.set(file, entry)
+    fetch('audio/engines/' + file)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab ? ctx.decodeAudioData(ab) : null))
+      .then((decoded) => {
+        if (!decoded) { entry.status = 'error'; return }
+        const sr = decoded.sampleRate
+        const srcCh = decoded.getChannelData(0)
+        const sliceLen = Math.floor(decoded.length / numBands)
+        const bands = []
+        for (let b = 0; b < numBands; b++) {
+          const ab = ctx.createBuffer(1, sliceLen, sr)
+          const ch = ab.getChannelData(0)
+          const base = b * sliceLen
+          for (let i = 0; i < sliceLen; i++) ch[i] = srcCh[base + i]
+          bands.push({ buffer: ab, t: b / Math.max(1, numBands - 1) })
+        }
+        entry.bands = bands
+        entry.status = 'ready'
+      })
+      .catch(() => { entry.status = 'error' })
+    return entry
+  }
 
   function decodeGin(ctx, arrayBuf) {
     const dv = new DataView(arrayBuf)
@@ -143,6 +175,9 @@
   let nodes = null,
     ginNodes = null,
     activeGinFile = '',
+    ringNodes = null,
+    activeRingFile = '',
+    shiftCutUntil = 0,
     prevLoad = 0,
     prevGear = 1,
     prevEngOn = true,
@@ -248,6 +283,39 @@
     ginNodes = { lp, master, sources }
   }
 
+  function mountRingBandSources(ctx, out, ringEntry) {
+    if (ringNodes) {
+      for (const b of ringNodes.sources) { try { b.src.stop() } catch {} }
+      try { ringNodes.pres.disconnect(); ringNodes.lp.disconnect(); ringNodes.master.disconnect() } catch {}
+      ringNodes = null
+    }
+    if (!ringEntry?.bands) return
+    // Subtle presence shelf for Hewland straight-cut whine clarity + open LPF (no mud!)
+    const pres = ctx.createBiquadFilter()
+    pres.type = 'peaking'
+    pres.frequency.value = 1850
+    pres.Q.value = 0.9
+    pres.gain.value = 2.4
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.value = 13800
+    lp.Q.value = 0.65
+    const master = ctx.createGain()
+    master.gain.value = 0
+    pres.connect(lp).connect(master).connect(out)
+    const sources = ringEntry.bands.map((b) => {
+      const src = ctx.createBufferSource()
+      src.buffer = b.buffer
+      src.loop = true
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      src.connect(gain).connect(pres)
+      src.start()
+      return { src, gain, t: b.t }
+    })
+    ringNodes = { pres, lp, master, sources }
+  }
+
   Street.sound = (ctx, out, p, s, r, bench) => {
     const t = ctx.currentTime
     Street._audioCtx = ctx
@@ -328,6 +396,22 @@
     const downshift = live && !onFoot && curGear < prevGear && speed > 14
     const pitchScale = Street.timeScale < 0.95 ? 0.62 + 0.38 * Street.timeScale : 1
 
+    // === AUTHENTIC BMW M3 GTR NURBURGRING 8-BAND REAL ONBOARD ENGINE + STRAIGHT-CUT GEARBOX ===
+    let ringReady = false
+    let ringDriveMix = 0
+    if (voice.ringSprite) {
+      const rEntry = loadRingSprite(ctx, voice.ringSprite, voice.ringBands || 8)
+      ringReady = rEntry?.status === 'ready'
+      if (ringReady && activeRingFile !== voice.ringSprite) {
+        activeRingFile = voice.ringSprite
+        mountRingBandSources(ctx, out, rEntry)
+      }
+    } else if (ringNodes) {
+      ringNodes.master.gain.setTargetAtTime(0, t, 0.05)
+    }
+
+    if (upshift) shiftCutUntil = t + 0.055
+
     // === REAL NFS MOST WANTED (.gin) GRANULAR RPM CROSSFADER ===
     const ginEntry = loadGin(ctx, voice.gin)
     const ginReady = ginEntry?.status === 'ready'
@@ -336,6 +420,32 @@
       mountGinBandSources(ctx, out, ginEntry)
     }
     const rNorm = clamp((r - 0.12) / 0.88, 0, 1)
+
+    if (ringReady && ringNodes) {
+      // Smooth idle->drive handoff: raw V8 idle at standstill, 100% real Nurburgring M3 GTR onboard as soon as you rev or roll!
+      const movingFactor = clamp(speed / 4.2, 0, 1)
+      ringDriveMix = bench ? clamp(rNorm * 1.6 + load, 0.25, 1) : clamp(Math.max(movingFactor, load * 0.92, rNorm * 0.85), 0.12, 1)
+      const nb = ringNodes.sources.length
+      // Slight gear-linked pitch climb (higher gears add extra Hewland straight-cut shriek just like Nurburgring!)
+      const gearLift = live ? clamp((curGear - 1) * 0.036, 0, 0.18) : 0
+      const pos = clamp(rNorm * 0.92 + gearLift * 0.55, 0, 1) * (nb - 1)
+      for (let i = 0; i < nb; i++) {
+        const b = ringNodes.sources[i]
+        const dist = Math.abs(pos - i)
+        const w = dist < 1.0 ? Math.cos(dist * Math.PI * 0.5) : 0
+        b.gain.gain.setTargetAtTime(w * w, t, 0.022)
+        const rate = clamp(1.0 + (pos - i) * 0.18 + gearLift * 0.35, 0.76, 1.32) * pitchScale
+        b.src.playbackRate.setTargetAtTime(rate, t, 0.02)
+      }
+      const lpFreq = (6800 + load * 4600 + rNorm * 3200) * (s.view === 1 ? 0.76 : 1.0)
+      ringNodes.lp.frequency.setTargetAtTime(lpFreq, t, 0.03)
+      const shiftDip = t < shiftCutUntil ? 0.52 : 1.0
+      const rVol = (live || bench)
+        ? mix * (voice.ringVol || 0.82) * ringDriveMix * shiftDip * (0.44 + load * 0.38 + rNorm * 0.28)
+        : 0
+      ringNodes.master.gain.setTargetAtTime(rVol, t, 0.028)
+    }
+
     if (ginReady && ginNodes) {
       const nb = ginNodes.sources.length
       const pos = rNorm * (nb - 1)
@@ -349,16 +459,18 @@
         const rate = clamp(0.84 + (pos - i) * 0.16, 0.68, 1.32) * pitchScale
         b.src.playbackRate.setTargetAtTime(rate, t, 0.025)
       }
-      // Open high-mid clarity so BMW M3 GTR screaming P60B40 V8 never sounds muffled like a Mustang!
+      // Open high-mid clarity so screaming V8/V10 engines never sound muffled!
       const isScream = voice.gin === 'GIN_BMWM3GTR.gin' || voice.gin === 'CARRERAGT.gin' || voice.gin === 'GIN_HURACAN.gin'
       const lpBase = isScream ? (3600 + load * 5400 + rNorm * 5200) : (1950 + load * 3400 + rNorm * 2800)
       ginNodes.lp.frequency.setTargetAtTime(lpBase * (s.view === 1 ? 0.78 : 1.0), t, 0.035)
-      const gVol = (live || bench) ? mix * (voice.ginVol || 0.62) * (0.34 + load * 0.42 + rNorm * 0.28) : 0
+      // When real Nurburgring M3 GTR sprite is active, duck .gin into subtle low-end V8 idle/body support!
+      const ringDuck = ringReady ? (1.0 - ringDriveMix * 0.78) : 1.0
+      const gVol = (live || bench) ? mix * (voice.ginVol || 0.62) * ringDuck * (0.34 + load * 0.42 + rNorm * 0.28) : 0
       ginNodes.master.gain.setTargetAtTime(gVol, t, 0.04)
     }
 
-    // Sub-layer harmonic body (quiet 18% support when .gin plays, full 100% fallback during first ~50ms fetch!)
-    const synthDuck = ginReady ? 0.16 : 1.0
+    // Sub-layer harmonic body (quiet support when real recordings play, full fallback during initial fetch)
+    const synthDuck = ringReady ? 0.07 : ginReady ? 0.16 : 1.0
     const rpmActual = voice.idle + (voice.red - voice.idle) * rNorm
     const fireHz = clamp((rpmActual / 60) * (voice.cyl / 2) * pitchScale, 26, 980)
     nodes.combOsc1.type = voice.wave || 'sawtooth'
@@ -381,7 +493,7 @@
     nodes.turboOsc.frequency.setTargetAtTime((520 + r * voice.red * 0.34) * pitchScale, t, 0.055)
     nodes.turboGain.gain.setTargetAtTime((live || bench) ? mix * (0.002 + boostStage * 0.0044) * load * r * r : 0, t, 0.05)
 
-    const whineStrength = voice.whine || voice.sc || 0
+    const whineStrength = (ringReady && voice.whine) ? 0 : (voice.whine || voice.sc || 0)
     if (whineStrength > 0.05 && (live || bench)) {
       const freq = voice.whine ? (640 + speed * 46 + r * 1020) * pitchScale : (880 + r * 3100) * pitchScale
       nodes.gearOsc1.frequency.setTargetAtTime(freq, t, 0.038)

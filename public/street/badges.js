@@ -250,30 +250,36 @@
     viper: [0.086, 0.094],
   }
 
+  function isLampLensMat(matName) {
+    const nl = String(matName || '').toLowerCase()
+    if (/brakelight.?glass|glass_red/i.test(nl)) return false
+    return /faros.?_?glass|cristal.*faro|crsitaes_faros|lights_glass|ext_glass_light|glass_light/i.test(nl)
+  }
+
   function isHeadlightMat(carId, matName) {
     const nl = String(matName || '').toLowerCase()
-    if (/base|fondo|dullplastic|plastic|molding|chrome|cromo|borde|lateral|reflector|interior|rear|tras|brake|stop|rojo|red|reverse|tail|back_light|glass|cristal|ventan|parabris|defroster|grille|reja|parrilla/i.test(nl)) {
-      // Allow specific crisp projector names even when containing glass/light words
+    if (/wheel|tire|tyre|rim|llanta|rueda|caliper|disc|rotor|seat|door|mirror|windshield|defroster/i.test(nl)) return false
+    if (carId === 'eclipse' && matName === 'Material') return true
+    if (carId === 'z350' && /^headlight_headlight/i.test(nl)) return true
+    if (/base|fondo|dullplastic|plastic|molding|chrome|cromo|borde|lateral|reflector|interior|rear|tras|brake|stop|rojo|red|reverse|tail|back_light|glass|cristal|ventan|parabris|grille|reja|parrilla/i.test(nl)) {
       if (carId === 'db9' && /^(low_beams|high_beams|day_lights)$/i.test(matName)) return true
       if (carId === 'p997' && /^(ext_front_light|ext_flat_light|ext_at_light)/i.test(matName)) return true
       if (carId === 'mustang' && /^kit00_left_headlight/i.test(matName)) return false
-      if (carId === 'r34' && /^headlightreflector/i.test(nl)) return true
-      if (carId === 'e46' && /^headlightreflector/i.test(nl)) return true
-      if (carId === 'gallardo' && /^headlightreflector/i.test(nl)) return true
-      if (carId === 'is300' && /^headlightreflector/i.test(nl)) return true
-      if (carId === 'corvette' && /^headlightreflector/i.test(nl)) return true
+      if ((carId === 'r34' || carId === 'e46' || carId === 'gallardo' || carId === 'is300' || carId === 'corvette' || carId === 'viper') && /^headlightreflector/i.test(nl)) return true
       return false
     }
     return /^(faros|faritos|foquito|foquitos|luces_front|luces_blancas|focos_faros|headlight|low_beams|high_beams|day_lights|ext_front_light|ext_flat_light|ext_at_light|flasssss)/i.test(nl)
-      || /head.?l|front.?l|farodel_imagen/i.test(nl)
+      || /head.?l(ight|amp)|front.?l(ight|amp)|farodel_imagen/i.test(nl)
       || matName === '__db9_head'
   }
 
   function isTaillightMat(carId, matName) {
     const nl = String(matName || '').toLowerCase()
-    if (/chrome|cromo|molding|housing|base|fondo|dull|plastic/i.test(nl)) return false
-    return /(?<!e)tail|rear.?l|brake.?l|stop.?l|faro.?_?tras|faros_tras|rojo_faros_tras|rojo_luces_tras|luces_traseras|luces_trras|luz_caj|luztras|back_light|glass_red/i.test(nl)
-      || (carId === 'slr' && matName === 'Material.002')
+    if (/wheel|tire|tyre|rim|llanta|rueda|caliper|disc|rotor|interior|seat|door|mirror|windshield|defroster|chrome|cromo|molding|housing|base|fondo|dullplastic/i.test(nl)) return false
+    if (carId === 'eclipse' && matName === 'Material.004') return true
+    if (carId === 'z350' && (/brakelightglass/i.test(nl) || /^sy_basic_plastic(_dull)?_red$/i.test(nl))) return true
+    if (carId === 'slr' && matName === 'Material.002') return true
+    return /(?<!e)tail|rear.?l(ight|amp)|brake.?l(ight|amp)|stop.?l(ight|amp)|faro.?_?tras|faros_tras|rojo_faros_tras|rojo_luces_tras|luces_traseras|luces_trras|luz_caj|luz_cjuela|luztras|back_light|glass_red/i.test(nl)
       || matName === '__db9_tail'
   }
 
@@ -330,6 +336,7 @@
   Street.badges = {
     CAR_BRAND,
     getBadgeTexture,
+    isLampLensMat,
     isHeadlightMat,
     isTaillightMat,
     isLogoMat,

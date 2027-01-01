@@ -229,39 +229,40 @@
       addGTWing(wingGroup, -2.14, 0.95, 1.66, 0.23, 0.25, carbon, bodyPaint)
       addLipWing(lipGroup, -2.18, 0.94, 1.56)
     } else if (id === 'gti') {
-      // #15 SONNY VW GOLF GTI Mk5 — Sleek Roof-Edge GTI Spoiler + Rear Carbon Diffuser (native GLB taillights only!)
-      const rx = -1.78, ry = 1.41
-      box(T, wingGroup, bodyPaint, rx, ry, 0, 0.25, 0.046, 1.36, 0, 0, 0.14)
-      box(T, wingGroup, carbon, rx - 0.11, ry + 0.022, 0, 0.075, 0.030, 1.38, 0, 0, 0.24)
+      // #15 SONNY VW GOLF GTI Mk5 — Sleek Flush OEM Roof-Edge GTI Spoiler + Rear Carbon Diffuser
+      const rx = -1.70, ry = 1.375
+      box(T, wingGroup, bodyPaint, rx, ry, 0, 0.21, 0.036, 1.30, 0, 0, 0.12)
+      box(T, wingGroup, carbon, rx - 0.095, ry + 0.016, 0, 0.06, 0.022, 1.32, 0, 0, 0.20)
       for (const s of [-1, 1]) {
-        box(T, wingGroup, carbon, rx - 0.02, ry - 0.075, s * 0.68, 0.20, 0.17, 0.026, 0, 0, 0.28)
+        box(T, wingGroup, carbon, rx - 0.01, ry - 0.052, s * 0.65, 0.16, 0.12, 0.022, 0, 0, 0.24)
       }
-      box(T, lipGroup, carbon, rx + 0.03, ry - 0.01, 0, 0.15, 0.036, 1.30, 0, 0, 0.12)
-      box(T, g, carbon, -2.04, 0.22, 0, 0.12, 0.14, 1.22)
-      for (const dz of [-0.36, -0.14, 0.14, 0.36]) box(T, g, darkMetal, -2.08, 0.21, dz, 0.07, 0.12, 0.020)
+      box(T, lipGroup, carbon, rx + 0.03, ry - 0.008, 0, 0.13, 0.028, 1.26, 0, 0, 0.10)
+      box(T, g, carbon, -2.04, 0.22, 0, 0.11, 0.12, 1.20)
+      for (const dz of [-0.36, -0.14, 0.14, 0.36]) box(T, g, darkMetal, -2.08, 0.21, dz, 0.06, 0.10, 0.018)
     } else if (id === 'a80') {
-      // #13 VIC TOYOTA SUPRA RZ — Signature Curved High-Arch Supra Wing
-      const sx = -2.02, sy = 0.89, span = 1.58
-      box(T, wingGroup, bodyPaint, sx, sy + 0.25, 0, 0.22, 0.042, span, 0, 0, 0.08)
-      box(T, wingGroup, carbon, sx - 0.09, sy + 0.27, 0, 0.055, 0.020, span * 0.96, 0, 0, 0.18)
+      // #13 VIC TOYOTA SUPRA RZ — Sleek Tapered High-Arch Supra Wing
+      const sx = -2.00, sy = 0.86, span = 1.54
+      box(T, wingGroup, bodyPaint, sx, sy + 0.21, 0, 0.20, 0.032, span, 0, 0, 0.07)
+      box(T, wingGroup, carbon, sx - 0.085, sy + 0.228, 0, 0.048, 0.018, span * 0.96, 0, 0, 0.16)
       for (const s of [-1, 1]) {
-        box(T, wingGroup, bodyPaint, sx + 0.04, sy + 0.12, s * (span * 0.48), 0.25, 0.25, 0.052, s * 0.14, 0, -0.18)
+        box(T, wingGroup, bodyPaint, sx + 0.035, sy + 0.10, s * (span * 0.475), 0.22, 0.21, 0.042, s * 0.12, 0, -0.16)
       }
-      addLipWing(lipGroup, -2.08, 0.89, 1.52)
-      box(T, g, carbon, -2.16, 0.22, 0, 0.14, 0.14, 1.16)
+      addLipWing(lipGroup, -2.06, 0.86, 1.48)
+      box(T, g, carbon, -2.16, 0.22, 0, 0.12, 0.12, 1.14)
     } else if (id === 'is300') {
-      // #14 TAZ LEXUS IS 300 — Twin-Post Carbon GT Wing (native GLB taillights only!)
-      addGTWing(wingGroup, -2.04, 0.94, 1.56, 0.24, 0.23, carbon, carbon)
-      addLipWing(lipGroup, -2.08, 0.93, 1.44)
+      // #14 TAZ LEXUS IS 300 — Sleek Low-Profile Carbon GT Wing
+      addGTWing(wingGroup, -2.02, 0.92, 1.50, 0.16, 0.21, carbon, carbon)
+      addLipWing(lipGroup, -2.06, 0.91, 1.40)
     } else if (id === 'slr') {
-      // #2 BULL MERCEDES-BENZ SLR MCLAREN — Active Carbon Airbrake Spoiler (pitches up on braking!)
+      // #2 BULL MERCEDES-BENZ SLR MCLAREN — Narrow Recessed OEM Active Carbon Airbrake (ZERO rear taillight overhang!)
       const airbrakePivot = new T.Group()
-      airbrakePivot.position.set(-1.98, 0.90, 0)
-      box(T, airbrakePivot, carbon, -0.10, 0.015, 0, 0.24, 0.028, 1.32, 0, 0, 0.08)
-      for (const s of [-1, 1]) box(T, airbrakePivot, darkMetal, -0.04, -0.028, s * 0.42, 0.10, 0.065, 0.028)
+      airbrakePivot.position.set(-1.74, 0.865, 0)
+      box(T, airbrakePivot, carbon, -0.08, 0.012, 0, 0.22, 0.022, 0.92, 0, 0, 0.05)
+      for (const s of [-1, 1]) box(T, airbrakePivot, darkMetal, -0.03, -0.022, s * 0.30, 0.08, 0.048, 0.024)
+      airbrakePivot.visible = false // sits flush recessed inside trunk until braking or high speed!
       wingGroup.add(airbrakePivot)
       activeBrakeWing = airbrakePivot
-      addLipWing(lipGroup, -2.02, 0.90, 1.30)
+      addLipWing(lipGroup, -1.80, 0.865, 0.90)
     }
 
     g.add(wingGroup)
@@ -326,9 +327,15 @@
   Street.updateCarUpgrade = (car, p, dt) => {
     const up = car?.upgrade
     if (!up?.aero?.activeBrakeWing) return
-    const braking = (p.v > 6 && (p.braking || (p.brakePull || 0) > 0.3 || window.__g?.keys?.KeyS || window.__g?.keys?.ArrowDown))
-    const target = braking ? -0.58 : 0.0
-    up.airbrakeAngle += (target - up.airbrakeAngle) * min(1, dt * 11)
+    const speed = Math.abs(p.v || 0)
+    const active = Street.activeAero !== false
+    const braking = active && speed > 7 && (p.braking || (p.brakePull || 0) > 0.3 || window.__g?.keys?.KeyS || window.__g?.keys?.ArrowDown)
+    const fast = active && speed > 28
+    const targetAng = braking ? -0.56 : fast ? -0.18 : 0.0
+    const targetY = braking ? 0.93 : fast ? 0.90 : 0.855
+    up.airbrakeAngle += (targetAng - up.airbrakeAngle) * min(1, dt * 11)
     up.aero.activeBrakeWing.rotation.z = up.airbrakeAngle
+    up.aero.activeBrakeWing.position.y += (targetY - up.aero.activeBrakeWing.position.y) * min(1, dt * 11)
+    up.aero.activeBrakeWing.visible = active && (braking || fast || Math.abs(up.airbrakeAngle) > 0.03)
   }
 })()

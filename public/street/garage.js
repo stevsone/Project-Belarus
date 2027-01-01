@@ -59,6 +59,7 @@ Street.init = () => {
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
   }
 
   let page = 'home',
@@ -105,6 +106,11 @@ Street.init = () => {
         ${ORNAMENT_SVG}
       </div>
       <div class="u-p3-right">
+        <button class="u-p3-wx u-p3-user" id="uMenuUserBtn" title="Изменить никнейм">
+          <span class="u-p3-wx-svg">${ICONS.user}</span>
+          <span id="uMenuUserLbl">Игрок</span>
+        </button>
+        <span class="u-p3-sep">|</span>
         <button class="u-p3-wx" id="uMenuStyleBtn" title="Сменить стиль мира и персонажа">
           <span class="u-p3-wx-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity="0.28"/></svg></span>
           <span id="uStyleLbl">Реализм</span>
@@ -118,6 +124,21 @@ Street.init = () => {
         <button class="u-p3-gear" id="uMenuSettingsTop" title="Настройки, графика и управление">${ICONS.gear}</button>
       </div>
     </header>
+
+    <!-- Apple Dark Frosted Glass Username Entry Gate (shown once on first launch, or via @username pill) -->
+    <div id="uNickGate" class="ag-nick-gate" role="dialog" aria-modal="true" aria-labelledby="uNickGateTitle">
+      <form id="uNickGateForm" class="ag-nick-card" autocomplete="off">
+        <span class="ag-kicker">PROJECT BELARUS · 1:1</span>
+        <h2 id="uNickGateTitle">Добро пожаловать</h2>
+        <p class="ag-nick-sub">Введите ваш никнейм для свободной езды по Беларуси, России и онлайна</p>
+        <label class="ag-nick-field">
+          <span>Юзернейм</span>
+          <input id="uNickGateInput" type="text" maxlength="18" placeholder="Например: Stevsone" spellcheck="false" autocomplete="nickname">
+        </label>
+        <div id="uNickGateErr" class="ag-nick-err" aria-live="polite"></div>
+        <button type="submit" id="uNickGateSubmit" class="ag-nick-cta">Войти в игру →</button>
+      </form>
+    </div>
 
     <!-- Clean Reference-Style Left-Column Navigation (Monochrome Outline SVGs!) -->
     <nav id="uHomePanel" class="u-p3-nav" aria-label="Главное меню">
@@ -680,6 +701,82 @@ Street.init = () => {
   }
   Street.syncWeatherUI = syncWeatherButtons
 
+  // ===== USERNAME ENTRY FLOW (Apple Dark Frosted Glass) =====
+  function syncPlayerNickUI(val) {
+    const clean = String(val || '').trim().slice(0, 18)
+    const lbl = $('#uMenuUserLbl')
+    if (lbl) lbl.textContent = clean || 'Игрок'
+    const onlineNick = $('#uNick')
+    if (onlineNick && clean && clean !== 'Игрок') onlineNick.value = clean
+    const gateIn = $('#uNickGateInput')
+    if (gateIn && clean && clean !== 'Игрок' && !/^Игрок-\d+$/.test(clean) && document.activeElement !== gateIn) gateIn.value = clean
+  }
+  function setPlayerNick(raw) {
+    const clean = String(raw || '').replace(/[^\p{L}\p{N}_\- .]/gu, '').trim().slice(0, 18)
+    if (clean.length < 2) return false
+    try {
+      localStorage.byNick = clean
+      localStorage.byUserSignedIn = '1'
+    } catch {}
+    syncPlayerNickUI(clean)
+    return true
+  }
+  function openNickGate(dismissible = true) {
+    const gate = $('#uNickGate')
+    const inp = $('#uNickGateInput')
+    const err = $('#uNickGateErr')
+    if (!gate) return
+    gate.dataset.dismiss = dismissible ? '1' : '0'
+    if (err) err.textContent = ''
+    try {
+      if (inp && localStorage.byNick && !/^Игрок-\d+$/.test(localStorage.byNick)) inp.value = localStorage.byNick
+    } catch {}
+    gate.classList.add('open')
+    setTimeout(() => inp?.focus(), 60)
+  }
+  function closeNickGate() {
+    $('#uNickGate')?.classList.remove('open')
+  }
+  Street.setPlayerNick = setPlayerNick
+  Street.openNickGate = openNickGate
+
+  $('#uMenuUserBtn')?.addEventListener('click', () => openNickGate(true))
+  $('#uNickGate')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget && e.currentTarget.dataset.dismiss === '1') closeNickGate()
+  })
+  $('#uNickGateForm')?.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const inp = $('#uNickGateInput')
+    const err = $('#uNickGateErr')
+    if (!setPlayerNick(inp?.value || '')) {
+      if (err) err.textContent = 'Введите минимум 2 символа (буквы или цифры)'
+      inp?.focus()
+      return
+    }
+    closeNickGate()
+    if (Street.__pbPendingAudioUnlock) {
+      Street.__pbPendingAudioUnlock = false
+      Street.radio?.togglePlay?.()
+    }
+    api.toast?.('Добро пожаловать', localStorage.byNick, 1.8)
+  })
+  try {
+    const signed = localStorage.byUserSignedIn === '1'
+    const existingNick = localStorage.byNick || ''
+    if (signed && existingNick) {
+      syncPlayerNickUI(existingNick)
+    } else {
+      syncPlayerNickUI(existingNick && !/^Игрок-\d+$/.test(existingNick) ? existingNick : 'Игрок')
+      // Show sleek username gate automatically on first launch once loading finishes!
+      const waitLoad = setInterval(() => {
+        if (api.S?.mode === 'menu' && $('#trip')?.classList.contains('hide')) {
+          clearInterval(waitLoad)
+          openNickGate(false)
+        }
+      }, 220)
+    }
+  } catch {}
+
   // Wire Reference Menu Top-Right Style Cycler, Weather Cycler, Map, Settings & Backdrop / Location switcher
   if ($('#uMenuStyleBtn')) {
     $('#uMenuStyleBtn').onclick = () => Street.styles?.cycle()
@@ -943,6 +1040,10 @@ Street.init = () => {
   window.addEventListener(
     'keydown',
     (e) => {
+      if ($('#uNickGate')?.classList.contains('open')) {
+        if (e.code === 'Escape' && $('#uNickGate').dataset.dismiss === '1') closeNickGate()
+        return
+      }
       if (api.S.mode !== 'menu' || ['INPUT', 'SELECT'].includes(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return
       const k = e.code
       if (['Escape', 'Space', 'Enter', 'KeyG', 'KeyT', 'KeyM', 'KeyR', 'ArrowLeft', 'ArrowRight'].includes(k)) {

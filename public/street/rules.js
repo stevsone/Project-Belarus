@@ -256,16 +256,27 @@
             <div class="ag-group">
               <div class="ag-row">
                 <div class="ag-row-txt">
-                  <b>Оригинальные двигатели NFS Most Wanted (.gin)</b>
-                  <small>17 реальных профилей сэмплов: BMW M3 GTR (P60B40 + вой КПП), SLR McLaren, Mustang GT, Supra, Skyline R34 и др.</small>
+                  <b>BMW M3 GTR · Онборд Нюрбургринг (P60B40 + прямозубая КПП)</b>
+                  <small>Оригинальная 8-полосная запись с Нюрбургринга для M3 GTR + 16 реальных .gin профилей NFS Most Wanted</small>
                 </div>
-                <span class="ag-pill-badge subtle">17 .GIN</span>
+                <span class="ag-pill-badge subtle">RING + .GIN</span>
               </div>
             </div>
           </div>
 
           <!-- TAB 4: CONTROLS & MOBILE TOUCH -->
           <div class="ag-pane" data-uhpane="controls" hidden>
+            <div class="ag-sec-title">Профиль игрока</div>
+            <div class="ag-group" style="margin-bottom: 18px">
+              <div class="ag-row">
+                <div class="ag-row-txt">
+                  <b>Ваш никнейм: <span id="uhNickLbl" style="color:var(--pb-accent,#c8ff00)">Игрок</span></b>
+                  <small>Используется в главном меню, чате и онлайн-заездах</small>
+                </div>
+                <button type="button" id="uhChangeNick" class="u-back-btn">Изменить</button>
+              </div>
+            </div>
+
             <div class="ag-sec-title">Телефон и сенсорное управление</div>
             <div class="ag-group" style="margin-bottom: 18px">
               ${swBtn('uSetTouch', 'Сенсорные кнопки на экране', 'Педали, руль и панель быстрого доступа для смартфона и планшета')}
@@ -360,6 +371,10 @@
     modal.querySelector('#uSetTcs').onclick = () => { Street.setMwTune?.('tcs', !Street.mwTune?.tcs); syncAllSettingsUI() }
     modal.querySelector('#uSetAbs').onclick = () => { Street.setMwTune?.('abs', !Street.mwTune?.abs); syncAllSettingsUI() }
     modal.querySelector('#uSetTouch').onclick = () => { Street.toggleTouch?.(); syncAllSettingsUI() }
+    modal.querySelector('#uhChangeNick')?.addEventListener('click', () => {
+      modal.classList.remove('open')
+      Street.openNickGate?.(true)
+    })
     modal.querySelector('#uhRadPrev').onclick = () => { Street.radio?.prev(); syncAllSettingsUI() }
     modal.querySelector('#uhRadPlay').onclick = () => { Street.radio?.togglePlay(); syncAllSettingsUI() }
     modal.querySelector('#uhRadNext').onclick = () => { Street.radio?.next(); syncAllSettingsUI() }
@@ -425,6 +440,10 @@
     setSwitch(document.getElementById('uSetTcs'), !!Street.mwTune?.tcs)
     setSwitch(document.getElementById('uSetAbs'), !!Street.mwTune?.abs)
     setSwitch(document.getElementById('uSetTouch'), document.body.classList.contains('touch-ui'))
+    const nl = document.getElementById('uhNickLbl')
+    if (nl) {
+      try { nl.textContent = localStorage.byNick || 'Игрок' } catch {}
+    }
 
     const rad = Street.radio?.getCurrent?.()
     if (rad) {

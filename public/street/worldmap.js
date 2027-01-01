@@ -5,36 +5,63 @@
   const { hypot, cos, sin, PI, max, min } = Math
 
   const BELARUS_POIS = [
-    // Key Cities & M1 Corridor
-    { id: 'minsk',    cat: 'garage',  name: 'Минск · Ворота Минска',          sub: 'Центр · Главный гараж',          x: -660,    z: 920,     a: 1.9 },
-    { id: 'moscow',   cat: 'race',    name: 'Москва · Кремль',                sub: 'Финиш М1 · 715 км',              x: 659776,  z: -206028, a: -1.1 },
-    { id: 'mcity',    cat: 'garage',  name: 'Москва-Сити (ММДЦ)',             sub: 'Москва · Небоскрёбы',            x: 654286,  z: -205539, a: 0.35 },
-    { id: 'smolensk', cat: 'gas',     name: 'Смоленск · Трасса М1',           sub: 'АЗС и стоянка на М1',            x: 294083,  z: -98085,  a: -0.3 },
-    { id: 'vyazma',   cat: 'service', name: 'Вязьма · Трасса М1',             sub: 'Сервис на М1',                   x: 441646,  z: -145627, a: -0.3 },
-    { id: 'border',   cat: 'gas',     name: 'Граница РБ–РФ · Красная Горка',  sub: 'КПП и АЗС · М1',                 x: 223620,  z: -86905,  a: -0.25 },
-    { id: 'borisov',  cat: 'service', name: 'Борисов · М1',                   sub: 'Сервис · 75 км от Минска',       x: 64200,   z: -36100,  a: -0.35 },
-    { id: 'orsha',    cat: 'gas',     name: 'Орша · Развязка М1',             sub: 'АЗС · 205 км от Минска',         x: 185800,  z: -68400,  a: -0.30 },
-    // Races, Garages, Gas & Service POIs across Belarus!
-    { id: 'galileo',  cat: 'service', name: 'ТРЦ Galileo и Автовокзал',       sub: 'Минск · ул. Бобруйская, 6',      x: -460,    z: 1088,    a: 0.31 },
-    { id: 'galleria', cat: 'race',    name: 'Спринт · пр. Победителей',       sub: 'Минск · Galleria → Минск-Арена', x: -755,    z: -865,    a: -0.55 },
-    { id: 'zamok',    cat: 'service', name: 'ТРЦ Замок · Корона',             sub: 'Минск · пр. Победителей, 65',    x: -2808,   z: -2855,   a: -2.45 },
-    { id: 'flagsq',   cat: 'race',    name: 'Площадь Гос. Флага и Дворец',    sub: 'Минск · Орловская × Победителей', x: -2795,   z: -3195,   a: 0.66 },
-    { id: 'stella',   cat: 'race',    name: 'Стела «Минск — город-герой»',    sub: 'Минск · Музей ВОВ, Машерова',    x: -1495,   z: -1755,   a: -0.6 },
-    { id: 'okt',      cat: 'race',    name: 'Октябрьская · пр. Независимости',sub: 'Минск · Ночной проспект',        x: 18,      z: -222,    a: -0.72 },
-    { id: 'pobedy',   cat: 'gas',     name: 'Площадь Победы · Обелиск',       sub: 'Минск · Центр',                  x: 785,     z: -875,    a: -0.75 },
-    { id: 'aurora', cat: 'service', name: 'Кинотеатр Аврора', sub: 'Пушкинская · Притыцкого, 23', x:-4514,z:-961,look:[-4514,-961],road:[-4522,-1049] },
-    { id: 'gulliver', cat: 'service', name: 'ЖК Гулливер', sub: 'Стройка · Притыцкого и Дунина-Марцинкевича', x:-4745,z:-912,look:[-4745,-912],road:[-4716,-1030] },
-    { id: 'rakov',    cat: 'service', name: 'Пушкинская · Кирмаш / Гулливер', sub: 'Минск · ул. Притыцкого',         x: -4560,   z: -940,    a: -1.65 },
-    { id: 'lib',      cat: 'garage',  name: 'Национальная библиотека',        sub: 'Минск · пр. Независимости',      x: 5490,    z: -3290,   a: -0.7 },
-    { id: 'mmir',     cat: 'garage',  name: 'Минск-Мир · МФЦ и Авиа Молл',    sub: 'Минск · 5 зеркальных башен',     x: -920,    z: 3690,    a: 0.0 },
-    { id: 'arena',    cat: 'race',    name: 'Минск-Арена · Кольцо',           sub: 'Минск · пр. Победителей',        x: -5110,   z: -3960,   a: -0.5 },
-    { id: 'msq',      cat: 'race',    name: 'Аэропорт Минск (MSQ) · Драг',    sub: 'Скоростная прямая к MSQ',        x: 30760,   z: 2040,    a: 0.28 },
-    { id: 'brest',    cat: 'garage',  name: 'Брест · Брестская крепость',     sub: 'Брест · Запад М1',               x: -266420, z: 194800,  a: null },
-    { id: 'grodno',   cat: 'gas',     name: 'Гродно · Старый замок',          sub: 'Гродно · Запад РБ',              x: -245680, z: 17663,   a: null },
-    { id: 'vitebsk',  cat: 'race',    name: 'Витебск · Север РБ',             sub: 'Витебск · АЗС и трасса',         x: 168085,  z: -147126, a: null },
-    { id: 'mogilev',  cat: 'garage',  name: 'Могилёв',                        sub: 'Восток РБ · Гараж',              x: 181500,  z: 2050,    a: null },
-    { id: 'gomel',    cat: 'service', name: 'Гомель',                         sub: 'Юг РБ · Сервис',                 x: 229200,  z: 162400,  a: null },
-    { id: 'mkad',     cat: 'race',    name: 'МКАД Минск (М9) · Кольцо',       sub: 'Кольцевой заезд 56 км',          x: -8850,   z: -740,    a: -1.55 },
+    // ===== МИНСК · ГЛАВНЫЕ МЕСТА, ГАРАЖИ И ГОНКИ =====
+    { id: 'minsk',    cat: 'garage',  region: 'minsk',   place: true, name: 'Ворота Минска · Привокзальная',  sub: 'Минск · Главный гараж и центр',  x: -660,    z: 920,     a: 1.9 },
+    { id: 'galileo',  cat: 'place',   region: 'minsk',   place: true, name: 'ТРЦ Galileo и Автовокзал',       sub: 'Минск · ул. Бобруйская, 6',      x: -460,    z: 1088,    a: 0.31 },
+    { id: 'redch',    cat: 'place',   region: 'minsk',   place: true, name: 'Красный костёл · пл. Независимости', sub: 'Минск · Костёл св. Симеона и Елены', x: -835, z: 320, look: [-914, 395], a: -0.7 },
+    { id: 'okt',      cat: 'place',   region: 'minsk',   place: true, name: 'Октябрьская · Дворец Республики',sub: 'Минск · пр. Независимости',      x: 18,      z: -222,    look: [4, -358], a: -0.72 },
+    { id: 'upper',    cat: 'place',   region: 'minsk',   place: true, name: 'Верхний город и Ратуша',         sub: 'Минск · Исторический центр',     x: -220,    z: -420,    a: -0.5 },
+    { id: 'trinity',  cat: 'place',   region: 'minsk',   place: true, name: 'Немига и Троицкое предместье',   sub: 'Минск · Набережная Свислочи',    x: -650,    z: -720,    a: -0.45 },
+    { id: 'galleria', cat: 'race',    region: 'minsk',   place: true, name: 'Galleria Minsk · пр. Победителей', sub: 'Минск · Спринт до Минск-Арены', x: -755,  z: -865,    a: -0.55 },
+    { id: 'pobedy',   cat: 'place',   region: 'minsk',   place: true, name: 'Площадь Победы · Обелиск',       sub: 'Минск · Вечный огонь',           x: 785,     z: -875,    a: -0.75 },
+    { id: 'stella',   cat: 'place',   region: 'minsk',   place: true, name: 'Стела «Минск — город-герой»',    sub: 'Минск · Музей ВОВ, Машерова',    x: -1495,   z: -1755,   a: -0.6 },
+    { id: 'komarov',  cat: 'place',   region: 'minsk',   place: true, name: 'Комаровский рынок',              sub: 'Минск · ул. Веры Хоружей',       x: 997,     z: -2206,   a: null },
+    { id: 'zamok',    cat: 'service', region: 'minsk',   place: true, name: 'ТРЦ Замок · Корона',             sub: 'Минск · пр. Победителей, 65',    x: -2808,   z: -2855,   a: -2.45 },
+    { id: 'flagsq',   cat: 'place',   region: 'minsk',   place: true, name: 'Дворец Независимости и пл. Флага', sub: 'Минск · Орловская × Победителей', x: -2795, z: -3195,   a: 0.66 },
+    { id: 'botan',    cat: 'place',   region: 'minsk',   place: true, name: 'Центральный ботанический сад',   sub: 'Минск · Парк Челюскинцев',       x: 2950,    z: -1800,   a: null },
+    { id: 'lib',      cat: 'garage',  region: 'minsk',   place: true, name: 'Национальная библиотека',        sub: 'Минск · Алмаз знаний, Восток',   x: 5490,    z: -3290,   a: -0.7 },
+    { id: 'mmir',     cat: 'garage',  region: 'minsk',   place: true, name: 'Минск-Мир · МФЦ и Авиа Молл',    sub: 'Минск · 5 зеркальных башен',     x: -920,    z: 3690,    a: 0.0 },
+    { id: 'arena',    cat: 'race',    region: 'minsk',   place: true, name: 'Минск-Арена · Велодром',         sub: 'Минск · пр. Победителей, 111',   x: -5110,   z: -3960,   a: -0.5 },
+    { id: 'rakov',    cat: 'service', region: 'minsk',   place: true, name: 'Пушкинская · Раковский Кирмаш',  sub: 'Минск · ул. Притыцкого',         x: -4560,   z: -940,    a: -1.65 },
+    { id: 'aurora',   cat: 'service', region: 'minsk',   place: false,name: 'Кинотеатр Аврора',               sub: 'Пушкинская · Притыцкого, 23',    x: -4514,   z: -961,    look: [-4514, -961], road: [-4522, -1049] },
+    { id: 'gulliver', cat: 'service', region: 'minsk',   place: false,name: 'ЖК Гулливер',                    sub: 'Стройка · Притыцкого',           x: -4745,   z: -912,    look: [-4745, -912], road: [-4716, -1030] },
+    { id: 'msq',      cat: 'race',    region: 'minsk',   place: true, name: 'Национальный аэропорт Минск (MSQ)', sub: 'Минск · Драг-прямая М2',      x: 30760,   z: 2040,    a: 0.28 },
+    { id: 'mkad',     cat: 'race',    region: 'minsk',   place: false,name: 'МКАД Минск (М9) · Кольцо',       sub: 'Кольцевой заезд 56 км',          x: -8850,   z: -740,    a: -1.55 },
+
+    // ===== ВИТЕБСК · ГЛАВНЫЕ МЕСТА =====
+    { id: 'vit_amf',  cat: 'place',   region: 'vitebsk', place: true, name: 'Летний амфитеатр',               sub: 'Витебск · Славянский базар',     x: 168283,  z: -146973, a: null },
+    { id: 'vit_usp',  cat: 'place',   region: 'vitebsk', place: true, name: 'Успенский собор',                sub: 'Витебск · Успенская горка',      x: 167815,  z: -147450, a: null },
+    { id: 'vit_rat',  cat: 'place',   region: 'vitebsk', place: true, name: 'Витебская ратуша (XVIII в.)',    sub: 'Витебск · Исторический центр',   x: 168005,  z: -147403, a: null },
+    { id: 'vitebsk',  cat: 'race',    region: 'vitebsk', place: true, name: 'Витебск · Центр и Западная Двина', sub: 'Витебск · Север РБ',           x: 168085,  z: -147126, a: null },
+
+    // ===== ГРОДНО · ГЛАВНЫЕ МЕСТА =====
+    { id: 'grd_old',  cat: 'place',   region: 'grodno',  place: true, name: 'Старый замок (Гродно)',          sub: 'Гродно · Замковая гора, Неман',  x: -246455, z: 18323,   a: null },
+    { id: 'grd_new',  cat: 'place',   region: 'grodno',  place: true, name: 'Новый замок (Гродно)',           sub: 'Гродно · Королевский дворец',    x: -246316, z: 18438,   a: null },
+    { id: 'grd_kol',  cat: 'place',   region: 'grodno',  place: true, name: 'Коложская церковь (XII в.)',     sub: 'Гродно · Борисоглебская наб.',   x: -246733, z: 18168,   a: null },
+    { id: 'grodno',   cat: 'gas',     region: 'grodno',  place: true, name: 'Гродно · Советская пл. и Фарный',sub: 'Гродно · Исторический центр',    x: -245879, z: 17797,   a: null },
+
+    // ===== БЕЛАРУСЬ · РЕГИОНЫ И ЗАМКИ =====
+    { id: 'brest',    cat: 'place',   region: 'belarus', place: true, name: 'Брестская крепость-герой',       sub: 'Брест · Мемориальный комплекс',  x: -267094, z: 194629,  a: null },
+    { id: 'brest_c',  cat: 'garage',  region: 'belarus', place: true, name: 'Брест · ул. Советская',          sub: 'Брест · Пешеходный центр',       x: -265058, z: 193992,  a: null },
+    { id: 'gomel',    cat: 'place',   region: 'belarus', place: true, name: 'Дворец Румянцевых-Паскевичей',   sub: 'Гомель · Парк на берегу Сожа',   x: 234536,  z: 158902,  a: null },
+    { id: 'mogilev',  cat: 'place',   region: 'belarus', place: true, name: 'Могилёвская ратуша · пл. Славы', sub: 'Могилёв · Центр на Днепре',      x: 181714,  z: -2945,   a: null },
+    { id: 'mir',      cat: 'place',   region: 'belarus', place: true, name: 'Мирский замок (ЮНЕСКО)',         sub: 'Мир · Замковый комплекс XVI в.', x: -72201,  z: 49432,   a: null },
+    { id: 'nesvizh',  cat: 'place',   region: 'belarus', place: true, name: 'Несвижский замок (ЮНЕСКО)',      sub: 'Несвиж · Резиденция Радзивиллов',x: -57837,  z: 75016,   a: null },
+    { id: 'polotsk',  cat: 'place',   region: 'belarus', place: true, name: 'Софийский собор (Полоцк)',       sub: 'Полоцк · Древнейший город РБ',   x: 75504,   z: -177232, a: null },
+    { id: 'khatyn',   cat: 'place',   region: 'belarus', place: true, name: 'Мемориал «Хатынь»',              sub: 'Минская обл. · Трасса М3',       x: 24571,   z: -48301,  a: null },
+    { id: 'kurgan',   cat: 'place',   region: 'belarus', place: true, name: 'Курган Славы',                   sub: 'Трасса М2 · 21 км от Минска',    x: 22002,   z: -13291,  a: null },
+    { id: 'pushcha',  cat: 'place',   region: 'belarus', place: true, name: 'Беловежская пуща',               sub: 'Каменюки · Заповедный лес',      x: -254230, z: 141494,  a: null },
+    { id: 'braslav',  cat: 'place',   region: 'belarus', place: true, name: 'Браславские озёра',              sub: 'Витебская обл. · Северный край', x: -33290,  z: -193765, a: null },
+    { id: 'lida',     cat: 'place',   region: 'belarus', place: true, name: 'Лидский замок (XIV в.)',         sub: 'Лида · Гродненская область',     x: -148198, z: -1430,   a: null },
+    { id: 'borisov',  cat: 'service', region: 'belarus', place: false,name: 'Борисов · Трасса М1',            sub: 'Сервис · 75 км от Минска',       x: 61843,   z: -36491,  a: -0.35 },
+    { id: 'orsha',    cat: 'gas',     region: 'belarus', place: false,name: 'Орша · Развязка М1',             sub: 'АЗС · 205 км от Минска',         x: 185321,  z: -71769,  a: -0.30 },
+    { id: 'border',   cat: 'gas',     region: 'russia',  place: true, name: 'Граница РБ–РФ · Красная Горка',  sub: 'КПП и АЗС · Трасса М1',          x: 223620,  z: -86905,  a: -0.25 },
+
+    // ===== РОССИЯ И МОСКВА · КЛЮЧЕВЫЕ МЕСТА =====
+    { id: 'smolensk', cat: 'place',   region: 'russia',  place: true, name: 'Смоленский кремль · Успенский',  sub: 'Смоленск · Трасса М1',           x: 294083,  z: -98085,  a: -0.3 },
+    { id: 'vyazma',   cat: 'service', region: 'russia',  place: true, name: 'Вязьма · Трасса М1',             sub: 'Россия · 465 км от Минска',      x: 441646,  z: -145627, a: -0.3 },
+    { id: 'moscow',   cat: 'place',   region: 'moscow',  place: true, name: 'Московский Кремль и Красная пл.',sub: 'Москва · Финиш М1 · 715 км',     x: 659776,  z: -206028, a: -1.1 },
+    { id: 'mcity',    cat: 'garage',  region: 'moscow',  place: true, name: 'Москва-Сити (ММДЦ)',             sub: 'Москва · Башни Федерация и Око', x: 654286,  z: -205539, a: 0.35 },
   ]
 
   const METRO_LINES = [
@@ -69,7 +96,9 @@
     cx: 245000,
     cz: -72000,
     scale: 0.00145,
-    filter: 'all', // all | race | garage | gas | service | metro | transit
+    filter: 'all', // all | place | race | garage | gas | service | metro | transit
+    placeRegion: 'all', // all | minsk | vitebsk | grodno | belarus | moscow | russia
+    placesOpen: false,
     showMetro: true,
     showTransit: true,
     selRoute: null,
@@ -79,17 +108,39 @@
   }
   Street.gpsRoute = state.route
 
-  let overlay = null, cv = null, ctx = null, resEl = null, raf = 0
+  let overlay = null, cv = null, ctx = null, resEl = null, placesListEl = null, raf = 0
   let bgReady = null, bgJob = null, bgDirty = true
 
   function allPOIs() {
     const base = [...BELARUS_POIS]
     for (const rp of (Street.russiaPOIs || [])) {
-      if (!base.some((b) => hypot(b.x - rp.x, b.z - rp.z) < 2500)) {
-        base.push({ ...rp, cat: rp.cat === 'moscow' ? 'garage' : 'gas' })
+      if (!base.some((b) => hypot(b.x - rp.x, b.z - rp.z) < 750)) {
+        const isMsc = rp.cat === 'moscow'
+        base.push({ ...rp, cat: 'place', region: isMsc ? 'moscow' : 'russia', place: true })
       }
     }
     return [...base, ...getMetroPOIs()]
+  }
+
+  function renderPlacesDrawer() {
+    if (!overlay || !placesListEl) return
+    const panel = overlay.querySelector('#wmPlacesPanel')
+    if (panel) panel.classList.toggle('open', state.placesOpen)
+    if (!state.placesOpen) return
+    const pw = playerWorld()
+    const items = allPOIs()
+      .filter((p) => p.place && (state.placeRegion === 'all' || p.region === state.placeRegion))
+    placesListEl.innerHTML = items
+      .map((p) => {
+        const km = hypot(p.x - pw.x, p.z - pw.z) / 1000
+        const dTxt = km < 1 ? `${Math.round(km * 1000)} м` : `${km.toFixed(km < 10 ? 1 : 0)} км`
+        const active = state.route && hypot(state.route.x - p.x, state.route.z - p.z) < 220
+        return `<button type="button" class="wm8-pl-item${active ? ' on' : ''}" data-pid="${p.id}">
+          <div class="wm8-pl-info"><b>${p.name}</b><small>${p.sub || ''}</small></div>
+          <span class="wm8-pl-dist">${dTxt}</span>
+        </button>`
+      })
+      .join('')
   }
 
   function playerWorld() {
@@ -193,6 +244,7 @@
         <div class="wm8-karta">КАРТА</div>
         <div class="wm8-filters">
           <button data-flt="all" class="on">Все</button>
+          <button data-flt="place">Места</button>
           <button data-flt="garage">Гаражи</button>
           <button data-flt="gas">АЗС</button>
           <button data-flt="race">Гонки</button>
@@ -200,11 +252,31 @@
           <button data-flt="transit">Транспорт</button>
         </div>
         <div class="wm8-search-wrap">
-          <span class="wm8-sico">🔍</span>
-          <input id="wmSearch" placeholder="Поиск улицы или места" spellcheck="false">
+          <span class="wm8-sico">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="wmSearch" placeholder="Поиск улицы, города или места" spellcheck="false">
           <div id="wmRes" class="wm8-res" hidden></div>
         </div>
       </div>
+
+      <!-- Yandex/Google-Style Iconic Landmarks Explorer Drawer (Minsk / Vitebsk / Grodno / Belarus / Moscow / Russia) -->
+      <aside id="wmPlacesPanel" class="wm8-places" aria-label="Главные места">
+        <div class="wm8-pl-head">
+          <div><span class="wm8-pl-kick">ГЛАВНЫЕ МЕСТА</span><b>Беларусь и Россия</b></div>
+          <button type="button" id="wmPlacesClose" class="wm8-pl-x" aria-label="Скрыть">✕</button>
+        </div>
+        <div class="wm8-pl-tabs" id="wmPlaceTabs">
+          <button type="button" data-reg="all" class="on">Все</button>
+          <button type="button" data-reg="minsk">Минск</button>
+          <button type="button" data-reg="vitebsk">Витебск</button>
+          <button type="button" data-reg="grodno">Гродно</button>
+          <button type="button" data-reg="belarus">Беларусь</button>
+          <button type="button" data-reg="moscow">Москва</button>
+          <button type="button" data-reg="russia">Россия</button>
+        </div>
+        <div id="wmPlacesList" class="wm8-pl-list"></div>
+      </aside>
 
       <!-- GTA 6 Top-Right Compass + Stacked Zoom Pill (Image 1!) -->
       <div class="wm8-tr">
@@ -220,13 +292,15 @@
       <!-- GTA 6 Bottom-Left Route Card + Close Hint (Image 1!) -->
       <div class="wm8-bl">
         <div class="wm8-route-card">
-          <div class="wm8-rc-title-row"><span class="wm8-pin">📍</span><span class="wm8-rc-title" id="wmRouteTitle">Национальная библиотека</span></div>
+          <div class="wm8-rc-title-row"><span class="wm8-pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="wm8-rc-title" id="wmRouteTitle">Национальная библиотека</span></div>
           <div class="wm8-rc-sub" id="wmRouteSub">8,4 км  •  12 мин</div>
           <button id="wmStartRoute" class="wm8-rc-go">В ПУТЬ →</button>
-          <button id="wmPlatform" class="wm8-rc-tp" hidden>Ⓜ На платформу</button>
-          <button id="wmFastTravel" class="wm8-rc-tp">⚡ Телепорт</button>
+          <button id="wmPlatform" class="wm8-rc-tp" hidden>На платформу метро</button>
+          <button id="wmFastTravel" class="wm8-rc-tp">Телепорт к точке</button>
           <div class="wm8-rc-quick">
             <button id="wmFitMskBy">Минск</button>
+            <button id="wmFitVit">Витебск</button>
+            <button id="wmFitGrd">Гродно</button>
             <button id="wmFitBy">РБ</button>
             <button id="wmFitAll">М1</button>
             <button id="wmFitMsk">Москва</button>
@@ -244,8 +318,34 @@
     cv = overlay.querySelector('#uWmCanvas')
     ctx = cv.getContext('2d')
     resEl = overlay.querySelector('#wmRes')
+    placesListEl = overlay.querySelector('#wmPlacesList')
 
     overlay.querySelector('#wmClose').onclick = () => toggle(false)
+    overlay.querySelector('#wmPlacesClose').onclick = () => { state.placesOpen = false; renderPlacesDrawer() }
+    overlay.querySelector('#wmPlaceTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-reg]')
+      if (!btn) return
+      state.placeRegion = btn.dataset.reg
+      overlay.querySelectorAll('#wmPlaceTabs [data-reg]').forEach((b) => b.classList.toggle('on', b === btn))
+      if (state.placeRegion === 'minsk') fitView(-6200, -4800, 6800, 4200, 70)
+      else if (state.placeRegion === 'vitebsk') fitView(164000, -150500, 172000, -143500, 70)
+      else if (state.placeRegion === 'grodno') fitView(-250000, 14500, -242000, 21500, 70)
+      else if (state.placeRegion === 'belarus') fitView(-285000, -210000, 250000, 215000, 80)
+      else if (state.placeRegion === 'moscow') fitView(648000, -216000, 668000, -198000, 70)
+      else if (state.placeRegion === 'russia') fitView(215000, -235000, 675000, -70000, 80)
+      renderPlacesDrawer()
+    })
+    placesListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pid]')
+      if (!btn) return
+      const poi = allPOIs().find((p) => p.id === btn.dataset.pid)
+      if (!poi) return
+      state.cx = poi.x; state.cz = poi.z
+      state.scale = poi.region === 'moscow' ? 0.14 : poi.region === 'minsk' ? 0.22 : 0.18
+      bgDirty = true
+      setRoute(poi)
+      renderPlacesDrawer()
+    })
     overlay.querySelector('#wmSearch').addEventListener('input', (e) => { state.query = e.target.value; renderSearchDropdown() })
     resEl.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-hidx]')
@@ -265,6 +365,8 @@
       b.onclick = () => {
         state.filter = b.dataset.flt
         overlay.querySelectorAll('[data-flt]').forEach((x) => x.classList.toggle('on', x === b))
+        state.placesOpen = state.filter === 'place'
+        renderPlacesDrawer()
         if (state.filter === 'metro' || state.filter === 'transit') {
           state.showMetro = true; state.showTransit = true
           fitView(-8200, -5600, 8200, 5600, 90)
@@ -288,9 +390,11 @@
     }
 
     overlay.querySelector('#wmFitAll').onclick = () => fitView(-280000, -235000, 685000, 210000, 95)
-    overlay.querySelector('#wmFitBy').onclick = () => fitView(-285000, -210000, 235000, 215000, 80)
-    overlay.querySelector('#wmFitMsk').onclick = () => fitView(646000, -216000, 672000, -196000, 80)
+    overlay.querySelector('#wmFitBy').onclick = () => fitView(-285000, -210000, 250000, 215000, 80)
+    overlay.querySelector('#wmFitMsk').onclick = () => fitView(648000, -216000, 668000, -198000, 80)
     overlay.querySelector('#wmFitMskBy').onclick = () => fitView(-8200, -5600, 8200, 5600, 80)
+    overlay.querySelector('#wmFitVit').onclick = () => { fitView(164000, -150500, 172000, -143500, 70); state.placeRegion = 'vitebsk'; state.placesOpen = true; renderPlacesDrawer() }
+    overlay.querySelector('#wmFitGrd').onclick = () => { fitView(-250000, 14500, -242000, 21500, 70); state.placeRegion = 'grodno'; state.placesOpen = true; renderPlacesDrawer() }
     overlay.querySelector('#wmMe').onclick = () => {
       const pw = playerWorld(); state.cx = pw.x; state.cz = pw.z; state.scale = max(state.scale, 0.24); bgDirty = true
     }
@@ -311,7 +415,8 @@
         const rect = cv.getBoundingClientRect()
         const mx = e.clientX - rect.left, my = e.clientY - rect.top
         const hit = allPOIs().find((p) => {
-          if (state.filter !== 'all' && p.cat !== state.filter) return false
+          if (state.filter === 'place') { if (!p.place) return false }
+          else if (state.filter !== 'all' && p.cat !== state.filter) return false
           const [sx, sy] = proj(p.x, p.z)
           return hypot(sx - mx, sy - my) < 16
         })
@@ -350,11 +455,27 @@
       ctx.fillStyle = '#091118'; ctx.beginPath(); ctx.arc(sx, sy - 16, 4.2, 0, PI * 2); ctx.fill()
       ctx.restore(); return
     }
-    const ico = cat === 'race' ? '🏁' : cat === 'garage' ? '🏠' : cat === 'gas' ? '⛽' : '🔧'
-    ctx.fillStyle = 'rgba(12, 18, 24, 0.92)'
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'; ctx.lineWidth = 1.6
-    ctx.beginPath(); ctx.arc(sx, sy, 12, 0, PI * 2); ctx.fill(); ctx.stroke()
-    ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    if (cat === 'place') {
+      // Yandex/Google-style iconic landmark badge (obsidian circle + golden star!)
+      ctx.fillStyle = 'rgba(14, 18, 26, 0.94)'
+      ctx.strokeStyle = '#c8ff00'; ctx.lineWidth = 1.9
+      ctx.beginPath(); ctx.arc(sx, sy, 11.5, 0, PI * 2); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#c8ff00'
+      ctx.beginPath()
+      for (let i = 0; i < 10; i++) {
+        const a = (i * PI) / 5 - PI / 2
+        const r = i % 2 === 0 ? 5.6 : 2.5
+        i === 0 ? ctx.moveTo(sx + cos(a) * r, sy + sin(a) * r) : ctx.lineTo(sx + cos(a) * r, sy + sin(a) * r)
+      }
+      ctx.closePath(); ctx.fill()
+      ctx.restore(); return
+    }
+    const ico = cat === 'race' ? 'R' : cat === 'garage' ? 'G' : cat === 'gas' ? 'A' : 'S'
+    const ringCol = cat === 'race' ? '#ff4d6d' : cat === 'garage' ? '#c8ff00' : cat === 'gas' ? '#38bdf8' : '#f59e0b'
+    ctx.fillStyle = 'rgba(12, 16, 22, 0.92)'
+    ctx.strokeStyle = ringCol; ctx.lineWidth = 1.8
+    ctx.beginPath(); ctx.arc(sx, sy, 11, 0, PI * 2); ctx.fill(); ctx.stroke()
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 10px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.fillText(ico, sx, sy + 0.5)
     ctx.restore()
   }
@@ -643,7 +764,8 @@
       ctx.restore()
     }
 
-    // Category POI Badges (Photo 8!)
+    // Category POI & Iconic Landmark Badges (Yandex/Google Maps clarity!)
+    const drawnLblCells = new Set()
     for (const p of allPOIs()) {
       if (p.cat === 'metro') {
         if (state.filter !== 'metro' && state.scale < 0.045) continue
@@ -659,12 +781,25 @@
         }
         continue
       }
-      if (state.filter !== 'all' && p.cat !== state.filter) continue
+      if (state.filter === 'place') { if (!p.place) continue }
+      else if (state.filter !== 'all' && p.cat !== state.filter) continue
       const [sx, sy] = proj(p.x, p.z)
       if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue
       const isDest = state.route && hypot(state.route.x - p.x, state.route.z - p.z) < 200
-      if (isDest || state.scale >= 0.015 || ['brest', 'grodno', 'vitebsk', 'mogilev', 'gomel', 'moscow', 'smolensk', 'vyazma', 'borisov', 'orsha'].includes(p.id)) {
-        drawPoiBadge(sx, sy, p.cat, isDest)
+      const macroPin = ['brest', 'grodno', 'vitebsk', 'mogilev', 'gomel', 'moscow', 'smolensk', 'vyazma', 'mir', 'nesvizh', 'polotsk', 'khatyn', 'pushcha', 'braslav', 'border'].includes(p.id)
+      if (isDest || state.filter === 'place' || state.scale >= 0.015 || macroPin) {
+        drawPoiBadge(sx, sy, p.place && state.filter === 'place' ? 'place' : p.cat, isDest)
+        // Show clean landmark title next to pin (collision-grid guarded so labels NEVER overlap!)
+        if (p.place && (state.scale >= 0.032 || (state.filter === 'place' && state.scale >= 0.002))) {
+          const cell = `${Math.round(sx / 145)},${Math.round(sy / 32)}`
+          if (!drawnLblCells.has(cell)) {
+            drawnLblCells.add(cell)
+            const shortNm = p.name.split('·')[0].trim()
+            ctx.font = '700 11px Manrope, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
+            ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(8, 12, 18, 0.94)'; ctx.strokeText(shortNm, sx + 15, sy)
+            ctx.fillStyle = isDest ? '#ffe01b' : '#f2f6fc'; ctx.fillText(shortNm, sx + 15, sy)
+          }
+        }
       }
     }
     if (state.route) {

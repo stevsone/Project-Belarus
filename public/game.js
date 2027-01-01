@@ -54866,16 +54866,31 @@ metalnessFactor*=1.-snw;`,
       T = (C, D) => {
         let mn = C.name || "";
         let I = /wheel|llanta|rueda|tire|tyre|neumat|rim/i.test(D) || /llanta|rueda|rim|wheel|tire|tyre|neumat/i.test(mn),
-          B = w(mn) || w(D),
+          hasMatName = !!mn && !/^material(\.\d+)?$/i.test(mn) && !/__0$/i.test(mn),
+          B = I ? 0 : (w(mn) || (hasMatName || e.id === "gallardo" ? 0 : w(D))),
           L = C.uuid + B + I;
         if (!E.has(L)) {
           let F = j4(C, B, n.u);
-          if ((e.id === "r34" || e.id === "mustang" || e.id === "gti" || e.id === "slr" || e.id === "db9" || e.id === "p997") && B === 20) {
-            F.color.setRGB(0.82, 0.02, 0.018);
-            F.emissive.setRGB(0.45, 0.01, 0.01);
-            F.emissiveIntensity = 0.72;
+          if (B === 20) {
+            const clearTailMap = !C.map || /^(is300|z350|eclipse|mustang|gti|r34|slr|db9|p997)$/.test(e.id);
+            if (clearTailMap) {
+              F.color.setRGB(0.82, 0.02, 0.018);
+              F.map = null;
+            }
+            F.emissive.setRGB(0.48, 0.01, 0.01);
+            F.emissiveIntensity = clearTailMap ? 0.78 : 0.45;
             F.roughness = 0.10;
             F.metalness = 0.12;
+            F.transparent = !1;
+            F.opacity = 1.0;
+          }
+          if (!B && Street.badges?.isLampLensMat?.(mn)) {
+            F.color.setRGB(0.92, 0.96, 1.0);
+            F.transparent = !0;
+            F.opacity = 0.16;
+            F.roughness = 0.04;
+            F.metalness = 0.10;
+            F.depthWrite = !1;
             F.map = null;
           }
           if (e.id === "r34" && /GL_basic_Glass_material/i.test(mn)) {

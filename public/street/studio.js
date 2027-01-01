@@ -636,30 +636,32 @@ Street.studio = function (canvas) {
         if (matMap.has(origMat)) return matMap.get(origMat)
         const name = origMat.name || ''
         const nl = name.toLowerCase()
-        const isGlass =
-          (/glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
-          name === '__db9_glass'
         const isHead = Street.badges?.isHeadlightMat
           ? Street.badges.isHeadlightMat(spec.id, name)
-          : ((/head.?l|drl|front.?l|faro(?!_tras)|faros|foquito/i.test(nl) &&
+          : ((/head.?l(ight|amp)|drl|front.?l(ight|amp)|faro(?!_tras)|faros|foquito/i.test(nl) &&
               !/base|fondo|tras|rear|brake|stop|rojo|dullplastic|moldings|glass|cristal/i.test(nl)) ||
               name === '__db9_head')
         const isTail = Street.badges?.isTaillightMat
           ? Street.badges.isTaillightMat(spec.id, name)
-          : (/(?<!e)tail|rear.?l|brake.?l|stop.?l|faro.?_?tras|luz_caj|rojo.?_?faro/i.test(nl) ||
+          : (/(?<!e)tail|rear.?l(ight|amp)|brake.?l(ight|amp)|stop.?l(ight|amp)|faro.?_?tras|luz_caj|rojo.?_?faro/i.test(nl) ||
               (spec.id === 'slr' && name === 'Material.002') ||
               name === '__db9_tail')
+        const isLampLens = !isHead && !isTail && (Street.badges?.isLampLensMat ? Street.badges.isLampLensMat(name) : /faros.?_?glass|cristal.*faro|lights_glass|ext_glass_light/i.test(nl))
+        const isGlass = !isHead && !isTail && !isLampLens && (
+          (/glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
+          name === '__db9_glass'
+        )
         const isLogo = Street.badges?.isLogoMat ? Street.badges.isLogoMat(name) : false
         const isSlrSeat = spec.id === 'slr' && name === 'Material.007'
         const isGrille = name === '__db9_grille' || /parrilla|reja|rejilla|grille/i.test(nl)
         const isMustangBase = spec.id === 'mustang' && /base.?faro/i.test(nl)
-        const isPaint = !isLogo && !isHead && !isTail && (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille'
-        const isRim = (src.model.rimMats || []).includes(origMat)
+        const isPaint = !isLogo && !isHead && !isTail && !isLampLens && (src.model.paint || []).includes(origMat) && name !== '__db9_glass' && name !== '__db9_grille'
+        const isRim = (src.model.rimMats || []).includes(origMat) || (spec.id === 'z350' && name === 'Material.003') || (spec.id === 'db9' && name === 'Rim_White') || (spec.id === 'gallardo' && name === 'RINES')
         const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
         const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho/i.test(nl)
-        const isBrake = /caliper|brake|freno|pinza|disco|rotor/i.test(nl)
-        const isPlastic = /plastic|dullplastic|matte|negro|black_mat|grille|parrilla|reja/i.test(nl) && !isPaint && !isChrome && !isGlass
+        const isBrake = /caliper|brake|freno|pinza|disco|rotor/i.test(nl) && !isTail
+        const isPlastic = /plastic|dullplastic|matte|negro|black_mat|grille|parrilla|reja/i.test(nl) && !isPaint && !isChrome && !isGlass && !isTail && !isHead
 
         const m = new T.MeshPhysicalMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
@@ -669,15 +671,15 @@ Street.studio = function (canvas) {
           metalnessMap: origMat.metalnessMap || null,
           roughness: isTire ? 0.86 : isPlastic ? 0.62 : (origMat.roughness ?? 0.32),
           metalness: isTire ? 0.04 : isBrake ? 0.78 : isPlastic ? 0.14 : (origMat.metalness ?? 0.18),
-          clearcoat: isPaint ? 1.0 : isGlass ? 0.96 : isChrome ? 0.55 : isHead || isTail ? 0.90 : 0.0,
-          clearcoatRoughness: isPaint ? 0.05 : isGlass ? 0.035 : 0.10,
-          reflectivity: isPaint || isGlass || isChrome ? 0.96 : 0.45,
-          ior: isGlass ? 1.54 : 1.50,
-          transparent: origMat.transparent || isGlass,
-          opacity: isGlass ? 0.58 : (origMat.opacity ?? 1.0),
+          clearcoat: isPaint ? 1.0 : isGlass || isLampLens ? 0.98 : isChrome ? 0.55 : isHead || isTail ? 0.92 : 0.0,
+          clearcoatRoughness: isPaint ? 0.05 : isGlass || isLampLens ? 0.03 : 0.09,
+          reflectivity: isPaint || isGlass || isLampLens || isChrome ? 0.96 : 0.45,
+          ior: isGlass || isLampLens ? 1.54 : 1.50,
+          transparent: origMat.transparent || isGlass || isLampLens,
+          opacity: isLampLens ? 0.16 : isGlass ? 0.58 : (origMat.opacity ?? 1.0),
           side: T.DoubleSide,
           envMap: studioEnv,
-          envMapIntensity: isPaint ? 1.85 : isGlass ? 2.35 : isChrome ? 2.1 : isRim ? 2.0 : 1.35,
+          envMapIntensity: isPaint ? 1.85 : isGlass || isLampLens ? 2.35 : isChrome ? 2.1 : isRim ? 2.0 : 1.35,
         })
         if (m.map) m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
         if (m.normalMap) m.normalMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
@@ -685,7 +687,15 @@ Street.studio = function (canvas) {
           m.normalScale = new T.Vector2(0.14, 0.14)
         }
 
-        if (isGlass) {
+        if (isLampLens) {
+          // Crystal-clear polycarbonate headlight/taillight lens cover so optics shine through cleanly!
+          m.color.setHex(0xeef6ff)
+          m.map = null
+          m.roughness = 0.04
+          m.metalness = 0.12
+          m.opacity = 0.16
+          m.depthWrite = false
+        } else if (isGlass) {
           m.color.setHex(0x0a121c)
           m.roughness = 0.05
           m.metalness = 0.25
@@ -739,11 +749,18 @@ Street.studio = function (canvas) {
           m.roughness = 0.06
           m.envMapIntensity = 2.2
         } else if (isTail) {
-          m.color.setHex(0x88060a)
-          m.emissive = new T.Color(0xd81018)
-          m.emissiveIntensity = 1.05
-          m.roughness = 0.10
-          m.envMapIntensity = 1.8
+          const clearTailMap = !origMat.map || /^(is300|z350|eclipse|mustang|gti|r34|slr|db9|p997)$/.test(spec.id)
+          if (clearTailMap) {
+            m.map = null
+            m.color.setHex(0x9a080e)
+          }
+          m.transparent = false
+          m.opacity = 1.0
+          m.emissive = new T.Color(0xe4141c)
+          m.emissiveIntensity = clearTailMap ? 1.15 : 0.72
+          m.roughness = 0.09
+          m.metalness = 0.14
+          m.envMapIntensity = 1.9
         } else if (isChrome) {
           m.metalness = 0.92
           m.roughness = 0.08
@@ -786,9 +803,11 @@ Street.studio = function (canvas) {
           m.envMapIntensity = 0.55
         } else if (isRim) {
           if (setup.rim > 0) m.color.setHex(rimHex)
+          else if (m.color.r > 0.88 && m.color.g > 0.88 && m.color.b > 0.88) m.color.setHex(0xc4ccd6)
+          else if (spec.id === 'z350') m.color.setHex(0x9aa3b0)
           m.metalness = 0.88
-          m.roughness = 0.14
-          m.clearcoat = 0.45
+          m.roughness = 0.15
+          m.clearcoat = 0.48
           m.clearcoatRoughness = 0.08
           m.envMapIntensity = 2.15
         }

@@ -346,7 +346,12 @@
     const roomIn = document.querySelector('#uRoom')
     nick = getDefaultNick()
     room = getInitialRoom()
-    if (nickIn) nickIn.value = nick
+    if (nickIn) {
+      nickIn.value = nick
+      nickIn.addEventListener('change', () => {
+        if (Street.setPlayerNick) Street.setPlayerNick(nickIn.value)
+      })
+    }
     if (roomIn) roomIn.value = room
     const btnJoin = document.querySelector('#uNetJoin')
     const btnLeave = document.querySelector('#uNetLeave')

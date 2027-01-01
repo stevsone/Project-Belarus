@@ -19,10 +19,7 @@
 #menu,
 #load,
 #trip {
-  background:
-    linear-gradient(90deg, rgba(8, 10, 10, 0.94), rgba(8, 10, 10, 0.76) 21%, transparent 65%),
-    linear-gradient(0deg, #060808d9, transparent 42%, #06070709 77%, #06070699),
-    url(hangar.png) 50% 50% / cover;
+  background: #090c12;
   color: var(--paper);
 }
 #menu {
