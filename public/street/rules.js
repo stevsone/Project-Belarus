@@ -1,163 +1,69 @@
-// Obsidian Telemetry 2-Column Settings Window (macOS Sequoia × GT7 Dark Glass) + ПДД + Car Optics
+// Clean, Effortless, Unified Collapsible Settings Engine (Obsidian Glass · Inspired by nfsrevived.com/mw)
+// Features: clear icons, accordion collapse/expand sections, +/- steppers, tactile sliders, plain-Russian hints,
+// render sharpness control, gyroscope tilt steering calibration, tablet/mobile responsive layout & keyboard legend!
 ;(() => {
-  let saved = {}
-  try { saved = JSON.parse(localStorage.byRealism1 || '{}') } catch {}
+  window.Street = window.Street || {}
+  Street.realism = Street.realism || { damage: true, pdd: true }
+  try {
+    if (localStorage.byDamage === '0') Street.realism.damage = false
+    if (localStorage.byPdd === '0') Street.realism.pdd = false
+    if (localStorage.byActiveAero === '0') Street.activeAero = false
+    else if (Street.activeAero === undefined) Street.activeAero = true
+  } catch {}
 
-  Street.realism = {
-    damage: saved.damage !== undefined ? !!saved.damage : true,
-    pdd: saved.pdd !== undefined ? !!saved.pdd : false,
-  }
-  Street.pddLimit = 60
-  Street.pddStats = { fines: 0, violations: 0, cleanStreak: 0 }
-  Street.optics = { left: false, right: false, hazard: false }
-  Street.lowBeam = true
+  let activeTab = 'graphics'
 
-  function saveRealism() {
-    try { localStorage.byRealism1 = JSON.stringify(Street.realism) } catch {}
-  }
-
-  let lastFineAt = 0, pddAlertTimer = null
-
-  function showPddAlert(title, detail, fineByn = 0) {
-    const now = performance.now()
-    if (now - lastFineAt < 3800) return
-    lastFineAt = now
-    if (fineByn > 0) {
-      Street.pddStats.fines += fineByn
-      Street.pddStats.violations++
-      Street.pddStats.cleanStreak = 0
-    }
-    let el = document.getElementById('uPddAlert')
-    if (!el) {
-      el = document.createElement('div')
-      el.id = 'uPddAlert'
-      document.body.appendChild(el)
-    }
-    el.innerHTML = `<strong>ГАИ БЕЛАРУСИ · ${title}</strong><span>${detail}${fineByn ? ` · Штраф ${fineByn} BYN` : ''}</span>`
-    el.classList.add('show')
-    clearTimeout(pddAlertTimer)
-    pddAlertTimer = setTimeout(() => el.classList.remove('show'), 3400)
-    updatePddBadge()
+  const NAV_ICONS = {
+    graphics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>',
+    controls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="3"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="17.5" cy="13" r=".9" fill="currentColor"/></svg>',
+    world:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    vehicle:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.3-4.6A2 2 0 0 0 13.9 4H10a2 2 0 0 0-1.8 1.1L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+    audio:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   }
 
-  function updatePddBadge() {
-    const kmh = Math.round(Math.abs(window.__g?.P?.v || 0) * 3.6)
-    const over = kmh > Street.pddLimit + 18
-    // Keep unified bottom-left Navigation Pod speed-limit sign live at all times!
-    const limEl = document.getElementById('uNavLimit')
-    if (limEl) {
-      limEl.textContent = String(Street.pddLimit)
-      limEl.classList.toggle('over', Street.realism.pdd && over)
-    }
+  const swBtn = (id, label, desc, extraAttr = '') => `
+    <div class="ag-row">
+      <div class="ag-row-txt"><b>${label}</b><small>${desc}</small></div>
+      <button type="button" class="ag-switch" ${id ? `id="${id}"` : ''} ${extraAttr} role="switch" aria-checked="false"><i></i></button>
+    </div>`
 
-    let badge = document.getElementById('uPddBadge')
-    if (!badge) {
-      badge = document.createElement('div')
-      badge.id = 'uPddBadge'
-      document.getElementById('hud')?.appendChild(badge)
-    }
-    badge.hidden = !Street.realism.pdd
-    if (!Street.realism.pdd) return
-    badge.innerHTML = `
-      <div class="pdd-sign ${over ? 'over' : ''}">${Street.pddLimit}</div>
-      <div class="pdd-meta">
-        <b>ПДД активны</b>
-        <span>Штрафы: ${Street.pddStats.fines} BYN</span>
+  const stepperSlider = (idPrefix, label, desc, min, max, step, val, unit = '%') => `
+    <div class="ag-row ag-slider-row">
+      <div class="ag-slider-top">
+        <div class="ag-row-txt"><b>${label}</b><small>${desc}</small></div>
+        <div class="ag-stepper">
+          <button type="button" class="ag-step-btn" data-step="-1" data-target="${idPrefix}" aria-label="Уменьшить">−</button>
+          <span class="ag-step-val" id="${idPrefix}Val">${val}${unit}</span>
+          <button type="button" class="ag-step-btn" data-step="1" data-target="${idPrefix}" aria-label="Увеличить">+</button>
+        </div>
       </div>
-    `
-  }
+      <input id="${idPrefix}Rng" type="range" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}">
+    </div>`
 
-  Street.onCollision = (impact) => {
-    if (!Street.realism.pdd || impact < 4.5) return
-    showPddAlert('ДТП / СТОЛКНОВЕНИЕ', 'Нарушение дистанции и безопасности', 120)
-  }
-
-  let checkAccum = 0, lastRedX = 1e9, lastRedZ = 1e9
-
-  Street.updatePDD = (dt) => {
-    const api = window.__g
-    if (!api || api.S.mode !== 'play' || Street.onFoot?.active) return
-    checkAccum += dt
-    if (checkAccum < 0.25) return
-    checkAccum = 0
-
-    const p = api.P
-    const kmh = Math.abs(p.v || 0) * 3.6
-    const zone = api.C?.zone ? api.C.zone(p.x, p.z) : 2
-    Street.pddLimit = zone === 2 ? 60 : zone === 1 ? 80 : 100
-    updatePddBadge()
-    if (!Street.realism.pdd) return
-
-    if (kmh > Street.pddLimit + 22) {
-      const over = Math.round(kmh - Street.pddLimit)
-      showPddAlert('ПРЕВЫШЕНИЕ СКОРОСТИ', `+${over} км/ч (лимит ${Street.pddLimit} км/ч)`, over > 40 ? 160 : 40)
-    }
-    if (kmh > 18 && api.T?.phase) {
-      const phase = api.T.phase(p.x, p.z, p.a)
-      if (phase === 2 && Math.hypot(p.x - lastRedX, p.z - lastRedZ) > 35) {
-        const stName = document.querySelector('#st b')?.textContent || ''
-        if (stName && api.C?.roadDist?.(p.x, p.z) < 6) {
-          lastRedX = p.x; lastRedZ = p.z
-          showPddAlert('ПРОЕЗД НА КРАСНЫЙ', 'Останавливайтесь на красный сигнал светофора', 80)
-        }
-      }
-    }
-  }
+  const acc = (title, badge, body, open = true) => `
+    <details class="ag-acc"${open ? ' open' : ''}>
+      <summary class="ag-acc-head">
+        <span class="ag-acc-chev" aria-hidden="true">▾</span>
+        <span class="ag-acc-ttl">${title}</span>
+        ${badge ? `<span class="ag-acc-badge">${badge}</span>` : ''}
+      </summary>
+      <div class="ag-acc-body">${body}</div>
+    </details>`
 
   Street.setDamageMode = (on) => {
     Street.realism.damage = !!on
-    saveRealism()
-    if (!on) window.__g?.repair?.()
-    window.__g?.toast?.(on ? 'Повреждения ВКЛ' : 'Повреждения ВЫКЛ', on ? 'Кузов мнётся при ДТП' : 'Кузов и фары неуязвимы', 1.6)
+    try { localStorage.byDamage = on ? '1' : '0' } catch {}
     syncAllSettingsUI()
+    window.__g?.toast?.('Повреждения кузова', on ? 'Включены' : 'Выключены', 1.4)
   }
 
   Street.setPddMode = (on) => {
     Street.realism.pdd = !!on
-    saveRealism()
-    updatePddBadge()
-    window.__g?.toast?.(on ? 'Режим ПДД ВКЛ' : 'Режим ПДД ВЫКЛ', on ? 'Соблюдайте светофоры и скорость' : 'Свободная езда без штрафов', 1.6)
+    try { localStorage.byPdd = on ? '1' : '0' } catch {}
     syncAllSettingsUI()
+    window.__g?.toast?.('Режим ПДД и ГАИ', on ? 'Включён' : 'Выключен', 1.4)
   }
 
-  Street.toggleOptic = (which) => {
-    const o = Street.optics
-    if (which === 'left') { o.left = !o.left; if (o.left) { o.right = false; o.hazard = false } }
-    else if (which === 'right') { o.right = !o.right; if (o.right) { o.left = false; o.hazard = false } }
-    else if (which === 'hazard') { o.hazard = !o.hazard; if (o.hazard) { o.left = false; o.right = false } }
-    // Sync popover and mobile blinker pills
-    document.querySelectorAll('[data-optic]').forEach((b) => {
-      b.classList.toggle('on', !!o[b.dataset.optic])
-    })
-    document.querySelectorAll('[data-mblink]').forEach((b) => {
-      const k = b.dataset.mblink
-      b.classList.toggle('on', !!(o[k] || o.hazard))
-    })
-    const label = o.hazard ? 'Аварийная сигнализация' : o.left ? 'Левый поворотник' : o.right ? 'Правый поворотник' : 'Поворотники выкл.'
-    window.__g?.toast?.('Сигналы', label, 1.0)
-  }
-
-  // Uniform 1.75px monochrome outline SVG icons for the 2-column sidebar
-  const NAV_ICONS = {
-    graphics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>',
-    world: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
-    vehicle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2.3-5.2A2 2 0 0 1 7.1 5.6h9.8a2 2 0 0 1 1.8 1.2L21 12v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></svg>',
-    audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    controls: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>',
-  }
-
-  let activeTab = 'graphics'
-
-  const swBtn = (id, label, desc, extraAttr = '') => `
-    <div class="ag-row">
-      <div class="ag-row-txt">
-        <b>${label}</b>
-        <small>${desc}</small>
-      </div>
-      <button type="button" ${id ? `id="${id}"` : ''} ${extraAttr} class="ag-switch" role="switch" aria-checked="false" aria-label="${label}"><i></i></button>
-    </div>`
-
-  // ===== OBSIDIAN TELEMETRY 2-COLUMN SETTINGS WINDOW =====
   function ensureModal() {
     let modal = document.getElementById('uHelpModal')
     if (modal) return modal
@@ -169,7 +75,7 @@
       .join('')
 
     modal.innerHTML = `
-      <div class="ag-sheet ag-settings-v2" role="dialog" aria-modal="true" aria-labelledby="uhTitle">
+      <div class="ag-sheet ag-settings-v2 ag-settings-v3" role="dialog" aria-modal="true" aria-labelledby="uhTitle">
         <!-- Left Sidebar Rail -->
         <aside class="ag-sidebar" aria-label="Разделы настроек">
           <div class="ag-sb-brand">
@@ -177,73 +83,172 @@
             <h2>Настройки</h2>
           </div>
           <nav class="ag-sb-nav" role="tablist">
-            <button type="button" role="tab" data-uhtab="graphics" class="on"><span class="ag-sb-ico">${NAV_ICONS.graphics}</span><span>Графика и стиль</span></button>
+            <button type="button" role="tab" data-uhtab="graphics" class="on"><span class="ag-sb-ico">${NAV_ICONS.graphics}</span><span>Графика и HD</span></button>
+            <button type="button" role="tab" data-uhtab="controls"><span class="ag-sb-ico">${NAV_ICONS.controls}</span><span>Управление</span></button>
             <button type="button" role="tab" data-uhtab="world"><span class="ag-sb-ico">${NAV_ICONS.world}</span><span>Время и погода</span></button>
             <button type="button" role="tab" data-uhtab="vehicle"><span class="ag-sb-ico">${NAV_ICONS.vehicle}</span><span>Авто и физика</span></button>
             <button type="button" role="tab" data-uhtab="audio"><span class="ag-sb-ico">${NAV_ICONS.audio}</span><span>Звук и радио</span></button>
-            <button type="button" role="tab" data-uhtab="controls"><span class="ag-sb-ico">${NAV_ICONS.controls}</span><span>Управление</span></button>
           </nav>
           <div class="ag-sb-hw">
-            <span class="ag-sb-hw-k">СИСТЕМА</span>
-            <b id="uhHwActive">АВТО</b>
+            <span class="ag-sb-hw-k">АКТИВНЫЙ ПРОФИЛЬ</span>
+            <b id="uhHwActive">АВТО HD</b>
             <small id="uhHwShort">Подбор под устройство</small>
           </div>
         </aside>
 
-        <!-- Right Spacious Settings Canvas -->
+        <!-- Right Clear Accordion Canvas -->
         <section class="ag-main">
           <header class="ag-main-head">
             <div>
-              <h3 id="uhTitle">Графика и стиль</h3>
-              <p id="uhSubtitle">Качество рендера, профиль устройства и визуальная палитра</p>
+              <h3 id="uhTitle">Графика и HD</h3>
+              <p id="uhSubtitle">Чёткость рендера, профиль под ваше устройство и визуальный стиль</p>
             </div>
-            <button type="button" id="uHelpClose" class="ag-close" aria-label="Закрыть">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-            </button>
+            <div class="ag-head-acts">
+              <button type="button" id="uhResetBtn" class="ag-head-reset" title="Сбросить настройки графики и управления">Сброс</button>
+              <button type="button" id="uHelpClose" class="ag-close" aria-label="Закрыть настройки">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+              </button>
+            </div>
           </header>
 
           <div class="ag-body">
-            <!-- PANE 1: GRAPHICS & VISUAL STYLE -->
+            <!-- PANE 1: GRAPHICS & SHARPNESS -->
             <div class="ag-pane" data-uhpane="graphics">
               <div class="ag-hw-banner">
                 <div class="ag-hw-meta">
                   <span class="ag-label">ВАШЕ УСТРОЙСТВО</span>
                   <b id="uhHwSummary">Определение GPU...</b>
-                  <small id="uhHwDesc">Оптимальный профиль подбирается автоматически.</small>
+                  <small id="uhHwDesc">Оптимальная чёткость подбирается автоматически.</small>
                 </div>
-                <span class="ag-pill-badge" id="uhHwPill">АВТО</span>
+                <span class="ag-pill-badge" id="uhHwPill">АВТО HD</span>
               </div>
 
-              <div class="ag-sec-title">Профиль производительности</div>
-              <div class="ag-prof-grid" id="uhPerfModes">
-                <button type="button" data-perfmode="auto"><b>Авто</b><small>Адаптация под Mac, ПК или смартфон</small></button>
-                <button type="button" data-perfmode="apple_cool"><b>Тихий MacBook</b><small>60 FPS, DPR 1.25× без нагрева</small></button>
-                <button type="button" data-perfmode="win_ultra"><b>Ультра PBR</b><small>4K тени, MSAA 4×, максимум деталей</small></button>
-                <button type="button" data-perfmode="win_balanced"><b>Баланс</b><small>Стабильные 60 FPS для ноутбуков</small></button>
-                <button type="button" data-perfmode="eco_laptop"><b>Эко</b><small>Облегчённые шейдеры для встройки</small></button>
-                <button type="button" data-perfmode="mobile_fast"><b>Смартфон</b><small>Плавные 60 FPS и экономия батареи</small></button>
-              </div>
+              ${acc('Качество и профиль устройства', 'Быстрый выбор', `
+                <div class="ag-prof-grid" id="uhPerfModes">
+                  <button type="button" data-perfmode="auto"><b>Авто HD</b><small>Само определит ПК, MacBook, планшет или телефон</small></button>
+                  <button type="button" data-perfmode="apple_cool"><b>Тихий MacBook</b><small>Чёткая Retina 1.5×, 60 FPS без перегрева</small></button>
+                  <button type="button" data-perfmode="win_ultra"><b>Ультра HD</b><small>4K-тени, MSAA 4×, максимум деталей</small></button>
+                  <button type="button" data-perfmode="win_balanced"><b>Баланс HD</b><small>Высокая резкость и плавные 60 FPS</small></button>
+                  <button type="button" data-perfmode="eco_laptop"><b>Эко ноутбук</b><small>Лёгкие тени без мыльной картинки</small></button>
+                  <button type="button" data-perfmode="mobile_fast"><b>Телефон / Планшет</b><small>HD-резкость при экономии батареи</small></button>
+                </div>
+              `, true)}
 
-              <div class="ag-sec-title">Стиль мира и персонажа</div>
-              <div class="ag-chip-row" id="uhStyleRow">${styleChips}</div>
+              ${acc('Чёткость картинки (против пикселей)', 'Рекомендуется 100%', `
+                <div class="ag-group">
+                  ${stepperSlider('uhSharp', 'Резкость рендера', 'Больше — чётче дома и машины. Меньше — выше FPS на слабом железе', 75, 150, 5, 100, '%')}
+                </div>
+              `, true)}
 
-              <div class="ag-sec-title">Пресет NFS Most Wanted</div>
-              <div class="ag-seg-inline" id="uhMwLookRow">
-                <button type="button" data-setmwlook="x360">X360 Enhanced</button>
-                <button type="button" data-setmwlook="clean">Clean</button>
-                <button type="button" data-setmwlook="original">Original 2005</button>
-              </div>
+              ${acc('Эффекты рендера', 'Выкл. ускорит FPS', `
+                <div class="ag-group">
+                  ${swBtn('', 'Свечение фар и фонарей (Bloom)', 'Мягкий ореол вокруг огней и вывесок', 'data-fxmodal="bloom"')}
+                  ${swBtn('', 'Объёмный свет', 'Лучи фар и солнца в тумане и на закате', 'data-fxmodal="volumetric"')}
+                  ${swBtn('', 'Цветокоррекция', 'Приятный киноконтраст без засветов', 'data-fxmodal="grading"')}
+                  ${swBtn('', 'Отражения на асфальте', 'Мокрые дороги и отражения в стёклах зданий', 'data-fxmodal="reflections"')}
+                </div>
+              `, false)}
 
-              <div class="ag-sec-title">Эффекты рендера</div>
-              <div class="ag-group">
-                ${swBtn('', 'Emissive Bloom', 'Мягкое свечение фар, фонарей и вывесок', 'data-fxmodal="bloom"')}
-                ${swBtn('', 'Объёмный свет', 'Лучи фар и солнца в тумане и сумерках', 'data-fxmodal="volumetric"')}
-                ${swBtn('', 'Цветокоррекция', 'Сбалансированный киноконтраст без засветов', 'data-fxmodal="grading"')}
-                ${swBtn('', 'Отражения', 'Мокрый асфальт и зеркальные фасады зданий', 'data-fxmodal="reflections"')}
-              </div>
+              ${acc('Стиль мира и пресет NFS', 'Внешний вид', `
+                <div class="ag-sub-lbl">Стиль мира и персонажа</div>
+                <div class="ag-chip-row" id="uhStyleRow">${styleChips}</div>
+                <div class="ag-sub-lbl" style="margin-top:14px">Цветовой пресет NFS Most Wanted</div>
+                <div class="ag-seg-inline" id="uhMwLookRow">
+                  <button type="button" data-setmwlook="x360">X360 Enhanced</button>
+                  <button type="button" data-setmwlook="clean">Clean</button>
+                  <button type="button" data-setmwlook="original">Original 2005</button>
+                </div>
+              `, false)}
             </div>
 
-            <!-- PANE 2: REGIONAL CLOCK, TIME OF DAY & WEATHER -->
+            <!-- PANE 2: CONTROLS, TILT STEERING, MOBILE & TABLET -->
+            <div class="ag-pane" data-uhpane="controls" hidden>
+              ${acc('Телефон и планшет (Сенсор и Наклон)', 'Для мобильных', `
+                <div class="ag-group">
+                  ${swBtn('uSetTouch', 'Сенсорные педали и кнопки', 'Показать педали ГАЗ / ТОРМОЗ, руль и панель на экране')}
+                  <div class="ag-row ag-row-stack-sm">
+                    <div class="ag-row-txt">
+                      <b>Как поворачивать машину</b>
+                      <small>Выберите удобный способ: наклон экрана как в гонках, стрелки или слайдер</small>
+                    </div>
+                    <div class="ag-seg-inline compact" id="uhSteerMode">
+                      <button type="button" data-steermode="tilt">Наклон</button>
+                      <button type="button" data-steermode="buttons">Стрелки</button>
+                      <button type="button" data-steermode="slider">Слайдер</button>
+                    </div>
+                  </div>
+                  <div class="ag-row ag-row-stack-sm" id="uhTiltActionsRow">
+                    <div class="ag-row-txt">
+                      <b>Датчик наклона (Гироскоп)</b>
+                      <small id="uhTiltStatus">Нажмите «Разрешить», если играете на iPhone/iPad</small>
+                    </div>
+                    <div class="ag-inline-btns">
+                      <button type="button" id="uhTiltPermBtn" class="ag-mini-btn primary">Разрешить</button>
+                      <button type="button" id="uhTiltCalBtn" class="ag-mini-btn">Ноль 0°</button>
+                    </div>
+                  </div>
+                  ${stepperSlider('uhTiltSens', 'Чувствительность наклона', 'Насколько резко руль реагирует на поворот телефона', 60, 240, 10, 120, '%')}
+                  ${stepperSlider('uhTiltDead', 'Мёртвая зона (прямо)', 'Небольшой запас, чтобы машина не виляла сама', 2, 14, 1, 4, '°')}
+                  <div class="ag-row ag-row-stack-sm">
+                    <div class="ag-row-txt">
+                      <b>Размер педалей и кнопок</b>
+                      <small>Удобнее для маленького телефона или широкого планшета</small>
+                    </div>
+                    <div class="ag-seg-inline compact" id="uhPedalSize">
+                      <button type="button" data-pedalsize="sm">Компакт</button>
+                      <button type="button" data-pedalsize="md">Стандарт</button>
+                      <button type="button" data-pedalsize="lg">Крупные</button>
+                    </div>
+                  </div>
+                </div>
+              `, true)}
+
+              ${acc('Профиль игрока', 'Ник', `
+                <div class="ag-group">
+                  <div class="ag-row">
+                    <div class="ag-row-txt">
+                      <b>Ваш ник: <span id="uhNickLbl">Игрок</span></b>
+                      <small>Отображается в главном меню, чате и онлайн-заездах</small>
+                    </div>
+                    <button type="button" id="uhChangeNick" class="ag-mini-btn">Изменить</button>
+                  </div>
+                </div>
+              `, false)}
+
+              ${acc('Клавиши на клавиатуре (ПК)', 'Справочник', `
+                <div class="uh-cols3">
+                  <div class="uh-col">
+                    <h4>Вождение</h4>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>W</kbd><kbd>↑</kbd></span><b>Газ</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>S</kbd><kbd>↓</kbd></span><b>Тормоз / назад</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>A</kbd><kbd>D</kbd></span><b>Руль влево / вправо</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Пробел</kbd></span><b>Ручник / дрифт</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Shift</kbd></span><b>Нитро (N₂O)</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Ctrl</kbd></span><b>Слоу-мо</b></div>
+                  </div>
+                  <div class="uh-col">
+                    <h4>Свет и поворотники</h4>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>Q</kbd><kbd>1</kbd></span><b>Левый поворотник</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>E</kbd><kbd>3</kbd></span><b>Правый поворотник</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>X</kbd><kbd>2</kbd></span><b>Аварийка</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>B</kbd><kbd>U</kbd></span><b>Ближний / дальний</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>H</kbd></span><b>Сигнал</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>I</kbd></span><b>Двигатель</b></div>
+                  </div>
+                  <div class="uh-col">
+                    <h4>Мир и автомобиль</h4>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>F</kbd></span><b>Выйти пешком / метро</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>C</kbd></span><b>Смена камеры</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>K</kbd><kbd>T</kbd></span><b>Капот / багажник</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>M</kbd></span><b>Карта мира HD</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>G</kbd></span><b>Гараж и автопарк</b></div>
+                    <div class="uh-krow"><span class="uh-caps"><kbd>P</kbd></span><b>Пауза</b></div>
+                  </div>
+                </div>
+              `, false)}
+            </div>
+
+            <!-- PANE 3: REGIONAL CLOCK, TIME OF DAY & WEATHER -->
             <div class="ag-pane" data-uhpane="world" hidden>
               <div class="ag-clock-card">
                 <div>
@@ -254,174 +259,106 @@
                 <span class="ag-live-pill" id="uhClockBadge"><i></i> LIVE</span>
               </div>
 
-              <div class="ag-sec-title">Синхронизация</div>
-              <div class="ag-group">
-                ${swBtn('uSetRealTime', 'Реальное время региона', 'Автоматически синхронизирует небо и часы с Беларусью и Москвой (UTC+3)')}
-              </div>
-
-              <div class="ag-sec-title">Время суток (ручной выбор)</div>
-              <div class="ag-chip-row" id="uhMoodRow">
-                <button type="button" data-setmood="dawn">Рассвет</button>
-                <button type="button" data-setmood="day">День</button>
-                <button type="button" data-setmood="golden">Закат</button>
-                <button type="button" data-setmood="evening">Вечер</button>
-                <button type="button" data-setmood="night">Ночь</button>
-                <button type="button" data-setmood="nightFog">Ночь · Туман</button>
-                <button type="button" data-setmood="neon">Неон-ночь</button>
-              </div>
-
-              <div class="ag-sec-title">Погодные условия</div>
-              <div class="ag-chip-row" id="uhCondRow">
-                <button type="button" data-setcond="dry">Ясно</button>
-                <button type="button" data-setcond="cloudy">Пасмурно</button>
-                <button type="button" data-setcond="drizzle">Дождь</button>
-                <button type="button" data-setcond="storm">Гроза</button>
-                <button type="button" data-setcond="fog">Туман</button>
-                <button type="button" data-setcond="snow">Снегопад</button>
-                <button type="button" data-setcond="blizzard">Метель</button>
-              </div>
-
-              <div class="ag-sec-title">Атмосфера и дорога</div>
-              <div class="ag-group">
-                <div class="ag-row ag-slider-row">
-                  <div class="ag-slider-top"><b>Сугробы на дорогах</b><span id="uhDriftVal">0%</span></div>
-                  <input id="uhDriftRng" type="range" min="0" max="100" value="0" aria-label="Сугробы на дорогах">
+              ${acc('Синхронизация и время суток', 'Минск / Москва', `
+                <div class="ag-group" style="margin-bottom:12px">
+                  ${swBtn('uSetRealTime', 'Реальное время региона', 'Небо и освещение автоматически совпадают с текущим временем (UTC+3)')}
                 </div>
-                <div class="ag-row ag-slider-row">
-                  <div class="ag-slider-top"><b>Плотность тумана</b><span id="uhFogVal">0%</span></div>
-                  <input id="uhFogRng" type="range" min="0" max="100" value="0" aria-label="Плотность тумана">
+                <div class="ag-chip-row" id="uhMoodRow">
+                  <button type="button" data-setmood="dawn">Рассвет</button>
+                  <button type="button" data-setmood="day">День</button>
+                  <button type="button" data-setmood="golden">Закат</button>
+                  <button type="button" data-setmood="evening">Вечер</button>
+                  <button type="button" data-setmood="night">Ночь</button>
+                  <button type="button" data-setmood="nightFog">Ночь · Туман</button>
+                  <button type="button" data-setmood="neon">Неон-ночь</button>
                 </div>
-              </div>
+              `, true)}
+
+              ${acc('Погодные условия', 'Климат', `
+                <div class="ag-chip-row" id="uhCondRow">
+                  <button type="button" data-setcond="dry">Ясно</button>
+                  <button type="button" data-setcond="cloudy">Пасмурно</button>
+                  <button type="button" data-setcond="drizzle">Дождь</button>
+                  <button type="button" data-setcond="storm">Гроза</button>
+                  <button type="button" data-setcond="fog">Туман</button>
+                  <button type="button" data-setcond="snow">Снегопад</button>
+                  <button type="button" data-setcond="blizzard">Метель</button>
+                </div>
+              `, true)}
+
+              ${acc('Сугробы и туман', 'Ползунки', `
+                <div class="ag-group">
+                  ${stepperSlider('uhDrift', 'Сугробы на дорогах', 'Количество снега и налёта на проезжей части', 0, 100, 5, 0, '%')}
+                  ${stepperSlider('uhFog', 'Плотность тумана', 'Густота дымки и дальность видимости', 0, 100, 5, 0, '%')}
+                </div>
+              `, false)}
             </div>
 
-            <!-- PANE 3: VEHICLE, PHYSICS, AERO & REALISM -->
+            <!-- PANE 4: VEHICLE, PHYSICS, AERO & REALISM -->
             <div class="ag-pane" data-uhpane="vehicle" hidden>
-              <div class="ag-sec-title">Прострелы выхлопа и пламя</div>
-              <div class="ag-seg-inline" id="uhPopsRow">
-                <button type="button" data-setpops="original">Original</button>
-                <button type="button" data-setpops="realistic">Realistic</button>
-                <button type="button" data-setpops="aggressive">Aggressive</button>
-              </div>
+              ${acc('Выхлоп и электроника', 'Вождение', `
+                <div class="ag-sub-lbl">Прострелы выхлопа и пламя</div>
+                <div class="ag-seg-inline" id="uhPopsRow" style="margin-bottom:12px">
+                  <button type="button" data-setpops="original">Обычный</button>
+                  <button type="button" data-setpops="realistic">Реалистичный</button>
+                  <button type="button" data-setpops="aggressive">Громкий</button>
+                </div>
+                <div class="ag-group">
+                  ${swBtn('uSetAero', 'Активный спойлер', 'Автоматический воздушный тормоз SLR / Gallardo / 911')}
+                  ${swBtn('uSetTcs', 'Антибукс (TCS)', 'Помогает не срываться в пробуксовку на старте')}
+                  ${swBtn('uSetAbs', 'Система ABS', 'Не даёт колёсам заблокироваться при резком тормозе')}
+                </div>
+              `, true)}
 
-              <div class="ag-sec-title">Электроника автомобиля</div>
-              <div class="ag-group">
-                ${swBtn('uSetAero', 'Активная аэродинамика', 'Выдвижной спойлер и воздушный тормоз SLR / Gallardo / 911')}
-                ${swBtn('uSetTcs', 'Антибукс (TCS)', 'Стабилизация тяги при резком разгоне')}
-                ${swBtn('uSetAbs', 'Система ABS', 'Контроль блокировки колёс при торможении')}
-              </div>
-
-              <div class="ag-sec-title">Реализм, ПДД и ДАІ</div>
-              <div class="ag-group">
-                ${swBtn('uTogDamage', 'Повреждения кузова', 'Вмятины, разбитые фары и дым при столкновениях')}
-                ${swBtn('uTogPdd', 'Режим ПДД и ГАИ', 'Контроль красного света, лимитов 60 / 80 / 100 и штрафов')}
-                ${swBtn('uTogCop', 'Патрули ДАІ', 'Патрульные экипажи на улицах Минска')}
-                ${swBtn('uTogPursuit', 'Погони ДАІ (Most Wanted)', 'Динамические погони уровня Heat ×1–×5')}
-              </div>
+              ${acc('Реализм, ПДД и ДАІ', 'Город', `
+                <div class="ag-group">
+                  ${swBtn('uTogDamage', 'Повреждения кузова', 'Вмятины, разбитые фары и дым при авариях')}
+                  ${swBtn('uTogPdd', 'Режим ПДД и штрафы', 'Красный свет, ограничения 60 / 80 / 100 км/ч')}
+                  ${swBtn('uTogCop', 'Патрули ДАІ', 'Патрульные машины на улицах Минска')}
+                  ${swBtn('uTogPursuit', 'Погони ДАІ (Most Wanted)', 'Динамические погони уровня Heat ×1–×5')}
+                </div>
+              `, false)}
             </div>
 
-            <!-- PANE 4: AUDIO & NFS RADIO -->
+            <!-- PANE 5: AUDIO & NFS RADIO -->
             <div class="ag-pane" data-uhpane="audio" hidden>
-              <div class="ag-sec-title">Автомагнитола NFS (62 трека)</div>
-              <div class="ag-group">
-                <div class="ag-row ag-audio-now">
-                  <div class="ag-row-txt">
-                    <span class="ag-label">СЕЙЧАС ИГРАЕТ</span>
-                    <b id="uhRadTitle">Riders On The Storm</b>
-                    <small id="uhRadArtist">NFS Soundtrack</small>
+              ${acc('Автомагнитола NFS (62 трека)', 'Музыка', `
+                <div class="ag-group">
+                  <div class="ag-row ag-audio-now">
+                    <div class="ag-row-txt">
+                      <span class="ag-label">СЕЙЧАС ИГРАЕТ</span>
+                      <b id="uhRadTitle">Riders On The Storm</b>
+                      <small id="uhRadArtist">NFS Soundtrack</small>
+                    </div>
+                    <div class="ag-audio-ctrls">
+                      <button type="button" id="uhRadPrev" title="Предыдущий">⏮</button>
+                      <button type="button" id="uhRadPlay" class="primary" title="Играть / Пауза">▶</button>
+                      <button type="button" id="uhRadNext" title="Следующий">⏭</button>
+                      <button type="button" id="uhRadShuf" title="Перемешать">⇄</button>
+                    </div>
                   </div>
-                  <div class="ag-audio-ctrls">
-                    <button type="button" id="uhRadPrev" title="Предыдущий">⏮</button>
-                    <button type="button" id="uhRadPlay" class="primary" title="Играть / Пауза">▶</button>
-                    <button type="button" id="uhRadNext" title="Следующий">⏭</button>
-                    <button type="button" id="uhRadShuf" title="Перемешать">⇄</button>
-                  </div>
+                  ${stepperSlider('uhRad', 'Громкость музыки', 'Отдельно от звука двигателя и поворотников', 0, 100, 5, 56, '%')}
                 </div>
-                <div class="ag-row ag-slider-row">
-                  <div class="ag-slider-top">
-                    <b>Громкость радио</b>
-                    <span id="uhRadVolVal">56%</span>
-                  </div>
-                  <input id="uhRadVol" type="range" min="0" max="100" value="56" aria-label="Громкость радио">
-                </div>
-              </div>
+              `, true)}
 
-              <div class="ag-sec-title">Двигатели и салонная акустика</div>
-              <div class="ag-group">
-                <div class="ag-row">
-                  <div class="ag-row-txt">
-                    <b>BMW M3 GTR · Онборд Нюрбургринг</b>
-                    <small>8-полосная запись P60B40 V8 + прямозубая КПП Hewland</small>
+              ${acc('Звуки двигателей', 'Акустика', `
+                <div class="ag-group">
+                  <div class="ag-row">
+                    <div class="ag-row-txt">
+                      <b>BMW M3 GTR · Нюрбургринг</b>
+                      <small>8-полосный онборд P60B40 V8 и характерный вой КПП Hewland</small>
+                    </div>
+                    <span class="ag-pill-badge subtle">RING WAV</span>
                   </div>
-                  <span class="ag-pill-badge subtle">RING WAV</span>
-                </div>
-                <div class="ag-row">
-                  <div class="ag-row-txt">
-                    <b>Профили Blacklist и Форсаж (${Street.cars?.length || 23} авто)</b>
-                    <small>Реальные .gin записи двигателей + реле поворотников в салоне</small>
-                  </div>
-                  <span class="ag-pill-badge subtle">HD .GIN</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- PANE 5: CONTROLS, PROFILE & MOBILE -->
-            <div class="ag-pane" data-uhpane="controls" hidden>
-              <div class="ag-sec-title">Профиль игрока</div>
-              <div class="ag-group">
-                <div class="ag-row">
-                  <div class="ag-row-txt">
-                    <b>Никнейм: <span id="uhNickLbl">Игрок</span></b>
-                    <small>Отображается в главном меню, чате и онлайн-заездах</small>
-                  </div>
-                  <button type="button" id="uhChangeNick" class="u-back-btn">Изменить</button>
-                </div>
-              </div>
-
-              <div class="ag-sec-title">Телефон и сенсорный экран</div>
-              <div class="ag-group">
-                ${swBtn('uSetTouch', 'Сенсорное управление', 'Педали, руль, поворотники и панель быстрого доступа')}
-                <div class="ag-row">
-                  <div class="ag-row-txt">
-                    <b>Режим руления на телефоне</b>
-                    <small>Кнопки поворота или плавный слайдер под большой палец</small>
-                  </div>
-                  <div class="ag-seg-inline compact" id="uhSteerMode">
-                    <button type="button" data-steermode="buttons">Кнопки</button>
-                    <button type="button" data-steermode="slider">Слайдер</button>
+                  <div class="ag-row">
+                    <div class="ag-row-txt">
+                      <b>Все авто (${Street.cars?.length || 25})</b>
+                      <small>Реальные .gin записи двигателей NFS и звук реле поворотников</small>
+                    </div>
+                    <span class="ag-pill-badge subtle">HD .GIN</span>
                   </div>
                 </div>
-              </div>
-
-              <div class="ag-sec-title">Клавиатура (ПК)</div>
-              <div class="uh-cols3">
-                <div class="uh-col">
-                  <h4>Вождение</h4>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>W</kbd><kbd>↑</kbd></span><b>Газ</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>S</kbd><kbd>↓</kbd></span><b>Тормоз / назад</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>A</kbd><kbd>D</kbd></span><b>Руль влево / вправо</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Пробел</kbd></span><b>Ручник / дрифт</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Shift</kbd></span><b>Нитро (N₂O)</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd class="wide">Ctrl</kbd></span><b>Слоу-мо</b></div>
-                </div>
-                <div class="uh-col">
-                  <h4>Свет и поворотники</h4>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>Q</kbd><kbd>1</kbd></span><b>Левый поворотник</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>E</kbd><kbd>3</kbd></span><b>Правый поворотник</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>X</kbd><kbd>2</kbd></span><b>Аварийка</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>B</kbd><kbd>U</kbd></span><b>Ближний / дальний</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>H</kbd></span><b>Звуковой сигнал</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>I</kbd></span><b>Зажигание</b></div>
-                </div>
-                <div class="uh-col">
-                  <h4>Мир и автомобиль</h4>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>F</kbd></span><b>Выйти пешком / метро</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>C</kbd></span><b>Смена камеры</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>K</kbd><kbd>T</kbd></span><b>Капот / багажник</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>M</kbd></span><b>Карта мира</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>G</kbd></span><b>Гараж и автопарк</b></div>
-                  <div class="uh-krow"><span class="uh-caps"><kbd>P</kbd></span><b>Меню паузы</b></div>
-                </div>
-              </div>
+              `, false)}
             </div>
           </div>
         </section>
@@ -429,8 +366,35 @@
     `
     document.body.appendChild(modal)
 
+    // Helper for +/- steppers
+    const applyStepTarget = (idPrefix, val) => {
+      if (idPrefix === 'uhSharp') Street.perf?.setRenderScale?.(val / 100)
+      else if (idPrefix === 'uhTiltSens') Street.setTiltSens?.(val / 100)
+      else if (idPrefix === 'uhTiltDead') Street.setTiltDeadzone?.(val)
+      else if (idPrefix === 'uhDrift') Street.weather?.setSnowdrifts(val / 100)
+      else if (idPrefix === 'uhFog') Street.weather?.setFog(val / 100)
+      else if (idPrefix === 'uhRad') {
+        Street.radio?.setVolume(val / 100)
+        const rv = document.getElementById('uRadVol')
+        if (rv) rv.value = String(val)
+      }
+      syncAllSettingsUI()
+    }
+
     modal.addEventListener('click', (e) => {
       if (e.target === modal || e.target.closest('#uHelpClose')) { modal.classList.remove('open'); return }
+      const stepBtn = e.target.closest('.ag-step-btn')
+      if (stepBtn) {
+        const pre = stepBtn.dataset.target
+        const inp = modal.querySelector('#' + pre + 'Rng')
+        if (inp) {
+          const stp = Number(inp.step || 1) * Number(stepBtn.dataset.step || 1)
+          const nxt = Math.max(Number(inp.min), Math.min(Number(inp.max), Number(inp.value) + stp))
+          inp.value = String(nxt)
+          applyStepTarget(pre, nxt)
+        }
+        return
+      }
       const tb = e.target.closest('[data-uhtab]')
       if (tb) { setModalTab(tb.dataset.uhtab); return }
       const pm = e.target.closest('[data-perfmode]')
@@ -448,12 +412,19 @@
         Street.exhaustPopsMode = pop.dataset.setpops
         try { localStorage.byExhaustPops = Street.exhaustPopsMode } catch {}
         document.querySelectorAll('[data-exhpops]').forEach((b) => b.classList.toggle('on', b.dataset.exhpops === Street.exhaustPopsMode))
-        window.__g?.toast?.('Выхлоп', { original: 'Original', realistic: 'Realistic', aggressive: 'Aggressive' }[Street.exhaustPopsMode], 1.4)
+        window.__g?.toast?.('Выхлоп', { original: 'Обычный', realistic: 'Реалистичный', aggressive: 'Громкий' }[Street.exhaustPopsMode], 1.4)
         syncAllSettingsUI()
         return
       }
       const sm = e.target.closest('[data-steermode]')
-      if (sm) { Street.setTouchSteerMode?.(sm.dataset.steermode); syncAllSettingsUI(); return }
+      if (sm) {
+        Street.setTouchSteerMode?.(sm.dataset.steermode)
+        if (sm.dataset.steermode === 'tilt') Street.requestTiltPermission?.()
+        syncAllSettingsUI()
+        return
+      }
+      const ps = e.target.closest('[data-pedalsize]')
+      if (ps) { Street.setTouchPedalSize?.(ps.dataset.pedalsize); syncAllSettingsUI(); return }
       const fm = e.target.closest('[data-fxmodal]')
       if (fm && Street.fx) {
         const k = fm.dataset.fxmodal
@@ -462,19 +433,35 @@
       }
     })
 
+    for (const pre of ['uhSharp', 'uhTiltSens', 'uhTiltDead', 'uhDrift', 'uhFog', 'uhRad']) {
+      modal.querySelector('#' + pre + 'Rng')?.addEventListener('input', (e) => applyStepTarget(pre, Number(e.target.value)))
+    }
+
+    modal.querySelector('#uhResetBtn')?.addEventListener('click', () => {
+      Street.perf?.setRenderScale?.(1.0)
+      Street.perf?.setMode?.('auto', true)
+      Street.setTiltSens?.(1.2)
+      Street.setTiltDeadzone?.(4)
+      Street.setTouchPedalSize?.('md')
+      Street.weather?.setSnowdrifts?.(0)
+      Street.weather?.setFog?.(0)
+      window.__g?.toast?.('Настройки', 'Сброшено на Авто HD', 1.5)
+      syncAllSettingsUI()
+    })
+
+    modal.querySelector('#uhTiltPermBtn')?.addEventListener('click', async () => {
+      await Street.requestTiltPermission?.()
+      syncAllSettingsUI()
+    })
+    modal.querySelector('#uhTiltCalBtn')?.addEventListener('click', () => {
+      Street.calibrateTilt?.()
+      syncAllSettingsUI()
+    })
+
     modal.querySelector('#uSetRealTime').onclick = () => {
       Street.weather?.setRealTime(!Street.weather.state.realTime)
       syncAllSettingsUI()
     }
-    modal.querySelector('#uhDriftRng').addEventListener('input', (e) => {
-      Street.weather?.setSnowdrifts(Number(e.target.value) / 100)
-      syncAllSettingsUI()
-    })
-    modal.querySelector('#uhFogRng').addEventListener('input', (e) => {
-      Street.weather?.setFog(Number(e.target.value) / 100)
-      syncAllSettingsUI()
-    })
-
     modal.querySelector('#uTogDamage').onclick = () => Street.setDamageMode(!Street.realism.damage)
     modal.querySelector('#uTogPdd').onclick = () => Street.setPddMode(!Street.realism.pdd)
     modal.querySelector('#uTogCop').onclick = () => { Street.setPoliceEnabled?.(!Street.police?.enabled); syncAllSettingsUI() }
@@ -497,14 +484,6 @@
     modal.querySelector('#uhRadPlay').onclick = () => { Street.radio?.togglePlay(); syncAllSettingsUI() }
     modal.querySelector('#uhRadNext').onclick = () => { Street.radio?.next(); syncAllSettingsUI() }
     modal.querySelector('#uhRadShuf').onclick = () => { Street.radio?.toggleShuffle(); syncAllSettingsUI() }
-    modal.querySelector('#uhRadVol').addEventListener('input', (e) => {
-      const v = Number(e.target.value)
-      Street.radio?.setVolume(v / 100)
-      const lbl = document.getElementById('uhRadVolVal')
-      if (lbl) lbl.textContent = v + '%'
-      const rv = document.getElementById('uRadVol')
-      if (rv) rv.value = String(v)
-    })
     return modal
   }
 
@@ -515,11 +494,11 @@
   }
 
   const TAB_META = {
-    graphics: ['Графика и стиль', 'Профиль устройства, визуальная эстетика и эффекты рендера'],
-    world:    ['Время и погода', 'Синхронизация с реальным временем Беларуси и Москвы, климат и дорога'],
-    vehicle:  ['Авто и физика', 'Выхлоп, активная аэродинамика, электроника и правила ПДД'],
-    audio:    ['Звук и радио', 'Автомагнитола NFS (62 трека) и акустика двигателей'],
-    controls: ['Управление', 'Профиль игрока, раскладка клавиатуры и сенсорный интерфейс'],
+    graphics: ['Графика и HD', 'Чёткость картинки, профиль устройства и визуальный стиль'],
+    controls: ['Управление', 'Наклон телефона, педали, планшет и клавиши на ПК'],
+    world:    ['Время и погода', 'Синхронизация с Беларусью и Москвой (UTC+3), климат и дорога'],
+    vehicle:  ['Авто и физика', 'Выхлоп, активная аэродинамика, электроника и ПДД'],
+    audio:    ['Звук и радио', 'Автомагнитола NFS (62 трека) и звуки двигателей'],
   }
 
   function setModalTab(tab) {
@@ -538,6 +517,13 @@
     syncAllSettingsUI()
   }
 
+  function syncStepper(pre, val, unit = '%') {
+    const r = document.getElementById(pre + 'Rng')
+    const v = document.getElementById(pre + 'Val')
+    if (r) r.value = String(val)
+    if (v) v.textContent = val + unit
+  }
+
   function syncAllSettingsUI() {
     const perf = Street.perf
     if (perf) {
@@ -553,6 +539,7 @@
       if (pill) pill.textContent = perf.state.active.short
       if (sh) sh.textContent = cleanSum.split('·')[0].trim()
       document.querySelectorAll('[data-perfmode]').forEach((b) => b.classList.toggle('on', b.dataset.perfmode === perf.state.mode))
+      syncStepper('uhSharp', Math.round((perf.getRenderScale?.() || 1) * 100), '%')
     }
     document.querySelectorAll('[data-fxmodal]').forEach((b) => {
       if (Street.fx) setSwitch(b, !!Street.fx[b.dataset.fxmodal])
@@ -563,8 +550,16 @@
     document.querySelectorAll('[data-setmwlook]').forEach((b) => b.classList.toggle('on', b.dataset.setmwlook === mwLook))
     const pops = Street.exhaustPopsMode || 'realistic'
     document.querySelectorAll('[data-setpops]').forEach((b) => b.classList.toggle('on', b.dataset.setpops === pops))
+
+    // Mobile & Tilt steering sync
     const steerMode = Street.getTouchSteerMode?.() || 'buttons'
     document.querySelectorAll('[data-steermode]').forEach((b) => b.classList.toggle('on', b.dataset.steermode === steerMode))
+    const pSize = Street.getTouchPedalSize?.() || 'md'
+    document.querySelectorAll('[data-pedalsize]').forEach((b) => b.classList.toggle('on', b.dataset.pedalsize === pSize))
+    syncStepper('uhTiltSens', Math.round((Street.getTiltSens?.() ?? 1.2) * 100), '%')
+    syncStepper('uhTiltDead', Math.round(Street.getTiltDeadzone?.() ?? 4), '°')
+    const ts = document.getElementById('uhTiltStatus')
+    if (ts && Street.getTiltStatusText) ts.textContent = Street.getTiltStatusText()
 
     // World Clock & Weather Pane sync
     const ws = Street.weather?.state
@@ -572,14 +567,8 @@
       setSwitch(document.getElementById('uSetRealTime'), !!ws.realTime)
       document.querySelectorAll('[data-setmood]').forEach((b) => b.classList.toggle('on', b.dataset.setmood === ws.mood))
       document.querySelectorAll('[data-setcond]').forEach((b) => b.classList.toggle('on', b.dataset.setcond === ws.condition))
-      const dp = Math.round((ws.drifts || 0) * 100)
-      const fp = Math.round((ws.fogManual || 0) * 100)
-      const dr = document.getElementById('uhDriftRng'), dv = document.getElementById('uhDriftVal')
-      const fr = document.getElementById('uhFogRng'), fv = document.getElementById('uhFogVal')
-      if (dr) dr.value = String(dp)
-      if (dv) dv.textContent = dp + '%'
-      if (fr) fr.value = String(fp)
-      if (fv) fv.textContent = fp + '%'
+      syncStepper('uhDrift', Math.round((ws.drifts || 0) * 100), '%')
+      syncStepper('uhFog', Math.round((ws.fogManual || 0) * 100), '%')
     }
     const clk = Street.clock?.getNow?.()
     if (clk) {
@@ -612,14 +601,10 @@
       const rt = document.getElementById('uhRadTitle')
       const ra = document.getElementById('uhRadArtist')
       const rp = document.getElementById('uhRadPlay')
-      const rv = document.getElementById('uhRadVol')
-      const rvl = document.getElementById('uhRadVolVal')
       if (rt) rt.textContent = rad.title || 'NFS Soundtrack'
       if (ra) ra.textContent = `${rad.artist || 'EA Trax'} · ${(rad.index ?? 0) + 1}/${rad.total || 62}`
       if (rp) rp.textContent = rad.playing ? '⏸' : '▶'
-      const pct = Math.round((Street.radio?.getVolume?.() ?? 0.56) * 100)
-      if (rv) rv.value = String(pct)
-      if (rvl) rvl.textContent = pct + '%'
+      syncStepper('uhRad', Math.round((Street.radio?.getVolume?.() ?? 0.56) * 100), '%')
     }
   }
   Street.syncPerfUI = syncAllSettingsUI
@@ -634,7 +619,6 @@
     document.getElementById('uHelpModal')?.classList.remove('open')
   }
 
-  // Bonus keyboard shortcuts (7/8/9 parts, 1/2/3 signals, F2 controls, Escape close settings)
   window.addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.repeat) return
     if (e.code === 'Escape') {

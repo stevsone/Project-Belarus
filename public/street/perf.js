@@ -9,75 +9,81 @@
     apple_cool: {
       id: 'apple_cool',
       name: 'Тихий MacBook (Apple Silicon)',
-      short: 'Mac Cool · 60 FPS',
+      short: 'Mac HD · 60 FPS',
       preset: 'medium',
-      rs: 0.94,
-      dprCap: 1.25,
-      showroomDpr: 1.25,
+      rs: 1.0,
+      dprCap: 1.5,
+      showroomDpr: 1.5,
       targetFps: 60,
       mirrorEvery: 3,
       fx: { bloom: true, volumetric: true, grading: true, reflections: true },
-      desc: 'Оптимизировано для MacBook M1/M2/M3/M4: чёткая картинка, стабильные 60 FPS, сниженный нагрев и тихая работа.',
+      desc: 'Чёткая Retina-картинка для MacBook M1/M2/M3/M4: 60 FPS без мыла и лишнего нагрева (тени 2048px).',
     },
     win_ultra: {
       id: 'win_ultra',
-      name: 'Ультра PBR (Дискретная GPU)',
-      short: 'Ultra PBR',
+      name: 'Ультра HD (Дискретная GPU)',
+      short: 'Ultra HD',
       preset: 'ultra',
       rs: 1.0,
-      dprCap: 1.65,
-      showroomDpr: 1.65,
+      dprCap: 2.0,
+      showroomDpr: 1.75,
       targetFps: 0,
       mirrorEvery: 2,
       fx: { bloom: true, volumetric: true, grading: true, reflections: true },
-      desc: 'Максимум качества для Windows/Linux с RTX / RX: 4K-тени, полные отражения, MSAA 4× и неограниченный FPS.',
+      desc: 'Максимум чёткости для Windows/Linux с RTX / RX: 4K-тени, полные отражения и MSAA 4×.',
     },
     win_balanced: {
       id: 'win_balanced',
-      name: 'Баланс (Игровой ПК / Ноут)',
-      short: 'Баланс · 60 FPS',
+      name: 'Баланс HD (ПК / Ноутбук)',
+      short: 'Баланс HD · 60',
       preset: 'high',
-      rs: 0.92,
-      dprCap: 1.35,
-      showroomDpr: 1.35,
+      rs: 1.0,
+      dprCap: 1.5,
+      showroomDpr: 1.5,
       targetFps: 60,
       mirrorEvery: 2,
       fx: { bloom: true, volumetric: true, grading: true, reflections: true },
-      desc: 'Оптимальный баланс детализации и плавности 60 FPS для GTX / RTX 50-серии / Radeon / ноутбуков.',
+      desc: 'Чёткая графика и стабильные 60 FPS для GTX / RTX / Radeon и современных ноутбуков.',
     },
     eco_laptop: {
       id: 'eco_laptop',
       name: 'Эко / Встроенная графика',
       short: 'Эко · 60 FPS',
       preset: 'low',
-      rs: 0.88,
-      dprCap: 1.05,
-      showroomDpr: 1.05,
+      rs: 0.96,
+      dprCap: 1.25,
+      showroomDpr: 1.25,
       targetFps: 60,
       mirrorEvery: 4,
       fx: { bloom: true, volumetric: false, grading: true, reflections: false },
-      desc: 'Облегчённые шейдеры для Intel UHD / Iris / Vega и офисных ноутбуков без перегрева и лагов.',
+      desc: 'Облегчённые тени и отражения для Intel UHD / Iris / Vega — без мыла и без перегрева.',
     },
     mobile_fast: {
       id: 'mobile_fast',
-      name: 'Смартфон / Планшет',
-      short: 'Мобильный · 60 FPS',
+      name: 'Телефон и планшет HD',
+      short: 'Мобильный HD',
       preset: 'mini',
-      rs: 0.92,
-      dprCap: 1.0,
-      showroomDpr: 1.0,
+      rs: 1.0,
+      dprCap: 1.45,
+      showroomDpr: 1.45,
       targetFps: 60,
       mirrorEvery: 5,
       fx: { bloom: false, volumetric: false, grading: true, reflections: false },
-      desc: 'Энергоэффективный мобильный рендер для iOS и Android: экономия батареи, без перегрева, удобное сенсорное управление.',
+      desc: 'Чёткая картинка для iOS/Android телефонов и планшетов: экономим батарею на тенях, а не на резкости.',
     },
   }
 
   let savedMode = 'auto'
+  let savedScale = 1.0
   try { savedMode = localStorage.byPerfMode || 'auto' } catch {}
+  try {
+    const s = Number(localStorage.byRenderScale)
+    if (Number.isFinite(s) && s >= 0.75 && s <= 1.5) savedScale = s
+  } catch {}
 
   const state = {
     mode: savedMode, // 'auto' | 'apple_cool' | 'win_ultra' | 'win_balanced' | 'eco_laptop' | 'mobile_fast'
+    userScale: savedScale,
     autoProfileId: 'win_balanced',
     active: { ...PROFILES.win_balanced },
     hw: {
@@ -148,7 +154,7 @@
       Object.assign(Street.fx, state.active.fx)
     }
     if (applyEngine && window.__g?.applyQuality) {
-      window.__g.applyQuality(state.active.preset, state.active.rs)
+      window.__g.applyQuality(state.active.preset, state.active.rs * state.userScale)
     }
     Street.studioInstance?.resize?.()
     Street.syncPerfUI?.()
@@ -188,7 +194,23 @@
     },
 
     getDprCap() {
-      return state.active.dprCap || 1.35
+      const cap = state.active.dprCap || 1.5
+      return state.hw?.mobile && Math.min(screen.width, screen.height) >= 650 ? Math.max(cap, 1.55) : cap
+    },
+
+    setRenderScale(val) {
+      const s = Math.max(0.75, Math.min(1.5, Math.round(Number(val) * 20) / 20))
+      state.userScale = s
+      try { localStorage.byRenderScale = String(s) } catch {}
+      if (window.__g?.applyQuality) {
+        window.__g.applyQuality(state.active.preset, state.active.rs * s)
+      }
+      Street.studioInstance?.resize?.()
+      Street.syncPerfUI?.()
+    },
+
+    getRenderScale() {
+      return state.userScale || 1.0
     },
 
     getShowroomDpr() {
@@ -215,11 +237,12 @@
           state.thermalLevel++
           state.lowStreak = 0
           const q = window.__g?.Q
-          if (q && q.rs > 0.74) {
-            q.rs = Math.max(0.72, (q.rs || 1) - 0.10)
+          if (q && q.rs > 0.86) {
+            q.rs = Math.max(0.85, (q.rs || 1) - 0.06)
             window.__g.resizeRenderer?.()
           }
-          if (state.thermalLevel >= 2 && Street.fx) Street.fx.volumetric = false
+          if (state.thermalLevel >= 1 && Street.fx) Street.fx.volumetric = false
+          if (state.thermalLevel >= 2 && Street.fx) Street.fx.reflections = false
           Street.syncPerfUI?.()
         }
       } else if (state.fpsAvg > 56) {

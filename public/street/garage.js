@@ -1096,11 +1096,17 @@ Street.init = () => {
     <div class="unp-map" id="uNavMapSlot"></div>
     <div class="unp-gps" id="uNavGps" hidden>
       <i class="unp-dot"></i>
-      <span id="uNavGpsTxt">Национальная библиотека</span>
-      <b id="uNavGpsDist">8,4 км</b>
+      <span id="uNavGpsTxt"></span>
+      <b id="uNavGpsDist"></b>
+      <button type="button" id="uNavGpsClear" class="unp-gps-x" title="Сбросить маршрут" aria-label="Сбросить маршрут">×</button>
     </div>
   `
   hud.appendChild(navPod)
+  navPod.querySelector('#uNavGpsClear')?.addEventListener('click', (e) => {
+    e.stopPropagation()
+    Street.worldMap?.setRoute?.(null, true)
+    syncNavPod()
+  })
   const stEl = $('#st'), mmEl = $('#mm'), northEl = $('#uMmNorth')
   if (stEl) navPod.querySelector('#uNavStreetSlot').appendChild(stEl)
   if (mmEl) navPod.querySelector('#uNavMapSlot').appendChild(mmEl)

@@ -65690,79 +65690,79 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
         gr: 1.25,
       },
       high: {
-        scale: 1.15,
-        refl: 0.62,
-        far: 4800,
-        traffic: 76,
-        peds: 96,
+        scale: 1.05,
+        refl: 0.56,
+        far: 4200,
+        traffic: 72,
+        peds: 88,
         ao: !0,
         mb: !0,
-        sh: 4096,
+        sh: 2048,
         ev: 1,
         aa: 4,
-        fur: 16,
+        fur: 14,
         ld: 1,
-        gr: 1.1,
+        gr: 1.0,
       },
       medium: {
-        scale: 0.85,
-        refl: 0.4,
-        far: 2600,
-        traffic: 45,
-        peds: 50,
+        scale: 1.0,
+        refl: 0.44,
+        far: 2800,
+        traffic: 48,
+        peds: 52,
         ao: !0,
         mb: !0,
-        sh: 4096,
+        sh: 2048,
         ev: 1,
-        aa: 4,
+        aa: 2,
         fur: 12,
-        ld: 0.85,
-        gr: 0.7,
+        ld: 0.9,
+        gr: 0.72,
       },
       low: {
-        scale: 0.7,
-        refl: 0.3,
+        scale: 0.92,
+        refl: 0.25,
         far: 2100,
-        traffic: 36,
-        peds: 36,
+        traffic: 34,
+        peds: 32,
         ao: !1,
         mb: !1,
-        sh: 2048,
+        sh: 1024,
         ev: 1,
         aa: 0,
         fur: 8,
-        ld: 0.8,
+        ld: 0.82,
         gr: 0.35,
       },
       mini: {
-        scale: 0.56,
-        refl: 0.2,
-        far: 1400,
-        traffic: 22,
-        peds: 18,
+        scale: 0.92,
+        refl: 0.22,
+        far: 1500,
+        traffic: 24,
+        peds: 20,
         ao: !1,
         mb: !1,
-        sh: 2048,
+        sh: 1024,
         ev: 1,
         aa: 0,
-        fur: 5,
-        ld: 0.66,
-        gr: 0.15,
+        fur: 6,
+        ld: 0.72,
+        gr: 0.2,
       },
       nano: {
-        scale: 0.5,
+        scale: 0.82,
         refl: 0.14,
-        far: 1e3,
-        traffic: 12,
-        peds: 8,
+        far: 1050,
+        traffic: 14,
+        peds: 10,
         ao: !1,
         mb: !1,
         sh: 1024,
         ev: 2,
         aa: 0,
-        fur: 3,
-        ld: 0.5,
-        gr: 0.05,
+        fur: 4,
+        ld: 0.56,
+        gr: 0.08,
       },
     };
     W2.bumps = n !== "nano";
@@ -73042,16 +73042,25 @@ L+=sk*vec3(.10,.035,.02)*max(0.,.5-abs(n))*uSun;float r=pow(1.-max(dot(N,V),0.),
   function gb(n, e) {
     (Bx(1), Yo && Yo.it.next().done && ((Ko = Yo), (Yo = null)));
     let s = Ko ? Math.max(Math.abs(n - Ko.x), Math.abs(e - Ko.z)) : 1e9;
-    if (!Yo && (s > 1100 || !Ko || (Ko.miss && !dc.length && !$a))) {
+    if (!Yo && (s > 480 || !Ko || (Ko.miss && !dc.length && !$a))) {
       let r = document.createElement("canvas");
-      r.width = r.height = 1500;
+      r.width = r.height = 1280;
       let a = Math.round(n),
         o = Math.round(e);
-      for (let l = Math.floor((a - 3200) / Vt); l <= (a + 3200) / Vt; l++)
-        for (let c = Math.floor((o - 3200) / Vt); c <= (o + 3200) / Vt; c++)
+      for (let l = Math.floor((a - 1500) / Vt); l <= (a + 1500) / Vt; l++)
+        for (let c = Math.floor((o - 1500) / Vt); c <= (o + 1500) / Vt; c++)
           pb(l, c);
-      ((Yo = { c: r, x: a, z: o, k: 0.24, miss: dc.length > 0 || !!$a }),
-        (Yo.it = Px(r.getContext("2d"), 1500, 1500, a, o, 0.24)));
+      ((Yo = { c: r, x: a, z: o, k: 0.50, miss: dc.length > 0 || !!$a }),
+        (Yo.it = Px(r.getContext("2d"), 1280, 1280, a, o, 0.50)));
+      if (!Ko) {
+        let t0 = performance.now();
+        while (performance.now() - t0 < 28 && !Yo.it.next().done) {}
+      }
+    }
+    if (Yo && !Ko) {
+      let t0 = performance.now(), done = false;
+      while (performance.now() - t0 < 12 && !(done = Yo.it.next().done)) {}
+      if (done) { Ko = Yo; Yo = null; }
     }
     return Ko;
   }
@@ -79337,7 +79346,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     Street.updateCinematic?.(ie, b, n);
     Street.updatePolice?.(b, n);
     Street.updateRussia?.(b, j);
-    Street.updateMapHud?.();
+    bN(n);
+    // kept in sync via bN()
     let c = b.en ?? 1;
     const bench=me.mode==="menu"&&(b.revTest||0)>0;
     b.revTest=Math.max(0,(b.revTest||0)-n);
@@ -79540,19 +79550,25 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     if (b.x + j.ox > 221000) return;
     let e = wt("#mm"),
       t = e.getContext("2d"),
-      i = e.width || 360;
+      w = e.width || 600,
+      h = e.height || 348,
+      cx = w * 0.5,
+      cy = h * 0.56;
     (t.save(),
-      (t.fillStyle = "#12171f"),
-      t.fillRect(0, 0, i, i),
-      t.translate(i / 2, i * 0.56),
+      t.setTransform(1, 0, 0, 1, 0, 0),
+      (t.imageSmoothingEnabled = !0),
+      (t.imageSmoothingQuality = "high"),
+      (t.fillStyle = "#10151d"),
+      t.fillRect(0, 0, w, h),
+      t.translate(cx, cy),
       t.rotate(-b.a - Math.PI / 2));
-    let s = me.view === 2 ? 1.4 : 5;
+    let s = me.view === 2 ? 0.96 : 1.95;
     t.scale(s, s);
     let r = b.x + j.ox,
       a = b.z + j.oz,
       o = gb(r, a),
-      l = 0.24,
-      c = 300 / s;
+      l = o?.k || 0.50,
+      c = Math.max(w, h) * 0.62 / s;
     if (o) {
       let f = o.c.width / 2;
       t.drawImage(
@@ -79567,22 +79583,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
         c * 2,
       );
     }
-    (WS(t, l, s),
-      t.restore(),
-      t.save(),
-      t.translate(i / 2, i * 0.56),
-      (t.fillStyle = "#ffe01b"),
-      (t.strokeStyle = "#0b0f15"),
-      (t.lineWidth = 4.5),
-      t.beginPath(),
-      t.moveTo(0, -22),
-      t.lineTo(16, 16),
-      t.lineTo(0, 7),
-      t.lineTo(-16, 16),
-      t.closePath(),
-      t.stroke(),
-      t.fill(),
-      t.restore());
+    (WS(t, l, s), t.restore(), Street.updateMapHud?.());
   }
   var Lt = { x: 0, z: 0, s: 0.05 },
     va = null,

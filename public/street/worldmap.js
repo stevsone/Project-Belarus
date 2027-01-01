@@ -103,7 +103,7 @@
     showTransit: true,
     selRoute: null,
     query: '',
-    route: { name: 'Национальная библиотека', label: '', sub: 'пр. Независимости', x: 5490, z: -3290, a: -0.7 },
+    route: null,
     _hits: [],
   }
   Street.gpsRoute = state.route
@@ -149,21 +149,35 @@
     return { x: g.P.x + (g.C.ox || 0), z: g.P.z + (g.C.oz || 0), a: g.P.a || 0 }
   }
 
+  let WM_DPR = 1
+  function sizeWorldCanvas() {
+    if (!cv) return [innerWidth, innerHeight]
+    WM_DPR = Math.min(2, window.devicePixelRatio || 1)
+    const w = innerWidth, h = innerHeight
+    const pw = Math.round(w * WM_DPR), ph = Math.round(h * WM_DPR)
+    if (cv.width !== pw || cv.height !== ph) {
+      cv.width = pw; cv.height = ph
+      cv.style.width = w + 'px'; cv.style.height = h + 'px'
+      bgDirty = true
+    }
+    return [w, h]
+  }
+
   function proj(wx, wz) {
-    return [cv.width * 0.5 + (wx - state.cx) * state.scale, cv.height * 0.5 + (wz - state.cz) * state.scale]
+    const w = innerWidth, h = innerHeight
+    return [w * 0.5 + (wx - state.cx) * state.scale, h * 0.5 + (wz - state.cz) * state.scale]
   }
   function screenToWorld(sx, sy) {
-    return [state.cx + (sx - cv.width * 0.5) / state.scale, state.cz + (sy - cv.height * 0.5) / state.scale]
+    const w = innerWidth, h = innerHeight
+    return [state.cx + (sx - w * 0.5) / state.scale, state.cz + (sy - h * 0.5) / state.scale]
   }
 
   function fitView(x0, z0, x1, z1, pad = 90) {
-    if (cv && (cv.width !== innerWidth || cv.height !== innerHeight)) {
-      cv.width = innerWidth; cv.height = innerHeight
-    }
+    sizeWorldCanvas()
     state.cx = (x0 + x1) * 0.5
     state.cz = (z0 + z1) * 0.5
-    const w = max(240, (cv?.width || innerWidth) - pad * 2)
-    const h = max(200, (cv?.height || innerHeight) - pad * 2)
+    const w = max(240, innerWidth - pad * 2)
+    const h = max(200, innerHeight - pad * 2)
     state.scale = max(0.00072, min(1.8, min(w / max(250, Math.abs(x1 - x0)), h / max(250, Math.abs(z1 - z0)))))
     bgDirty = true
   }
@@ -171,13 +185,29 @@
   function updateRouteCard() {
     if (!overlay) return
     const pw = playerWorld()
-    const rt = state.route || { name: 'Москва · Кремль', x: 659776, z: -206028, a: -1.1 }
-    overlay.querySelector("#wmPlatform").hidden = !rt.base
+    const rt = state.route
+    const ttl = overlay.querySelector('#wmRouteTitle')
+    const sub = overlay.querySelector('#wmRouteSub')
+    const goBtn = overlay.querySelector('#wmStartRoute')
+    const tpBtn = overlay.querySelector('#wmFastTravel')
+    const clrBtn = overlay.querySelector('#wmClearRoute')
+    const plBtn = overlay.querySelector('#wmPlatform')
+    if (!rt) {
+      if (plBtn) plBtn.hidden = true
+      if (goBtn) goBtn.hidden = true
+      if (tpBtn) tpBtn.hidden = true
+      if (clrBtn) clrBtn.hidden = true
+      if (ttl) ttl.textContent = 'Маршрут не выбран'
+      if (sub) sub.textContent = 'Нажмите на любую точку на карте'
+      return
+    }
+    if (plBtn) plBtn.hidden = !rt.base
+    if (goBtn) goBtn.hidden = false
+    if (tpBtn) tpBtn.hidden = false
+    if (clrBtn) clrBtn.hidden = false
     const distKm = hypot(rt.x - pw.x, rt.z - pw.z) / 1000
     const origin = pw.x > 630000 ? 'Москва' : pw.x > 224000 ? 'Трасса М1' : 'Минск'
     const destShort = rt.name.split('·')[0].trim()
-    const ttl = overlay.querySelector('#wmRouteTitle')
-    const sub = overlay.querySelector('#wmRouteSub')
     if (ttl) ttl.textContent = rt.label && origin === 'Минск' && destShort === 'Москва' ? rt.label : destShort
     if (sub) {
       const mins = Math.max(1, Math.round(distKm * 1.42))
@@ -292,11 +322,15 @@
       <!-- GTA 6 Bottom-Left Route Card + Close Hint (Image 1!) -->
       <div class="wm8-bl">
         <div class="wm8-route-card">
-          <div class="wm8-rc-title-row"><span class="wm8-pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span class="wm8-rc-title" id="wmRouteTitle">Национальная библиотека</span></div>
-          <div class="wm8-rc-sub" id="wmRouteSub">8,4 км  •  12 мин</div>
-          <button id="wmStartRoute" class="wm8-rc-go">В ПУТЬ →</button>
+          <div class="wm8-rc-title-row">
+            <span class="wm8-pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="wm8-rc-title" id="wmRouteTitle">Маршрут не выбран</span>
+            <button type="button" id="wmClearRoute" class="wm8-rc-x" title="Сбросить маршрут" aria-label="Сбросить маршрут" hidden>×</button>
+          </div>
+          <div class="wm8-rc-sub" id="wmRouteSub">Нажмите на любую точку на карте</div>
+          <button id="wmStartRoute" class="wm8-rc-go" hidden>В ПУТЬ →</button>
           <button id="wmPlatform" class="wm8-rc-tp" hidden>На платформу метро</button>
-          <button id="wmFastTravel" class="wm8-rc-tp">Телепорт к точке</button>
+          <button id="wmFastTravel" class="wm8-rc-tp" hidden>Телепорт к точке</button>
           <div class="wm8-rc-quick">
             <button id="wmFitMskBy">Минск</button>
             <button id="wmFitVit">Витебск</button>
@@ -379,6 +413,10 @@
         setRoute(state.route, false)
         toggle(false)
       }
+    }
+    overlay.querySelector('#wmClearRoute').onclick = () => {
+      setRoute(null, true)
+      renderPlacesDrawer()
     }
     overlay.querySelector('#wmPlatform').onclick = () => {
       if(!state.route?.base)return
@@ -638,16 +676,17 @@
 
   function draw() {
     if (!state.open || !cv || !ctx) return
-    if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; bgDirty = true }
-    const W = cv.width, H = cv.height
+    const [W, H] = sizeWorldCanvas()
     const g = window.__g
 
-    // Native local Belarus 1:1 vector engine background
+    // Native local Belarus 1:1 vector engine background at full Retina HiDPI!
     const moreCache = g?.stepMapCache ? g.stepMapCache(8) : 0
     if (bgDirty && g?.renderVectorMap && !(bgJob && bgJob.t < 3)) {
       const off = document.createElement('canvas')
-      off.width = W; off.height = H
-      bgJob = { q: off, cx: state.cx, cz: state.cz, s: state.scale, t: 0, more: moreCache, it: g.renderVectorMap(off.getContext('2d'), W, H, state.cx, state.cz, state.scale, { labels: 0 }) }
+      off.width = Math.round(W * WM_DPR); off.height = Math.round(H * WM_DPR)
+      const octx = off.getContext('2d')
+      octx.setTransform(WM_DPR, 0, 0, WM_DPR, 0, 0)
+      bgJob = { q: off, dpr: WM_DPR, w: W, h: H, cx: state.cx, cz: state.cz, s: state.scale, t: 0, more: moreCache, it: g.renderVectorMap(octx, W, H, state.cx, state.cz, state.scale, { labels: 0 }) }
       bgDirty = false
     }
     if (bgJob) {
@@ -658,13 +697,16 @@
       if (done) { bgReady = bgJob; bgJob = null; if (moreCache || bgReady.more) bgDirty = true }
     }
 
+    ctx.setTransform(WM_DPR, 0, 0, WM_DPR, 0, 0)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
     ctx.fillStyle = '#0b141a'
     ctx.fillRect(0, 0, W, H)
     if (bgReady) {
       const k = state.scale / bgReady.s
-      const dw = bgReady.q.width * k, dh = bgReady.q.height * k
+      const dw = (bgReady.w || bgReady.q.width) * k, dh = (bgReady.h || bgReady.q.height) * k
       ctx.save()
-      ctx.globalAlpha = 0.88
+      ctx.globalAlpha = 0.92
       ctx.drawImage(bgReady.q, W * 0.5 + (bgReady.cx - state.cx) * state.scale - dw * 0.5, H * 0.5 + (bgReady.cz - state.cz) * state.scale - dh * 0.5, dw, dh)
       ctx.restore()
     }
@@ -894,20 +936,45 @@
       else if (Street.moscowData?.mscRoads) stroke(Street.moscowData.mscRoads, '#6e7b8e', 7)
       if (Street.ruMapM1) strokeWays(Street.ruMapM1, '#e5b84b', 9)
       else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#e5b84b', 9)
-      ctx.restore()
+      ctxM.restore()
     }
-    // Crisp Platinum Player Chevron + Ice-Blue GPS destination pip
+    // Crisp Platinum/Yellow GTA-style Player Chevron + Ice-Blue GPS Vector Ribbon & Edge Pip!
     ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
-    ctxM.fillStyle = '#f4f6fa'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 4
-    ctxM.beginPath()
-    ctxM.moveTo(cx, cy - 22); ctxM.lineTo(cx + 16, cy + 16); ctxM.lineTo(cx, cy + 7); ctxM.lineTo(cx - 16, cy + 16)
-    ctxM.closePath(); ctxM.stroke(); ctxM.fill()
+    const dScale = Math.max(1, h / 174)
     if (state.route) {
-      const ang = Math.atan2(state.route.z - pw.z, state.route.x - pw.x) - pw.a - PI / 2
-      const r = w * 0.42
-      ctxM.fillStyle = '#38bdf8'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 3.5
-      ctxM.beginPath(); ctxM.arc(cx + cos(ang) * r, h * 0.5 + sin(ang) * r, 9, 0, PI * 2); ctxM.fill(); ctxM.stroke()
+      const ca = cos(-pw.a - PI / 2), sa = sin(-pw.a - PI / 2)
+      const dx = state.route.x - pw.x, dz = state.route.z - pw.z
+      const dist = hypot(dx, dz)
+      const ang = Math.atan2(dz, dx) - pw.a - PI / 2
+      const rx = cos(ang), ry = sin(ang)
+      const maxLen = Math.min(w * 0.44, h * 0.42)
+      if (dist > 30) {
+        // Subtle dashed ice-blue GPS heading line pointing cleanly toward chosen destination
+        ctxM.strokeStyle = 'rgba(56, 189, 248, 0.72)'
+        ctxM.lineWidth = 3.2 * dScale
+        ctxM.setLineDash([7 * dScale, 5 * dScale])
+        ctxM.beginPath()
+        ctxM.moveTo(cx, cy)
+        ctxM.lineTo(cx + rx * maxLen, h * 0.52 + ry * maxLen)
+        ctxM.stroke()
+        ctxM.setLineDash([])
+      }
+      ctxM.fillStyle = '#38bdf8'; ctxM.strokeStyle = '#090c12'; ctxM.lineWidth = 2.6 * dScale
+      ctxM.beginPath(); ctxM.arc(cx + rx * maxLen, h * 0.52 + ry * maxLen, 5.5 * dScale, 0, PI * 2); ctxM.fill(); ctxM.stroke()
     }
+    // Clean soft radial edge vignette inside GTA radar
+    const vg = ctxM.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.66)
+    vg.addColorStop(0, 'rgba(0,0,0,0)')
+    vg.addColorStop(1, 'rgba(4,7,12,0.42)')
+    ctxM.fillStyle = vg
+    ctxM.fillRect(0, 0, w, h)
+    // Sharp Player Arrow
+    const ar = 11.5 * dScale
+    ctxM.shadowColor = 'rgba(0,0,0,0.65)'; ctxM.shadowBlur = 8 * dScale
+    ctxM.fillStyle = '#f8fafc'; ctxM.strokeStyle = '#090c12'; ctxM.lineWidth = 2.8 * dScale
+    ctxM.beginPath()
+    ctxM.moveTo(cx, cy - ar * 1.15); ctxM.lineTo(cx + ar * 0.84, cy + ar * 0.85); ctxM.lineTo(cx, cy + ar * 0.38); ctxM.lineTo(cx - ar * 0.84, cy + ar * 0.85)
+    ctxM.closePath(); ctxM.stroke(); ctxM.fill()
     ctxM.restore()
   }
 
@@ -918,15 +985,12 @@
     overlay.classList.toggle('open', next)
     if (window.__g?.S) window.__g.S.map = next
     if (next) {
-      // Open directly on iconic GTA 6 Minsk vector city map (matching Image 1!) or Moscow when player is there
+      sizeWorldCanvas()
+      // Open cleanly on Minsk / Moscow WITHOUT forcing any unwanted GPS destination!
       const pw = playerWorld()
       if (pw.x > 630000) fitView(646000, -216000, 672000, -196000, 60)
       else if (pw.x > 200000) fitView(-275000, -230000, 685000, 210000, 95)
-      else {
-        fitView(-4200, -3400, 6400, 2600, 48)
-        if (!state.route || state.route.x > 200000) setRoute(BELARUS_POIS.find((p) => p.id === 'lib') || BELARUS_POIS[0], true)
-      }
-      if (!state.route) setRoute(BELARUS_POIS.find((p) => p.id === 'lib') || BELARUS_POIS[0], true)
+      else fitView(-4200, -3400, 6400, 2600, 48)
       updateRouteCard()
       bgDirty = true
       cancelAnimationFrame(raf)

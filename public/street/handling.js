@@ -167,6 +167,8 @@
   }
 
   Street.input = (p, dt, v, turn, sideways, hand, mu) => {
+    const analog = Number.isFinite(Street.analogSteer) ? Math.max(-1, Math.min(1, Street.analogSteer)) : 0
+    if (Math.abs(analog) > 0.01 && Math.abs(turn) < 0.01) turn = analog
     const speed = Math.abs(v),
       spec = p.sp,
       mw = Street.mwTune
