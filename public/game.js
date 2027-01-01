@@ -77486,6 +77486,25 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
     for (let _ of Se.parked || []) Yb(_, Ti[_.t], Os[_.t], !1);
     no = "c";
     for (let _ of Se.solids || []) mT(_[0], _[1], _[2]);
+    if (Street.barriers && !ri) {
+      let _ox = vt.ox || 0, _oz = vt.oz || 0, _wx = b.x + _ox, _wz = b.z + _oz, _pad = 1.65;
+      for (let _i = 0; _i < Street.barriers.length; _i++) {
+        let _B = Street.barriers[_i];
+        if (b.y > _B.maxY) continue;
+        let _ca = Math.cos(_B.a), _sa = Math.sin(_B.a);
+        let _rx = _wx - _B.x, _rz = _wz - _B.z;
+        let _lx = _rx * _ca + _rz * _sa, _lz = -_rx * _sa + _rz * _ca;
+        if (Math.abs(_lx) < _B.hl + _pad && Math.abs(_lz) < _B.hw + _pad) {
+          let _dx = _B.hl + _pad - Math.abs(_lx), _dz = _B.hw + _pad - Math.abs(_lz);
+          let _nlx = 0, _nlz = 0, _pen = 0;
+          if (_dz <= _dx) { _nlz = _lz >= 0 ? 1 : -1; _pen = _dz; }
+          else { _nlx = _lx >= 0 ? 1 : -1; _pen = _dx; }
+          let _nx = _nlx * _ca - _nlz * _sa, _nz = _nlx * _sa + _nlz * _ca;
+          Af(_nx, _nz, _pen + 0.04, 0.28, b.x - _nx * 1.1, b.z - _nz * 1.1);
+          _wx = b.x + _ox; _wz = b.z + _oz;
+        }
+      }
+    }
     no = "";
   }
   function dT(n, e) {

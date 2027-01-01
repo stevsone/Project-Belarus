@@ -295,10 +295,10 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   const ifcGlass = makeMirrorGlass(true, [0.54, 0.80, 0.98])
   const royalGlass = makeMirrorGlass(true, [0.32, 0.68, 0.96])
   const darkBlueGlass = makeMirrorGlass(false, [0.22, 0.45, 0.72])
-  // Authentic warm amber-bronze reflective curtain-wall glass of Minsk-Passazhirsky Vokzal (verified on Yandex Photos 1 & 3!)
-  const vokzalGlass = makeMirrorGlass(false, [0.96, 0.68, 0.34])
-  // Crisp neutral silver-blue panoramic glass for ТРЦ «Galileo» (ul. Bobruyskaya 6)
-  const galileoGlass = makeMirrorGlass(false, [0.58, 0.76, 0.88])
+  // Authentic cool silvery blue-green reflective curtain-wall glass of Minsk-Passazhirsky Vokzal (postmodern steel & glass!)
+  const vokzalGlass = makeMirrorGlass(false, [0.42, 0.66, 0.78])
+  // Crisp neutral silver-blue panoramic glass for ТРЦ «Galileo» (ul. Bobruyskaya 6) & Minsk City Mall
+  const galileoGlass = makeMirrorGlass(false, [0.54, 0.74, 0.88])
 
   function pane(ctx, x, y, z, w, h, a, mat = curtain) {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat)
@@ -1463,30 +1463,58 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       const [rx0, rz0] = toW(58.3, 3)
       pane(ctx, rx0, base + 10.0, rz0, 33, 14.4, a - PI / 2, vokzalGlass)
 
-      // Dark anodized curtain-wall grid mullions & warm interior backlit ground arcade (ДОРОРС / Беларусбанк / ДомУют)
+      // Dark anodized curtain-wall grid mullions & recessed dark-tinted panoramic ground entrance arcade (NO flat glowing cream boxes!)
       for (let i = -9; i <= 9; i++) {
-        box(0x2a2c2e, i * 6.0, 10.0, -14.6, 0.38, 15.8, 0.55)
-        box(0x8c785c, i * 6.0, 5.2, -14.9, 0.52, 0.52, 1.1, 56)
+        box(0x232830, i * 6.0, 10.0, -14.6, 0.34, 15.8, 0.56)
+        box(0x9aa2ab, i * 6.0, 5.2, -14.92, 0.44, 0.46, 1.05, 56)
       }
-      box(0x3a322a, 0, 2.4, -15.2, 112, 4.6, 0.9, 56)
-      for (let dx = -48; dx <= 48; dx += 8) box(0xd8b882, dx, 2.3, -15.75, 5.6, 3.3, 0.14, 110)
+      for (const hy of [6.4, 10.2, 14.0]) box(0x283038, 0, hy, -14.62, 112.4, 0.28, 0.42)
+      // Recessed dark granite ground colonnade + sliding glass vestibule doors + subtle warm ceiling downlights
+      box(0x1f242c, 0, 2.4, -15.2, 114, 4.8, 1.1, 56)
+      for (let dx = -48; dx <= 48; dx += 8) {
+        box(0x162430, dx, 2.35, -15.72, 6.2, 3.6, 0.14, 168)
+        for (const mx of [-2.0, 0, 2.0]) box(0xa8b0b8, dx + mx, 2.35, -15.80, 0.12, 3.65, 0.12)
+        box(0xffdfaa, dx, 4.35, -15.85, 5.4, 0.12, 0.24, 110) // warm vestibule soffit strip
+      }
+      // Subtle granite plaza curbs & sleek black perimeter bollards keeping cars strictly off Przyvokzalnaya apron!
+      for (let bx0 = -56; bx0 <= 56; bx0 += 7.0) {
+        g.cyl({ c: 0x262b32 }, bx0, 0.48, -22.2, 0.12, 0.13, 0.96, 'y', 8)
+        box(0xf0c419, bx0, 0.78, -22.2, 0.26, 0.08, 0.26, 110)
+      }
+      for (const px0 of [-44, -22, 22, 44]) {
+        box(0x52565c, px0, 0.34, -26.5, 11.2, 0.68, 3.6, 56)
+        box(0x3a6434, px0, 0.72, -26.5, 10.2, 0.18, 2.6, 56)
+        g.sph({ c: 0x3b6e32 }, px0 - 2.6, 1.15, -26.5, 0.85, [1.2, 0.65, 1.0])
+        g.sph({ c: 0x457c3a }, px0 + 2.6, 1.12, -26.5, 0.82, [1.1, 0.62, 1.0])
+      }
 
-      // 3. SIGNATURE SYMMETRIC DIAGONAL ESCALATOR GALLERY ARMS (step_6_shot_1_pano_a_1_station.png!)
-      // Seamless angled warm tan-bronze enclosed escalator ramps rising cleanly toward the central upper concourse!
+      // 3. SIGNATURE SYMMETRIC DIAGONAL GLAZED ESCALATOR GALLERY ARMS + CONNECTED CENTRAL UPPER CONCOURSE BRIDGE!
       for (const sd of [-1, 1]) {
-        // Horizontal lower landing wing (lx = ±34..±57, y = 7.4)
-        box(tanClad, sd * 46, 7.2, -17.4, 24, 3.2, 5.2, 56)
-        box(0x524026, sd * 46, 9.7, -17.5, 23.4, 2.1, 4.4, 168)
-        // Single seamless diagonal ascending escalator beam (from lx=±35,y=7.2 up to lx=±11,y=13.2!)
-        box(tanClad, sd * 23, 10.2, -17.5, 25.5, 3.1, 5.3, 56, sd * -0.245)
-        box(0x4a3822, sd * 23, 12.6, -17.6, 25.2, 2.0, 4.4, 168, sd * -0.245)
-        box(0xc8ba9e, sd * 23, 8.5, -19.8, 25.5, 0.38, 0.85, 56, sd * -0.245)
-        // Columns supporting the cantilevered escalator gallery
-        for (const cx0 of [22, 34, 46, 54]) box(0x888680, sd * cx0, 2.4, -18.5, 0.72, 8.0, 0.72, 56)
+        // Horizontal lower landing wing (lx = ±34..±57, y = 7.35)
+        box(0x9ea5ad, sd * 46, 5.7, -17.4, 24.4, 0.48, 5.4, 56)
+        box(0x9ea5ad, sd * 46, 8.95, -17.4, 24.4, 0.52, 5.4, 56)
+        box(0x1f3648, sd * 46, 7.35, -17.4, 23.8, 2.9, 4.9, 168)
+        for (let m = 0; m < 6; m++) box(0x283038, sd * (36 + m * 4.0), 7.35, -19.95, 0.16, 3.0, 0.16)
+        // Diagonal ascending glazed escalator tube (from lx=±35,y=7.35 up to central bridge lx=±11,y=13.2!)
+        box(0x9ea5ad, sd * 23, 8.75, -17.5, 26.2, 0.48, 5.4, 56, sd * -0.245)
+        box(0x9ea5ad, sd * 23, 12.15, -17.5, 26.2, 0.52, 5.4, 56, sd * -0.245)
+        box(0x1f3648, sd * 23, 10.45, -17.5, 25.6, 3.0, 4.9, 168, sd * -0.245)
+        box(0xffe0a8, sd * 23, 9.65, -19.8, 23.0, 0.18, 0.16, 110, sd * -0.245)
+        // Grounded dark steel support columns all the way under the ramp & inner bridge elbow
+        for (const cx0 of [11.5, 22, 34, 46, 54]) box(0x525862, sd * cx0, 3.4, -18.2, 0.64, 9.8, 0.64, 56)
       }
-      // Central projecting recessed entrance porch underneath pyramid
-      box(0x28221c, 0, 3.2, -17.2, 22, 6.2, 4.4, 56)
-      for (const ds of [-7.5, -2.5, 2.5, 7.5]) box(0xf0d69a, ds, 2.4, -19.5, 3.4, 3.6, 0.14, 110)
+      // Continuous central upper glazed skybridge joining both diagonal escalator arms seamlessly!
+      box(0x9ea5ad, 0, 11.45, -17.5, 24.8, 0.48, 5.6, 56)
+      box(0x9ea5ad, 0, 14.85, -17.5, 24.8, 0.52, 5.6, 56)
+      box(0x1c3448, 0, 13.15, -17.5, 24.2, 3.0, 5.1, 168)
+      for (const mx of [-8, -4, 0, 4, 8]) box(0x283038, mx, 13.15, -20.1, 0.16, 3.0, 0.16)
+      // Central projecting recessed entrance vestibule underneath pyramid
+      box(0x22272f, 0, 3.2, -17.2, 22.4, 6.2, 4.6, 56)
+      for (const ds of [-7.5, -2.5, 2.5, 7.5]) {
+        box(0x182a38, ds, 2.35, -19.55, 3.8, 3.8, 0.14, 168)
+        box(0xd0d6de, ds, 2.35, -19.62, 0.12, 3.85, 0.12)
+      }
+      box(0xffe4ad, 0, 5.05, -19.4, 21.0, 0.22, 0.55, 110)
 
       // 4. WESTERN ROUNDED BRONZE-GLASS VERTICAL STAIR DRUM (step_98_shot_1.png!)
       const drumX = -59.5, drumZ = -6.5
@@ -1522,12 +1550,12 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       g.bar({ c: 0xb59c6c }, [-pR, pBaseY, -14.8 - pR], [pR, pBaseY, -14.8 - pR], 0.28, 6)
       g.bar({ c: 0xb59c6c }, [-pR * 0.5, 25.4, -14.8 - pR * 0.5], [pR * 0.5, 25.4, -14.8 - pR * 0.5], 0.20, 6)
 
-      // Raised 3D Golden Rooftop Lettering «ЧЫГУНАЧНЫ ВАКЗАЛ» on BOTH wings (step_98_shot_1 & step_6_shot_1!)
-      for (const sx of [-42, 44]) {
+      // Raised 3D Golden Rooftop Lettering «ЧЫГУНАЧНЫ ВАКЗАЛ» centered cleanly on both wings
+      for (const sx of [-36, 36]) {
         for (const px of [-10, 0, 10]) box(0x3a3c40, sx + px, 19.8, -22.2, 0.25, 2.8, 0.25)
-        sign('ЧЫГУНАЧНЫ ВАКЗАЛ', sx, 21.8, -22.5, 26, 2.8, goldTxt, '#2b2824', PI)
+        sign('ЧЫГУНАЧНЫ ВАКЗАЛ', sx, 21.8, -22.5, 26, 2.8, goldTxt, '#1f2630', PI)
       }
-      sign('МІНСК-ПАСАЖЫРСКІ', 0, 15.8, -24.5, 32, 2.1, '#ffffff', '#3a342c', PI)
+      sign('МІНСК-ПАСАЖЫРСКІ', 0, 15.8, -24.5, 32, 2.1, '#ffffff', '#1d2734', PI)
 
       // Wide silver pedestrian concourse bridge over rail tracks (+Z) — pillars anchored squarely on Platform 1–2 (z=39.25)!
       box(0xbec2c6, 0, 12.2, 36, 38, 5.4, 36, 56)
@@ -1568,6 +1596,10 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       solid(0, 0, 22)
       solid(subX, subZ, 12)
       solid(dorX, dorZ, 13)
+      // Hard OBB barriers so cars can NEVER clip into Minsk-Passazhirsky terminal, Suburban hall, or DORORS
+      Street.addBarrier?.('vokzal_main', ...toW(0, 3), a, 60, 19.5)
+      Street.addBarrier?.('vokzal_sub', ...toW(subX, subZ), a, 13.5, 8.5)
+      Street.addBarrier?.('vokzal_dor', ...toW(dorX, dorZ), a, 14.5, 9.5)
       finish()
     },
     2200,
@@ -1630,8 +1662,10 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
 
       // 1. NW ROUNDED 3-STORY BLUE-TINTED GLASS ATRIUM + CURVED SILVER CORNICE (grounded to y=-3m on sloped Bobruyskaya!)
       const ax0 = -36, az0 = -4, radA = 20.5
-      // Ground dark charcoal commercial base (Mak.by / Xistore / Lapelle — extends cleanly to y=-3m so ZERO floating gap!)
-      g.cyl({ c: 0x22262c }, ax0, 0.8, az0, radA + 0.4, radA + 0.4, 7.6, 'y', 24)
+      // Ground dark charcoal commercial base with curved glass showcase band (Mak.by / Xistore — grounded cleanly to y=-3m!)
+      g.cyl({ c: 0x1b1f26 }, ax0, 0.8, az0, radA + 0.4, radA + 0.4, 7.6, 'y', 24)
+      g.cyl({ c: 0x142636 }, ax0, 2.4, az0, radA + 0.48, radA + 0.48, 3.4, 'y', 24)
+      g.cyl({ c: 0x9aa2ac }, ax0, 4.25, az0, radA + 0.56, radA + 0.56, 0.28, 'y', 24)
       // 3-story curved panoramic blue glass drum (#3A586E) with silver curved mullions & tan-ochre horizontal belt!
       const glCyl = new T.Mesh(new T.CylinderGeometry(radA, radA, 12.2, 24, 1, false), galileoGlass)
       const [gwx, gwz] = toW(ax0, az0)
@@ -1649,11 +1683,11 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       const drX = -32, drZ = 0, radD = 17.5
       g.cyl({ c: 0x2a2d32 }, drX, 23.2, drZ, radD, radD, 9.6, 'y', 24) // 2-level curved parking deck
       for (const ly of [20.4, 23.2, 26.0]) g.cyl({ c: 0x16181c }, drX, ly, drZ, radD + 0.25, radD + 0.25, 0.65, 'y', 24) // dark louvers
-      // Iconic Matte-Black Circular Rooftop Crown Drum (#1E2024) with RED-ORANGE «Galileo» + «ТОРГОВО-РАЗВЛЕКАТЕЛЬНЫЙ ЦЕНТР»!
+      // Iconic Matte-Black Circular Rooftop Crown Drum (#1A1D22) cleanly wrapped with bold RED «Galileo» lightbox!
       g.cyl({ c: charcoal }, drX, 30.8, drZ, radD + 0.8, radD + 0.8, 5.8, 'y', 24)
-      box(0xd93829, drX - 8, 31.2, drZ - radD - 0.8, 19.5, 4.1, 0.55, 110)
-      sign('Galileo', drX - 8, 31.2, drZ - radD - 1.15, 18.8, 3.8, '#ffffff', '#d93829', PI)
-      sign('ТОРГОВО-РАЗВЛЕКАТЕЛЬНЫЙ ЦЕНТР', drX + 12, 31.2, drZ - radD - 0.6, 18.5, 1.85, '#f2f4f8', '#1e2024', PI)
+      box(0xd93829, drX - 4.5, 31.2, drZ - radD - 0.9, 22.0, 4.3, 0.55, 110)
+      sign('Galileo', drX - 4.5, 31.2, drZ - radD - 1.24, 21.0, 4.0, '#ffffff', '#d93829', PI)
+      sign('ТРЦ · АЎТАВАКЗАЛ', drX + 15.5, 31.2, drZ - radD - 0.65, 17.0, 1.85, '#f2f4f8', '#1a1d22', PI)
       // Vertical black tenant pylon stack facing Vokzal (-X, grounded to y=-3m!)
       box(charcoal, ax0 - radA - 0.6, 14.0, az0 + 3.5, 2.2, 28.6, 9.8, 56)
       sign('Mak.by', ax0 - radA - 1.8, 25.2, az0 + 3.5, 6.2, 3.4, '#ffd224', '#16181c', -PI / 2)
@@ -1661,55 +1695,86 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       sign('MF · GJ · LETOILE', ax0 - radA - 1.8, 13.5, az0 + 3.5, 8.8, 3.2, '#f0f4f8', '#16181c', -PI / 2)
       sign('ПАРКИНГ  ВЪЕЗД', ax0 - radA - 1.8, 6.4, az0 + 3.5, 8.6, 2.1, '#ffffff', '#22262c', -PI / 2)
 
-      // 3. CENTRAL & EAST TAN-OCHRE OVERHANGING WING (#C4995E) CANTILEVERED OVER COVERED АВТОВОКЗАЛ BUS BAYS (step_12_shot_1!)
-      // Main rear volume & upper floors 2-5 (y = 6.4..24.5m) cantilevered out to Bobruyskaya (-Z = -22)!
-      box(tanOchre, 6, 15.5, -4, 62, 18.2, 36, 56)
-      box(0x22262c, 6, 25.2, -4, 63, 1.4, 37, 56) // crisp dark parapet roof cap
-      // Square dark-glass upper window grid across the warm tan-ochre cassette facade (step_12_shot_1!)
+      // 3. CENTRAL & EAST CHAMPAGNE-SAND VENTILATED COMPOSITE WING CANTILEVERED OVER COVERED АВТОВОКЗАЛ BAYS
+      const sandPanel = 0xc5a87a, mullionDark = 0x262d36
+      box(sandPanel, 6, 15.5, -4, 62, 18.2, 36, 56)
+      box(0x1f242c, 6, 25.2, -4, 63, 1.4, 37, 56) // crisp dark parapet roof cap
+      // Vertical anodized facade cassette seams across the cantilevered Galileo upper skin
+      for (let vx = -22; vx <= 34; vx += 5.4) {
+        box(0x9f855c, vx, 15.5, -22.08, 0.14, 18.0, 0.14)
+      }
+      // Framed reflective panoramic upper window grid with silver mullions & subtle interior mall glow
       for (let row = 0; row < 3; row++) {
         const wy = 10.6 + row * 4.8
         for (let wx = -20; wx <= 32; wx += 5.4) {
-          box(0x1f2832, wx, wy, -22.25, 2.7, 2.8, 0.28, 168)
-          box(0xa8824c, wx, wy - 1.55, -22.2, 5.2, 0.16, 0.16)
+          box(0xc8cfd8, wx, wy, -22.14, 3.15, 3.15, 0.18) // silver window surround frame
+          box(0x1c3144, wx, wy, -22.24, 2.85, 2.85, 0.18, 168) // reflective tinted glass
+          box(mullionDark, wx, wy, -22.34, 0.12, 2.85, 0.08) // vertical mullion split
+          box(0xf4d299, wx, wy + 1.0, -22.20, 2.2, 0.25, 0.06, 110) // warm ceiling glow inside mall
         }
       }
-      // Signature metallic tension bar suspended beneath 2nd-floor windows (step_12_shot_1!)
-      box(0x6e7278, 6, 9.2, -23.4, 58, 0.26, 0.26)
-      for (let sx = -18; sx <= 30; sx += 8) box(0x6e7278, sx, 9.2, -22.8, 0.18, 0.18, 1.3)
+      // Sleek architectural stainless soffit tension rail beneath 2F windows
+      box(0x889098, 6, 8.2, -23.1, 58, 0.22, 0.22)
+      for (let sx = -18; sx <= 30; sx += 9.6) box(0x6e7680, sx, 8.2, -22.6, 0.16, 0.16, 1.1)
 
-      // OPEN COVERED АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» UNDERCROFT (y = -3..6.4m beneath the cantilevered tan-ochre wing!)
-      box(0x202328, 6, 6.2, -8, 61, 0.65, 28, 56) // dark charcoal waffle-grid ceiling soffit!
-      box(0x2c3036, 6, 1.7, 10, 60, 9.4, 8, 56)   // recessed rear boarding-hall wall grounded to y=-3m
-      for (let gx = -16; gx <= 28; gx += 7.4) box(0x3a5264, gx, 3.0, 5.8, 5.2, 4.4, 0.18, 168)
-      // Thick TAN-OCHRE VERTICALLY RIBBED CYLINDRICAL COLUMNS grounded cleanly to y=-3m!
-      for (let cx = -18; cx <= 30; cx += 9.6) {
-        g.cyl({ c: 0xb8935a }, cx, 1.6, -20.5, 0.72, 0.72, 9.2, 'y', 14)
-        box(0x888c92, cx, 6.0, -20.5, 1.85, 0.55, 1.85, 56) // grey concrete column capital
-        box(0xf0c618, cx, 3.5, -21.25, 0.55, 0.85, 0.08, 110) // yellow gate number badge
+      // OPEN COVERED АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» UNDERCROFT (clean open view of parked coaches — NO grey wall slicing across buses!)
+      box(0x1b1f25, 6, 6.2, -8, 61, 0.65, 28, 56) // dark charcoal waffle-grid ceiling soffit
+      for (let lx = -16; lx <= 28; lx += 11) {
+        box(0xfff0c8, lx, 5.82, -13.5, 4.8, 0.08, 0.45, 110) // overhead warm bay LED strip lights
       }
-      // Painted bay dividers, yellow safety curb strip, LED departure board & galvanized bollards along Bobruyskaya
-      for (let rx = -20; rx <= 32; rx += 6) box(0x7c8288, rx, 0.65, -22.2, 5.4, 0.95, 0.12)
-      for (let bx = -18; bx <= 30; bx += 14.5) box(0xf5c518, bx, 0.04, -14.2, 0.24, 0.04, 10.6)
-      // Overhead departure bay sign plates & glowing LED schedule board inside Avtovokzal undercroft (aligned 1:1 with parked coaches!)
-      sign('ПЕРРОН 1 · МАСКВА   ·   ПЕРРОН 2 · ТАЛІН   ·   ПЕРРОН 3 · ВІЛЬНЮС   ·   ПЕРРОН 4 · ВАРШАВА', 10, 5.52, -21.48, 56, 0.92, '#ffe078', '#141920', PI)
-      box(0x14181e, -21, 2.4, -19.2, 3.2, 2.1, 0.22, 56)
-      sign('МІНСК ЦЭНТРАЛЬНЫ · 16:40 ВАРШАВА · 17:10 ВІЛЬНЮС · 17:30 МАСКВА · 18:00 РЫГА', -21, 2.4, -19.35, 3.0, 1.85, '#ffbb33', '#0a0e14', PI)
-      // Zebra crosswalk across Bobruyskaya north apron (Galileo <-> Привокзальная пл.)
+      box(0x282d34, 6, 1.7, 10, 60, 9.4, 8, 56) // recessed rear boarding-hall wall
+      for (let gx = -16; gx <= 28; gx += 7.4) {
+        box(0x243b4e, gx, 3.0, 5.85, 5.4, 4.4, 0.18, 168)
+        box(0xa8b0b8, gx, 3.0, 5.75, 0.12, 4.45, 0.12)
+      }
+      // Clean dark-granite & brushed-steel cylindrical support columns with numbered yellow departure tags
+      for (let cx = -18; cx <= 30; cx += 9.6) {
+        g.cyl({ c: 0xbda274 }, cx, 1.6, -20.5, 0.62, 0.62, 9.2, 'y', 14)
+        box(0x6e747c, cx, 6.0, -20.5, 1.65, 0.55, 1.65, 56)
+        box(0xf0c618, cx, 3.6, -21.18, 0.62, 0.88, 0.08, 110)
+      }
+      // Sleek low stainless safety bollards + raised yellow-edged passenger boarding strips (full unobstructed view of coaches!)
+      for (let rx = -20; rx <= 32; rx += 3.2) {
+        g.cyl({ c: 0xadb4bc }, rx, 0.46, -22.25, 0.09, 0.09, 0.92, 'y', 8)
+        box(0xf2c818, rx, 0.78, -22.25, 0.20, 0.08, 0.20, 110)
+      }
+      for (let bx = -18; bx <= 30; bx += 11.8) {
+        box(0x9ea4ac, bx, 0.08, -12.6, 1.8, 0.16, 13.5, 56) // raised granite boarding island between buses
+        box(0xf5c518, bx - 0.82, 0.17, -12.6, 0.14, 0.03, 13.4)
+        box(0xf5c518, bx + 0.82, 0.17, -12.6, 0.14, 0.03, 13.4)
+      }
+      // Crisp individual backlit destination gantries above each bus bay (typos FIXED!)
+      const baySigns = [
+        [-12, '1 · МАСКВА'],
+        [ 0,  '2 · ВІЛЬНЮС'],
+        [ 12, '3 · ВАРШАВА'],
+        [ 24, '4 · РЫГА'],
+        [ 36, '5 · БРЭСТ'],
+      ]
+      for (const [bx, txt] of baySigns) {
+        box(0x141920, bx, 5.42, -21.42, 9.6, 0.95, 0.24)
+        sign(txt, bx, 5.42, -21.58, 9.2, 0.82, '#ffd95e', '#10161e', PI)
+      }
+      // Digital LED master departure board facing Bobruiskaya
+      box(0x11161d, -22, 2.5, -19.2, 3.6, 2.3, 0.24, 56)
+      sign('АЎТАВАКЗАЛ · 18:10 ВАРШАВА · 18:30 МАСКВА · 19:00 ВІЛЬНЮС', -22, 2.5, -19.36, 3.4, 2.0, '#ffbb33', '#090d12', PI)
+      // Zebra crosswalk across Bobruiskaya north apron (Galileo <-> Привокзальная пл.)
       for (let zx = -36; zx <= -28; zx += 1.2) box(0xeef2f6, zx, 0.04, -27.2, 0.56, 0.03, 3.8)
-      // 4 Realistic HD International Coaches parked cleanly under Galileo cantilevered overhang (reusing Street.buildCoachMesh!)
+      // 5 Realistic HD International Coaches parked cleanly at authentic sawtooth diagonal bay angle (-0.38 rad, unobstructed!)
       const baySpecs = [
-        { x: -12, z: -13.4, carrier: 'flixbus' },
-        { x: 3.5, z: -13.4, carrier: 'ecolines' },
-        { x: 19,  z: -13.4, carrier: 'lux' },
-        { x: 34,  z: -13.4, carrier: 'minsktrans' },
+        { x: -12.5, z: -13.2, carrier: 'flixbus' },
+        { x:  -0.5, z: -13.2, carrier: 'ecolines' },
+        { x:  11.5, z: -13.2, carrier: 'lux' },
+        { x:  23.5, z: -13.2, carrier: 'kautra' },
+        { x:  35.5, z: -13.2, carrier: 'minsktrans' },
       ]
       for (const bs of baySpecs) {
         if (Street.buildCoachMesh) {
           const coach = Street.buildCoachMesh(T, bs.carrier)
           const [cwx, cwz] = toW(bs.x, bs.z)
           coach.group.position.set(cwx, base + 0.04, cwz)
-          coach.group.rotation.y = -a
-          coach.group.scale.setScalar(0.92)
+          coach.group.rotation.y = -a - 0.36 // sawtooth pull-out angle facing Bobruiskaya!
+          coach.group.scale.setScalar(0.90)
           ctx.group.add(coach.group)
         } else {
           box(0x1e4a96, bs.x, 1.65, bs.z, 11.4, 1.9, 2.55, 56)
@@ -1737,9 +1802,132 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       solid(-34, -2, 21)
       solid(6, 4, 20)
       solid(52, -2, 16)
+      // Hard OBB barriers protecting Galileo atrium, Avtovokzal bus bays & east terminal wing
+      Street.addBarrier?.('galileo_core', ...toW(6, -4), a, 32, 19.5)
+      Street.addBarrier?.('galileo_atrium', ...toW(-36, -4), a, 21, 21)
+      Street.addBarrier?.('galileo_east', ...toW(52, -2), a, 16.5, 16.5)
       finish()
     },
     2200,
+  )
+
+  // ===== 7C-3. ЗЕЛЕНОЛУЖСКАЯ ЛИНИЯ «ВОКЗАЛЬНАЯ» + ТРЦ «MINSK CITY MALL» + «HAMPTON BY HILTON» + ДС «ДРУЖНАЯ» =====
+  near(
+    -1066,
+    1162,
+    (ctx) => {
+      const a = 0.427 // Exact OSM longest-edge angle of ТРЦ Minsk City Mall (ul. Tolstogo, 1)
+      const { box, sign, decal, solid, g, finish } = kit(ctx, -1066, 1162, a)
+      const base = ctx.H(-1066, 1162)
+      const toW = (lx, lz) => [-1066 + cos(a) * lx - sin(a) * lz, 1162 + sin(a) * lx + cos(a) * lz]
+      const graphite = 0x262b33, silver = 0xb8c0ca, emerald = 0x16a34a, lightStone = 0xd6d2c8
+
+      // 1. ТРЦ «MINSK CITY MALL» (Chapman Taylor urban functionalism: 3–5 stories + 210m² glowing media-facade!)
+      box(lightStone, 0, 0.25, 0, 74, 0.5, 58, 56) // granite pedestrian plaza apron
+      box(graphite, 0, 9.6, 0, 58, 18.8, 44, 56)
+      box(silver, 0, 19.3, 0, 59.2, 0.9, 45.2, 56) // crisp brushed-aluminum parapet crown
+      // Horizontal architectural fins & expansive panoramic corner glazing
+      for (const fy of [5.8, 11.2, 16.4]) {
+        box(0x8e96a0, 0, fy, -22.2, 58.6, 0.46, 0.52, 56)
+        box(0x8e96a0, 0, fy, 22.2, 58.6, 0.46, 0.52, 56)
+      }
+      const [mcmFx, mcmFz] = toW(0, -22.15)
+      pane(ctx, mcmFx, base + 9.2, mcmFz, 48, 15.6, a, galileoGlass)
+      const [mcmRx, mcmRz] = toW(29.15, 0)
+      pane(ctx, mcmRx, base + 9.2, mcmRz, 34, 15.6, a - PI / 2, galileoGlass)
+      // Signature glowing Giant LED Media-Facade Screen facing Tolstogo / Vokzalnaya!
+      box(0x11151b, -12, 11.2, -22.35, 19.5, 9.2, 0.35)
+      sign('MINSK CITY MALL  ·  ТОЛСТОГО, 1', -12, 11.2, -22.58, 18.8, 8.6, '#38bdf8', '#0a1220', PI)
+      // Wide granite entry stairs & illuminated cantilevered entrance canopy facing metro Vokzalnaya
+      for (let st = 0; st < 6; st++) {
+        box(0x8f9296, 16, 0.12 + st * 0.14, -24.8 + st * 0.42, 14.5, 0.16, 0.46, 56)
+      }
+      box(graphite, 16, 5.2, -24.2, 16.0, 0.65, 5.6, 56)
+      box(0xf4f8ff, 16, 4.82, -24.6, 14.2, 0.08, 0.35, 110)
+      sign('MINSK CITY MALL', 16, 5.25, -27.1, 14.0, 0.72, '#ffffff', '#1b222c', PI)
+      // Sleek pedestrian bollards framing the plaza entrance
+      for (let bx = -28; bx <= 28; bx += 7) g.cyl({ c: 0x262c34 }, bx, 0.45, -27.2, 0.11, 0.12, 0.90, 'y', 8)
+
+      // 2. ДС «ДРУЖНАЯ» & НАЗЕМНЫЙ ПАВИЛЬОН МЕТРО «ВОКЗАЛЬНАЯ» (ЗЕЛЕНОЛУЖСКАЯ ЛИНИЯ, М3!)
+      // Modern black/white/emerald-green/red vestibule hall connecting Tolstogo <-> Vokzalnaya rail underpass
+      const vx = 58, vz = -24
+      box(lightStone, vx, 0.25, vz, 34, 0.5, 22, 56)
+      box(0x1b2026, vx, 3.2, vz, 18.5, 6.2, 12.2, 56) // sleek charcoal vestibule core
+      box(emerald, vx, 6.45, vz, 19.6, 0.45, 13.4, 110) // Line-3 emerald roofline accent
+      box(0xc8ccd2, vx, 6.0, vz, 19.4, 0.35, 13.2, 56)
+      const [vvx, vvz] = toW(vx, vz - 6.18)
+      pane(ctx, vvx, base + 3.0, vvz, 15.8, 4.8, a, galileoGlass)
+      // Crisp dark-backed green Line-3 station header (readable even in bright overcast!)
+      box(0x12663a, vx, 5.6, vz - 6.24, 16.8, 1.06, 0.14)
+      sign('М3  ВАКЗАЛЬНАЯ  ·  ПЕРАХОД НА ПЛ. ЛЕНІНА', vx, 5.6, vz - 6.38, 16.4, 0.88, '#ffffff', '#12663a', PI)
+      // Wide covered granite exit staircase (10 treads + stainless handrails + tactile yellow strips!)
+      for (let st = 0; st < 10; st++) {
+        box(0x9a9ea4, vx, 0.15 + st * 0.22, vz - 10.6 + st * 0.38, 7.2, 0.24, 0.40, 56)
+      }
+      box(0xf0c618, vx, 0.26, vz - 10.7, 7.2, 0.04, 0.22, 110)
+      for (const rx of [-3.5, 0, 3.5]) box(0xd0d6de, vx + rx, 1.85, vz - 8.6, 0.09, 0.09, 4.2, 0, -0.52)
+      // Tall red/white circular metro «М» lollipop pylon right by the Druzhnaya exit
+      const mCircleMat = metroLogoMaterial(true)
+      box(0xd91c24, vx - 10.6, 2.7, vz - 8.4, 0.22, 5.4, 0.22)
+      for (const sd of [-1, 1]) decal(mCircleMat, vx - 10.6, 5.55, vz - 8.4 + sd * 0.12, 1.25, 1.25, sd > 0 ? 0 : PI)
+      // Barrier-free glass elevator shaft beside the vestibule
+      box(0x22272e, vx + 11.4, 2.6, vz, 3.2, 5.2, 3.2, 56)
+      box(emerald, vx + 11.4, 5.3, vz, 3.3, 0.22, 3.3, 110)
+      sign('ЛІФТ · М3', vx + 11.4, 4.6, vz - 1.7, 2.6, 0.45, '#ffffff', '#16a34a', PI)
+
+      // ДС «Дружная» modern glass-and-steel bus/trolleybus turnaround shelter canopy (west/east bay strip)
+      const dx = 94, dz = -18
+      box(0x1f242c, dx, 3.7, dz, 32, 0.32, 5.2, 56)
+      box(0x88b0cc, dx, 3.52, dz, 31.4, 0.12, 4.8, 168)
+      for (let px = -14; px <= 14; px += 7) box(0x3a4048, dx + px, 1.8, dz + 1.8, 0.22, 3.6, 0.22)
+      box(0xf0c618, dx, 0.06, dz - 2.6, 32.2, 0.06, 0.32, 110)
+      sign('ДС «ДРУЖНАЯ» · ТРОЛ. 4, 20, 27, 44, 58 · АЎТ. 47С, 100', dx, 3.72, dz - 2.65, 24, 0.62, '#ffe066', '#141920', PI)
+
+      // Hard OBB collision barriers (cars cannot drive into Minsk City Mall or Vokzalnaya pavilion!)
+      Street.addBarrier?.('city_mall', ...toW(0, 0), a, 30, 23)
+      Street.addBarrier?.('vokzalnaya_pav', ...toW(vx, vz), a, 11, 7.5)
+      solid(0, 0, 22)
+      solid(vx, vz, 9)
+      finish()
+    },
+    2000,
+  )
+
+  // ===== 7C-4. ГОСТИНИЦА «HAMPTON BY HILTON» (УЛ. ТОЛСТОГО, 8 — 11 ЭТАЖЕЙ, КОРПОРАТИВНЫЙ СИНИЙ ЛОГОТИП!) =====
+  near(
+    -1165,
+    1257,
+    (ctx) => {
+      const a = -0.658 // Exact OSM longest-edge angle
+      const { box, sign, solid, finish } = kit(ctx, -1165, 1257, a)
+      const stone = 0xd6d2c8, midGrey = 0x7c828a, hBlue = 0x0f4c9c
+      // 11-story hotel tower slab (47 x 21 x 38m)
+      box(stone, 0, 19.0, 0, 47, 38.0, 21, 56)
+      box(midGrey, 0, 38.5, 0, 48, 1.4, 22, 56) // crisp rooftop parapet
+      // Rhythmic recessed hotel window bays on both long facades
+      for (let fl = 1; fl <= 10; fl++) {
+        const wy = 4.2 + fl * 3.15
+        for (let wx = -20; wx <= 20; wx += 4.0) {
+          box(0x283a4c, wx, wy, -10.6, 2.5, 1.9, 0.16, 168)
+          box(0x283a4c, wx, wy, 10.6, 2.5, 1.9, 0.16, 168)
+        }
+      }
+      // Ground-floor glazed lobby entrance portico + signature deep blue & white Hampton by Hilton signage
+      box(0x1f252e, 0, 2.6, -11.4, 18.0, 5.2, 2.6, 56)
+      box(0x22384c, 0, 2.2, -12.75, 15.0, 3.8, 0.18, 168)
+      sign('Hampton by Hilton', 0, 5.4, -12.85, 14.2, 1.45, '#ffffff', '#0f4c9c', PI)
+      // Rooftop corporate brand signs visible from Tolstogo & Vokzalnaya
+      box(hBlue, -14, 36.2, -10.72, 15.2, 3.2, 0.25, 110)
+      sign('Hampton by Hilton', -14, 36.2, -10.9, 14.6, 2.8, '#ffffff', '#0f4c9c', PI)
+      box(hBlue, 14, 36.2, 10.72, 15.2, 3.2, 0.25, 110)
+      sign('Hampton by Hilton', 14, 36.2, 10.9, 14.6, 2.8, '#ffffff', '#0f4c9c', 0)
+
+      const toW = (lx, lz) => [-1165 + cos(a) * lx - sin(a) * lz, 1257 + sin(a) * lx + cos(a) * lz]
+      Street.addBarrier?.('hampton_hilton', ...toW(0, 0), a, 24.5, 11.5)
+      solid(0, 0, 14)
+      finish()
+    },
+    1800,
   )
 
   // ЖК «Гулливер». Construction phase from Минскстрой, report 9277.

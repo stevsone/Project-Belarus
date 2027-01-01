@@ -8,6 +8,21 @@
   window.Street = window.Street || {}
   const PI = Math.PI
 
+  // Global deduplicated OBB collision barriers: { key, x, z, a, hl, hw, maxY }
+  // Prevents cars from EVER driving onto active railway tracks or clipping into station terminals/malls!
+  Street.barriers = Street.barriers || []
+  const barrierMap = new Map()
+  Street.addBarrier = (key, x, z, a, hl, hw, maxY = Infinity) => {
+    const rec = { key, x, z, a, hl, hw, maxY }
+    if (barrierMap.has(key)) {
+      const idx = barrierMap.get(key)
+      Street.barriers[idx] = rec
+    } else {
+      barrierMap.set(key, Street.barriers.length)
+      Street.barriers.push(rec)
+    }
+  }
+
   // Exposes live intercity rail trains for the fullscreen M-map (worldmap.js)
   Street.mapTrains = [
     { id: 'es1p', short: 'ЭС1П', name: 'Ласточка Минск–Москва', railIdx: 0, phase: 0.14, mapSpeed: 0.0085, col: '#dc2626' },
@@ -241,7 +256,7 @@
   }
 
   // Build authentic railway corridor (ballast bed, twin 1520mm steel rails, instanced concrete sleepers, catenary H-gantries, passenger platforms!)
-  function buildStationYard(T, cx, cz, angle, halfLen, trackOffsets, platOffsets, stationTitle) {
+  function buildStationYard(T, cx, cz, angle, halfLen, trackOffsets, platOffsets, stationTitle, fenceZBounds = null) {
     const grp = new T.Group()
     grp.rotation.y = -angle
     const ballastMat = new T.MeshStandardMaterial({ color: 0x56544e, roughness: 0.98, polygonOffset: true, polygonOffsetFactor: -1 })
@@ -334,8 +349,44 @@
       }
     }
 
+    // 5. Authentic Railway Perimeter Safety Fencing (grounded concrete skirt + galvanized steel posts & mesh panels)
+    // Buried bottom skirt (-3.2m) hugs sloped terrain seamlessly with zero floating gap anywhere along the yard!
+    const fPlinthMat = new T.MeshStandardMaterial({ color: 0x6c7076, roughness: 0.92 })
+    const fSteelMat = new T.MeshStandardMaterial({ color: 0x4b525c, roughness: 0.48, metalness: 0.62 })
+    const fPanelMat = new T.MeshStandardMaterial({ color: 0x8b949e, roughness: 0.42, metalness: 0.55, transparent: true, opacity: 0.44 })
+    const fMinZ = fenceZBounds ? fenceZBounds[0] : (minT - 0.5)
+    const fMaxZ = fenceZBounds ? fenceZBounds[1] : (maxT + 0.5)
+    // Keep fence span strictly clear of station/service buildings (Minsk south fence stops cleanly along rail yard edge)
+    const fSpans = fenceZBounds
+      ? [{ z: fMinZ, x0: -440, x1: 440 }, { z: fMaxZ, x0: -250, x1: 280 }]
+      : [{ z: fMinZ, x0: -440, x1: 440 }, { z: fMaxZ, x0: -440, x1: 440 }]
+    const postGeo = new T.BoxGeometry(0.11, 2.25, 0.11)
+    let totalPosts = 0
+    for (const sp of fSpans) totalPosts += Math.floor((sp.x1 - sp.x0) / 6.0) + 1
+    const postMesh = new T.InstancedMesh(postGeo, fSteelMat, totalPosts)
+    let pi = 0
+    for (const sp of fSpans) {
+      const segLen = sp.x1 - sp.x0
+      const segCx = (sp.x0 + sp.x1) * 0.5
+      // Grounded vertical skirt (top at +0.46, buried down to -3.14 — eliminates ANY floating gap on slopes!)
+      const plinth = new T.Mesh(new T.BoxGeometry(segLen, 3.60, 0.30), fPlinthMat)
+      plinth.position.set(segCx, -1.34, sp.z); grp.add(plinth)
+      const topRail = new T.Mesh(new T.BoxGeometry(segLen, 0.08, 0.10), fSteelMat)
+      topRail.position.set(segCx, 2.04, sp.z); grp.add(topRail)
+      const midRail = new T.Mesh(new T.BoxGeometry(segLen, 0.05, 0.08), fSteelMat)
+      midRail.position.set(segCx, 1.24, sp.z); grp.add(midRail)
+      const panel = new T.Mesh(new T.BoxGeometry(segLen, 1.54, 0.04), fPanelMat)
+      panel.position.set(segCx, 1.25, sp.z); grp.add(panel)
+      for (let fx = sp.x0; fx <= sp.x1 && pi < totalPosts; fx += 6.0) {
+        dummy.position.set(fx, 0.96, sp.z); dummy.updateMatrix()
+        postMesh.setMatrixAt(pi++, dummy.matrix)
+      }
+    }
+    postMesh.count = pi; postMesh.instanceMatrix.needsUpdate = true
+    grp.add(postMesh)
+
     grp.traverse((o) => { if (o.isMesh) o.frustumCulled = false })
-    return { group: grp, cx, cz, angle }
+    return { group: grp, cx, cz, angle, minT, maxT }
   }
 
   let initialized = false
@@ -355,8 +406,24 @@
       { z: 39.25, w: 5.0, len: 260, label: 'ПУТЬ 1–2' },
       { z: 62.25, w: 5.0, len: 260, label: 'ПУТЬ 3–4' },
     ]
-    minskYard = buildStationYard(T, mCx, mCz, mA, 1500, mTracks, mPlats, 'МІНСК')
+    minskYard = buildStationYard(T, mCx, mCz, mA, 1500, mTracks, mPlats, 'МІНСК', [29.0, 148.0])
     api.scene.add(minskYard.group)
+    // Hard OBB barrier covering ALL 13 real OSM railway tracks (z_local 28..148.5 — stops cars at concrete/steel fence on BOTH sides!)
+    {
+      const fMin = 28.0, fMax = 148.5
+      const midZ = (fMin + fMax) * 0.5
+      const hw = (fMax - fMin) * 0.5
+      const ca = Math.cos(mA), sa = Math.sin(mA)
+      // Segment 1: main station yard from west (-460) to east toward Sverdlova (+510)
+      const segCx = 25
+      Street.addBarrier('rail_minsk_main', mCx + ca * segCx - sa * midZ, mCz + sa * segCx + ca * midZ, mA, 485, hw, 5.2)
+      // Segment 2: west outbound tracks beyond Nezavisimosti viaduct (-1500 .. -580)
+      const segWx = -1040
+      Street.addBarrier('rail_minsk_w', mCx + ca * segWx - sa * (minskYard.minT + minskYard.maxT) * 0.5, mCz + sa * segWx + ca * (minskYard.minT + minskYard.maxT) * 0.5, mA, 460, (minskYard.maxT - minskYard.minT) * 0.5 + 1.0, 5.2)
+      // Segment 3: east outbound tracks (+580 .. +1500)
+      const segEx = 1040
+      Street.addBarrier('rail_minsk_e', mCx + ca * segEx - sa * (minskYard.minT + minskYard.maxT) * 0.5, mCz + sa * segEx + ca * (minskYard.minT + minskYard.maxT) * 0.5, mA, 460, (minskYard.maxT - minskYard.minT) * 0.5 + 1.0, 5.2)
+    }
 
     const mSpecs = [
       { key: 'epg',       track: 0, dir:  1, pos: -22,  speed: 19.5, dwellLen: 12, pause: 4 },
@@ -381,6 +448,12 @@
     const rPlats = [{ z: 5.75, w: 5.2, len: 260, label: 'БЕЛОРУССКИЙ' }]
     moscowYard = buildStationYard(T, rCx, rCz, rA, 1100, rTracks, rPlats, 'МОСКВА')
     api.scene.add(moscowYard.group)
+    {
+      const midZ = (moscowYard.minT + moscowYard.maxT) * 0.5
+      const hw = (moscowYard.maxT - moscowYard.minT) * 0.5 + 0.6
+      const ca = Math.cos(rA), sa = Math.sin(rA)
+      Street.addBarrier('rail_moscow_main', rCx + ca * 0 - sa * midZ, rCz + sa * 0 + ca * midZ, rA, 1080, hw, 5.5)
+    }
     for (const [key, track, dir, pos, pause] of [['lastochka', 0, 1, -18, 5], ['epm', 1, -1, 340, 0]]) {
       const vis = buildTrainMesh(T, key)
       if (dir < 0) vis.group.rotation.y = PI
@@ -408,6 +481,10 @@
         const lx = minskYard.cx - ox, lz = minskYard.cz - oz
         const y0 = C.surf ? C.surf(lx, lz) : 0
         minskYard.group.position.set(lx, y0, lz)
+        const baseMaxY = y0 + 5.2
+        for (const B of Street.barriers || []) {
+          if (B.key.startsWith('rail_minsk')) B.maxY = baseMaxY
+        }
       }
     }
     if (moscowYard) {
@@ -418,6 +495,10 @@
         const baseY = C.surf ? C.surf(lx, lz) : 0
         const y0 = Street.russiaSurf ? Street.russiaSurf(moscowYard.cx, moscowYard.cz, baseY) : baseY
         moscowYard.group.position.set(lx, y0, lz)
+        const baseMaxY = y0 + 5.5
+        for (const B of Street.barriers || []) {
+          if (B.key.startsWith('rail_moscow')) B.maxY = baseMaxY
+        }
       }
     }
 

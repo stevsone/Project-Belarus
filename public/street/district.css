@@ -1449,120 +1449,76 @@ body.touch-ui #hud #osm { display: none; }
   transform: scale(1.045) !important;
   pointer-events: none !important;
 }
-/* ----- GTA 8-PANEL RANDOM COLLAGE MOSAIC ----- */
-.gta-collage {
+/* ----- BEAT-SYNCED FULL-BLEED SINGLE-IMAGE ZOOMING SLIDESHOW ----- */
+.gta-stage {
   position: fixed;
   inset: 0;
   z-index: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px;
-  background: #04060c;
   overflow: hidden;
+  background: #06090f;
+  transform: scale(calc(1 + var(--beat, 0) * 0.016));
+  will-change: transform;
+  transition: transform 0.09s linear;
 }
-.gta-row {
-  display: flex;
-  gap: 6px;
-  min-height: 0;
-  width: 100%;
-}
-.gta-row.r0 { flex: 1.00; }
-.gta-row.r1 { flex: 1.14; }
-.gta-row.r2 { flex: 1.00; }
-.gta-tile {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #0b101b 0%, #111827 52%, #090d16 100%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.56);
-  opacity: 0;
-  transform: scale(1.028);
-  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--td, 0ms);
-}
-.gta-tile.ready {
-  opacity: 1;
-  transform: scale(1);
-}
-.gta-tile::after {
-  content: '';
+.gta-slide {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(4, 6, 12, 0.08) 0%, transparent 42%, rgba(4, 6, 12, 0.72) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.05s step-end;
+  will-change: opacity, transform;
+  background-color: #06090f;
 }
-.gta-tile img {
+.gta-slide.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear;
+}
+.gta-slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 54%;
+  object-position: center 50%;
   display: block;
-  opacity: 0;
-  transition: opacity 0.5s ease-out;
+  transform: translate3d(0, 0, 0) scale(1.0);
   will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
-.gta-tile img.loaded {
-  opacity: 1;
+.gta-slide.active.kb-0 img { animation: gtaKb0 7.2s ease-out forwards; }
+.gta-slide.active.kb-1 img { animation: gtaKb1 7.2s ease-out forwards; }
+.gta-slide.active.kb-2 img { animation: gtaKb2 7.2s ease-out forwards; }
+.gta-slide.active.kb-3 img { animation: gtaKb3 7.2s ease-out forwards; }
+@keyframes gtaKb0 {
+  from { transform: translate3d(-1.0%, 0.4%, 0) scale(1.01); }
+  to   { transform: translate3d(1.2%, -0.7%, 0) scale(1.13); }
 }
-.gta-tile.kb-0 img.loaded { animation: gtaTileKb0 16s ease-in-out infinite alternate; }
-.gta-tile.kb-1 img.loaded { animation: gtaTileKb1 18s ease-in-out infinite alternate; }
-.gta-tile.kb-2 img.loaded { animation: gtaTileKb2 15s ease-in-out infinite alternate; }
-.gta-tile.kb-3 img.loaded { animation: gtaTileKb3 19s ease-in-out infinite alternate; }
-@keyframes gtaTileKb0 {
-  from { transform: translate3d(-1.2%, 0.4%, 0) scale(1.04); }
-  to   { transform: translate3d(1.2%, -0.6%, 0) scale(1.11); }
+@keyframes gtaKb1 {
+  from { transform: translate3d(1.2%, -0.4%, 0) scale(1.02); }
+  to   { transform: translate3d(-1.2%, 0.7%, 0) scale(1.14); }
 }
-@keyframes gtaTileKb1 {
-  from { transform: translate3d(1.3%, -0.4%, 0) scale(1.05); }
-  to   { transform: translate3d(-1.1%, 0.6%, 0) scale(1.12); }
+@keyframes gtaKb2 {
+  from { transform: translate3d(-0.8%, -0.6%, 0) scale(1.01); }
+  to   { transform: translate3d(1.0%, 0.5%, 0) scale(1.13); }
 }
-@keyframes gtaTileKb2 {
-  from { transform: translate3d(-0.9%, -0.7%, 0) scale(1.04); }
-  to   { transform: translate3d(1.0%, 0.5%, 0) scale(1.10); }
+@keyframes gtaKb3 {
+  from { transform: translate3d(0.9%, 0.6%, 0) scale(1.02); }
+  to   { transform: translate3d(-1.0%, -0.6%, 0) scale(1.14); }
 }
-@keyframes gtaTileKb3 {
-  from { transform: translate3d(1.0%, 0.6%, 0) scale(1.05); }
-  to   { transform: translate3d(-1.2%, -0.6%, 0) scale(1.11); }
+#load .gta-ring {
+  transform: scale(calc(1 + var(--beat, 0) * 0.08));
 }
-.gta-tile-loc {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
-  z-index: 1;
-  font: 700 9.5px/1.15 Manrope, sans-serif;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: rgba(244, 247, 252, 0.86);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-/* Keep corner tile labels completely hidden behind floating brand, hint & status pills */
-.gta-row.r0 .gta-tile:first-child .gta-tile-loc,
-.gta-row.r2 .gta-tile:last-child .gta-tile-loc,
-.gta-row.r2 .gta-tile:first-child .gta-tile-loc {
-  display: none;
-}
-/* GTA graphic framing & soft corner scrims so brand/progress stay razor sharp without dimming the mosaic */
+/* Soft corner & edge scrims so typography pops cleanly over bright sky art */
 .gta-fx {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 40% 30% at 8% 10%, rgba(4, 6, 12, 0.84) 0%, rgba(4, 6, 12, 0.34) 55%, transparent 100%),
-    radial-gradient(ellipse 38% 28% at 92% 92%, rgba(4, 6, 12, 0.78) 0%, transparent 100%),
-    radial-gradient(ellipse 42% 24% at 10% 94%, rgba(4, 6, 12, 0.72) 0%, transparent 100%);
+    linear-gradient(125deg, rgba(4, 6, 12, 0.70) 0%, rgba(4, 6, 12, 0.14) 40%, rgba(4, 6, 12, 0.06) 70%, rgba(4, 6, 12, 0.52) 100%),
+    linear-gradient(180deg, rgba(4, 6, 12, 0.46) 0%, transparent 28%, transparent 66%, rgba(4, 6, 12, 0.84) 100%);
 }
 .gta-fx::before {
   content: '';
@@ -1941,8 +1897,8 @@ body.touch-ui #hud #osm { display: none; }
   .gta-st-sub { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gta-tile img.loaded { animation: none !important; }
-  .gta-tile { transition-delay: 0ms !important; }
+  .gta-slide.active img { animation: none !important; }
+  .gta-stage { transform: none !important; }
 }
 
 /* ----- REFERENCE-MATCH FULL-BLEED MAIN MENU (MINSK / MOSCOW) ----- */

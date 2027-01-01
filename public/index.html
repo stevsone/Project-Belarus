@@ -101,7 +101,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 #map{background:#070d1f}#map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#map .top{position:absolute;left:24px;top:24px;max-width:90vw}#map .top b{font:800 28px Unbounded;color:#ffe01b}#map .srch{margin-top:12px}
 .res small{display:block;font-size:13px;opacity:.6;font-weight:500}#trip{background:radial-gradient(#0b1530,#040812);display:grid;place-content:center;text-align:center;z-index:15}#trip b{font:800 clamp(28px,5vw,52px)/1.1 Unbounded}#trip p{margin:14px 0 24px;color:#9bb1d4}#trip div{width:min(380px,80vw);height:6px;border-radius:3px;background:#1a2340;margin:auto;overflow:hidden}#trip i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe01b,#d4ff00);transform:scaleX(0);transform-origin:0 0;transition:transform .3s linear}
 #hud.dim>*:not(#mm):not(#big){opacity:0}#pick{display:none}
-</style><link rel="stylesheet" href="street/garage.css?v=31"><link rel="stylesheet" href="street/district.css?v=31"><canvas id="c"></canvas>
+</style><link rel="stylesheet" href="street/garage.css?v=32"><link rel="stylesheet" href="street/district.css?v=32"><canvas id="c"></canvas>
 <div id="hud" class="hide"><canvas id="mm" width="600" height="348"></canvas><div id="st" class="sh"><b>Минск · ул. Кирова</b><span>Центр · Беларусь 1:1</span></div><div id="spd" class="sh"><b>0</b><span>км/ч</span><div id="gear"></div></div><div id="rad" class="sh hide"><i></i><b></b><span></span></div><label id="vol" class="vol sh hide"><span>Радио</span><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label><div id="big" class="sh hide"><b></b><span></span></div>
 <div id="hint" class="sh"></div><div id="osm">© Участники OpenStreetMap</div><div id="fps"></div></div>
 <div id="pick" class="hide"><div class="inf"></div><div class="ln"><button class="ar pv">‹</button><div class="row"></div><button class="ar nx">›</button></div><div class="col"></div><button class="ok">Поехали</button><div class="hp"></div></div>
@@ -109,9 +109,9 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 <div id="menu" class="pan hide"><div class="t"><h1>PROJECT BELARUS · 1:1</h1><p id="stat"></p><div class="lab">Откуда начнём?</div><div class="srch"><input id="sq" placeholder="Любой город, деревня, улица, дом" spellcheck="false"><div class="res"></div></div><div class="chips" id="spots"></div><div class="two"><div><div class="lab">Грунтовые трассы</div><div class="chips" id="mud"></div></div><div><div class="lab">Погода и время</div><div class="chips" id="wx"></div></div><div><div class="lab">Графика</div><div class="chips" id="gq"></div></div><div><div class="lab">Громкость радио</div><label class="vol"><input type="range" min="0" max="100" aria-label="Громкость радио"><em></em></label></div></div></div><div id="gar"><div id="cn"><b></b><span></span><div id="cols"></div><div id="cars"></div></div><button id="go">Поехали</button></div></div>
 <div id="trip" class="pan hide"><span class="cis-trip-badge">PROJECT BELARUS · M1</span><b></b><p>Подгружаю улицы, дома и PBR-материалы</p><div><i></i></div></div>
 
-<!-- GTA Style Random 8-Photo Collage Loading Screen (18 Unique Artworks + Seamless Heavy Soundtrack) -->
+<!-- GTA V × NFS Beat-Synced Full-Bleed Zooming Loading Screen (18 Shuffled Artworks, Zero Visible Player UI) -->
 <div id="load" class="pan">
-  <div class="gta-collage" id="gtaCollage" aria-hidden="true"></div>
+  <div class="gta-stage" id="gtaStage" aria-hidden="true"></div>
   <div class="gta-fx"></div>
   <div class="gta-hud">
     <div class="gta-top">
@@ -150,11 +150,11 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 </div>
 
 <script>
-// GTA 8-Photo Random Collage Controller + Seamless Heavy Industrial/Metal Soundtrack Handoff (Zero Visible Player UI)
+// Beat-Synced Full-Bleed Single-Image Ken Burns Slideshow + Seamless Heavy Music Handoff (Zero Blank Frames, Zero Player UI)
 ;(() => {
   const loadEl = document.getElementById('load');
   if (!loadEl) return;
-  const collageEl = document.getElementById('gtaCollage');
+  const stageEl = document.getElementById('gtaStage');
   const locEl = document.getElementById('gtaSlideLoc');
   const ltEl = document.getElementById('lt');
   const pctEl = document.getElementById('uLoadPct');
@@ -162,7 +162,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
   const barFill = document.querySelector('#lb i');
   const hintEl = document.getElementById('uLoadHint');
 
-  // 18 unique Minsk / Belarus / M1 / Moscow car artworks — picks 8 randomly on every load!
+  // 18 unique Minsk / Belarus / M1 / Moscow car artworks — shuffled every visit, one full-screen zooming shot at a time!
   const LOAD_GALLERY = [
     { file: 'street/load/slide1.webp',  loc: 'Ворота Минска · BMW M3 GTR' },
     { file: 'street/load/slide2.webp',  loc: 'Погоня ГАІ · Пр-т Независимости' },
@@ -184,80 +184,97 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     { file: 'street/load/slide18.webp', loc: 'Ночной дрифт · Погоня ГАІ' },
   ];
 
-  // Fisher-Yates shuffle avoiding repeating the exact previous lead tile signature
-  const shuffled = [...LOAD_GALLERY];
-  for (let i = shuffled.length - 1; i > 0; i--) {
+  // Fisher-Yates shuffle avoiding repeating the previous opening slide
+  const order = [...LOAD_GALLERY];
+  for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  let prevSig = '';
-  try { prevSig = sessionStorage.pbCollageSig || ''; } catch {}
-  let sig = shuffled.slice(0, 8).map((x) => x.file).join('|');
-  if (sig === prevSig && shuffled.length > 8) {
-    shuffled.push(shuffled.shift());
-    sig = shuffled.slice(0, 8).map((x) => x.file).join('|');
+  let prevFirst = '';
+  try { prevFirst = sessionStorage.pbLoadFirst || ''; } catch {}
+  if (order[0].file === prevFirst && order.length > 1) {
+    order.push(order.shift());
   }
-  try { sessionStorage.pbCollageSig = sig; } catch {}
-  const picked = shuffled.slice(0, 8);
-  window.__pbCollageFiles = picked.map((x) => x.file);
+  try { sessionStorage.pbLoadFirst = order[0].file; } catch {}
+  window.__pbSlideOrder = order.map((x) => x.file);
 
-  // Asymmetric 3 + 2 + 3 GTA editorial mosaic (switches cleanly to 2x4 grid on narrow phones via CSS)
-  const ROW_LAYOUT = [
-    { cls: 'r0', flexes: [1.16, 0.94, 0.90], items: picked.slice(0, 3) },
-    { cls: 'r1', flexes: [1.08, 0.92],       items: picked.slice(3, 5) },
-    { cls: 'r2', flexes: [0.90, 1.12, 0.98], items: picked.slice(5, 8) },
-  ];
-  let tileIdx = 0;
-  if (collageEl) {
-    collageEl.innerHTML = '';
-    ROW_LAYOUT.forEach((row, rIdx) => {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'gta-row ' + row.cls;
-      row.items.forEach((item, cIdx) => {
-        const idx = tileIdx++;
-        const tile = document.createElement('div');
-        tile.className = `gta-tile kb-${idx % 4}`;
-        tile.style.flex = String(row.flexes[cIdx]);
-        tile.style.setProperty('--td', `${idx * 65}ms`);
-
-        const img = document.createElement('img');
-        img.alt = item.loc;
-        img.decoding = 'async';
-        if (rIdx === 1) img.fetchPriority = 'high';
-        const markLoaded = () => {
-          img.classList.add('loaded');
-          tile.classList.add('ready');
-        };
-        img.addEventListener('load', markLoaded, { once: true });
-        img.addEventListener('error', () => {
-          if (img.dataset.retried) { tile.classList.add('ready'); return; }
-          img.dataset.retried = '1';
-          img.src = item.file + '?r=1';
-        });
-        img.src = item.file;
-        if (img.complete && img.naturalWidth > 0) markLoaded();
-        else requestAnimationFrame(() => tile.classList.add('ready'));
-
-        const cap = document.createElement('span');
-        cap.className = 'gta-tile-loc';
-        cap.textContent = item.loc;
-
-        tile.appendChild(img);
-        tile.appendChild(cap);
-        rowEl.appendChild(tile);
-      });
-      collageEl.appendChild(rowEl);
-    });
+  // Two-layer crossfade buffer — zero blank dark frames ever (preloads next 2 slides ahead!)
+  const layers = [];
+  if (stageEl) {
+    stageEl.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const div = document.createElement('div');
+      div.className = 'gta-slide';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      if (i === 0) img.fetchPriority = 'high';
+      div.appendChild(img);
+      stageEl.appendChild(div);
+      layers.push({ div, img });
+    }
+  }
+  const cache = new Map();
+  function preloadSlide(idx) {
+    const item = order[((idx % order.length) + order.length) % order.length];
+    if (!item || cache.has(item.file)) return cache.get(item.file);
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = item.file;
+    cache.set(item.file, im);
+    return im;
   }
 
-  // Gently rotate the top-left badge through the 8 currently displayed artworks
-  let locIdx = 0;
-  if (locEl && picked[0]) locEl.textContent = picked[0].loc.toUpperCase();
-  const locTimer = setInterval(() => {
-    if (!alive || !locEl || !picked.length) return;
-    locIdx = (locIdx + 1) % picked.length;
-    locEl.textContent = picked[locIdx].loc.toUpperCase();
-  }, 3200);
+  let curLayer = 0;
+  let slideIdx = 0;
+  let slideStartT = performance.now();
+  let lastBeatCutT = performance.now();
+  let pendingSwap = false;
+  let kbVariant = 0;
+
+  function showSlide(nextIdx) {
+    if (!layers.length) return;
+    const item = order[((nextIdx % order.length) + order.length) % order.length];
+    const pre = preloadSlide(nextIdx);
+    const apply = () => {
+      if (!alive && nextIdx !== 0) return;
+      pendingSwap = false;
+      slideIdx = ((nextIdx % order.length) + order.length) % order.length;
+      const incoming = layers[curLayer === 0 ? 1 : 0];
+      const outgoing = layers[curLayer];
+      curLayer = curLayer === 0 ? 1 : 0;
+      kbVariant = (kbVariant + 1) % 4;
+
+      incoming.img.src = item.file;
+      incoming.img.alt = item.loc;
+      incoming.div.className = `gta-slide kb-${kbVariant}`;
+      void incoming.div.offsetWidth;
+      incoming.div.classList.add('active');
+      outgoing.div.classList.remove('active');
+
+      if (locEl) {
+        if (slideIdx === 0) locEl.textContent = item.loc.toUpperCase();
+        else setTimeout(() => { if (alive && locEl) locEl.textContent = item.loc.toUpperCase(); }, 320);
+      }
+      slideStartT = performance.now();
+      lastBeatCutT = slideStartT;
+      // Preload next 2 artworks so transitions are always instant & never blank
+      preloadSlide(slideIdx + 1);
+      preloadSlide(slideIdx + 2);
+    };
+    if (pre && pre.complete && pre.naturalWidth > 0) {
+      apply();
+    } else if (pre && !pendingSwap) {
+      pendingSwap = true;
+      pre.addEventListener('load', () => { if (alive) apply(); }, { once: true });
+      pre.addEventListener('error', () => { pendingSwap = false; }, { once: true });
+    }
+  }
+
+  // Show opening slide IMMEDIATELY (and preload #2 & #3)
+  preloadSlide(1);
+  preloadSlide(2);
+  showSlide(0);
 
   const st = window.__pbLoadState || { pct: 0.04, msg: 'Подключение к карте Беларуси', bytes: 0, total: 0, cached: false, t0: performance.now() };
   let curPct = st.pct, targetPct = st.pct, alive = true, done = false;
@@ -283,7 +300,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
         hintEl.style.opacity = '1';
       }, 220);
     }
-  }, 3000);
+  }, 3200);
 
   // Heavy industrial / metal / rock pumping soundtrack (already inside local audio/music/ library!)
   const HEAVY_LOAD_TRACKS = [
@@ -318,6 +335,25 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
   let handedOff = false;
   window.__pbLoadTrackId = HEAVY_LOAD_TRACKS[trIdx].id;
 
+  // Web Audio bass-kick detector for live beat-synced zoom pulse & slide cuts (with 124 BPM fallback)
+  let actx = null, analyser = null, freqBuf = null, avgBass = 0.18, beatVal = 0;
+  function attachBeatAnalyser() {
+    if (actx || handedOff) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      actx = new AC();
+      const src = actx.createMediaElementSource(audio);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.62;
+      freqBuf = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);
+      analyser.connect(actx.destination);
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+    } catch {}
+  }
+
   function loadAndPlay() {
     if (handedOff) return;
     const tr = HEAVY_LOAD_TRACKS[trIdx];
@@ -330,7 +366,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     audio.volume = LOAD_VOL;
     const p = audio.play();
     if (p && typeof p.then === 'function') {
-      p.then(() => { blocked = false; }).catch(() => { blocked = true; });
+      p.then(() => { blocked = false; attachBeatAnalyser(); if (actx?.state === 'suspended') actx.resume().catch(() => {}); }).catch(() => { blocked = true; });
     }
   }
   audio.addEventListener('ended', () => {
@@ -339,35 +375,63 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     loadAndPlay();
   });
 
-  // Start immediately on boot + unlock seamlessly on very first click/tap/key if browser blocks autoplay
   loadAndPlay();
   audio.addEventListener('canplay', () => { if (!handedOff && audio.paused && !blocked) loadAndPlay(); }, { once: true });
   window.addEventListener('pageshow', () => { if (!handedOff && audio.paused) loadAndPlay(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !handedOff && audio.paused) loadAndPlay(); });
 
   const onFirstGesture = () => {
-    if (handedOff || !audio.paused) return;
-    loadAndPlay();
+    if (handedOff) return;
+    if (audio.paused) loadAndPlay();
+    else { attachBeatAnalyser(); if (actx?.state === 'suspended') actx.resume().catch(() => {}); }
   };
   document.addEventListener('pointerdown', onFirstGesture, { capture: true });
   document.addEventListener('keydown', onFirstGesture, { capture: true });
   document.addEventListener('touchstart', onFirstGesture, { capture: true });
 
-  // Smooth real-time progress + MB/elapsed HUD loop
+  // Smooth real-time progress + beat-synced zoom pulse & slide transition loop
   let raf = 0;
   function tick() {
     if (!alive) return;
+    const now = performance.now();
     if (st.pct > targetPct) targetPct = Math.min(1, st.pct);
     curPct += (targetPct - curPct) * 0.14;
     const shown = done ? 1 : Math.min(0.99, curPct);
     if (pctEl) pctEl.textContent = Math.round(shown * 100) + '%';
     if (barFill) barFill.style.width = (shown * 100).toFixed(1) + '%';
     if (metaEl) {
-      const sec = ((performance.now() - st.t0) / 1000).toFixed(1);
+      const sec = ((now - st.t0) / 1000).toFixed(1);
       if (st.cached) metaEl.textContent = `${sec} с · из кэша`;
       else if (st.bytes > 0) metaEl.textContent = `${sec} с · ${(st.bytes / 1e6).toFixed(1)} МБ`;
       else metaEl.textContent = `${sec} с`;
     }
+
+    // Live audio bass energy -> smooth --beat CSS pulse + beat-triggered crossfade
+    let isKick = false;
+    if (analyser && freqBuf && !audio.paused && actx?.state === 'running') {
+      analyser.getByteFrequencyData(freqBuf);
+      let bass = 0;
+      for (let i = 0; i < 6; i++) bass += freqBuf[i];
+      bass /= (6 * 255);
+      avgBass = avgBass * 0.94 + bass * 0.06;
+      const ratio = bass / Math.max(0.08, avgBass);
+      if (bass > 0.34 && ratio > 1.24 && now - lastBeatCutT > 260) {
+        isKick = true;
+        beatVal = Math.max(beatVal, Math.min(1, (ratio - 1.05) * 1.4));
+      }
+      beatVal *= 0.88;
+    } else {
+      // Rhythmic 124 BPM fallback pulse so zooming slideshow breathes even before gesture unlock
+      const ph = ((now / 483.87) % 1);
+      beatVal = Math.pow(Math.max(0, 1 - ph * 2.4), 2) * 0.45;
+    }
+    loadEl.style.setProperty('--beat', beatVal.toFixed(3));
+
+    const elapsed = now - slideStartT;
+    if (!done && !pendingSwap && ((isKick && elapsed > 3400) || elapsed > 4838)) {
+      showSlide(slideIdx + 1);
+    }
+
     raf = requestAnimationFrame(tick);
   }
   raf = requestAnimationFrame(tick);
@@ -390,7 +454,6 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
     document.removeEventListener('pointerdown', onFirstGesture, { capture: true });
     document.removeEventListener('keydown', onFirstGesture, { capture: true });
     document.removeEventListener('touchstart', onFirstGesture, { capture: true });
-    clearInterval(locTimer);
     clearInterval(hintTimer);
     handedOff = true;
     try {
@@ -407,46 +470,46 @@ button,input{font:inherit;color:inherit;border:0;background:none;outline:0}butto
 })();
 </script>
 
-<script src="street/fleet.js?v=31"></script>
-<script src="street/perf.js?v=31"></script>
-<script src="street/pbr.js?v=31"></script>
-<script src="street/coachwork.js?v=31"></script>
-<script src="street/car-fx.js?v=31"></script>
-<script src="street/car-upgrade.js?v=31"></script>
-<script src="street/car-interact.js?v=31"></script>
-<script src="street/styles.js?v=31"></script>
-<script src="street/cockpit.js?v=31"></script>
-<script src="street/volumetric.js?v=31"></script>
-<script src="street/cinematic.js?v=31"></script>
-<script src="street/handling.js?v=31"></script>
-<script src="street/audio.js?v=31"></script>
-<script src="street/weather.js?v=31"></script>
-<script src="street/music-manifest.js?v=31"></script>
-<script src="street/radio.js?v=31"></script>
-<script src="street/onfoot.js?v=31"></script>
-<script src="street/police.js?v=31"></script>
-<script src="street/rules.js?v=31"></script>
-<script src="street/vinyl.js?v=31"></script>
-<script src="street/badges.js?v=31"></script>
-<script src="street/studio.js?v=31"></script>
-<script src="street/dial.js?v=31"></script>
-<script src="street/mobile.js?v=31"></script>
-<script src="street/transit-routes-data.js?v=31"></script>
-<script src="street/transit.js?v=31"></script>
-<script src="street/trains.js?v=31"></script>
-<script src="street/catenary.js?v=31"></script>
-<script src="street/snowplow.js?v=31"></script>
-<script src="street/station-halls.js?v=31"></script>
-<script src="street/metro-sim.js?v=31"></script>
-<script src="street/multiplayer.js?v=31"></script>
-<script src="street/garage.js?v=31"></script>
-<script src="street/minsk-data.js?v=31"></script>
-<script src="street/pushkinskaya.js?v=31"></script>
-<script src="street/minsk.js?v=31"></script>
-<script src="street/minsk-props.js?v=31"></script>
-<script src="street/moscow-data.js?v=31"></script>
-<script src="street/russia.js?v=31"></script>
-<script src="street/m1-corridor.js?v=31"></script>
-<script src="street/worldmap.js?v=31"></script>
-<script src="game.js?v=31"></script>
+<script src="street/fleet.js?v=32"></script>
+<script src="street/perf.js?v=32"></script>
+<script src="street/pbr.js?v=32"></script>
+<script src="street/coachwork.js?v=32"></script>
+<script src="street/car-fx.js?v=32"></script>
+<script src="street/car-upgrade.js?v=32"></script>
+<script src="street/car-interact.js?v=32"></script>
+<script src="street/styles.js?v=32"></script>
+<script src="street/cockpit.js?v=32"></script>
+<script src="street/volumetric.js?v=32"></script>
+<script src="street/cinematic.js?v=32"></script>
+<script src="street/handling.js?v=32"></script>
+<script src="street/audio.js?v=32"></script>
+<script src="street/weather.js?v=32"></script>
+<script src="street/music-manifest.js?v=32"></script>
+<script src="street/radio.js?v=32"></script>
+<script src="street/onfoot.js?v=32"></script>
+<script src="street/police.js?v=32"></script>
+<script src="street/rules.js?v=32"></script>
+<script src="street/vinyl.js?v=32"></script>
+<script src="street/badges.js?v=32"></script>
+<script src="street/studio.js?v=32"></script>
+<script src="street/dial.js?v=32"></script>
+<script src="street/mobile.js?v=32"></script>
+<script src="street/transit-routes-data.js?v=32"></script>
+<script src="street/transit.js?v=32"></script>
+<script src="street/trains.js?v=32"></script>
+<script src="street/catenary.js?v=32"></script>
+<script src="street/snowplow.js?v=32"></script>
+<script src="street/station-halls.js?v=32"></script>
+<script src="street/metro-sim.js?v=32"></script>
+<script src="street/multiplayer.js?v=32"></script>
+<script src="street/garage.js?v=32"></script>
+<script src="street/minsk-data.js?v=32"></script>
+<script src="street/pushkinskaya.js?v=32"></script>
+<script src="street/minsk.js?v=32"></script>
+<script src="street/minsk-props.js?v=32"></script>
+<script src="street/moscow-data.js?v=32"></script>
+<script src="street/russia.js?v=32"></script>
+<script src="street/m1-corridor.js?v=32"></script>
+<script src="street/worldmap.js?v=32"></script>
+<script src="game.js?v=32"></script>
 </html>

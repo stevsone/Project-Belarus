@@ -115,7 +115,7 @@
     ecolines:   { name: 'ECOLINES',    plate: 'LV',  bg: '#f4efe2', accent: '#0e2c64', fg: '#d49d1e', dest: 'МІНСК — ВІЛЬНЮС — РЫГА',     seat: 0x1e3562 },
     lux:        { name: 'LUX EXPRESS', plate: 'EST', bg: '#e3e8ee', accent: '#b91c2c', fg: '#b91c2c', dest: 'МІНСК — ВІЛЬНЮС — ТАЛІН',    seat: 0x4b1d26 },
     kautra:     { name: 'KAUTRA',      plate: 'LT',  bg: '#f4f6f9', accent: '#16a34a', fg: '#15803d', dest: 'ВІЛЬНЮС — КАЎНАС — МІНСК',   seat: 0x166534 },
-    minsktrans: { name: 'МІНСКTRANS',  plate: 'BY',  bg: '#0f4c9c', accent: '#f4f7fb', fg: '#ffd224', dest: 'МІНСК — МАСКВА · СМАЛЕНСК',  seat: 0x1a3f78 },
+    minsktrans: { name: 'МІНСК ТРАНС', plate: 'BY',  bg: '#0f4c9c', accent: '#f4f7fb', fg: '#ffd224', dest: 'МІНСК — МАСКВА · СМАЛЕНСК',  seat: 0x1a3f78 },
     ruexpress:  { name: 'РФ-ЭКСПРЕСС', plate: 'RUS', bg: '#f2f5f9', accent: '#1d4ed8', fg: '#dc2626', dest: 'МАСКВА — МІНСК · ЭКСПРЭС',   seat: 0x1f3a70 },
     polonus:    { name: 'POLONUS',     plate: 'PL',  bg: '#f4f4f6', accent: '#dc2626', fg: '#b91c1c', dest: 'ВАРШАВА — БРЭСТ — МІНСК',    seat: 0x6b1d22 },
   }
