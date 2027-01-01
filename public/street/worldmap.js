@@ -920,6 +920,22 @@
       }
     }
 
+    // Deep street-zoom Minsk ГАИ / Speed-Camera posts (from Street._minskPropsData)
+    if (state.scale >= 0.14 && Street._minskPropsData) {
+      for (const [cx0, cz0] of (Street._minskPropsData.cameras || [])) {
+        const [sx, sy] = proj(cx0, cz0)
+        if (sx < 0 || sy < 0 || sx > W || sy > H) continue
+        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5
+        ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, PI * 2); ctx.fill(); ctx.stroke()
+      }
+      for (const [px0, pz0] of (Street._minskPropsData.police || [])) {
+        const [sx, sy] = proj(px0, pz0)
+        if (sx < 0 || sy < 0 || sx > W || sy > H) continue
+        ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5
+        ctx.beginPath(); ctx.rect(sx - 5.5, sy - 5.5, 11, 11); ctx.fill(); ctx.stroke()
+      }
+    }
+
     // Crisp Platinum-White Player Telemetry Arrow
     const [ux, uy] = proj(pw.x, pw.z)
     ctx.save(); ctx.translate(ux, uy); ctx.rotate(pw.a)

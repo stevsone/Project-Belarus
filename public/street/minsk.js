@@ -1913,8 +1913,8 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         box(0x1f303e, gx, 2.7, 30.2, 5.6, 3.6, 0.18, 168)
       }
       // Dark-green pitched metal gable roofs (#385A45) forming a clean /\ ridge flanking central vaulted skylight atrium!
-      box(0x385a45, -18, 12.2, -12, 34, 3.6, 32, 56, -0.18)
-      box(0x385a45, 18, 12.2, -12, 34, 3.6, 32, 56, 0.18)
+      box(0x385a45, -18, 12.2, -12, 34, 3.6, 32, 56, 0.18)
+      box(0x385a45, 18, 12.2, -12, 34, 3.6, 32, 56, -0.18)
       g.cyl({ c: 0x526e74 }, 0, 12.6, 8, 8.6, 8.6, 38, 'z', 14)
       box(0xb8bcbf, 0, 13.0, 27.5, 18.5, 7.2, 1.2, 56)
       // Wide multi-step concrete/granite entrance STAIRCASE + accessible steel-railed ramp descending North toward Pushkinskaya/Pritytskogo!
