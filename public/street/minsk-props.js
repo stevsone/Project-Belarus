@@ -180,30 +180,79 @@
       grp.add(zStripes)
     }
 
-    // 3. 1:1 Minsktrans Bus Stop Totems + Yellow Road Zigzag (1.17) Bay Markings!
+    // 3. 1:1 Ideal Modern Minsk Glass-and-Anthracite Bus Shelters + Totems + Yellow Zigzag (1.17) Bay Markings!
     const validStops = []
     for (let i = 0; i < (data.stops || []).length; i++) {
-      const [wx, wz] = data.stops[i]
+      const [wx, wz, sName] = data.stops[i]
       if (skipCustom(wx, wz)) continue
       const lx = wx - ox, lz = wz - oz
       if (Math.hypot(lx, lz) > 3200) continue
-      const spot = findSidewalkCurb(C, lx, lz, i + 7, 1.65, 7.2)
-      if (spot) validStops.push({ ...spot, rx: lx, rz: lz })
+      const spot = findSidewalkCurb(C, lx, lz, i + 7, 1.85, 7.6)
+      if (spot) validStops.push({ ...spot, rx: lx, rz: lz, name: sName || '' })
     }
     if (validStops.length) {
       const pMesh = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.06, 3.0, 6), sharedMats.pole, validStops.length)
       const tMesh = new T.InstancedMesh(new T.BoxGeometry(0.46, 0.88, 0.06), sharedMats.stop, validStops.length)
+      const roofMat = new T.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.44, metalness: 0.62 })
+      const glassMat = new T.MeshStandardMaterial({ color: 0x26384a, roughness: 0.12, metalness: 0.36, transparent: true, opacity: 0.44, depthWrite: false })
+      const benchMat = new T.MeshStandardMaterial({ color: 0xb88044, roughness: 0.68 })
+      const ledMat = new T.MeshBasicMaterial({ color: 0xfff4d4 })
+      const binMat = new T.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.55, metalness: 0.5 })
       const zigMat = new T.MeshBasicMaterial({ color: 0xf4c414, polygonOffset: true, polygonOffsetFactor: -3 })
+
+      const shRoof = new T.InstancedMesh(new T.BoxGeometry(3.8, 0.14, 1.68), roofMat, validStops.length)
+      const shBack = new T.InstancedMesh(new T.BoxGeometry(3.6, 2.15, 0.06), glassMat, validStops.length)
+      const shSide = new T.InstancedMesh(new T.BoxGeometry(0.06, 2.15, 1.48), glassMat, validStops.length * 2)
+      const shPost = new T.InstancedMesh(new T.BoxGeometry(0.09, 2.48, 0.09), roofMat, validStops.length * 4)
+      const shBench = new T.InstancedMesh(new T.BoxGeometry(2.35, 0.09, 0.42), benchMat, validStops.length)
+      const shLed = new T.InstancedMesh(new T.BoxGeometry(2.8, 0.04, 0.16), ledMat, validStops.length)
+      const shBox = new T.InstancedMesh(new T.BoxGeometry(0.85, 1.25, 0.09), ledMat, validStops.length)
+      const shBin = new T.InstancedMesh(new T.CylinderGeometry(0.20, 0.18, 0.72, 8), binMat, validStops.length)
       const zigBars = new T.InstancedMesh(new T.BoxGeometry(1.5, 0.025, 0.16), zigMat, validStops.length * 4)
-      let bi = 0
-      validStops.forEach(({ x, z, yaw, rx, rz }, i) => {
+
+      let bi = 0, si = 0, pi = 0
+      const worldStops = []
+      validStops.forEach(({ x, z, yaw, rx, rz, name }, i) => {
         const y = surf(x, z)
-        dummy.position.set(x, y + 1.5, z); dummy.rotation.set(0, yaw, 0); dummy.updateMatrix()
-        pMesh.setMatrixAt(i, dummy.matrix)
-        dummy.position.set(x, y + 2.7, z); dummy.updateMatrix()
-        tMesh.setMatrixAt(i, dummy.matrix)
-        const ry = surf(rx, rz)
+        // Yaw points toward road (+Z local -> road, -Z local -> rear glass panel)
+        const fx = Math.sin(yaw), fz = Math.cos(yaw)
         const tx = Math.cos(yaw), tz = -Math.sin(yaw)
+
+        // Totem pole at right edge of shelter
+        dummy.position.set(x + tx * 2.25, y + 1.5, z + tz * 2.25); dummy.rotation.set(0, yaw, 0); dummy.updateMatrix()
+        pMesh.setMatrixAt(i, dummy.matrix)
+        dummy.position.set(x + tx * 2.25, y + 2.7, z + tz * 2.25); dummy.updateMatrix()
+        tMesh.setMatrixAt(i, dummy.matrix)
+
+        // Anthracite cantilevered shelter roof & warm LED ceiling strip
+        dummy.position.set(x, y + 2.52, z); dummy.rotation.set(0, yaw, 0); dummy.updateMatrix()
+        shRoof.setMatrixAt(i, dummy.matrix)
+        dummy.position.set(x, y + 2.43, z); dummy.updateMatrix()
+        shLed.setMatrixAt(i, dummy.matrix)
+        // Rear & side smoked glass panels
+        dummy.position.set(x - fx * 0.70, y + 1.24, z - fz * 0.70); dummy.updateMatrix()
+        shBack.setMatrixAt(i, dummy.matrix)
+        for (const sd of [-1, 1]) {
+          dummy.position.set(x + tx * (sd * 1.80), y + 1.24, z + tz * (sd * 1.80)); dummy.updateMatrix()
+          shSide.setMatrixAt(si++, dummy.matrix)
+        }
+        // 4 sleek steel corner stanchions
+        for (const sx0 of [-1.80, 1.80]) {
+          for (const sz0 of [-0.70, 0.70]) {
+            dummy.position.set(x + tx * sx0 + fx * sz0, y + 1.24, z + tz * sx0 + fz * sz0); dummy.updateMatrix()
+            shPost.setMatrixAt(pi++, dummy.matrix)
+          }
+        }
+        // Warm oak bench, glowing schedule/ad panel & trash bin
+        dummy.position.set(x - fx * 0.36 - tx * 0.35, y + 0.48, z - fz * 0.36 - tz * 0.35); dummy.updateMatrix()
+        shBench.setMatrixAt(i, dummy.matrix)
+        dummy.position.set(x - fx * 0.64 + tx * 1.15, y + 1.28, z - fz * 0.64 + tz * 1.15); dummy.updateMatrix()
+        shBox.setMatrixAt(i, dummy.matrix)
+        dummy.position.set(x - tx * 2.25, y + 0.36, z - tz * 2.25); dummy.updateMatrix()
+        shBin.setMatrixAt(i, dummy.matrix)
+
+        // Yellow road zigzag (1.17) marking at curb edge
+        const ry = surf(rx, rz)
         for (let s = 0; s < 4; s++) {
           const along = (s - 1.5) * 1.45
           dummy.position.set(rx + tx * along, ry + 0.032, rz + tz * along)
@@ -211,11 +260,17 @@
           dummy.updateMatrix()
           zigBars.setMatrixAt(bi++, dummy.matrix)
         }
+        worldStops.push({ x: x + ox, z: z + oz, rx: rx + ox, rz: rz + oz, yaw, name })
       })
-      zigBars.count = bi
+      shSide.count = si; shPost.count = pi; zigBars.count = bi
+      for (const m of [pMesh, tMesh, shRoof, shBack, shSide, shPost, shBench, shLed, shBox, shBin]) {
+        m.instanceMatrix.needsUpdate = true
+        m.layers.enable(1)
+        grp.add(m)
+      }
       zigBars.instanceMatrix.needsUpdate = true
-      for (const m of [pMesh, tMesh]) { m.layers.enable(1); grp.add(m) }
       grp.add(zigBars)
+      Street._minskStopsWorld = worldStops
     }
 
     propGroup = grp

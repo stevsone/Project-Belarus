@@ -278,10 +278,24 @@
         dummy.position.set(x, 0.08, tz); dummy.updateMatrix()
         slMesh.setMatrixAt(si++, dummy.matrix)
       }
-      // Overhead catenary contact wire
-      const wire = new T.Mesh(new T.BoxGeometry(len, 0.035, 0.035), wireMat)
+      // Overhead 25 kV AC railway catenary: lower contact wire + upper messenger/carrier cable + vertical droppers!
+      const wire = new T.Mesh(new T.BoxGeometry(len, 0.04, 0.04), wireMat)
       wire.position.set(0, 5.95, tz); grp.add(wire)
+      const carrier = new T.Mesh(new T.BoxGeometry(len, 0.032, 0.032), wireMat)
+      carrier.position.set(0, 6.88, tz); grp.add(carrier)
     }
+    const dropGeo = new T.BoxGeometry(0.025, 0.96, 0.025)
+    const dropCount = trackOffsets.length * Math.floor(len / 22)
+    const dropMesh = new T.InstancedMesh(dropGeo, wireMat, dropCount)
+    let di = 0
+    for (const tz of trackOffsets) {
+      for (let x = -halfLen + 11; x < halfLen - 11 && di < dropCount; x += 22) {
+        dummy.position.set(x, 6.42, tz); dummy.updateMatrix()
+        dropMesh.setMatrixAt(di++, dummy.matrix)
+      }
+    }
+    dropMesh.count = di; dropMesh.instanceMatrix.needsUpdate = true
+    grp.add(dropMesh)
     slMesh.instanceMatrix.needsUpdate = true
     grp.add(slMesh)
 

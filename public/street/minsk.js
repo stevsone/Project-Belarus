@@ -1805,92 +1805,86 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       box(0xe2e6ea, 56, 1.4, -40, 3.4, 2.8, 8.2, 56)
       box(0xe2e6ea, 56, 4.2, -40, 3.4, 2.8, 8.2, 56)
 
-      // 2. WEST FRONT TOWER (Притыцкого 25Б — COMPLETED 2026 EXTERIOR: WHITE/LIGHT-GREY PANELS + DARK CHARCOAL BALCONY BANDS!)
+      // 2. WEST FRONT TOWER (Притыцкого 25Б — Official 2025-2026 Минскстрой render: F1-4 graphite granite, F5-13 terracotta brick, F14-19 light-beige granite!)
       const wX = -32, wZ = -18, wW = 34, wD = 22, wH = 60
-      box(0xecedee, wX, wH * 0.5, wZ, wW, wH, wD, 56) // crisp white/light-grey ventilated facade!
-      // Dark charcoal/black stepped lower commercial wing along Pritytskogo
-      box(0x2b2e33, wX, 3.6, wZ - 3.0, wW + 4, 7.2, wD + 5, 56)
-      box(0x203448, wX, 2.4, wZ - wD * 0.5 - 5.6, wW, 4.2, 0.2, 168)
-      // Bold dark charcoal horizontal balcony/spandrel stripes & glazed windows across all 19 upper floors (step_38_shot_1 right!)
+      box(0x32373e, wX, 6.2, wZ, wW, 12.4, wD, 56)           // Floors 1–4: dark graphite porcelain-granite podium
+      box(0xa8523d, wX, 26.2, wZ, wW, 27.6, wD, 56)          // Floors 5–13: terracotta / brick-red plaster «под кирпич»!
+      box(0xdcd9d0, wX, 49.8, wZ, wW, 20.4, wD, 56)          // Floors 14–19: light-grey/beige porcelain-granite crown!
+      // Dark charcoal stepped lower commercial wing along Pritytskogo
+      box(0x282d34, wX, 3.6, wZ - 3.0, wW + 4, 7.2, wD + 5, 56)
+      box(0x1f364a, wX, 2.5, wZ - wD * 0.5 - 5.6, wW, 4.4, 0.2, 168)
+      // Crisp dark alucobond horizontal bands & oversized panoramic dark windows across all 19 floors
       for (let fl = 2; fl < 19; fl++) {
         const fy = 4.0 + fl * 3.0
-        box(0x2b2e33, wX, fy, wZ, wW + 0.5, 0.72, wD + 0.5, 56)
+        box(fl < 5 ? 0x22262c : fl < 14 ? 0x863e2d : 0x3b4048, wX, fy, wZ, wW + 0.45, 0.56, wD + 0.45, 56)
         for (const sg of [-1, 1]) {
-          box(0x1f3040, wX, fy + 1.35, wZ + sg * (wD * 0.508), wW * 0.86, 1.55, 0.22, 168)
-          box(0x1f3040, wX + sg * (wW * 0.508), fy + 1.35, wZ, 0.22, 1.55, wD * 0.80, 168)
+          box(0x1a2836, wX, fy + 1.38, wZ + sg * (wD * 0.508), wW * 0.86, 1.62, 0.22, 168)
+          box(0x1a2836, wX + sg * (wW * 0.508), fy + 1.38, wZ, 0.22, 1.62, wD * 0.80, 168)
         }
       }
-      box(0x2b2e33, wX, wH + 1.4, wZ, wW * 0.54, 2.8, wD * 0.56, 56)
+      box(0x2a2f36, wX, wH + 1.4, wZ, wW * 0.58, 2.8, wD * 0.58, 56)
       for(const q of [-1,1]){
         for(let j=0;j<=12;j++){
           const x=wX-14.6+j*2.43
-          box(j%4===0?0xd4d3cc:0xabb3b3,x,33.3,wZ+q*11.37,j%4===0?.81:.113,52,.21,56)
+          box(j%4===0?0xcbc7be:0x545a62,x,33.3,wZ+q*11.37,j%4===0?.78:.12,52,.22,56)
         }
-        for(let j=-4;j<=4;j++)box(white,wX+q*17.35,33.3,wZ+j*2.2,j%2?.13:.25,52,.28)
+        for(let j=-4;j<=4;j++)box(0xdcd9d0,wX+q*17.35,33.3,wZ+j*2.2,j%2?.13:.25,52,.28)
       }
       solid(wX, wZ, 18)
 
-      // Second building. Infill blocks between slabs, recessed balconies,
-      // partly installed windows and porcelain cladding on the lower storeys.
+      // 3. EAST FRONT MONOLITHIC TOWER (Official Минскстрой render: 1-4 graphite granite, 5-13 terracotta brick, 14-19 light porcelain + alucobond!)
       const eX=25,eZ=-20,eW=66,eD=22,eFloors=19
-      box(concreteDark,eX,29.24,eZ,eW-1,58.4,eD-5.8,56)
-      box(0xaba9a4,eX,58.75,eZ,eW+.22,.83,eD+.24,56)
+      box(0x32373e,eX,6.2,eZ,eW-0.4,12.4,eD-0.4,56)
+      box(0x9f4c38,eX,26.2,eZ,eW-0.4,27.6,eD-0.4,56)
+      box(0xdad7ce,eX,49.8,eZ,eW-0.4,20.4,eD-0.4,56)
+      box(0x353b42,eX,59.4,eZ,eW+.4,1.2,eD+.4,56)
       for(let bay=0;bay<4;bay++){
         const x=eX-24.75+bay*16.5
-        box(concrete,x,60.1,eZ,5.1,2.46,7,56)
-        box(0x353639,x,2,eZ-10,3.6,4,.32,168)
-        box(0x666766,x,3.95,eZ-11.45,5.13,.25,3.4,56)
+        box(0x2d3238,x,60.6,eZ,5.4,2.6,7.2,56)
+        box(0x1f3446,x,2.2,eZ-11.1,3.8,4.2,.24,168)
+        box(0x4a5058,x,4.35,eZ-12.2,5.6,.28,2.6,56)
       }
       for(let fl=0;fl<eFloors;fl++){
         const fy=.5+fl*3.05
-        box(concrete,eX,fy+2.9,eZ,eW,.32,eD,56)
+        const isGraphite=fl<4, isBrick=fl>=4&&fl<13
+        box(isGraphite?0x262a30:isBrick?0x7c3828:0xbebcb4,eX,fy+2.9,eZ,eW+.2,.34,eD+.2,56)
         for(const q of [-1,1]){
-          box(0xb9b7ae,eX,fy+1.36,eZ+q*9.18,eW-.8,2.7,.32,56)
           for(let b=0;b<20;b++){
-            const x=eX+(b-9.5)*3.3,z=eZ+q*9.42
+            const x=eX+(b-9.5)*3.3,z=eZ+q*10.95
             const balcony=b%5===0||b===19
-            const done=fl<7+5*Math.sin(b*1.36)
-            const glazed=fl<16+2*Math.sin(b*1.54)
-            if(done)box(b%5===3?0x727578:0xe4e2dc,x,fy+1.45,z,3.26,2.86,.19,56)
-            box(glazed?white:0x545353,x,fy+1.42,z+q*.16,2.05,1.85,.13,56)
-            box(glazed?0x314251:0x191c20,x,fy+1.42,z+q*.255,1.83,1.65,.11,glazed?168:0)
-            if(glazed)box(0xd0d0cc,x+.27,fy+1.42,z+q*.33,.079,1.72,.09)
+            box(0x22272e,x,fy+1.45,z+q*.14,2.15,1.92,.14,56)
+            box(0x1b2b3b,x,fy+1.45,z+q*.24,1.95,1.72,.10,168)
             if(balcony){
-              box(concrete,x-1.5,fy+1.36,eZ+q*10.15,.28,2.8,1.74,56)
-              box(done?0x51575e:0xa8a59c,x,fy+.46,eZ+q*10.83,3.23,.99,.14,56)
+              box(isBrick?0x8a4230:0xd4d2c9,x-1.5,fy+1.36,eZ+q*11.6,.26,2.8,1.5,56)
+              box(0x2a313a,x,fy+.52,eZ+q*12.25,3.2,.98,.14,56)
             }
           }
-          box(0xb4b3ad,eX+q*32.85,fy+1.38,eZ,.32,2.79,18.7,56)
-          for(const u of [-5,0,5])box(0x343e45,eX+q*33.06,fy+1.42,eZ+u,.14,1.65,2.15,168)
+          for(const u of [-5,0,5])box(0x1b2b3b,eX+q*33.02,fy+1.42,eZ+u,.14,1.72,2.15,168)
         }
       }
-      box(0xd07327,eX+7,27,eZ-11.47,.72,54,.68)
-      for(let y=3;y<=51;y+=3)box(0x485261,eX+7,y,eZ-11.47,.98,.17,1.06)
-      box(0xd46221,eX+7,42,eZ-12.72,3.8,2.15,1.95,56)
-      box(0x333943,eX+7,42.22,eZ-13.75,3.42,1.09,.12,168)
-      // 2 Tall Orange-Yellow Lattice Tower Cranes soaring dramatically above Tower 25A (step_38_shot_1 & step_81_shot_1!)
+      box(0xd07327,eX+7,27,eZ-11.9,.68,54,.64)
+      for(let y=3;y<=51;y+=3)box(0x485261,eX+7,y,eZ-11.9,.98,.17,1.06)
+      box(0xd46221,eX+7,42,eZ-13.1,3.8,2.15,1.95,56)
+      box(0x333943,eX+7,42.22,eZ-14.1,3.42,1.09,.12,168)
+      // 2 Tall Orange-Yellow Lattice Tower Cranes soaring dramatically above Tower 25A
       towerCrane(eX - 18, eZ - 14.5, 80, 0.35)
       towerCrane(eX + 26, eZ + 15.5, 74, -2.4)
       for(const x of [-22,0,22])solid(eX+x, eZ, 11.6)
 
-      // 4. SOUTH REAR TOWER (Facing ul. Dunina-Martsinkevicha — 19F CONCRETE FRAME w/ CHAMFERED OPEN BALCONIES + 1 CRANE! step_81_shot_1!)
+      // 4. SOUTH REAR TOWER (Matching Minskstroy M-111-90 palette: graphite base, warm brick-red body, light grey upper!)
       const sX = -22, sZ = 44, sW = 28, sD = 22, sFloors = 19
-      box(concreteDark, sX, 29.5, sZ, sW * 0.34, 59, sD * 0.38, 56) // protruding concrete elevator core
+      box(0x32373e, sX, 6.2, sZ, sW, 12.4, sD, 56)
+      box(0xa4503b, sX, 26.2, sZ, sW, 27.6, sD, 56)
+      box(0xdad7ce, sX, 49.5, sZ, sW, 19.6, sD, 56)
       for (let fl = 0; fl < sFloors; fl++) {
         const fy = 0.5 + fl * 3.05
-        box(concrete, sX, fy + 2.85, sZ, sW, 0.36, sD, 56)
-        // Exposed concrete shear walls with hollow unglazed window openings (NO windows installed yet!)
-        for (let wx = -sW * 0.44; wx <= sW * 0.44 + 0.1; wx += 4.2) {
-          box(concrete, sX + wx, fy + 1.45, sZ + sD * 0.48, 1.45, 2.8, 0.55, 56)
-          box(concrete, sX + wx, fy + 1.45, sZ - sD * 0.48, 1.45, 2.8, 0.55, 56)
+        box(fl < 4 ? 0x262a30 : fl < 13 ? 0x7c3828 : 0xbcbab2, sX, fy + 2.85, sZ, sW + 0.3, 0.32, sD + 0.3, 56)
+        for (let wx = -sW * 0.40; wx <= sW * 0.40 + 0.1; wx += 4.4) {
+          box(0x1b2b3b, sX + wx, fy + 1.45, sZ + sD * 0.51, 2.2, 1.72, 0.16, 168)
+          box(0x1b2b3b, sX + wx, fy + 1.45, sZ - sD * 0.51, 2.2, 1.72, 0.16, 168)
         }
-        for (let wz = -sD * 0.42; wz <= sD * 0.42 + 0.1; wz += 4.4) {
-          box(concrete, sX - sW * 0.48, fy + 1.45, sZ + wz, 0.55, 2.8, 1.45, 56)
-          box(concrete, sX + sW * 0.48, fy + 1.45, sZ + wz, 0.55, 2.8, 1.45, 56)
-        }
-        // Signature chamfered open corner balconies (step_81_shot_1 left!)
-        box(0x8a8d8f, sX + sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
-        box(0x8a8d8f, sX - sW * 0.44, fy + 0.65, sZ + sD * 0.52, 6.2, 1.1, 2.4, 56)
+        box(0x30363e, sX + sW * 0.42, fy + 0.56, sZ + sD * 0.54, 6.0, 1.0, 2.0, 56)
+        box(0x30363e, sX - sW * 0.42, fy + 0.56, sZ + sD * 0.54, 6.0, 1.0, 2.0, 56)
       }
       towerCrane(sX + 16.5, sZ - 4, 69, -0.8)
       solid(sX, sZ, 14)
@@ -1899,33 +1893,160 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     1800,
   )
 
-  // ===== 7E. ТЦ «РАКОВСКИЙ КИРМАШ» — КРОВЛЯ (АРОЧНЫЙ ФОНАРЬ + ТЁМНО-ЗЕЛЁНЫЕ ФРОНТОНЫ + КИОСКИ У ЗАПАДНОГО КРАЯ, step_92_shot_1!) =====
+  // ===== 7E. ТЦ «РАКОВСКИЙ КИРМАШ» (УЛ. ДУНИНА-МАРЦИНКЕВИЧА, 11) — ПОЛНЫЙ 1:1 ФАСАД + ЛЕСТНИЦА + «СОСЕДИ» =====
   near(
     -4525,
     -783,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -4525, -783, -0.06)
-      // Dark-green pitched metal rear gable roofs (#385A45) flanking the central vaulted skylight atrium (step_92_shot_1!)
-      box(0x385a45, -18, 11.4, -12, 34, 4.2, 32, 56, 0.18)
-      box(0x385a45, 18, 11.4, -12, 34, 4.2, 32, 56, -0.18)
-      // Central arched vaulted glass skylight atrium ridge (#394A4A / #7A9498)
-      g.cyl({ c: 0x526e74 }, 0, 12.2, 8, 8.6, 8.6, 38, 'z', 14)
-      box(0xb8bcbf, 0, 12.8, 27.5, 18.5, 7.6, 1.2, 56) // light-grey corrugated pediment frame
-      // Compact dark-charcoal street-food kiosks tucked neatly along the western edge facing Gulliver (step_92_shot_1 left!)
+      const a = -0.06
+      const { box, sign, solid, g, finish } = kit(ctx, -4525, -783, a)
+      const base = ctx.H(-4525, -783)
+      // Complete renovated 2-story light-grey & warm-beige composite facade body (82m x 56m x 10.6m)
+      box(0xd5d2c9, 0, 5.1, 2, 82, 10.2, 56, 56)
+      box(0x2d3238, 0, 0.8, 2, 83, 1.8, 57, 56) // granite plinth grounded into hillside
+      box(0x3a4048, 0, 5.5, 2, 82.8, 0.55, 56.8, 56) // dark mid-level composite belt
+      box(0x3a4048, 0, 10.3, 2, 83.4, 0.72, 57.4, 56) // roof parapet cap
+      // Warm backlit retail storefronts along South/East/North faces
+      for (let gx = -32; gx <= 32; gx += 8) {
+        box(0x1f303e, gx, 2.7, -26.2, 5.6, 3.6, 0.18, 168)
+        box(0x1f303e, gx, 7.8, -26.2, 5.6, 2.6, 0.18, 168)
+        box(0x1f303e, gx, 2.7, 30.2, 5.6, 3.6, 0.18, 168)
+      }
+      // Dark-green pitched metal gable roofs (#385A45) forming a clean /\ ridge flanking central vaulted skylight atrium!
+      box(0x385a45, -18, 12.2, -12, 34, 3.6, 32, 56, -0.18)
+      box(0x385a45, 18, 12.2, -12, 34, 3.6, 32, 56, 0.18)
+      g.cyl({ c: 0x526e74 }, 0, 12.6, 8, 8.6, 8.6, 38, 'z', 14)
+      box(0xb8bcbf, 0, 13.0, 27.5, 18.5, 7.2, 1.2, 56)
+      // Wide multi-step concrete/granite entrance STAIRCASE + accessible steel-railed ramp descending North toward Pushkinskaya/Pritytskogo!
+      box(0xc2beb5, 0, 0.9, -29.2, 18.0, 1.8, 6.2, 56) // upper landing terrace
+      for (let st = 0; st < 10; st++) {
+        const sy = 0.08 + (9 - st) * 0.16
+        const sz = -32.4 - st * 0.56
+        box(st % 2 === 0 ? 0xb4b0a6 : 0xa3a098, 0, sy * 0.5, sz, 15.6, sy, 0.58, 56)
+      }
+      for (const sd of [-1, 1]) {
+        box(0x6e7278, sd * 8.1, 0.72, -34.8, 0.42, 1.44, 6.4, 56) // granite cheek wall
+        g.bar({ c: 0xcbd5e1 }, [sd * 7.6, 1.95, -31.8], [sd * 7.6, 0.85, -38.0], 0.04)
+        g.bar({ c: 0xcbd5e1 }, [sd * 2.6, 1.95, -31.8], [sd * 2.6, 0.85, -38.0], 0.036)
+      }
+      // Side accessible concrete ramp with double handrails
+      box(0xafa99e, 12.8, 0.55, -32.0, 3.2, 1.1, 10.6, 56, 0, -0.15)
+      g.bar({ c: 0xcbd5e1 }, [14.3, 1.8, -28.0], [14.3, 0.9, -37.2], 0.04)
+      // Hero glowing entrance signage facing North (Pushkinskaya) & South (Dunina-Martsinkevicha)
+      box(0x28563c, 0, 7.2, -27.4, 26, 2.2, 2.0, 56)
+      sign('РАКОЎСКІ КІРМАШ', 0, 7.2, -28.6, 23, 1.55, '#ffffff', '#28563c', PI)
+      sign('СОСЕДИ', -22, 6.1, -26.4, 12.5, 1.65, '#ffffff', '#e67e22', PI)
+      sign('РАКОЎСКІ КІРМАШ', 0, 11.4, 30.8, 22, 1.85, '#ffffff', '#28563c', 0)
+      sign('KFC', -22, 12.4, 34.5, 9.6, 2.5, '#d62828', '#ffffff')
+      sign('ТРИ ЦЕНЫ', -4, 12.4, 34.5, 12.2, 2.5, '#1e883e', '#ffffff')
+      sign('Fix Price', 12, 12.4, 34.5, 11.0, 2.5, '#1468b4', '#ffffff')
+      // Compact dark-charcoal street-food kiosks tucked neatly along the western edge facing Gulliver
       for (const kz of [10, 22, 34]) {
         box(0x24272b, -46, 1.75, kz, 6.2, 3.3, 9.2, 56)
         box(0x1b2b36, -42.8, 1.8, kz, 0.16, 1.9, 6.8, 168)
         box(0xe86e25, -46, 3.45, kz, 6.5, 0.28, 9.5, 110)
       }
-      // Rooftop authentic brand logos facing ul. Dunina-Martsinkevicha (+Z, step_92_shot_1!)
-      sign('KFC', -22, 12.4, 34.5, 9.6, 2.5, '#d62828', '#ffffff')
-      sign('ТРИ ЦЕНЫ', -4, 12.4, 34.5, 12.2, 2.5, '#1e883e', '#ffffff')
-      sign('Fix Price', 12, 12.4, 34.5, 11.0, 2.5, '#1468b4', '#ffffff')
-      sign('KFC', 32, 12.4, 34.5, 9.6, 2.5, '#d62828', '#ffffff')
+      solid(0, 2, 24)
       solid(-46, 22, 5)
       finish()
     },
-    1100,
+    1400,
+  )
+
+  // ===== 7E-1B. ПР. ПУШКИНА, 33 (АРКАДА!) + ПР. ПУШКИНА, 37 (GREEN!) + УЛ. ДУНИНА-МАРЦИНКЕВИЧА, 10 (КРАСНЫЙ ДОМ + ЛЕСТНИЦА!) =====
+  // 1. пр. Пушкина, 33 — 9-story modernized M-335BK residential building with arched ground-floor arcade!
+  near(
+    -4157,
+    -952,
+    (ctx) => {
+      const a = 0.08
+      const { box, sign, solid, g, finish } = kit(ctx, -4157, -952, a)
+      // Elevated ground-floor commercial arcade plinth + proud rounded arches facing пр. Пушкина (-X)!
+      box(0xdedbd2, 0, 16.9, 0, 16.5, 23.6, 48, 56) // Floors 2–9 start at y=5.1m so full 5m ground arcade stays open!
+      box(0x9a9890, 0, 29.0, 0, 17.2, 0.7, 48.8, 56) // roof cornice parapet
+      box(0x262c34, 0.6, 2.55, 0, 14.8, 5.1, 47.4, 56) // recessed dark shop arcade wall
+      // 9 signature arched concrete columns & dark storefronts proud of upper facade (-X = -8.35)
+      for (let i = -4; i <= 4; i++) {
+        const az = i * 5.0
+        box(0xd5d2c8, -8.30, 2.5, az - 2.3, 1.15, 5.0, 0.85, 56)
+        g.tor({ c: 0xd5d2c8 }, -8.35, 3.6, az, 1.95, 0.34, 0, PI / 2, 0, PI, 14)
+        box(0x1b2d3e, -6.92, 2.15, az, 0.18, 3.6, 3.8, 168)
+      }
+      sign('ПР. ПУШКІНА, 33  ·  ОПТЫКА · КВЕТКІ · СТУДЫЯ', -8.46, 5.45, 0, 28, 1.05, '#ffffff', '#2c3440', -PI / 2)
+      for (let fl = 2; fl <= 8; fl++) {
+        const fy = 3.2 + fl * 2.95
+        for (let wz = -19; wz <= 19; wz += 6.2) {
+          box(0x253442, -8.32, fy, wz, 0.16, 1.5, 2.2, 168)
+          box(0xc5c2b8, -8.55, fy - 0.55, wz, 0.85, 0.95, 2.8, 56)
+        }
+      }
+      solid(0, 0, 14)
+      finish()
+    },
+    1400,
+  )
+
+  // 2. пр. Пушкина, 37 — Супермаркет «Green» (signature bright lime-green fascia & glowing logo!)
+  near(
+    -4105,
+    -818,
+    (ctx) => {
+      const a = 0.08
+      const { box, sign, solid, finish } = kit(ctx, -4105, -818, a)
+      box(0xe2e4e6, 0, 4.8, 0, 22, 9.6, 42, 56) // crisp light-grey modern retail volume
+      box(0x2b3036, 0, 0.55, 0, 22.4, 1.2, 42.4, 56)
+      // Vivid signature GREEN supermarket band wrapping west (-X) & north (-Z)
+      box(0x6ec62c, -11.3, 8.2, 0, 0.85, 2.1, 43.2, 110)
+      box(0x6ec62c, 0, 8.2, -21.3, 23.2, 2.1, 0.85, 110)
+      // Crisp dark-framed panoramic retail glazing with warm interior tint & mullions
+      for (let wz = -16; wz <= 16; wz += 6.4) {
+        box(0x262d36, -11.08, 2.4, wz, 0.18, 3.7, 5.4, 56)
+        box(0x203846, -11.18, 2.4, wz, 0.12, 3.3, 4.9, 168)
+        box(0x3a424c, -11.24, 2.4, wz, 0.08, 3.3, 0.12, 56)
+      }
+      box(0x262b32, -12.6, 4.2, 0, 3.2, 0.35, 12.5, 56)
+      sign('GREEN', -11.82, 8.25, 0, 13.5, 1.75, '#ffffff', '#6ec62c', -PI / 2)
+      sign('GREEN  ·  ФРУНЗЕНСКІ', 0, 8.25, -21.82, 14.5, 1.65, '#ffffff', '#6ec62c', PI)
+      solid(0, 0, 14)
+      finish()
+    },
+    1400,
+  )
+
+  // 3. ул. Дунина-Марцинкевича, 10 — 12-story clay-red brick residential tower (1988) + exterior staircase!
+  near(
+    -4478,
+    -718,
+    (ctx) => {
+      const a = -0.06
+      const { box, sign, solid, g, finish } = kit(ctx, -4478, -718, a)
+      box(0x9b4432, 0, 18.0, 0, 32, 36, 16, 56) // authentic clay-red brick 12-story tower
+      box(0xded9cf, 0, 36.2, 0, 32.8, 0.9, 16.8, 56) // crisp white-stone upper cornice
+      box(0x4b4642, 0, 1.2, 0, 32.6, 2.4, 16.6, 56) // dark stone base
+      for (let fl = 1; fl <= 11; fl++) {
+        const fy = 1.6 + fl * 2.95
+        for (let wx = -12; wx <= 12; wx += 4.8) {
+          box(0xf0eee8, wx, fy, -8.14, 2.4, 1.65, 0.16, 56)
+          box(0x20303e, wx, fy, -8.24, 2.0, 1.38, 0.12, 168)
+          box(0xf0eee8, wx, fy, 8.14, 2.4, 1.65, 0.16, 56)
+          box(0x20303e, wx, fy, 8.24, 2.0, 1.38, 0.12, 168)
+        }
+        // White-trimmed vertical recessed loggia stacks aligned squarely beneath wx = -7.2 & +7.2!
+        for (const lx of [-7.2, 7.2]) {
+          box(0xe8e4dc, lx, fy - 0.55, -8.55, 3.6, 0.92, 1.1, 56)
+        }
+      }
+      // Sloped concrete/granite exterior staircase beside the hillside entrance
+      for (let st = 0; st < 8; st++) {
+        box(0xb6b2aa, -2.0, 0.10 + (7 - st) * 0.14, -9.2 - st * 0.52, 4.8, 0.22 + (7 - st) * 0.14, 0.54, 56)
+      }
+      g.bar({ c: 0xcbd5e1 }, [-4.3, 1.5, -9.0], [-4.3, 0.7, -13.2], 0.036)
+      g.bar({ c: 0xcbd5e1 }, [0.3, 1.5, -9.0], [0.3, 0.7, -13.2], 0.036)
+      sign('10', -13.5, 4.2, -8.25, 1.8, 1.2, '#ffffff', '#1d4ed8', PI)
+      solid(0, 0, 13)
+      finish()
+    },
+    1400,
   )
 
   // ===== 7E-2. БЕЛЫЙ НАДУВНОЙ КУПОЛ SPORT CONTINENT (-4842,-849) + ЛЕДОВЫЙ ДВОРЕЦ СПОРТА (-4915,-842) + ТРЦ «ТИВАЛИ» & БЦ «ФОРТУНА» (1-В-1 ПО ЯНДЕКС 2026!) =====

@@ -951,7 +951,7 @@
       ]
       for (const [srcId, num, title] of mkSpecs) {
         const sr = byId.get(srcId)
-        if (sr?.pts?.length > 15) extras.push({ id: `mk:${num}:A`, mode: 'marshrutka', num, vtype: 'marshrutka', title, pts: sr.pts })
+        if (sr?.pts?.length > 15) extras.push({ id: `mk:${num}:A`, mode: 'marshrutka', num, vtype: 'marshrutka', title, pts: sr.pts, stops: sr.stops || [] })
       }
       const coachSpecs = [
         ['bus:1:A',         'FLX', 'flixbus',    'FlixBus · Минск — Варшава — Берлин'],
@@ -963,16 +963,17 @@
       ]
       for (const [srcId, num, carrier, title] of coachSpecs) {
         const sr = byId.get(srcId)
-        if (sr?.pts?.length > 15) extras.push({ id: `coach:${carrier}:A`, mode: 'coach', num, carrier, vtype: 'coach', title, pts: sr.pts })
+        if (sr?.pts?.length > 15) extras.push({ id: `coach:${carrier}:A`, mode: 'coach', num, carrier, vtype: 'coach', title, pts: sr.pts, stops: [] })
       }
       let eIdx = 0
       for (const er of extras) {
         if (!srcRoutes.some((r) => r.id === er.id)) srcRoutes.push(er)
-        const pre = preprocessRoute(er.pts, [], true)
+        const extraStops = er.stops || (er.mode === 'tram' ? (byId.get('tram:1:A')?.stops || []).concat(byId.get('tram:3:A')?.stops || [], byId.get('tram:6:A')?.stops || []) : [])
+        const pre = preprocessRoute(er.pts, extraStops, true)
         if (!pre) continue
         const rObj = {
           num: er.num, type: er.mode, carrier: er.carrier, title: er.title, id: er.id,
-          _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: [], _total: pre.total, _oneWay: true,
+          _nodes: pre.nodes, _segLens: pre.segLens, _cumDist: pre.cumDist, _stopDists: er.mode === 'coach' ? [] : pre.stopDists, _total: pre.total, _oneWay: true,
         }
         const vis = buildTransitMesh(T, rObj)
         transitGroup.add(vis.group)
@@ -980,7 +981,7 @@
         const sm = sampleSmooth(rObj, initD)
         fleet.push({
           route: rObj, vis, dist: initD, speed: er.mode === 'marshrutka' ? 13.8 : er.mode === 'coach' ? 12.6 : 10.6,
-          stopTimer: 0, stopCooldown: 12, waitTimer: 0,
+          stopTimer: 0, stopCooldown: 6, waitTimer: 0,
           x: sm.x, y: 0, z: sm.z, a: sm.a, pitch: 0, hinge: 0, hinge2: 0, initPos: false,
         })
       }
@@ -1116,16 +1117,20 @@
 
       if (v.stopCooldown > 0) v.stopCooldown -= cdt
       let targetSpeed = cruise
-      if (!isSemi) {
+      if (!isSemi && !isCoach) {
         if (v.stopTimer > 0) {
           v.stopTimer -= cdt; targetSpeed = 0
-          if (v.stopTimer <= 0) v.stopCooldown = 14.0
+          if (v.stopTimer <= 0) v.stopCooldown = 12.0
         } else if (v.stopCooldown <= 0 && v.route._stopDists.length) {
           for (let si = 0; si < v.route._stopDists.length; si++) {
             const sd = v.route._stopDists[si]
             const delta = sd - sm.d
-            if (delta > 0 && delta < 18) targetSpeed = Math.min(targetSpeed, Math.max(2.6, cruise * (delta / 18)))
-            if (Math.abs(delta) < 3.2) { v.stopTimer = 2.6; targetSpeed = 0; break }
+            if (delta > 0 && delta < 22) targetSpeed = Math.min(targetSpeed, Math.max(2.2, cruise * (delta / 22)))
+            if (Math.abs(delta) < 3.6) {
+              v.stopTimer = isTram ? 4.5 : isMk ? 3.2 : 4.2
+              targetSpeed = 0
+              break
+            }
           }
         }
       }
@@ -1216,6 +1221,108 @@
       if (night > 0.35 && dPlayer < 170 && api.li) {
         const ca = Math.cos(v.a), sa = Math.sin(v.a)
         api.li.head(v.x + ca * 6.2, v.z + sa * 6.2, v.a, 26, 0.9)
+      }
+    }
+
+    // Animated Minsk Bus/Trolleybus/Tram Stop Passengers (wait under shelter, walk to door when transit stops, board & alight!)
+    updateStopPassengers(api, C, P, ox, oz, cdt)
+  }
+
+  let paxGroup = null, paxEntries = [], paxBuiltKey = ''
+  const COAT_COLS = [0x1e3a8a, 0x991b1b, 0x166534, 0x3f3f46, 0x9a3412, 0x4c1d95, 0x0f766e, 0x713f12]
+  function makePassenger(T, coatHex) {
+    const g = new T.Group()
+    const legMat = new T.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.85 })
+    const coatMat = new T.MeshStandardMaterial({ color: coatHex, roughness: 0.72 })
+    const skinMat = new T.MeshStandardMaterial({ color: 0xe6bfa0, roughness: 0.65 })
+    const legL = new T.Mesh(new T.BoxGeometry(0.16, 0.76, 0.16), legMat); legL.position.set(-0.09, 0.38, 0); g.add(legL)
+    const legR = new T.Mesh(new T.BoxGeometry(0.16, 0.76, 0.16), legMat); legR.position.set(0.09, 0.38, 0); g.add(legR)
+    const torso = new T.Mesh(new T.BoxGeometry(0.38, 0.66, 0.24), coatMat); torso.position.set(0, 1.09, 0); g.add(torso)
+    const head = new T.Mesh(new T.SphereGeometry(0.13, 8, 8), skinMat); head.position.set(0, 1.56, 0); g.add(head)
+    g.userData = { legL, legR }
+    return g
+  }
+
+  function updateStopPassengers(api, C, P, ox, oz, dt) {
+    const stops = Street._minskStopsWorld
+    if (!stops?.length || !api.THREE || !api.scene) return
+    const pwx = P.x + ox, pwz = P.z + oz
+    const key = `${Math.round(pwx / 100)},${Math.round(pwz / 100)},${Math.round(ox / 40)},${Math.round(oz / 40)}`
+    if (key !== paxBuiltKey) {
+      paxBuiltKey = key
+      if (paxGroup) {
+        api.scene.remove(paxGroup)
+        paxGroup = null
+        paxEntries = []
+      }
+      const T = api.THREE
+      const nearStops = stops.filter((s) => Math.hypot(s.x - pwx, s.z - pwz) < 220).slice(0, 14)
+      if (!nearStops.length) return
+      paxGroup = new T.Group()
+      paxGroup.name = 'stopPassengers'
+      for (let si = 0; si < nearStops.length; si++) {
+        const st = nearStops[si]
+        const tx = Math.cos(st.yaw), tz = -Math.sin(st.yaw)
+        const cnt = 2 + (si % 3)
+        for (let k = 0; k < cnt; k++) {
+          const m = makePassenger(T, COAT_COLS[(si * 3 + k) % COAT_COLS.length])
+          const along = (k - (cnt - 1) * 0.5) * 0.95
+          const hx = st.x - ox + tx * along, hz = st.z - oz + tz * along
+          const hy = C.surf ? C.surf(hx, hz, 40) : 0
+          m.position.set(hx, hy, hz)
+          m.rotation.y = st.yaw
+          paxGroup.add(m)
+          paxEntries.push({
+            mesh: m, hx, hz, hy, stop: st,
+            progress: 0, phase: k * 0.7, boarding: false, alighting: k === cnt - 1,
+          })
+        }
+      }
+      api.scene.add(paxGroup)
+    }
+    if (!paxEntries.length) return
+    const t = performance.now() * 0.006
+    for (let i = 0; i < paxEntries.length; i++) {
+      const pe = paxEntries[i]
+      // Check if any bus/trolleybus/tram/marshrutka is currently stopped right beside this stop!
+      let stoppedVeh = null
+      for (let j = 0; j < fleet.length; j++) {
+        const v = fleet[j]
+        if (v.stopTimer <= 0 || v.vis.isSemi || v.vis.isCoach || !v.vis.group.visible) continue
+        if (Math.hypot(v.x - (pe.stop.rx - ox), v.z - (pe.stop.rz - oz)) < 18) { stoppedVeh = v; break }
+      }
+      if (stoppedVeh) {
+        // Right-hand door coordinate of the stopped vehicle
+        const dxR = -Math.sin(stoppedVeh.a) * 1.35 + Math.cos(stoppedVeh.a) * 1.8
+        const dzR =  Math.cos(stoppedVeh.a) * 1.35 + Math.sin(stoppedVeh.a) * 1.8
+        const doorX = stoppedVeh.x + dxR, doorZ = stoppedVeh.z + dzR
+        if (pe.alighting) {
+          // Step OUT of the door toward the shelter
+          pe.progress = Math.min(1, pe.progress + dt * 0.55)
+          pe.mesh.visible = true
+          const px = doorX + (pe.hx - doorX) * pe.progress
+          const pz = doorZ + (pe.hz - doorZ) * pe.progress
+          pe.mesh.position.set(px, C.surf(px, pz, 40), pz)
+          pe.mesh.rotation.y = Math.atan2(pe.hx - doorX, pe.hz - doorZ)
+        } else {
+          // Walk FROM shelter TO door and board inside!
+          pe.progress = Math.min(1, pe.progress + dt * 0.55)
+          const px = pe.hx + (doorX - pe.hx) * pe.progress
+          const pz = pe.hz + (doorZ - pe.hz) * pe.progress
+          pe.mesh.position.set(px, C.surf(px, pz, 40), pz)
+          pe.mesh.rotation.y = Math.atan2(doorX - pe.hx, doorZ - pe.hz)
+          pe.mesh.visible = pe.progress < 0.92
+        }
+        const sw = Math.sin(t + pe.phase) * 0.35
+        pe.mesh.userData.legL.rotation.x = sw
+        pe.mesh.userData.legR.rotation.x = -sw
+      } else {
+        pe.progress = Math.max(0, pe.progress - dt * 0.8)
+        pe.mesh.visible = true
+        pe.mesh.position.set(pe.hx, pe.hy, pe.hz)
+        pe.mesh.rotation.y = pe.stop.yaw
+        pe.mesh.userData.legL.rotation.x = 0
+        pe.mesh.userData.legR.rotation.x = 0
       }
     }
   }
