@@ -464,22 +464,32 @@ Street.studio = function (canvas) {
         const isRim = (src.model.rimMats || []).includes(origMat)
         const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
-        const m = new T.MeshStandardMaterial({
+        const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho/i.test(nl)
+        const isBrake = /caliper|brake|freno|pinza|disco|rotor/i.test(nl)
+        const isPlastic = /plastic|dullplastic|matte|negro|black_mat|grille|parrilla|reja/i.test(nl) && !isPaint && !isChrome && !isGlass
+
+        const m = new T.MeshPhysicalMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
           map: origMat.map || null,
           normalMap: origMat.normalMap || null,
           roughnessMap: origMat.roughnessMap || null,
           metalnessMap: origMat.metalnessMap || null,
-          roughness: origMat.roughness ?? 0.35,
-          metalness: origMat.metalness ?? 0.15,
+          roughness: isTire ? 0.86 : isPlastic ? 0.62 : (origMat.roughness ?? 0.32),
+          metalness: isTire ? 0.04 : isBrake ? 0.78 : isPlastic ? 0.14 : (origMat.metalness ?? 0.18),
+          clearcoat: isPaint ? 1.0 : isGlass ? 0.96 : isChrome ? 0.55 : isHead || isTail ? 0.90 : 0.0,
+          clearcoatRoughness: isPaint ? 0.05 : isGlass ? 0.035 : 0.10,
+          reflectivity: isPaint || isGlass || isChrome ? 0.96 : 0.45,
+          ior: isGlass ? 1.54 : 1.50,
           transparent: origMat.transparent || isGlass,
-          opacity: isGlass ? 0.56 : (origMat.opacity ?? 1.0),
+          opacity: isGlass ? 0.58 : (origMat.opacity ?? 1.0),
           side: T.DoubleSide,
           envMap: studioEnv,
-          envMapIntensity: 1.5,
+          envMapIntensity: isPaint ? 1.85 : isGlass ? 2.35 : isChrome ? 2.1 : isRim ? 2.0 : 1.35,
         })
+        if (m.map) m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
+        if (m.normalMap) m.normalMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
         if (m.normalMap && isPaint) {
-          m.normalScale = new T.Vector2(0.16, 0.16)
+          m.normalScale = new T.Vector2(0.14, 0.14)
         }
 
         if (isGlass) {
@@ -576,11 +586,18 @@ Street.studio = function (canvas) {
           m.color.setHex(0x1b1e24)
           m.roughness = 0.65
           m.metalness = 0.28
+        } else if (isTire) {
+          m.color.setHex(0x131519)
+          m.roughness = 0.88
+          m.metalness = 0.03
+          m.envMapIntensity = 0.55
         } else if (isRim) {
           if (setup.rim > 0) m.color.setHex(rimHex)
-          m.metalness = 0.82
-          m.roughness = 0.18
-          m.envMapIntensity = 1.9
+          m.metalness = 0.88
+          m.roughness = 0.14
+          m.clearcoat = 0.45
+          m.clearcoatRoughness = 0.08
+          m.envMapIntensity = 2.15
         }
 
         matMap.set(origMat, m)

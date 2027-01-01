@@ -1347,7 +1347,166 @@
     const embSize = prof.theme === 'race_m3' ? 0.052 : 0.064
     const embPlane = new T.Mesh(new T.CircleGeometry(embSize * 0.52, 28), new T.MeshBasicMaterial({ map: makeEmblemTex(T, spec.id), transparent: true }))
     embPlane.position.set(0, 0, 0.034); embPlane.layers.enable(1); wheelSpin.add(embPlane)
+
+    // ===== 5B. DRIVER HANDS (GRIPPING 9 & 3 ON WHEEL!), ARTICULATED ARMS, WATCH, BODY & LEGS =====
+    const isRaceCar = prof.theme === 'race_m3' || prof.theme === 'sport'
+    const skinMat = new T.MeshStandardMaterial({ color: 0xc99674, roughness: 0.62, metalness: 0.02, envMap: env, envMapIntensity: 0.45 })
+    const gloveMat = new T.MeshStandardMaterial({ color: 0x16181e, roughness: 0.56, metalness: 0.08, envMap: env, envMapIntensity: 0.55 })
+    const handMat = isRaceCar ? gloveMat : skinMat
+    const sleeveMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0x1c212c : 0x171b24, roughness: 0.86, metalness: 0.04, envMap: env, envMapIntensity: 0.35 })
+    const cuffMat = new T.MeshStandardMaterial({ color: isRaceCar ? 0xcc2228 : 0x262b36, roughness: 0.72, metalness: 0.08 })
+    const jeansMat = new T.MeshStandardMaterial({ color: 0x1d2533, roughness: 0.90, metalness: 0.02 })
+
+    // Wrist anchors inside wheelSpin so hands follow wheel rotation 1:1 while forearms stay anchored to shoulders!
+    const wristAnchors = []
+    for (const side of [-1, 1]) {
+      const hg = new T.Group()
+      // side = -1 => local -X (driver's LEFT hand, 9 o'clock), +1 => local +X (driver's RIGHT hand, 3 o'clock)
+      hg.position.set(side * (rimR - 0.002), -0.008, 0.008)
+      // Palm gripping outer rim side
+      const palm = add(new T.BoxGeometry(0.032, 0.068, 0.048), handMat, side * 0.011, -0.004, 0.004, 0, 0, -side * 0.14, hg)
+      palm.scale.set(0.95, 1.0, 0.92)
+      // 4 wrapped curved fingers gripping over the steering wheel rim
+      for (let fi = 0; fi < 4; fi++) {
+        const fy = 0.024 - fi * 0.0165
+        add(new T.CylinderGeometry(0.0072, 0.0066, 0.040, 10), handMat, -side * 0.004, fy, 0.021, 0, 0, PI / 2, hg)
+        add(new T.CylinderGeometry(0.0064, 0.0056, 0.030, 8), handMat, -side * 0.022, fy, 0.006, PI / 2, 0, 0, hg)
+      }
+      // Thumb resting naturally across inner rim spoke
+      add(new T.CylinderGeometry(0.0076, 0.0068, 0.034, 10), handMat, -side * 0.008, 0.026, 0.022, 0.45, 0, side * 0.65, hg)
+      // Sleek tapered wrist cuff
+      add(new T.CylinderGeometry(0.020, 0.022, 0.018, 14), cuffMat, side * 0.015, -0.042, 0.010, 0.15, 0, 0, hg)
+      const wristTip = new T.Object3D()
+      wristTip.position.set(side * 0.020, -0.046, 0.014)
+      hg.add(wristTip)
+      wheelSpin.add(hg)
+      wristAnchors.push({ side, tip: wristTip })
+    }
     root.add(wheelPivot)
+
+    // Dynamic articulated forearms, elbows, upper arms & sport wristwatch in root space
+    const makeArmSegment = (rTop, rBot, mat) => {
+      const m = new T.Mesh(new T.CylinderGeometry(rTop, rBot, 1.0, 14), mat)
+      m.layers.enable(1); m.frustumCulled = false
+      root.add(m)
+      return m
+    }
+    const driverArms = wristAnchors.map(({ side, tip }) => {
+      const fore = makeArmSegment(0.024, 0.030, isRaceCar ? sleeveMat : skinMat)
+      const upper = makeArmSegment(0.035, 0.042, sleeveMat)
+      const elbow = add(new T.SphereGeometry(0.033, 14, 12), sleeveMat, 0, 0, 0)
+      const cuff = makeArmSegment(0.027, 0.031, cuffMat)
+      let watch = null
+      if (side === -1) {
+        watch = new T.Group()
+        add(new T.CylinderGeometry(0.021, 0.021, 0.009, 16), chromeMat, 0, 0, 0, 0, 0, 0, watch)
+        add(new T.CylinderGeometry(0.017, 0.017, 0.010, 16), darkMetal, 0, 0, 0, 0, 0, 0, watch)
+        add(new T.TorusGeometry(0.026, 0.0045, 8, 20), darkMetal, 0, -0.002, 0, PI / 2, 0, 0, watch)
+        root.add(watch)
+      }
+      // Note: inside wheelSpin, side=-1 is world -Z (driver's LEFT).
+      const shoulder = new T.Vector3(ex - 0.14, ey - 0.28, ez + side * 0.205)
+      return { side, tip, fore, upper, elbow, cuff, watch, shoulder }
+    })
+
+    // Visible Driver Lower Torso, Jacket Shoulders, Thighs & Knees (safely below eye height so camera stays unobstructed!)
+    const driverBody = new T.Group()
+    driverBody.position.set(ex - 0.10, yFloor + 0.14, ez)
+    add(new T.BoxGeometry(0.24, 0.28, 0.34), sleeveMat, -0.10, 0.18, 0, 0, 0, -0.18, driverBody)
+    for (const s of [-0.175, 0.175]) {
+      const sh = add(new T.SphereGeometry(0.068, 16, 12), sleeveMat, -0.06, 0.32, s, 0, 0, 0, driverBody)
+      sh.scale.set(1.1, 0.9, 1.0)
+    }
+    // Thighs & calves reaching comfortably down toward the pedals
+    for (const s of [-0.095, 0.095]) {
+      barBetween([-0.02, 0.10, s], [0.34, 0.075, s * 1.12], 0.076, 0.060, jeansMat, 14, driverBody)
+      barBetween([0.34, 0.075, s * 1.12], [0.58, -0.12, s * 1.18], 0.056, 0.044, jeansMat, 12, driverBody)
+      add(new T.SphereGeometry(0.060, 12, 10), jeansMat, 0.34, 0.075, s * 1.12, 0, 0, 0, driverBody)
+    }
+    root.add(driverBody)
+
+    // ===== 5C. SCULPTED 3D BLACK-AND-TAN DOBERMAN CO-PILOT ON RIGHT PASSENGER SEAT =====
+    const dobeBlack = new T.MeshStandardMaterial({ color: 0x111216, roughness: 0.42, metalness: 0.06, envMap: env, envMapIntensity: 0.55 })
+    const dobeTan = new T.MeshStandardMaterial({ color: 0x995224, roughness: 0.56, metalness: 0.03, envMap: env, envMapIntensity: 0.35 })
+    const dobeNose = new T.MeshStandardMaterial({ color: 0x090a0d, roughness: 0.18, metalness: 0.15, envMap: env, envMapIntensity: 0.95 })
+    const dobeEye = new T.MeshStandardMaterial({ color: 0x3b1f0e, roughness: 0.08, metalness: 0.12, envMap: env, envMapIntensity: 1.5 })
+    const dobeCollar = new T.MeshStandardMaterial({ color: 0x7c1418, roughness: 0.48, metalness: 0.14 })
+    const dobeGold = new T.MeshStandardMaterial({ color: 0xe6b842, roughness: 0.20, metalness: 0.92, envMap: env, envMapIntensity: 1.6 })
+
+    const dobeGroup = new T.Group()
+    // Seated clearly on the front-right passenger bucket cushion — full head, collar & chest clear of speedometer!
+    dobeGroup.position.set(ex + 0.14, yFloor + 0.215, 0.28)
+    dobeGroup.scale.setScalar(0.66)
+    dobeGroup.rotation.y = 0.50
+    // Haunches & seated rump
+    const rump = add(new T.SphereGeometry(0.115, 22, 18), dobeBlack, -0.10, 0.09, 0, 0, 0, 0, dobeGroup)
+    rump.scale.set(1.18, 0.92, 0.88)
+    // Folded hind legs + rust-tan paws
+    for (const s of [-0.075, 0.075]) {
+      barBetween([-0.11, 0.09, s], [-0.01, 0.04, s * 1.15], 0.046, 0.030, dobeBlack, 12, dobeGroup)
+      add(new T.SphereGeometry(0.028, 12, 10), dobeTan, 0.02, 0.018, s * 1.15, 0, 0, 0, dobeGroup).scale.set(1.35, 0.65, 0.85)
+    }
+    // Lean tucked Doberman ribcage / chest (breathes gently!)
+    const dobeChest = new T.Group()
+    dobeChest.position.set(-0.02, 0.17, 0)
+    barBetween([-0.06, -0.05, 0], [0.05, 0.19, 0], 0.090, 0.100, dobeBlack, 18, dobeChest)
+    const sternum = add(new T.SphereGeometry(0.096, 22, 18), dobeBlack, 0.055, 0.17, 0, 0, 0, 0, dobeChest)
+    sternum.scale.set(1.06, 1.24, 0.82)
+    // Sleek smooth rust-tan Doberman chest markings (blended tight to sternum)
+    for (const s of [-0.033, 0.033]) {
+      const blaze = add(new T.SphereGeometry(0.032, 14, 12), dobeTan, 0.125, 0.155, s, 0, 0, -0.22, dobeChest)
+      blaze.scale.set(0.42, 1.15, 0.82)
+    }
+    // Sleek straight front legs + tan lower socks & paws resting neatly forward
+    for (const s of [-0.064, 0.064]) {
+      barBetween([0.068, 0.12, s], [0.128, -0.08, s * 0.94], 0.030, 0.022, dobeBlack, 14, dobeChest)
+      barBetween([0.128, -0.08, s * 0.94], [0.148, -0.155, s * 0.94], 0.020, 0.017, dobeTan, 12, dobeChest)
+      const paw = add(new T.SphereGeometry(0.024, 12, 10), dobeTan, 0.165, -0.158, s * 0.94, 0, 0, 0, dobeChest)
+      paw.scale.set(1.35, 0.62, 0.92)
+    }
+    dobeGroup.add(dobeChest)
+
+    // Proud arched neck + crimson leather collar with silver studs & round gold ID tag
+    barBetween([0.03, 0.34, 0], [0.06, 0.49, 0], 0.062, 0.048, dobeBlack, 18, dobeGroup)
+    const tanThroat = add(new T.SphereGeometry(0.028, 14, 12), dobeTan, 0.095, 0.42, 0, 0, 0, 0, dobeGroup)
+    tanThroat.scale.set(0.38, 1.25, 0.78)
+    add(new T.TorusGeometry(0.058, 0.010, 12, 28), dobeCollar, 0.050, 0.415, 0, PI / 2 - 0.18, 0, 0, dobeGroup)
+    for (let si = 0; si < 10; si++) {
+      const a = (si / 10) * PI * 2
+      add(new T.SphereGeometry(0.0052, 8, 8), chromeMat, 0.050 + Math.cos(a) * 0.067, 0.415 + Math.sin(a) * 0.010, Math.sin(a) * 0.067, 0, 0, 0, dobeGroup)
+    }
+    add(new T.CylinderGeometry(0.015, 0.015, 0.004, 18), dobeGold, 0.118, 0.388, 0, 0, 0, PI / 2 - 0.15, dobeGroup)
+
+    // Sculpted sleek aristocratic Doberman head (smooth tapered snout, crisp upright cropped ears!)
+    const dobeHead = new T.Group()
+    dobeHead.position.set(0.065, 0.50, 0)
+    const skull = add(new T.SphereGeometry(0.060, 24, 18), dobeBlack, 0.012, 0.016, 0, 0, 0, 0, dobeHead)
+    skull.scale.set(1.24, 0.94, 0.80)
+    // Seamless tapered upper muzzle bridge (smooth elongated ellipsoid — zero sausage cylinders!)
+    const snout = add(new T.SphereGeometry(0.044, 22, 16), dobeBlack, 0.098, 0.002, 0, 0, 0, -0.06, dobeHead)
+    snout.scale.set(1.85, 0.66, 0.72)
+    // Sleek lower jaw & subtle rust-tan muzzle cheeks blended tight inside silhouette
+    const jaw = add(new T.SphereGeometry(0.032, 18, 14), dobeTan, 0.098, -0.018, 0, 0, 0, -0.04, dobeHead)
+    jaw.scale.set(1.90, 0.42, 0.68)
+    for (const s of [-0.022, 0.022]) {
+      const cheek = add(new T.SphereGeometry(0.022, 14, 12), dobeTan, 0.088, -0.010, s, 0, 0, 0, dobeHead)
+      cheek.scale.set(1.45, 0.56, 0.48)
+      // Signature Doberman rust-tan eyebrow dot («подпалина»)
+      add(new T.SphereGeometry(0.0072, 10, 8), dobeTan, 0.062, 0.044, s * 1.18, 0, 0, 0, dobeHead)
+      // Expressive dark amber eye + crisp specular catchlight
+      add(new T.SphereGeometry(0.0088, 12, 10), dobeEye, 0.064, 0.026, s * 1.62, 0, 0, 0, dobeHead)
+      add(new T.SphereGeometry(0.0026, 6, 6), new T.MeshBasicMaterial({ color: 0xffffff }), 0.071, 0.029, s * 1.80, 0, 0, 0, dobeHead)
+      // Alert TALL UPRIGHT cropped pointed Doberman ears!
+      const ear = add(new T.ConeGeometry(0.016, 0.096, 12), dobeBlack, -0.012, 0.096, s * 1.48, Math.sign(s) * 0.14, 0, -0.08, dobeHead)
+      ear.scale.set(0.62, 1.0, 0.88)
+      const earIn = add(new T.ConeGeometry(0.009, 0.068, 10), dobeTan, -0.004, 0.090, s * 1.40, Math.sign(s) * 0.14, 0, -0.08, dobeHead)
+      earIn.scale.set(0.48, 1.0, 0.65)
+    }
+    // Glossy dark nose leather at tip of tapered snout
+    const nose = add(new T.SphereGeometry(0.0155, 16, 12), dobeNose, 0.172, 0.000, 0, 0, 0, 0, dobeHead)
+    nose.scale.set(0.86, 0.72, 1.08)
+    dobeGroup.add(dobeHead)
+    root.add(dobeGroup)
 
     // ===== 6. SEALED A-PILLARS, ROOF HEADER, ROLL CAGE, FULL DOOR CARDS, MIRRORS, WIPERS & HOOD =====
     barBetween([ex + 0.22, roofY + 0.012, -0.64], [ex + 0.22, roofY + 0.012, 0.64], 0.036, 0.036, leatherMat, 16)
@@ -1429,7 +1588,8 @@
     car.body.add(root)
 
     car.richCockpit = {
-      group: root, prof, wheelSpin, shifterGroup, hoodPaintMat, hoodGroup, skyFill, footFill, liveMirrorMat,
+      group: root, prof, wheelPivot, wheelSpin, shifterGroup, hoodPaintMat, hoodGroup, skyFill, footFill, liveMirrorMat,
+      driverArms, dobeChest, dobeHead,
       clusterCv, clusterCtx: clusterCv.getContext('2d'), clusterTex,
       faceCv, faceCtx: faceCv.getContext('2d'), faceTex,
       auxCv, auxCtx, auxTex, timer: 0, mirrorFrame: 0,
@@ -1452,7 +1612,59 @@
     if (car.ck?.g) car.ck.g.visible = false
     ck.group.visible = true
 
-    ck.wheelSpin.rotation.z += ((p.st || 0) * 2.55 - ck.wheelSpin.rotation.z) * Math.min(1, dt * 16)
+    // Correct steering direction: wheelPivot faces -X (toward driver), so +rotZ turns top of wheel LEFT.
+    // p.st < 0 means pressing LEFT (KeyA); negating makes wheel match steering input 1:1!
+    ck.wheelSpin.rotation.z += (-(p.st || 0) * 2.55 - ck.wheelSpin.rotation.z) * Math.min(1, dt * 16)
+
+    // Update articulated driver arms, elbows, cuffs & wristwatch to follow the spinning wheel seamlessly!
+    if (ck.driverArms && ck.group) {
+      const T = api.THREE
+      const upY = new T.Vector3(0, 1, 0)
+      const rootInv = new T.Matrix4()
+      const wPos = new T.Vector3()
+      const elbowPos = new T.Vector3()
+      const segDir = new T.Vector3()
+      ck.group.updateMatrixWorld(true)
+      rootInv.copy(ck.group.matrixWorld).invert()
+      const placeSeg = (mesh, pA, pB) => {
+        segDir.subVectors(pB, pA)
+        const len = Math.max(0.001, segDir.length())
+        mesh.position.copy(pA).add(pB).multiplyScalar(0.5)
+        mesh.scale.set(1, len, 1)
+        mesh.quaternion.setFromUnitVectors(upY, segDir.divideScalar(len))
+      }
+      for (const arm of ck.driverArms) {
+        arm.tip.getWorldPosition(wPos).applyMatrix4(rootInv)
+        // Natural anatomical elbow bend out & down from shoulder-to-wrist midpoint
+        elbowPos.copy(arm.shoulder).lerp(wPos, 0.48)
+        elbowPos.y -= 0.085
+        elbowPos.z += arm.side * 0.075
+        elbowPos.x -= 0.015
+        arm.elbow.position.copy(elbowPos)
+        placeSeg(arm.upper, arm.shoulder, elbowPos)
+        placeSeg(arm.fore, elbowPos, wPos)
+        const cuffStart = elbowPos.clone().lerp(wPos, 0.84)
+        placeSeg(arm.cuff, cuffStart, wPos)
+        if (arm.watch) {
+          const wp = elbowPos.clone().lerp(wPos, 0.80)
+          arm.watch.position.copy(wp)
+          arm.watch.quaternion.copy(arm.fore.quaternion)
+        }
+      }
+    }
+
+    // Alive Doberman co-pilot breathing + corner-anticipating head turn!
+    if (ck.dobeChest && ck.dobeHead) {
+      const t = api.U?.uTime?.value ?? performance.now() * 0.001
+      const breath = 1 + Math.sin(t * 2.1) * 0.022
+      ck.dobeChest.scale.set(1, 1 + (breath - 1) * 0.35, breath)
+      const lookYaw = -(p.st || 0) * 0.45 + 0.14 + Math.sin(t * 0.55) * 0.08
+      const lookPitch = -0.02 + Math.sin(t * 0.85) * 0.025 + Math.min(0.08, Math.abs(p.v || 0) * 0.002)
+      const lookRoll = -(p.st || 0) * 0.18 + Math.sin(t * 0.42) * 0.04
+      ck.dobeHead.rotation.y += (lookYaw - ck.dobeHead.rotation.y) * Math.min(1, dt * 6)
+      ck.dobeHead.rotation.z += (lookPitch - ck.dobeHead.rotation.z) * Math.min(1, dt * 6)
+      ck.dobeHead.rotation.x += (lookRoll - ck.dobeHead.rotation.x) * Math.min(1, dt * 6)
+    }
     const gNum = typeof p.gear === 'number' ? p.gear : 0
     const sx = gNum === 0 ? -0.14 : gNum % 2 ? 0.10 : -0.10
     const sz = ck.prof.shifterStyle === 'race_seq' ? 0 : gNum === 0 ? -0.09 : (Math.floor((gNum - 1) / 2) - 1) * 0.09

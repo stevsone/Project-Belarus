@@ -933,9 +933,9 @@
               const hillTop = gY + max(0, (topY - 0.08 - gY) * endFade)
               const wy = hillTop * (1 - sCurve) + (gY + 0.04) * sCurve
               pos.push(wx, wy, wz)
-              // Natural Belarusian olive-green lawn tone blending seamlessly with Minsk terrain!
-              const shade = 0.86 + 0.14 * (1 - tz) + 0.05 * sin(lx * 0.35 + lz * 0.25)
-              col.push(0.088 * shade, 0.165 * shade, 0.044 * shade)
+              // Rich natural Belarusian summer green lawn tone matching Yandex 2026 panorama!
+              const shade = 0.88 + 0.16 * (1 - tz) + 0.06 * sin(lx * 0.32 + lz * 0.22)
+              col.push(0.112 * shade, 0.220 * shade, 0.052 * shade)
             }
           }
           const stride = sx + 1
@@ -972,35 +972,40 @@
           return ht * (1 - sCurve) + gY * sCurve - topY
         }
 
-        // --- E. MANICURED EVERGREEN JUNIPER MOUNDS ON EAST SLOPE (matte flag 56 — exact Photo 4!) ---
+        // --- E. MANICURED LOW FLAT EVERGREEN JUNIPER CUSHIONS ON EAST SLOPE (matte flag 56 — exact Yandex 2026!) ---
         {
+          // g.sph lives in ctx.H(GX0,GZ0) frame while hillY is relative to topY => add dyBase so bushes sit FLUSH ON slope!
+          const dyBase = topY - ctx.H(GX0, GZ0)
           const js0 = g.c.length
           for (const [jx, jz, rx, rz, jh] of [
-            [6.5, -17.5, 3.6, 2.2, 1.15],
-            [14.5, -24.0, 4.4, 2.5, 1.25],
-            [22.5, -17.5, 3.8, 2.4, 1.2],
-            [30.5, -25.0, 4.2, 2.3, 1.15],
-            [10.0, -31.0, 2.8, 1.9, 1.0],
-            [25.5, -30.5, 3.4, 2.0, 1.05],
-            [38.0, -20.0, 3.6, 2.2, 1.1],
-            [42.5, -27.5, 3.0, 1.8, 0.95],
-            [4.5, -11.8, 2.9, 2.1, 1.3],
+            [7.5, -16.5, 4.4, 2.6, 0.85],
+            [15.8, -23.5, 5.2, 2.9, 0.92],
+            [24.2, -17.0, 4.6, 2.7, 0.88],
+            [32.0, -25.0, 5.0, 2.8, 0.86],
+            [10.5, -31.2, 3.8, 2.3, 0.78],
+            [26.5, -31.0, 4.2, 2.4, 0.82],
+            [39.5, -20.0, 4.4, 2.5, 0.85],
+            [44.5, -27.5, 3.8, 2.2, 0.76],
+            [5.0, -11.5, 3.6, 2.3, 0.95],
           ]) {
-            const y0 = hillY(jx, jz) + 0.18
-            g.sph({ c: 0x224222 }, jx, y0 + jh * 0.42, jz, 1.0, [rx, jh, rz], 12)
-            g.sph({ c: 0x2d542a }, jx + rx * 0.25, y0 + jh * 0.50, jz - rz * 0.18, 1.0, [rx * 0.65, jh * 0.85, rz * 0.7], 10)
+            const y0 = hillY(jx, jz) + dyBase
+            g.sph({ c: 0x1a3b1b }, jx, y0 + jh * 0.35, jz, 1.0, [rx, jh, rz], 14)
+            g.sph({ c: 0x265024 }, jx + rx * 0.22, y0 + jh * 0.48, jz - rz * 0.14, 1.0, [rx * 0.70, jh * 0.76, rz * 0.72], 12)
           }
           ctx.flags(g, js0, 56)
         }
 
-        // --- F. GEOMETRIC RED-YELLOW-GREEN CARPET FLOWERBED («КЛУМБА») ON WEST SLOPE UNDER COLIZEUM (Photo 4!) ---
-        for (let row = 0; row < 5; row++) {
-          for (let col = 0; col < 8; col++) {
-            const fx = -44.0 + col * 3.1
-            const fz = -17.0 - row * 2.45
-            const fy = hillY(fx, fz)
-            const fCol = (row + col) % 3 === 0 ? 0xc82428 : (row + col) % 3 === 1 ? 0xeab624 : 0x2c6830
-            box(fCol, fx, fy + 0.14, fz, 2.85, 0.26, 2.15, 56, 0, -0.14)
+        // --- F. CONTINUOUS DIAGONAL NATURAL FLORAL CARPET («КЛУМБА») ON WEST SLOPE (exact Yandex 2026!) ---
+        for (let strip = 0; strip < 7; strip++) {
+          const fCol = strip % 3 === 0 ? 0xa62c2e : strip % 3 === 1 ? 0xcba22c : 0x2a5a26
+          const baseLx = -49.5 + strip * 5.0
+          for (let seg = 0; seg < 14; seg++) {
+            const tz = seg / 13
+            const lx = baseLx + tz * 7.8
+            const lz = -14.2 - tz * 18.6
+            if (lx > -11.0 || lx < -53.0) continue
+            const fy = hillY(lx, lz)
+            box(fCol, lx, fy + 0.06, lz, 3.8, 0.14, 2.35, 56, 0, -0.18)
           }
         }
 

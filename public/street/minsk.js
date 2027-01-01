@@ -991,113 +991,430 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     2200,
   )
 
-  // ===== 6. ДВОРЕЦ НЕЗАВИСИМОСТИ И ПЛОЩАДЬ ГОСУДАРСТВЕННОГО ФЛАГА =====
+  // ===== PROCEDURAL TEXTURES: BELARUSIAN WAVING FLAG, COAT OF ARMS, SLUTSK ORNAMENT =====
+  function makeBelarusFlagTex() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256
+    const g = c.getContext('2d')
+    // Authentic proportions: red top 2/3, green bottom 1/3, white-red hoist ornament 1/9 width
+    g.fillStyle = '#c82028'; g.fillRect(0, 0, 512, 171)
+    g.fillStyle = '#007d44'; g.fillRect(0, 171, 512, 85)
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 58, 256)
+    g.fillStyle = '#c82028'
+    // Crisp symmetric Belarusian rushnik geometric diamonds
+    for (let y = 8; y < 256; y += 32) {
+      g.beginPath()
+      g.moveTo(29, y); g.lineTo(48, y + 14); g.lineTo(29, y + 28); g.lineTo(10, y + 14); g.closePath(); g.fill()
+      g.fillStyle = '#ffffff'
+      g.beginPath()
+      g.moveTo(29, y + 7); g.lineTo(39, y + 14); g.lineTo(29, y + 21); g.lineTo(19, y + 14); g.closePath(); g.fill()
+      g.fillStyle = '#c82028'
+      g.fillRect(26, y + 11, 6, 6)
+      g.fillRect(4, y + 12, 5, 4); g.fillRect(49, y + 12, 5, 4)
+    }
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 8; tx.colorSpace = T.SRGBColorSpace
+    return tx
+  }
+  function makeCoatOfArmsMat() {
+    const c = document.createElement('canvas'); c.width = c.height = 256
+    const g = c.getContext('2d')
+    g.clearRect(0, 0, 256, 256)
+    // Outer golden wreath ring
+    g.strokeStyle = '#e5b84b'; g.lineWidth = 14
+    g.beginPath(); g.arc(128, 128, 92, 0.45, PI * 2 - 0.45); g.stroke()
+    // Red-green ribbon wraps on wreath
+    g.strokeStyle = '#c82028'; g.lineWidth = 10
+    for (const ang of [1.1, 2.0, 4.2, 5.2]) {
+      g.beginPath(); g.arc(128, 128, 92, ang, ang + 0.25); g.stroke()
+    }
+    // Radiant golden sun rising at bottom
+    const sg = g.createRadialGradient(128, 160, 8, 128, 160, 74)
+    sg.addColorStop(0, '#ffe896'); sg.addColorStop(0.55, '#d99e2b'); sg.addColorStop(1, 'rgba(217,158,43,0)')
+    g.fillStyle = sg; g.beginPath(); g.arc(128, 152, 66, 0, PI * 2); g.fill()
+    // Golden Belarus silhouette
+    g.fillStyle = '#f2c85b'
+    g.beginPath()
+    g.moveTo(92, 118); g.lineTo(126, 86); g.lineTo(166, 102); g.lineTo(176, 134); g.lineTo(148, 158); g.lineTo(96, 150); g.closePath()
+    g.fill()
+    // Top red five-pointed star
+    g.fillStyle = '#d4242c'
+    g.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 18 : 7.5
+      const a = -PI / 2 + (i * PI) / 5
+      if (i === 0) g.moveTo(128 + cos(a) * r, 36 + sin(a) * r)
+      else g.lineTo(128 + cos(a) * r, 36 + sin(a) * r)
+    }
+    g.closePath(); g.fill()
+    // Bottom crimson ribbon banner
+    g.fillStyle = '#b91c24'; g.fillRect(82, 206, 92, 20)
+    g.fillStyle = '#ffe28c'; g.font = 'bold 12px Arial'; g.textAlign = 'center'; g.fillText('БЕЛАРУСЬ', 128, 220)
+    const tx = new T.CanvasTexture(c); tx.anisotropy = 8; tx.colorSpace = T.SRGBColorSpace
+    return new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.25, metalness: 0.65 })
+  }
+  function makeSlutskBeltMat() {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512
+    const g = c.getContext('2d')
+    g.fillStyle = '#b49458'; g.fillRect(0, 0, 64, 512)
+    g.fillStyle = '#252c36'
+    for (let y = 0; y < 512; y += 32) {
+      g.beginPath(); g.moveTo(32, y + 2); g.lineTo(54, y + 16); g.lineTo(32, y + 30); g.lineTo(10, y + 16); g.closePath(); g.fill()
+      g.fillStyle = '#e8cf8e'
+      g.beginPath(); g.moveTo(32, y + 9); g.lineTo(44, y + 16); g.lineTo(32, y + 23); g.lineTo(20, y + 16); g.closePath(); g.fill()
+      g.fillStyle = '#252c36'
+    }
+    const tx = new T.CanvasTexture(c); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.colorSpace = T.SRGBColorSpace
+    return new T.MeshStandardMaterial({ map: tx, roughness: 0.42, metalness: 0.55 })
+  }
+  const hiltonGlass = makeMirrorGlass(false, [0.14, 0.24, 0.38])
+  const royalDarkGlass = makeMirrorGlass(true, [0.14, 0.26, 0.44])
+  const zamokGlass = makeMirrorGlass(false, [0.18, 0.34, 0.52])
+  const palaceGlass = makeMirrorGlass(false, [0.14, 0.26, 0.44])
+  const flagShaderMat = new T.ShaderMaterial({
+    uniforms: { ...uniforms, uMap: { value: makeBelarusFlagTex() } },
+    side: T.DoubleSide,
+    vertexShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      varying float vWave;
+      void main(){
+        vUv = uv;
+        vec3 pos = position;
+        // uv.x = 0 pinned at flagpole, uv.x = 1 waves freely in Minsk breeze!
+        float amp = pow(uv.x, 1.35);
+        float w = sin(uv.x * 7.5 - uTime * 3.1 + uv.y * 1.4) * 0.65
+                + cos(uv.x * 13.0 - uTime * 4.4 - uv.y * 2.2) * 0.22;
+        pos.z += w * amp;
+        pos.y += sin(uv.x * 5.2 - uTime * 2.6) * 0.14 * amp;
+        vWave = w * amp;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+      }`,
+    fragmentShader: shader + `
+      uniform sampler2D uMap;
+      varying vec2 vUv;
+      varying float vWave;
+      void main(){
+        vec3 c = texture2D(uMap, vUv).rgb;
+        float shade = 0.88 + 0.22 * vWave;
+        vec3 lit = c * shade * (0.48 + 0.52 * max(0.35, 1.0 - uNight * 0.55) + 0.30 * uSun);
+        gl_FragColor = vec4(lit, 1.0);
+      }`,
+  })
+  const coatMat = makeCoatOfArmsMat()
+  const slutskMat = makeSlutskBeltMat()
+
+  // ===== 6A. ДВОРЕЦ НЕЗАВИСИМОСТИ (РЕАЛЬНЫЕ КООРДИНАТЫ 53.92667, 27.52556 — ВНУТРИ ОГОРОЖЕННОГО УЧАСТКА!) =====
   near(
-    -3212.6,
-    -3027.9,
+    -2363.8,
+    -2963.9,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -3212.6, -3027.9, -0.55)
-      const base = ctx.H(-3212.6, -3027.9)
-      // Monumental symmetrical white-granite & reflective mirror-blue glass palace (110m wide)
-      box(0x16283e, 0, 12, 0, 108, 24, 42)
-      pane(ctx, -3212.6 - sin(-0.55) * 21.4, base + 12, -3027.9 + cos(-0.55) * 21.4, 106, 22, -0.55, darkBlueGlass)
-      // Tall vertical white Belarusian limestone colonnade piers
-      for (let i = -11; i <= 11; i++) {
-        box(white, i * 4.7, 12.5, 21.6, 1.35, 25, 1.8, 56)
+      const a = 0.663 // aligned cleanly parallel to пр. Победителей, front portico faces SW toward avenue!
+      const { box, sign, decal, solid, g, finish } = kit(ctx, -2363.8, -2963.9, a)
+      const base = ctx.H(-2363.8, -2963.9)
+      const toW = (lx, lz) => [-2363.8 + cos(a) * lx - sin(a) * lz, -2963.9 + sin(a) * lx + cos(a) * lz]
+      const limestone = 0xd8d1c2, creamStone = 0xc9c0ae, slatePlinth = 0x3a3e46, goldTrim = 0xd9ad42
+
+      // Stepped white-granite ceremonial forecourt & formal lawns flanking avenue approach
+      box(0xaca89e, 0, 0.14, 24, 152, 0.26, 96, 56)
+      box(0x284e26, -54, 0.18, 42, 34, 0.24, 48, 56)
+      box(0x284e26, 54, 0.18, 42, 34, 0.24, 48, 56)
+      // Twin ceremonial stone-rimmed fountains on forecourt
+      for (const fx of [-26, 26]) {
+        box(limestone, fx, 0.55, 44, 16, 0.8, 10, 56)
+        box(0x2b6288, fx, 0.86, 44, 14.2, 0.26, 8.2, 168)
       }
-      // Crown entablature & central ceremonial portico with golden crest frieze
-      box(white, 0, 25.2, 0, 112, 2.2, 44.5, 56)
-      box(white, 0, 15.0, 23.4, 28, 30, 4.5, 56)
-      box(gold, 0, 28.4, 25.8, 12, 1.6, 0.4, 110)
-      sign('ДВОРЕЦ НЕЗАВИСИМОСТИ', 0, 25.2, 25.9, 26, 2.4, '#ffdf85', '#152538')
-      // State Flag Square 70m steel flagpole nearby
-      g.cyl({ c: silver }, 68, 35, 38, 0.35, 0.9, 70, 'y', 12)
-      box(0xc8232c, 74, 65.5, 38, 12, 4.4, 0.25)
-      box(0x008b46, 74, 62.2, 38, 12, 2.2, 0.25)
-      solid(0, 0, 28)
+      // Monumental grand stepped podium base
+      box(slatePlinth, 0, 1.3, 0, 126, 2.6, 56, 56)
+      box(limestone, 0, 2.5, 29, 48, 1.8, 12, 56)
+
+      // Main 118m neo-classical dark smoked-glass palace core with crisp curtain reflections
+      box(0x142030, 0, 13.8, 0, 118, 22.8, 48)
+      const [fx0, fz0] = toW(0, 24.3)
+      pane(ctx, fx0, base + 13.8, fz0, 116, 22.0, a, palaceGlass)
+      const [bx0, bz0] = toW(0, -24.3)
+      pane(ctx, bx0, base + 13.8, bz0, 116, 22.0, a + PI, palaceGlass)
+      const [rx0, rz0] = toW(59.3, 0)
+      pane(ctx, rx0, base + 13.8, rz0, 46, 22.0, a - PI / 2, palaceGlass)
+      const [lx0, lz0] = toW(-59.3, 0)
+      pane(ctx, lx0, base + 13.8, lz0, 46, 22.0, a + PI / 2, palaceGlass)
+
+      // 26 full-height Belarusian limestone vertical pilasters across front & back facades
+      for (let i = -12; i <= 12; i++) {
+        box(limestone, i * 4.75, 14.0, 24.6, 1.45, 24.4, 1.9, 56)
+        box(limestone, i * 4.75, 14.0, -24.6, 1.45, 24.4, 1.9, 56)
+      }
+      // Corner limestone massing wings framing the palace silhouette
+      for (const sx of [-58, 58]) {
+        box(creamStone, sx, 14.0, 0, 7.5, 24.6, 51, 56)
+      }
+      // Iconic vertical Slutsk-belt («слуцкі пояс») steel-and-gold national ornament strips
+      for (const ox of [-38, -22, 22, 38]) {
+        decal(slutskMat, ox, 14.0, 25.65, 2.2, 22.2, 0)
+      }
+
+      // Massive stepped limestone cornice entablature & dark slate mechanical roof atrium
+      box(limestone, 0, 26.2, 0, 124, 2.8, 52.5, 56)
+      box(creamStone, 0, 28.0, 0, 116, 1.1, 46, 56)
+      box(0x283644, 0, 29.8, -2, 38, 3.0, 22, 168) // central glass dome skylight
+      // Subtle night warm cornice uplighting
+      box(0xffe0a4, 0, 24.75, 25.8, 120, 0.24, 0.20, 110)
+
+      // Projecting Grand Central Ceremonial Portico + Golden Coat of Arms Medallion!
+      box(limestone, 0, 15.8, 27.6, 30, 28.4, 6.2, 56)
+      box(0x162436, 0, 12.2, 30.8, 18.0, 19.5, 0.5)
+      decal(coatMat, 0, 26.4, 31.1, 6.8, 6.8, 0)
+      box(goldTrim, 0, 29.9, 30.9, 30.4, 0.65, 0.65, 110)
+      sign('ПАЛАЦ НЕЗАЛЕЖНАСЦІ', 0, 22.2, 31.05, 26, 2.3, '#ffdf85', '#152436')
+
+      // Ceremonial approach flagpoles & wrought-iron front fence piers
+      for (let fi = -4; fi <= 4; fi++) {
+        if (fi === 0) continue
+        g.cyl({ c: silver }, fi * 9.5, 6.5, 62, 0.14, 0.24, 13, 'y', 8)
+        box(0xc8232c, fi * 9.5 + 1.4, 11.4, 62, 2.6, 1.0, 0.08)
+        box(0x008b46, fi * 9.5 + 1.4, 10.65, 62, 2.6, 0.5, 0.08)
+      }
+      box(0x1d2024, -46, 1.6, 70, 56, 2.6, 0.4)
+      box(0x1d2024, 46, 1.6, 70, 56, 2.6, 0.4)
+      box(goldTrim, -46, 2.95, 70, 56, 0.25, 0.45)
+      box(goldTrim, 46, 2.95, 70, 56, 0.25, 0.45)
+      solid(0, 0, 42)
       finish()
     },
-    2000,
+    2400,
+  )
+
+  // ===== 6B. ПЛОЩАДЬ ГОСУДАРСТВЕННОГО ФЛАГА (РЕАЛЬНЫЙ 85м КРУГ НА 53.92841, 27.51846!) =====
+  near(
+    -2829.1,
+    -3159.4,
+    (ctx) => {
+      const { box, decal, solid, g, finish } = kit(ctx, -2829.1, -3159.4, 0.0)
+      const base = ctx.H(-2829.1, -3159.4)
+      // Multi-tiered circular granite ceremonial plaza (r = 42.5m via kit() g.cyl so zero blue tint or Z-fighting!)
+      g.cyl({ c: 0xbcb8b0 }, 0, 0.48, 0, 42.5, 43.2, 0.96, 'y', 48)
+      g.cyl({ c: 0x9c9890 }, 0, 0.97, 0, 29.0, 29.2, 0.08, 'y', 48)
+      // Concentric dark-granite ceremonial rings & white marble outer rim
+      g.tor({ c: 0x3b4046 }, 0, 1.00, 0, 42.0, 0.42, PI / 2, 0, 0, PI * 2, 48)
+      g.tor({ c: 0x454a52 }, 0, 1.03, 0, 29.0, 0.50, PI / 2, 0, 0, PI * 2, 44)
+      g.tor({ c: 0xd8d5cc }, 0, 1.04, 0, 16.5, 0.38, PI / 2, 0, 0, PI * 2, 40)
+      // 8 radial dark-granite rays across plaza paving
+      for (let i = 0; i < 8; i++) {
+        const ra = (i / 8) * PI * 2
+        g.box({ c: 0x52575e }, cos(ra) * 26, 1.02, sin(ra) * 26, 28, 0.08, 1.45, 0, -ra, 0)
+      }
+      // Stepped octagonal dark-granite central plinth + gold collar + 70m tapered steel flagpole!
+      g.cyl({ c: 0x3a3e44 }, 0, 1.65, 0, 5.2, 6.4, 1.3, 'y', 8)
+      g.cyl({ c: 0xd0ccc2 }, 0, 2.65, 0, 3.4, 4.4, 0.9, 'y', 8)
+      g.tor({ c: 0xd9ad42 }, 0, 3.12, 0, 3.4, 0.14, PI / 2, 0, 0, PI * 2, 24)
+      g.cyl({ c: 0xdce2ea }, 0, 38.0, 0, 0.36, 1.05, 70.0, 'y', 14)
+      g.sph({ c: 0xe5b84b }, 0, 73.3, 0, 0.65, [1, 1, 1], 12) // golden finial sphere
+
+      // HUGE 14x7m live animated waving Belarusian State Flag fluttering in the wind!
+      const flagGeo = new T.PlaneGeometry(14.0, 7.0, 24, 10)
+      flagGeo.translate(7.0, 0, 0) // pin left hoist edge cleanly to flagpole center!
+      const flagMesh = new T.Mesh(flagGeo, flagShaderMat)
+      flagMesh.position.set(-2829.1, base + 69.0, -3159.4)
+      flagMesh.rotation.y = 0.42
+      flagMesh.layers.enable(1)
+      ctx.group.add(flagMesh)
+
+      // Curved white-granite ceremonial rotunda colonnade + 7 dark granite oblast emblem plaques on north perimeter
+      for (let i = -3; i <= 3; i++) {
+        const ang = -PI / 2 + i * 0.24
+        const px = cos(ang) * 35.5, pz = sin(ang) * 35.5
+        g.box({ c: 0xdedad0 }, px, 3.9, pz, 4.6, 6.0, 1.1, 0, -ang + PI / 2, 0)
+        g.box({ c: 0x2a2e34 }, px * 0.97, 3.7, pz * 0.97, 3.1, 3.6, 0.3, 0, -ang + PI / 2, 0)
+        g.box({ c: 0xd9ad42 }, px * 0.97, 5.9, pz * 0.97, 1.6, 0.24, 0.35, 0, -ang + PI / 2, 0)
+        // Warm base floodlight bar lighting each oblast stele
+        g.box({ c: 0xffe4aa }, px * 0.94, 1.15, pz * 0.94, 2.8, 0.14, 0.22, 0, -ang + PI / 2, 0)
+      }
+      // Flanking Golden Coat of Arms Stele facing пр. Победителей approach
+      box(0xdedad0, 0, 3.9, 34.5, 6.2, 5.8, 1.2, 56)
+      decal(coatMat, 0, 4.0, 35.2, 4.2, 4.2, 0)
+      // Perimeter ceremonial uplights around base plinth
+      for (let li = 0; li < 8; li++) {
+        const a0 = (li / 8) * PI * 2
+        box(0xfff0c8, cos(a0) * 6.8, 1.12, sin(a0) * 6.8, 0.6, 0.22, 0.6, 110)
+      }
+      // Low manicured emerald lawn wedges flanking outer rim
+      for (const ang of [0.4, 2.7, -0.4, -2.7]) {
+        g.box({ c: 0x265424 }, cos(ang) * 33, 1.05, sin(ang) * 33, 12, 0.18, 4.5, 0, -ang, 0)
+      }
+      solid(0, 0, 7.2)
+      finish()
+    },
+    2400,
+  )
+
+  // ===== 6C. ТРЦ «ЗАМОК» + «КОРОНА» (ПР. ПОБЕДИТЕЛЕЙ 65 — ЗАМЕНЯЕТ МУЛЬТЯШНЫЙ ОРАНЖЕВЫЙ ЗАМОК!) =====
+  near(
+    -2886.4,
+    -2927.8,
+    (ctx) => {
+      const a = 0.663 // aligned 1:1 with real OSM frontage along пр. Победителей!
+      const { box, sign, solid, g, finish } = kit(ctx, -2886.4, -2927.8, a)
+      const base = ctx.H(-2886.4, -2927.8)
+      const toW = (lx, lz) => [-2886.4 + cos(a) * lx - sin(a) * lz, -2927.8 + sin(a) * lx + cos(a) * lz]
+      const stoneMain = 0xa89d8b, stoneDark = 0x867c6b, plinth = 0x2e3136, slateRoof = 0x3b3f47
+
+      // Paved entry apron & low granite bollards
+      box(0x9a9892, 0, 0.12, 58, 162, 0.22, 20, 56)
+      // Monumental 4-level neo-medieval limestone fortress podium (148 x 96 x 22m — exact real massing!)
+      box(plinth, 0, 1.8, 0, 150, 3.6, 98, 56)
+      box(stoneMain, 0, 12.6, 0, 148, 18.8, 96, 56)
+      // Stepped stone cornice & dark-slate roof parapet (zero flat black empty rectangle!)
+      box(stoneDark, 0, 22.3, 0, 150.5, 1.6, 98.5, 56)
+      box(slateRoof, 0, 23.4, 0, 144, 1.2, 92, 56)
+      // Rooftop Prime Hall / indoor ice rink glass skylight clerestory + HVAC enclosures
+      box(0x4a5058, 0, 25.0, -6, 68, 2.8, 38, 56)
+      box(0x284e6e, 0, 26.6, -6, 58, 0.8, 28, 168)
+      for (const rx of [-46, 46]) box(0x62676f, rx, 24.8, 12, 24, 2.2, 22, 56)
+
+      // Authentic integrated stone fortress buttresses & vertical recessed window bays (NOT orange LEGO towers!)
+      for (let i = -5; i <= 5; i++) {
+        if (Math.abs(i) <= 1) continue
+        box(stoneDark, i * 13.0, 12.4, 48.6, 2.4, 21.0, 2.2, 56)
+        box(stoneDark, i * 13.0, 12.4, -48.6, 2.4, 21.0, 2.2, 56)
+        // Lit retail boutique bay between piers
+        box(0x1f2a38, i * 13.0 + 6.2, 10.5, 48.2, 7.6, 13.0, 0.4, 168)
+        box(0xffe0a8, i * 13.0 + 6.2, 4.6, 48.0, 6.8, 4.2, 0.2, 110)
+      }
+      // Subtle crenellated limestone battlements along roof edge (real «Замок» motif!)
+      for (let mx = -70; mx <= 70; mx += 7.0) {
+        box(stoneMain, mx, 24.0, 48.2, 3.6, 1.9, 1.6, 56)
+        box(stoneMain, mx, 24.0, -48.2, 3.6, 1.9, 1.6, 56)
+      }
+      // 4 square stone-clad corner bastions flush with main building (matching warm limestone, NOT orange cylinders!)
+      for (const sx of [-73, 73]) for (const sz of [-47, 47]) {
+        box(stoneDark, sx, 13.6, sz, 11.5, 25.0, 11.5, 56)
+        box(stoneMain, sx, 26.8, sz, 12.4, 1.6, 12.4, 56)
+        box(slateRoof, sx, 29.0, sz, 10.6, 3.0, 10.6, 56)
+        box(0xffd082, sx, 25.8, sz + (sz > 0 ? 6.3 : -6.3), 8.5, 0.24, 0.20, 110)
+      }
+
+      // Grand arched smoked-glass main entrance atrium facing пр. Победителей!
+      const [afx, afz] = toW(0, 48.6)
+      pane(ctx, afx, base + 12.0, afz, 36.0, 18.0, a, zamokGlass)
+      box(stoneDark, -19.5, 12.6, 49.4, 3.6, 22.8, 3.8, 56)
+      box(stoneDark, 19.5, 12.6, 49.4, 3.6, 22.8, 3.8, 56)
+      box(stoneMain, 0, 23.6, 49.8, 44.0, 3.2, 4.2, 56)
+      box(plinth, 0, 5.2, 52.0, 38.0, 0.8, 6.2)
+      box(0xffe098, 0, 5.7, 55.1, 36.0, 0.22, 0.18, 110)
+
+      // Authentic glowing signage: ЗАМОК + КОРОНА
+      sign('ЗАМОК', 0, 24.0, 52.1, 20.0, 3.6, '#ff4d54', '#262320')
+      sign('КОРОНА', 44, 18.8, 49.2, 17.5, 3.0, '#ff8a1f', '#262320')
+      sign('PRIME HALL', -44, 18.8, 49.2, 16.5, 2.6, '#e8eef8', '#1a202c')
+      solid(0, 0, 58)
+      finish()
+    },
+    2400,
   )
 
   // ===== 7. ROYAL PLAZA — 33-ЭТАЖНАЯ ЗЕРКАЛЬНАЯ БАШНЯ НА ПР. ПОБЕДИТЕЛЕЙ 7А (135м, ТОЧНО НА МЕСТЕ OSM!) =====
   near(
-    -775,
-    -854,
+    -780.2,
+    -854.2,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -775, -854, -0.58)
-      const base = ctx.H(-775, -854)
-      // Tiered glass-blue cylindrical-faceted skyscraper (116m body + 19m illuminated spire)
-      const m1 = new T.Mesh(new T.CylinderGeometry(14.8, 16.6, 98, 24), royalGlass)
-      m1.position.set(-775, base + 49, -854); m1.layers.enable(1); ctx.group.add(m1)
-      const m2 = new T.Mesh(new T.CylinderGeometry(10.2, 14.2, 22, 24), royalGlass)
-      m2.position.set(-775, base + 108, -854); m2.layers.enable(1); ctx.group.add(m2)
-      // Architectural anodized silver vertical fins & crown glow rings
+      const a = -0.55
+      const { box, sign, solid, g, finish } = kit(ctx, -780.2, -854.2, a)
+      const base = ctx.H(-780.2, -854.2)
+      // Deep reflective blue-silver faceted curtain-wall tower (fixes washed-out white look!)
+      const m1 = new T.Mesh(new T.CylinderGeometry(14.6, 16.4, 98, 28), royalDarkGlass)
+      m1.position.set(-780.2, base + 49, -854.2); m1.layers.enable(1); ctx.group.add(m1)
+      const m2 = new T.Mesh(new T.CylinderGeometry(10.0, 14.0, 22, 28), royalDarkGlass)
+      m2.position.set(-780.2, base + 108, -854.2); m2.layers.enable(1); ctx.group.add(m2)
+      // Subtle dark anodized gunmetal vertical mullions (zero glaring white stripes!)
       for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * PI * 2
-        box(silver, cos(a) * 16.2, 48, sin(a) * 16.2, 0.42, 96, 0.42)
+        const ang = (i / 12) * PI * 2
+        box(0x283444, cos(ang) * 16.1, 49, sin(ang) * 16.1, 0.28, 98, 0.28)
       }
-      g.tor({ c: 0x00d4ff }, 0, 98, 0, 15.2, 0.35, PI / 2, 0, 0, PI * 2, 32)
-      g.tor({ c: 0xeef6ff }, 0, 118.5, 0, 10.6, 0.30, PI / 2, 0, 0, PI * 2, 28)
-      // Podium lobby
-      box(anthracite, 0, 5.5, 0, 38, 11, 34)
-      box(silver, 0, 11.2, 0, 39, 0.6, 35)
+      g.tor({ c: 0x00d4ff }, 0, 98, 0, 15.0, 0.35, PI / 2, 0, 0, PI * 2, 36)
+      g.tor({ c: 0xeef6ff }, 0, 118.5, 0, 10.4, 0.30, PI / 2, 0, 0, PI * 2, 32)
+      // Sleek charcoal granite podium lobby + warm lit arcade
+      box(0x1f242c, 0, 5.5, 0, 38, 11, 34)
+      box(0xffe0a8, 0, 2.8, 17.15, 28, 3.6, 0.14, 110)
+      box(0x7c8a98, 0, 11.2, 0, 39, 0.55, 35)
       g.cyl({ c: silver }, 0, 128, 0, 0.22, 1.35, 22, 'y', 10)
       box(0x00d8ff, 0, 138, 0, 0.8, 2.4, 0.8, 110)
-      sign('ROYAL PLAZA', 0, 13.8, 17.5, 19, 2.8, '#ffffff', '#0b2b52')
+      sign('ROYAL PLAZA', 0, 13.8, 17.5, 19, 2.8, '#ffffff', '#0c1c34')
       solid(0, 0, 16.5)
       finish()
     },
     2200,
   )
 
-  // ===== 7B. ТРЦ GALLERIA MINSK (ПР. ПОБЕДИТЕЛЕЙ 9) + ОТЕЛЬ DOUBLETREE BY HILTON (89.6м, 21 ЭТ.) =====
+  // ===== 7B. ТРЦ GALLERIA MINSK (-859.7, -941.8) + DOUBLETREE BY HILTON (-874.6, -910.1) + НАБЕРЕЖНАЯ СВИСЛОЧИ =====
   near(
-    -784,
-    -906,
+    -859.7,
+    -941.8,
     (ctx) => {
-      const { box, sign, solid, g, finish } = kit(ctx, -784, -906, -0.58)
-      const base = ctx.H(-784, -906)
-      // 6-story "Jewel Box" wavy faceted mirror-glass mall podium (3,600 angled glass panels concept!)
-      box(0x162230, 0, 13.5, 0, 54, 27, 46)
-      const facetCols = [0x4c7a9c, 0x6ba0c4, 0x2f5674, 0x88b8d8]
-      for (const side of [-1, 1]) {
-        for (let row = 0; row < 4; row++) {
-          for (let col = -4; col <= 4; col++) {
-            const wave = sin(col * 0.72 + row * 0.9) * 1.15
-            box(facetCols[(row + col + 8) % 4], col * 5.8, 5.2 + row * 5.8, side * (23.4 + wave * 0.4), 5.65, 5.55, 0.55, 168, (col % 2 ? 0.04 : -0.04))
-          }
-        }
-        // Subtle architectural LED accent waves across the jewel-box facade
-        box(0xfff0d0, 0, 10.6, side * 24.1, 53, 0.22, 0.16, 110)
-        box(0x00d8ff, 0, 21.8, side * 24.1, 53, 0.22, 0.16, 110)
-      }
-      // Curved silver roof parapet, rooftop skylight atrium & overhanging main entrance canopy on Pobediteley side
-      box(silver, 0, 27.6, 0, 56, 1.3, 48.2, 56)
-      box(0x284e6e, -10, 28.4, 2, 26, 0.6, 24, 168)
-      for (let rx = -20; rx <= 0; rx += 5) box(silver, rx, 28.8, 2, 0.35, 0.4, 24, 56)
-      box(anthracite, 0, 5.4, 25.5, 28, 0.9, 5.5)
-      box(0xffcc55, 0, 6.0, 28.2, 26, 0.24, 0.16, 110)
-      // Signature huge Pobediteley LED media-screen
-      box(0x0c1a30, -14, 15.8, 24.4, 20, 11, 0.35)
-      sign('GALLERIA MINSK', -14, 15.8, 24.65, 18.8, 4.2, '#ffffff', '#0b223f')
-      sign('GALLERIA', 0, 29.8, 24.2, 22, 3.6, '#fff4dc', '#181c24')
+      const a = -0.553 // exact alignment with пр. Победителей 9!
+      const { box, sign, solid, g, finish } = kit(ctx, -859.7, -941.8, a)
+      const base = ctx.H(-859.7, -941.8)
+      const toW = (lx, lz) => [-859.7 + cos(a) * lx - sin(a) * lz, -941.8 + sin(a) * lx + cos(a) * lz]
+      const darkClad = 0x202630, gunmetal = 0x353f4c, trimAlu = 0x8e99a6
 
-      // 21-story DoubleTree by Hilton Tower (89.6m tall!) rising cleanly from floors 7–21
-      const tx = 13, tz = -6
-      box(0x1e2836, tx, 58.3, tz, 20, 62.6, 26, 168)
-      pane(ctx, -784 + cos(-0.58) * tx - sin(-0.58) * (tz + 13.2), base + 58.3, -906 + sin(-0.58) * tx + cos(-0.58) * (tz + 13.2), 19.2, 60, -0.58, darkBlueGlass)
-      // Crisp light-silver horizontal floor bands & vertical corner fins
-      for (let fl = 0; fl < 14; fl++) {
-        box(0xdce2e8, tx, 30.5 + fl * 4.2, tz, 20.6, 0.72, 26.6, 56)
+      // 7-story sleek architectural mall podium (104 x 72 x 28m matching real OSM footprint — ZERO colored squares!)
+      box(darkClad, 0, 14.0, 0, 104, 28, 72, 56)
+      // Panoramic dark-reflective jewel-box curtain glass on avenue (+Z) & riverfront sides
+      const [gFx, gFz] = toW(0, 36.25)
+      pane(ctx, gFx, base + 14.2, gFz, 102, 24.4, a, zamokGlass)
+      const [gBx, gBz] = toW(0, -36.25)
+      pane(ctx, gBx, base + 14.2, gBz, 102, 24.4, a + PI, zamokGlass)
+      const [gEx, gEz] = toW(52.25, 0)
+      pane(ctx, gEx, base + 14.2, gEz, 70, 24.4, a - PI / 2, zamokGlass)
+      const [gWx, gWz] = toW(-52.25, 0)
+      pane(ctx, gWx, base + 14.2, gWz, 70, 24.4, a + PI / 2, zamokGlass)
+
+      // Sleek architectural gunmetal horizontal fins + warm street-level illuminated retail windows
+      for (const fy of [6.8, 13.4, 20.0, 26.8]) {
+        box(gunmetal, 0, fy, 36.4, 104.6, 0.55, 0.65)
+        box(gunmetal, 0, fy, -36.4, 104.6, 0.55, 0.65)
+        box(gunmetal, 52.4, fy, 0, 0.65, 0.55, 72.6)
       }
-      for (const sx of [-10.1, 10.1]) for (const sz of [-13.1, 13.1]) {
-        box(white, tx + sx, 58.5, tz + sz, 0.9, 63, 0.9, 56)
+      for (let gx = -42; gx <= 42; gx += 12) {
+        box(0xffe0a8, gx, 3.0, 36.42, 8.8, 4.2, 0.14, 110)
+        box(0x1f252e, gx + 6, 14.0, 36.5, 0.55, 27.6, 0.65)
       }
-      box(anthracite, tx, 89.2, tz, 21.0, 2.2, 27.0)
-      box(0xffcc55, tx, 90.4, tz, 21.4, 0.25, 27.4, 110)
-      sign('DoubleTree', tx, 86.2, tz + 13.5, 16.5, 2.8, '#ffe28a', '#16202c')
-      solid(0, 0, 24)
+      // Subtle sculpted LED accent ribbons + rooftop skylight atrium + entrance canopy
+      box(0xfff0d0, 0, 27.9, 36.65, 104, 0.22, 0.16, 110)
+      box(0x305878, -14, 28.6, 2, 42, 0.7, 28, 168)
+      box(trimAlu, 0, 28.3, 0, 105.6, 0.9, 73.6, 56)
+      box(0x181c22, -6, 5.8, 39.2, 34, 0.85, 6.2)
+      box(0xffe09c, -6, 6.3, 42.3, 32, 0.20, 0.16, 110)
+      sign('GALLERIA MINSK', -6, 22.8, 36.75, 29, 3.8, '#ffffff', '#101a28')
+      sign('GALLERIA MINSK', 52.75, 22.8, 0, 24, 3.6, '#ffffff', '#101a28', PI / 2)
+
+      // 21-story DoubleTree by Hilton Tower (89.6m tall!) — monolithic dark smoked glass, ZERO zebra stripes & NO yellow roof slab!
+      // Convert real tower world (-874.6, -910.1) into Galleria's local frame (dx, dz):
+      const dWx = -874.6 - (-859.7), dWz = -910.1 - (-941.8)
+      const tx = dWx * cos(-a) - dWz * sin(-a)
+      const tz = dWx * sin(-a) + dWz * cos(-a)
+      box(0x121d2b, tx, 58.6, tz, 22.0, 62.0, 30.0)
+      const [tfx, tfz] = toW(tx, tz + 15.25)
+      pane(ctx, tfx, base + 58.6, tfz, 21.8, 61.2, a, hiltonGlass)
+      const [tbx, tbz] = toW(tx, tz - 15.25)
+      pane(ctx, tbx, base + 58.6, tbz, 21.8, 61.2, a + PI, hiltonGlass)
+      const [tex, tez] = toW(tx + 11.25, tz)
+      pane(ctx, tex, base + 58.6, tez, 29.8, 61.2, a - PI / 2, hiltonGlass)
+      const [twx, twz] = toW(tx - 11.25, tz)
+      pane(ctx, twx, base + 58.6, twz, 29.8, 61.2, a + PI / 2, hiltonGlass)
+      // Ultra-slim dark anodized corner framing & refined penthouse crown
+      for (const sx of [-11.1, 11.1]) for (const sz of [-15.1, 15.1]) {
+        box(0x3a4654, tx + sx, 58.6, tz + sz, 0.65, 62.4, 0.65)
+      }
+      box(0x181f28, tx, 89.8, tz, 22.6, 1.8, 30.6)
+      box(0x2d3846, tx, 91.2, tz, 16.0, 1.4, 22.0)
+      sign('DoubleTree', tx, 86.0, tz + 15.45, 17.5, 2.8, '#ffe296', '#0f1824')
+      sign('DoubleTree', tx + 11.45, 86.0, tz, 17.5, 2.8, '#ffe296', '#0f1824', PI / 2)
+
+      // Refined Svisloch Riverfront Plaza accents across пр. Победителей (replaces empty gray square in foreground!)
+      for (let px = -30; px <= 30; px += 20) {
+        box(0x295226, px, 0.35, 108, 12.0, 0.45, 5.5, 56)
+        g.cyl({ c: 0x30363e }, px, 2.1, 103.5, 0.08, 0.11, 3.8, 'y', 8)
+        g.sph({ c: 0xfff0cc }, px, 4.15, 103.5, 0.32, [1, 1, 1], 10)
+      }
+      solid(0, 0, 38)
       finish()
     },
     2200,
