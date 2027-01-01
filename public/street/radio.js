@@ -141,7 +141,7 @@
         .map(
           ({ t, i }) => `
           <button class="ur-track ${i === index ? 'on' : ''}" data-ridx="${i}">
-            <span>${i === index && playing ? '🔊' : String(i + 1).padStart(2, '0')}</span>
+            <span>${i === index && playing ? '▶' : String(i + 1).padStart(2, '0')}</span>
             <div><b>${t.title}</b><small>${t.artist}</small></div>
           </button>`,
         )

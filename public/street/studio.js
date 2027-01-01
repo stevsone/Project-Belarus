@@ -167,7 +167,7 @@ Street.studio = function (canvas) {
   // Thin flush LED inlay strip embedded cleanly in the wet street ring
   const podiumLedMat = new T.ShaderMaterial({
     uniforms: {
-      uColor: { value: new T.Color(0xc8ff00) },
+      uColor: { value: new T.Color(0xdce6f5) },
       uTime: { value: 0 },
       uPulse: { value: 1.0 },
     },
@@ -195,7 +195,7 @@ Street.studio = function (canvas) {
 
   const podiumGlowMat = new T.ShaderMaterial({
     uniforms: {
-      uColor: { value: new T.Color(0xc8ff00) },
+      uColor: { value: new T.Color(0xdce6f5) },
       uTime: { value: 0 },
       uPulse: { value: 1.0 },
     },
@@ -596,7 +596,7 @@ Street.studio = function (canvas) {
     lastCar = null,
     lastModel = null,
     lastTime = performance.now()
-  const accentColor = new T.Color(0xc8ff00)
+  const accentColor = new T.Color(0xdce6f5)
 
   function cloneForShowroom(src) {
     // CRITICAL: zero stageGroup rotation while measuring wheel/badge boxes so tire contact-AO ovals stay dead-center under every tire!
@@ -648,8 +648,10 @@ Street.studio = function (canvas) {
               name === '__db9_tail')
         const isLampLens = !isHead && !isTail && (Street.badges?.isLampLensMat ? Street.badges.isLampLensMat(name) : /faros.?_?glass|cristal.*faro|lights_glass|ext_glass_light/i.test(nl))
         const isGlass = !isHead && !isTail && !isLampLens && (
-          (/glass|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
-          name === '__db9_glass'
+          (/glass|glace|vitre|steklo|window|ventana|cristal|parabris|parabria/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) ||
+          name === '__db9_glass' ||
+          (spec.id === 'rx7veil' && /^(matte__cd1|matte__1|matte__c1)$/i.test(nl)) ||
+          (spec.id === 'gtr35' && /^(material\.004|material\.006)$/i.test(nl))
         )
         const isLogo = Street.badges?.isLogoMat ? Street.badges.isLogoMat(name) : false
         const isSlrSeat = spec.id === 'slr' && name === 'Material.007'
@@ -659,14 +661,15 @@ Street.studio = function (canvas) {
         const isRim = (src.model.rimMats || []).includes(origMat) || (spec.id === 'z350' && name === 'Material.003') || (spec.id === 'db9' && name === 'Rim_White') || (spec.id === 'gallardo' && name === 'RINES')
         const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
-        const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho/i.test(nl)
+        const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho|conti1|conti-sc1/i.test(nl)
         const isBrake = /caliper|brake|freno|pinza|disco|rotor/i.test(nl) && !isTail
         const isPlastic = /plastic|dullplastic|matte|negro|black_mat|grille|parrilla|reja/i.test(nl) && !isPaint && !isChrome && !isGlass && !isTail && !isHead
 
+        const dropFlake = spec.id === 'challenger' && (isPaint || isGlass)
         const m = new T.MeshPhysicalMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
           map: origMat.map || null,
-          normalMap: origMat.normalMap || null,
+          normalMap: dropFlake ? null : (origMat.normalMap || null),
           roughnessMap: origMat.roughnessMap || null,
           metalnessMap: origMat.metalnessMap || null,
           roughness: isTire ? 0.86 : isPlastic ? 0.62 : (origMat.roughness ?? 0.32),
@@ -684,7 +687,13 @@ Street.studio = function (canvas) {
         if (m.map) m.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
         if (m.normalMap) m.normalMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4)
         if (m.normalMap && isPaint) {
-          m.normalScale = new T.Vector2(0.14, 0.14)
+          m.normalScale = new T.Vector2(0.03, 0.03)
+        }
+        if (spec.id === 'challenger') {
+          m.normalMap = null
+          m.bumpMap = null
+          if (isPaint) { m.roughness = 0.14; m.metalness = 0.42; m.clearcoat = 1.0; m.clearcoatRoughness = 0.04 }
+          if (isGlass) { m.roughness = 0.04; m.metalness = 0.18; m.opacity = 0.56 }
         }
 
         if (isLampLens) {
@@ -748,6 +757,21 @@ Street.studio = function (canvas) {
           m.metalness = 0.35
           m.roughness = 0.06
           m.envMapIntensity = 2.2
+        } else if (spec.id === 'rx7veil' && /^(matte__ff8e040c1|matte__ff880d0d1)$/i.test(nl)) {
+          // Authentic Han's VeilSide Fortune RX-7 burnt metallic orange!
+          m.map = null
+          m.color.setHex(vinylMode === 3 ? 0xe05810 : paintCol.getHex())
+          m.roughness = 0.14
+          m.metalness = 0.34
+          m.clearcoat = 1.0
+          m.clearcoatRoughness = 0.05
+          m.envMapIntensity = 1.85
+        } else if (spec.id === 'rx7veil' && /^(matte__ff0c0c0c1|matte__ff1|cb11f04b1|d4ac1)$/i.test(nl)) {
+          m.color.setHex(0x101216)
+          m.roughness = 0.28
+          m.metalness = 0.25
+          m.clearcoat = 0.65
+          m.envMapIntensity = 1.15
         } else if (isTail) {
           const clearTailMap = !origMat.map || /^(is300|z350|eclipse|mustang|gti|r34|slr|db9|p997)$/.test(spec.id)
           if (clearTailMap) {
@@ -1059,8 +1083,8 @@ Street.studio = function (canvas) {
       stageGroup.rotation.y = 0
     }
 
-    // Live style accent color sync (Realism lime, Cyberpunk cyan, Comic red, GTA SA amber, etc.)
-    const stAcc = Street.styles?.get?.()?.accent || '#c8ff00'
+    // Live style accent color sync (subtle platinum in Realism, restrained tint per aesthetic)
+    const stAcc = Street.styles?.get?.()?.accent || '#dce6f5'
     accentColor.set(stAcc)
     podiumLedMat.uniforms.uColor.value.copy(accentColor)
     podiumLedMat.uniforms.uTime.value = sec

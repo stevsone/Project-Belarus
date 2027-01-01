@@ -54642,11 +54642,11 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
   function j4(n, e, t) {
     let mn0 = n.name || "",
       isWin =
-        /glass|steklo|window|ventana|cristal|parabris|parabria|windshield|wave_glass/i.test(mn0) &&
+        /glass|glace|vitre|steklo|window|ventana|cristal|parabris|parabria|windshield|wave_glass/i.test(mn0) &&
         !/light|lamp|faro|brake/i.test(mn0),
       isPaint =
         !isWin &&
-        (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|blinn3|(?<!b)lack/i.test(mn0) ||
+        (/paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|blinn3|matte__ff8e040c1|(?<!b)lack/i.test(mn0) ||
           /^material(\.001)?$/i.test(mn0)),
       i =
         !n.map &&
@@ -54655,8 +54655,8 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
       s = new ns({
         color: n.color,
         map: n.map,
-        normalMap: n.normalMap || (isPaint && Street.pbr?.carFlakeNormal ? Street.pbr.carFlakeNormal(jt) : null),
-        normalScale: n.normalMap ? n.normalScale : new G(0.18, 0.18),
+        normalMap: n.normalMap || null,
+        normalScale: n.normalMap ? n.normalScale : new G(0.03, 0.03),
         roughnessMap: n.roughnessMap,
         metalnessMap: n.metalnessMap,
         roughness: i
@@ -54702,7 +54702,7 @@ void main(){int k=int(I.x+.5);float age=I.y,sd=I.z,r=length(q),al=0.;vec3 c=vec3
         ((s.metalness = 0.25), (s.roughness = 0.14)),
       (s.userData.uP = {
         value:
-          /paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|(?<!b)lack/i.test(n.name || "") && !s.transparent
+          /paint|kuzov|body|carosserie|carrocer|base_a|carskin|rad_skin|porsche911|matte__ff8e040c1|(?<!b)lack/i.test(n.name || "") && !s.transparent
             ? 1
             : 0,
       }),
@@ -80862,8 +80862,8 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       ((yt.rs = (s && +localStorage.qr) || 1),
         G0(s ? localStorage.qa || Dh() : localStorage.q));
     }
-    (yf("day"),
-      Street.weather?.setMood?.("day", true),
+    (yf(Street.clock?.getNow?.().mood || "day"),
+      Street.weather?.syncRealTime?.(true),
       Street.weather?.setCondition?.("dry", true),
       (z.uRain.value = 0),
       (z.uWet.value = 0),

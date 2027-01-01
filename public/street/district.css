@@ -4490,3 +4490,1050 @@ body.touch-ui #big span { font-size: 11.5px !important; }
     height: min(52vh, 380px);
   }
 }
+
+
+/* ==========================================================================================
+   PHASE 24: OBSIDIAN TELEMETRY DESIGN SYSTEM (GT7 × PORSCHE COCKPIT × macOS DARK SMOKED GLASS)
+   - Zero acid-lime / screaming-yellow clashes, zero skewed trapezoids, zero emojis
+   - Unified smoked obsidian glass, platinum-white primary CTAs, surgical automotive accents
+   - Spacious 2-Column Settings Window + Unified Navigation Pod + HiDPI Instrument Cluster
+   ========================================================================================== */
+:root {
+  --ot-bg: #0b0d12;
+  --ot-glass: rgba(12, 15, 21, 0.78);
+  --ot-glass-strong: rgba(10, 12, 18, 0.90);
+  --ot-glass-rail: rgba(7, 9, 13, 0.70);
+  --ot-elev: rgba(255, 255, 255, 0.06);
+  --ot-elev-hover: rgba(255, 255, 255, 0.11);
+  --ot-border: rgba(255, 255, 255, 0.11);
+  --ot-border-strong: rgba(255, 255, 255, 0.22);
+  --ot-spec: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --ot-blur: blur(28px) saturate(165%);
+  --ot-blur-lg: blur(38px) saturate(175%);
+  --ot-ink: #f4f6fa;
+  --ot-muted: #98a2b3;
+  --ot-faint: #667085;
+  --ot-emerald: #2fd160;
+  --ot-sky: #38bdf8;
+  --ot-crimson: #e5484d;
+  --ot-amber: #e5b84b;
+  --ot-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  --ot-shadow-sm: 0 12px 30px rgba(0, 0, 0, 0.44);
+  --pb-accent: #f4f6fa;
+}
+
+/* Global Typography & Geometry Reset (Kill forced italics & neon glows) */
+#menu, #hud, #uWorldMap, #uHelpModal, #uNickGate, #load {
+  font-family: Manrope, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+#menu button:active,
+#hud button:active,
+#uWorldMap button:active,
+#uHelpModal button:active {
+  transform: scale(0.98) !important;
+}
+.ot-sdot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.u-p7-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: var(--ot-ink);
+  opacity: 0.90;
+}
+.u-p7-ico svg { width: 15px; height: 15px; }
+
+/* ----- LOADING SCREEN: CALM LUXURY OBSIDIAN ----- */
+#load .gta-logo b,
+#load .gta-logo span {
+  font-style: normal !important;
+  letter-spacing: -0.02em !important;
+}
+#load .gta-logo span,
+#load .gta-logo em {
+  color: var(--ot-ink) !important;
+}
+#load .gta-logo em { opacity: 0.45 !important; }
+#load .gta-loc i { background: var(--ot-emerald) !important; box-shadow: 0 0 8px rgba(47, 209, 96, 0.55) !important; }
+#load .gta-tr-kicker { color: var(--ot-muted) !important; }
+#load .gta-music {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
+}
+#load .gta-eq i { background: var(--ot-ink) !important; }
+#load .gta-st-pct { color: var(--ot-ink) !important; }
+#load .gta-ring .fg { stroke: var(--ot-ink) !important; }
+#load #lb i {
+  background: linear-gradient(90deg, rgba(244, 246, 250, 0.65), #f4f6fa) !important;
+  box-shadow: 0 0 12px rgba(244, 246, 250, 0.35) !important;
+}
+#load .gta-dot.active { background: var(--ot-ink) !important; }
+#load .gta-status {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 14px !important;
+}
+
+/* ----- MAIN MENU: GT7 × PORSCHE SMOKED GLASS ----- */
+.u-brand-p3-title {
+  font: 800 clamp(22px, 2.5vw, 34px)/1.02 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ot-ink) !important;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55) !important;
+}
+.u-brand-p3-title em,
+.u-p3-brand-title em {
+  color: rgba(244, 246, 250, 0.72) !important;
+  font-style: normal !important;
+}
+.u-ornament { opacity: 0.78 !important; }
+
+.u-p3-right,
+.u-bg-pills {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  -webkit-backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
+}
+.u-p3-wx, .u-p3-gear { color: var(--ot-ink) !important; }
+.u-p3-wx:hover, .u-p3-gear:hover { color: #ffffff !important; opacity: 1 !important; }
+.u-bg-pills button { color: var(--ot-muted) !important; border-radius: 999px !important; font-style: normal !important; }
+.u-bg-pills button.on { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+
+#uHomePanel.u-p3-nav {
+  gap: 10px !important;
+}
+.u-p3-cta {
+  width: min(296px, 84vw) !important;
+  transform: none !important;
+  border-radius: 14px !important;
+  padding: 15px 22px !important;
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+  font: 800 14.5px/1 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: 0.01em !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease !important;
+}
+.u-p3-cta:hover {
+  transform: translateY(-1px) !important;
+  filter: brightness(1.04) !important;
+  background: #ffffff !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.56) !important;
+}
+.u-p3-cta > * { transform: none !important; }
+.u-p3-flag { color: var(--ot-bg) !important; }
+
+.u-p3-links {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  -webkit-backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 16px !important;
+  padding: 8px !important;
+  gap: 2px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
+}
+.u-p3-link {
+  border-radius: 11px !important;
+  padding: 11px 13px !important;
+  color: rgba(244, 246, 250, 0.88) !important;
+  font-style: normal !important;
+}
+.u-p3-link:hover {
+  background: var(--ot-elev-hover) !important;
+  color: #ffffff !important;
+  transform: translateX(3px) !important;
+}
+.u-p3-link b {
+  font: 700 13.5px/1.1 Manrope, sans-serif !important;
+  letter-spacing: 0.04em !important;
+  font-style: normal !important;
+}
+.u-p3-link em {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: var(--ot-muted) !important;
+  font: 700 11.5px/1 Manrope, sans-serif !important;
+}
+.u-p3-pin { color: var(--ot-ink) !important; }
+.u-p3-spec-name {
+  font: 800 clamp(18px, 2vw, 25px)/1.08 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: -0.02em !important;
+  color: var(--ot-ink) !important;
+}
+.u-p3-spec-meta {
+  font: 600 13px/1.2 Manrope, sans-serif !important;
+  color: var(--ot-muted) !important;
+}
+
+/* ----- USERNAME GATE ----- */
+.ag-nick-card {
+  background: var(--ot-glass-strong) !important;
+  border: 1px solid var(--ot-border-strong) !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow) !important;
+}
+.ag-nick-field input:focus {
+  border-color: var(--ot-ink) !important;
+  box-shadow: 0 0 0 3px rgba(244, 246, 250, 0.14) !important;
+}
+.ag-nick-cta {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48) !important;
+}
+
+/* ----- FLEET, TUNING, CAR CARD & ONLINE ----- */
+#uFleetPanel, #uTunePanel, #uCarCard, #uOnlinePanel, #menu[data-screen="route"] .t {
+  background: var(--ot-glass-strong) !important;
+  backdrop-filter: var(--ot-blur-lg) !important;
+  -webkit-backdrop-filter: var(--ot-blur-lg) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow) !important;
+}
+.u-panel-head h2 {
+  font: 700 15px/1.1 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  color: var(--ot-ink) !important;
+}
+.u-panel-head h2::before {
+  width: 3px !important;
+  height: 14px !important;
+  background: var(--ot-ink) !important;
+  transform: none !important;
+  border-radius: 2px !important;
+}
+.u-back-btn:hover {
+  background: var(--ot-elev-hover) !important;
+  border-color: var(--ot-border-strong) !important;
+  color: #ffffff !important;
+}
+.u-car-item[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(244, 246, 250, 0.55) !important;
+  box-shadow: none !important;
+}
+.u-car-item[aria-pressed="true"] .rk {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+}
+.u-bl-tag {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: var(--ot-ink) !important;
+  border: 1px solid var(--ot-border) !important;
+}
+#uCarTitle {
+  font: 800 clamp(18px, 1.7vw, 23px)/1.12 Unbounded, sans-serif !important;
+  font-style: normal !important;
+}
+.u-bar i { background: var(--ot-ink) !important; }
+.u-mini-btn.go {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+}
+.u-mod-row span.modded { color: var(--ot-emerald) !important; }
+.u-mod-row button:hover { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+.u-mw-top span { color: var(--ot-ink) !important; }
+.u-mw-row input[type="range"] { accent-color: var(--ot-ink) !important; }
+
+/* ----- IN-GAME HUD: TOP PILLS + UNIFIED NAVIGATION POD + STEREO ----- */
+.u-p7-pill {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  -webkit-backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
+  color: var(--ot-ink) !important;
+  height: 40px !important;
+  padding: 0 15px !important;
+  gap: 8px !important;
+}
+.u-p7-div {
+  width: 1px !important;
+  height: 14px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  opacity: 1 !important;
+}
+.u-p7-reg { font: 600 12.5px/1 Manrope, sans-serif; color: var(--ot-muted); }
+.u-p7-clk { font: 800 13.5px/1 Manrope, sans-serif; color: var(--ot-ink); font-variant-numeric: tabular-nums; }
+
+/* Single Unified Bottom-Left Navigation Pod (#uNavPod) */
+#uNavPod {
+  position: fixed;
+  left: 20px;
+  bottom: 28px;
+  z-index: 6;
+  width: 216px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--ot-glass);
+  backdrop-filter: var(--ot-blur);
+  -webkit-backdrop-filter: var(--ot-blur);
+  border: 1px solid var(--ot-border);
+  box-shadow: var(--ot-spec), var(--ot-shadow);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  transition: opacity 0.22s ease;
+}
+.unp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 10, 15, 0.45);
+}
+.unp-street { min-width: 0; flex: 1; }
+#uNavPod #st {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  background: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+}
+#uNavPod #st b {
+  font: 700 12.5px/1.2 Manrope, sans-serif !important;
+  color: var(--ot-ink) !important;
+}
+#uNavPod #st span {
+  font: 500 10.5px/1.2 Manrope, sans-serif !important;
+  color: var(--ot-muted) !important;
+}
+.unp-limit {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f8fafc;
+  color: #111318;
+  border: 3.5px solid var(--ot-crimson);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 11.5px/1 Manrope, sans-serif;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.unp-limit.over {
+  background: #fee2e2;
+  transform: scale(1.08);
+}
+.unp-map {
+  position: relative;
+  width: 100%;
+  height: 184px;
+  background: #0e1218;
+}
+#uNavPod #mm {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#uNavPod #uMmNorth {
+  position: absolute !important;
+  right: 8px !important;
+  top: 8px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(10, 12, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 8px/1 Manrope, sans-serif !important;
+  color: var(--ot-ink);
+}
+.unp-gps {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 10, 15, 0.55);
+  font: 600 11px/1.1 Manrope, sans-serif;
+}
+.unp-gps[hidden] { display: none !important; }
+.unp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ot-sky);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+  flex-shrink: 0;
+}
+#uNavGpsTxt {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ot-muted);
+}
+#uNavGpsDist {
+  color: var(--ot-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#hud #osm {
+  left: 20px !important;
+  bottom: 10px !important;
+  font-size: 9.5px !important;
+  opacity: 0.45 !important;
+}
+
+/* Instrument Cluster sizing (allow pointerdown on blinker arrows!) */
+#hud #tach {
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 14px !important;
+  width: clamp(182px, 16vw, 224px) !important;
+  height: auto !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+  z-index: 6;
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.58)) !important;
+}
+
+/* Head-Unit Mini-Player (Obsidian Smoked Glass) */
+#uCarStereo.u-cs {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  -webkit-backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 15px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
+}
+.u-cs-accent { background: var(--ot-ink) !important; opacity: 0.65; box-shadow: none !important; width: 2.5px !important; }
+.u-cs-eq i { background: var(--ot-ink) !important; }
+.u-cs-kick { color: var(--ot-muted) !important; font-family: Manrope, sans-serif !important; font-weight: 700 !important; letter-spacing: 0.06em !important; }
+.u-cs-btns button:hover { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+.u-cs-prog i { background: var(--ot-sky) !important; box-shadow: 0 0 8px rgba(56, 189, 248, 0.5) !important; }
+
+/* ----- CALM SMOKED-GLASS PAUSE RAIL ----- */
+.g6-p-scrim {
+  background: linear-gradient(90deg, rgba(7, 9, 14, 0.90) 0%, rgba(7, 9, 14, 0.72) 28%, rgba(7, 9, 14, 0.14) 58%, rgba(7, 9, 14, 0.04) 100%) !important;
+}
+.g6-p-left {
+  padding: 28px 32px 22px !important;
+  max-width: 390px !important;
+}
+.g6-p-brand {
+  font: 700 12px/1 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: 0.08em !important;
+  color: var(--ot-muted) !important;
+}
+.g6-p-brand i {
+  width: 3px !important;
+  height: 14px !important;
+  background: var(--ot-ink) !important;
+  transform: none !important;
+  border-radius: 2px !important;
+}
+.g6-p-brand em { color: var(--ot-ink) !important; font-style: normal !important; }
+.g6-p-title {
+  margin: 8px 0 18px !important;
+  font: 800 clamp(30px, 3.6vw, 40px)/1.02 Unbounded, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: -0.025em !important;
+  color: var(--ot-ink) !important;
+  text-shadow: none !important;
+}
+.g6-p-cta {
+  width: min(304px, 84vw) !important;
+  transform: none !important;
+  border-radius: 13px !important;
+  padding: 13px 18px !important;
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+  font: 700 14.5px/1 Manrope, sans-serif !important;
+  font-style: normal !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+}
+.g6-p-cta > * { transform: none !important; }
+.g6-p-cta:hover { transform: translateY(-1px) !important; background: #ffffff !important; }
+.g6-p-cta kbd {
+  background: rgba(11, 13, 18, 0.12) !important;
+  border: 1px solid rgba(11, 13, 18, 0.25) !important;
+  color: var(--ot-bg) !important;
+  font-style: normal !important;
+}
+.g6-p-nav { margin-top: 14px !important; gap: 3px !important; }
+.g6-p-nav button {
+  width: min(304px, 82vw) !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  color: rgba(244, 246, 250, 0.88) !important;
+  font: 600 14px/1.15 Manrope, sans-serif !important;
+  letter-spacing: 0.01em !important;
+}
+.g6-p-nav button:hover {
+  background: var(--ot-elev-hover) !important;
+  color: #ffffff !important;
+  transform: translateX(3px) !important;
+}
+.g6-ico { color: var(--ot-muted); }
+.g6-p-nav button:hover .g6-ico { color: #ffffff; }
+.g6-p-nav kbd {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: var(--ot-muted) !important;
+}
+.g6-p-hints button { font-size: 12px !important; color: var(--ot-muted) !important; }
+.g6-p-hints button:hover { color: #ffffff !important; }
+
+.g6-p-mapcard, .g6-p-styles {
+  background: var(--ot-glass) !important;
+  backdrop-filter: var(--ot-blur) !important;
+  -webkit-backdrop-filter: var(--ot-blur) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow) !important;
+}
+.g6-p-maphead { background: rgba(8, 10, 15, 0.55) !important; }
+.g6-p-maphead i { background: var(--ot-ink) !important; border-radius: 2px; }
+.g6-p-wxbar { background: rgba(8, 10, 15, 0.55) !important; border-top: 1px solid var(--ot-border) !important; }
+.g6-p-wxbar .g6-div { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.18); opacity: 1 !important; }
+.g6-st-head {
+  font: 700 10.5px/1 Manrope, sans-serif !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  color: var(--ot-faint) !important;
+}
+.g6-st-head small b { color: var(--ot-ink) !important; }
+.g6-st-row button {
+  padding: 7px 11px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--ot-border) !important;
+  color: var(--ot-muted) !important;
+}
+.g6-st-row button:hover { color: #ffffff !important; border-color: var(--ot-border-strong) !important; }
+.g6-st-row button.on {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(244, 246, 250, 0.48) !important;
+  color: #ffffff !important;
+}
+
+/* ----- POPOVERS (WEATHER, CAR, RADIO, CHAT, BIG TOAST) ----- */
+#uWxPop, #uCarPop, #uRadPop {
+  background: var(--ot-glass-strong) !important;
+  backdrop-filter: var(--ot-blur-lg) !important;
+  -webkit-backdrop-filter: var(--ot-blur-lg) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--ot-spec), var(--ot-shadow) !important;
+}
+.uwx-head {
+  font: 700 12.5px/1 Manrope, sans-serif !important;
+  font-style: normal !important;
+  letter-spacing: 0.06em !important;
+  color: var(--ot-ink) !important;
+}
+.uwx-head > span::before {
+  width: 3px !important;
+  height: 12px !important;
+  background: var(--ot-ink) !important;
+  transform: none !important;
+  border-radius: 2px !important;
+}
+.uwx-x:hover { background: var(--ot-ink) !important; color: var(--ot-bg) !important; border-color: transparent !important; }
+.uwx-sec { font: 700 10.5px/1 Manrope, sans-serif !important; letter-spacing: 0.08em !important; color: var(--ot-faint) !important; }
+.uwx-row button {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--ot-border) !important;
+  color: var(--ot-ink) !important;
+  border-radius: 10px !important;
+}
+.uwx-row button:hover {
+  background: var(--ot-elev-hover) !important;
+  border-color: var(--ot-border-strong) !important;
+  color: #ffffff !important;
+}
+.uwx-row button.on {
+  background: var(--ot-ink) !important;
+  border-color: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+}
+.uwx-row button.on kbd {
+  background: rgba(11, 13, 18, 0.14) !important;
+  border-color: rgba(11, 13, 18, 0.30) !important;
+  color: var(--ot-bg) !important;
+}
+.uwx-sliders b { color: var(--ot-ink) !important; }
+.uwx-sliders input[type="range"], #uRadVol { accent-color: var(--ot-ink) !important; }
+.ur-now { border-left: 3px solid var(--ot-ink) !important; }
+.ur-now span { color: var(--ot-muted) !important; }
+.ur-ctrl button.primary { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+.ur-track.on { border-color: rgba(244, 246, 250, 0.45) !important; background: rgba(255, 255, 255, 0.10) !important; }
+#uChatForm button { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+#big {
+  background: var(--ot-glass-strong) !important;
+  border: 1px solid var(--ot-border) !important;
+  border-left: 3px solid var(--ot-ink) !important;
+  border-radius: 12px !important;
+  padding: 9px 20px !important;
+}
+#big b { font: 700 13.5px/1.2 Manrope, sans-serif !important; font-style: normal !important; color: var(--ot-ink) !important; }
+#big span { font: 600 11.5px/1.2 Manrope, sans-serif !important; color: var(--ot-muted) !important; }
+#uPddBadge {
+  background: var(--ot-glass) !important;
+  border: 1px solid var(--ot-border) !important;
+}
+.pdd-meta b { color: var(--ot-ink) !important; font-family: Manrope, sans-serif !important; }
+
+/* ----- 2-COLUMN macOS SEQUOIA × GT7 SETTINGS WINDOW (#uHelpModal .ag-settings-v2) ----- */
+#uHelpModal.ag-modal {
+  background: rgba(5, 7, 11, 0.68) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+}
+#uHelpModal .ag-sheet.ag-settings-v2 {
+  width: min(960px, 100%) !important;
+  height: min(670px, 88vh) !important;
+  max-height: 88vh !important;
+  display: grid !important;
+  grid-template-columns: 236px minmax(0, 1fr) !important;
+  border-radius: 22px !important;
+  background: rgba(14, 17, 24, 0.86) !important;
+  backdrop-filter: var(--ot-blur-lg) !important;
+  -webkit-backdrop-filter: var(--ot-blur-lg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 36px 96px rgba(0, 0, 0, 0.78) !important;
+  overflow: hidden !important;
+}
+.ag-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px 16px;
+  background: var(--ot-glass-rail);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 0;
+}
+.ag-sb-brand {
+  padding: 0 10px 18px;
+}
+.ag-sb-brand .ag-kicker {
+  color: var(--ot-faint) !important;
+  font: 700 9.5px/1 Manrope, sans-serif !important;
+  letter-spacing: 0.14em !important;
+  display: block;
+  margin-bottom: 5px;
+}
+.ag-sb-brand h2 {
+  margin: 0;
+  font: 800 20px/1.1 Unbounded, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ot-ink);
+}
+.ag-sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.ag-sb-nav button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--ot-muted);
+  font: 600 13.5px/1.2 Manrope, sans-serif;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.ag-sb-nav button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ot-ink);
+}
+.ag-sb-nav button.on {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.ag-sb-ico {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.ag-sb-ico svg { width: 17px; height: 17px; }
+.ag-sb-hw {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ag-sb-hw-k {
+  display: block;
+  font: 700 9px/1 Manrope, sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--ot-faint);
+  margin-bottom: 4px;
+}
+.ag-sb-hw b {
+  display: block;
+  font: 700 12.5px/1.2 Manrope, sans-serif;
+  color: var(--ot-ink);
+}
+.ag-sb-hw small {
+  display: block;
+  margin-top: 2px;
+  font: 500 11px/1.25 Manrope, sans-serif;
+  color: var(--ot-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ag-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ag-main-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ag-main-head h3 {
+  margin: 0;
+  font: 700 19px/1.15 Manrope, sans-serif;
+  color: var(--ot-ink);
+  letter-spacing: -0.015em;
+}
+.ag-main-head p {
+  margin: 4px 0 0;
+  font: 500 12.5px/1.35 Manrope, sans-serif;
+  color: var(--ot-muted);
+}
+#uHelpModal .ag-close {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid var(--ot-border) !important;
+  color: var(--ot-muted) !important;
+  flex-shrink: 0;
+}
+#uHelpModal .ag-close:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+#uHelpModal .ag-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 26px 26px !important;
+}
+#uHelpModal .ag-label {
+  color: var(--ot-faint) !important;
+  font: 700 9.5px/1 Manrope, sans-serif !important;
+  letter-spacing: 0.12em !important;
+}
+#uHelpModal .ag-sec-title {
+  font: 700 10.5px/1 Manrope, sans-serif !important;
+  letter-spacing: 0.10em !important;
+  color: var(--ot-faint) !important;
+  margin: 20px 0 10px !important;
+}
+#uHelpModal .ag-sec-title:first-child { margin-top: 0 !important; }
+#uHelpModal .ag-pill-badge {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+  font: 800 10.5px/1 Manrope, sans-serif !important;
+  letter-spacing: 0.04em !important;
+}
+#uHelpModal .ag-pill-badge.subtle {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--ot-muted) !important;
+  border: 1px solid var(--ot-border) !important;
+}
+#uHelpModal .ag-prof-grid button {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 13px !important;
+}
+#uHelpModal .ag-prof-grid button:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: var(--ot-border-strong) !important;
+}
+#uHelpModal .ag-prof-grid button.on {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(244, 246, 250, 0.65) !important;
+}
+#uHelpModal .ag-prof-grid button.on b { color: #ffffff !important; }
+#uHelpModal .ag-chip-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: var(--ot-muted) !important;
+  border-radius: 10px !important;
+}
+#uHelpModal .ag-chip-row button:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+#uHelpModal .ag-chip-row button.on {
+  background: var(--ot-ink) !important;
+  border-color: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+}
+#uHelpModal .ag-seg-inline button.on {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+}
+/* Emerald Green Automotive / Apple Switches */
+#uHelpModal .ag-switch.on {
+  background: var(--ot-emerald) !important;
+  border-color: var(--ot-emerald) !important;
+}
+#uHelpModal .ag-switch.on i {
+  background: #ffffff !important;
+}
+#uHelpModal .ag-slider-top span { color: var(--ot-ink) !important; }
+#uHelpModal .ag-slider-row input[type="range"] { accent-color: var(--ot-emerald) !important; }
+#uHelpModal .ag-audio-ctrls button.primary { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+#uHelpModal .uh-col h4 {
+  margin: 0 0 10px;
+  font: 700 11px/1 Manrope, sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ot-muted);
+}
+
+/* Regional Live Clock Hero Card inside Time & Weather tab */
+.ag-clock-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.ag-clock-big {
+  font: 800 38px/1.05 Manrope, sans-serif;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ot-ink);
+  margin: 4px 0;
+}
+.ag-clock-card small {
+  font: 500 12.5px/1.3 Manrope, sans-serif;
+  color: var(--ot-muted);
+}
+.ag-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(47, 209, 96, 0.14);
+  border: 1px solid rgba(47, 209, 96, 0.35);
+  color: var(--ot-emerald);
+  font: 800 10.5px/1 Manrope, sans-serif;
+  letter-spacing: 0.08em;
+}
+.ag-live-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ot-emerald);
+  box-shadow: 0 0 8px var(--ot-emerald);
+}
+.ag-live-pill.manual {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--ot-border);
+  color: var(--ot-muted);
+}
+.ag-live-pill.manual i { display: none; }
+
+/* ----- WORLD MAP: CALM OBSIDIAN + SKY-BLUE ROUTE ----- */
+.wm8-brand { font-style: normal !important; color: var(--ot-muted) !important; font-size: 13px !important; letter-spacing: 0.08em !important; }
+.wm8-brand i { background: var(--ot-ink) !important; transform: none !important; width: 3px !important; height: 14px !important; }
+.wm8-brand em { color: var(--ot-ink) !important; font-style: normal !important; }
+.wm8-karta { font-style: normal !important; font-weight: 800 !important; letter-spacing: -0.025em !important; }
+.wm8-filters button.on { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+.wm8-pin { color: var(--ot-sky) !important; }
+.wm8-rc-go {
+  background: var(--ot-ink) !important;
+  color: var(--ot-bg) !important;
+  font: 700 14px/1 Manrope, sans-serif !important;
+  font-style: normal !important;
+}
+.wm8-compass b { color: var(--ot-sky) !important; }
+.wm8-pl-tabs button.on { background: var(--ot-ink) !important; color: var(--ot-bg) !important; }
+.wm8-pl-item.on { background: rgba(56, 189, 248, 0.14) !important; border-color: rgba(56, 189, 248, 0.55) !important; }
+.wm8-pl-dist { color: var(--ot-sky) !important; }
+.wm8-rc-quick button:hover { background: rgba(255, 255, 255, 0.14) !important; color: #ffffff !important; }
+.wm8-rc-tp:hover { border-color: var(--ot-border-strong) !important; color: #ffffff !important; }
+
+/* ----- MOBILE TOUCH BLINKERS + RESPONSIVE SETTINGS & NAV POD ----- */
+.ut-blink-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#uTouch .ut-blink {
+  min-width: 44px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 11px !important;
+  font-size: 13px !important;
+}
+#uTouch .ut-blink.on {
+  background: rgba(47, 209, 96, 0.28) !important;
+  border-color: var(--ot-emerald) !important;
+  color: var(--ot-emerald) !important;
+}
+#uTouch .ut-blink[data-mblink="hazard"].on {
+  background: rgba(229, 184, 75, 0.28) !important;
+  border-color: var(--ot-amber) !important;
+  color: var(--ot-amber) !important;
+}
+#uTouch .ut-gas { border-top-color: var(--ot-emerald) !important; }
+#uTouch .ut-gas b { color: var(--ot-emerald) !important; }
+#uTouch .ut-gas.down { background: rgba(47, 209, 96, 0.28) !important; border-color: var(--ot-emerald) !important; }
+#uTouch .ut-brake { border-top-color: var(--ot-crimson) !important; }
+#uTouch .ut-brake b { color: #ff6b72 !important; }
+#uTouch .ut-chip.ut-nos.down { background: rgba(56, 189, 248, 0.30) !important; border-color: var(--ot-sky) !important; }
+#uTouch .ut-slider.active .ut-sl-knob { background: var(--ot-ink) !important; }
+
+body.touch-ui #uNavPod {
+  top: max(56px, calc(env(safe-area-inset-top) + 46px)) !important;
+  bottom: auto !important;
+  left: max(10px, env(safe-area-inset-left)) !important;
+  width: 108px !important;
+  border-radius: 14px !important;
+}
+body.touch-ui #uNavPod .unp-head { padding: 5px 6px !important; }
+body.touch-ui #uNavPod #st b,
+body.touch-ui #uNavPod #st span,
+body.touch-ui #uNavPod .unp-gps { display: none !important; }
+body.touch-ui #uNavPod .unp-head { justify-content: flex-end !important; border-bottom: 0 !important; position: absolute !important; top: 0; right: 0; background: none !important; z-index: 3; }
+body.touch-ui #uNavPod .unp-limit { width: 24px !important; height: 24px !important; border-width: 2.5px !important; font-size: 9.5px !important; }
+body.touch-ui #uNavPod .unp-map { height: 96px !important; }
+body.touch-ui #hud #tach {
+  top: max(50px, calc(env(safe-area-inset-top) + 42px)) !important;
+  bottom: auto !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  width: 118px !important;
+}
+body.touch-ui #uNavPod #uMmNorth { display: none !important; }
+
+@media (max-width: 820px) {
+  #uHelpModal.ag-modal {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+  #uHelpModal .ag-sheet.ag-settings-v2 {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    height: 86vh !important;
+    border-radius: 22px 22px 0 0 !important;
+    overflow: hidden !important;
+  }
+  .ag-sidebar {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 14px 12px 10px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .ag-sb-brand { padding: 0 4px 10px !important; }
+  .ag-sb-brand h2 { font-size: 17px !important; }
+  .ag-sb-nav {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 5px !important;
+    scrollbar-width: none !important;
+  }
+  .ag-sb-nav::-webkit-scrollbar { display: none; }
+  .ag-sb-nav button {
+    width: auto !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 8px 11px !important;
+    font-size: 12px !important;
+    gap: 6px !important;
+  }
+  .ag-sb-hw { display: none !important; }
+  .ag-main {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  .ag-main-head {
+    padding: 14px 14px 12px !important;
+    gap: 10px !important;
+  }
+  .ag-main-head > div { min-width: 0 !important; flex: 1 !important; }
+  .ag-main-head h3 { font-size: 16px !important; }
+  .ag-main-head p { font-size: 11.5px !important; }
+  #uHelpModal .ag-body {
+    padding: 14px 14px 24px !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #uHelpModal .ag-row { padding: 12px 13px !important; gap: 12px !important; }
+  #uHelpModal .ag-chip-row { flex-wrap: wrap !important; }
+  #uHelpModal .ag-chip-row button { padding: 8px 11px !important; font-size: 12px !important; }
+  .ag-clock-card { padding: 14px 15px !important; gap: 10px !important; }
+  .ag-clock-big { font-size: 28px !important; }
+  #uHomePanel .u-p3-cta { width: 100% !important; }
+}

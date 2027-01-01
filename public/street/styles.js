@@ -7,11 +7,11 @@
       id: 'realism',
       name: 'Реализм',
       short: 'Реализм',
-      ico: '☀',
-      mood: 'day',
+      ico: '',
+      mood: null, // follows real regional time (Belarus / Moscow UTC+3)
       cond: 'dry',
-      accent: '#c8ff00',
-      cssFilter: 'contrast(1.04) saturate(1.08)',
+      accent: '#E8EEF7',
+      cssFilter: 'contrast(1.03) saturate(1.05)',
       overlay: 'none',
       pixelScale: 1.0,
       driver: {
@@ -24,16 +24,16 @@
       id: 'cyberpunk',
       name: 'Киберпанк',
       short: 'Киберпанк',
-      ico: '⚡',
+      ico: '',
       mood: 'neon',
       cond: 'drizzle',
-      accent: '#00f0ff',
-      cssFilter: 'contrast(1.14) saturate(1.36) brightness(1.14) hue-rotate(-6deg)',
+      accent: '#38BDF8',
+      cssFilter: 'contrast(1.12) saturate(1.26) brightness(1.04) hue-rotate(-6deg)',
       overlay: 'cyberpunk',
       pixelScale: 1.0,
       driver: {
         name: 'Кибер-гонщик',
-        skin: 0xd2b09c, glove: 0x10141c, sleeve: 0x121722, cuff: 0x00f0ff, jeans: 0x161426,
+        skin: 0xd2b09c, glove: 0x10141c, sleeve: 0x121722, cuff: 0x38bdf8, jeans: 0x161426,
         useGloves: true, cyberArm: true, webPattern: false,
       },
     },
@@ -41,11 +41,11 @@
       id: 'comic',
       name: 'Комиксы',
       short: 'Комиксы',
-      ico: '💥',
+      ico: '',
       mood: 'day',
       cond: 'dry',
-      accent: '#ff3b4a',
-      cssFilter: 'contrast(1.22) saturate(1.50) brightness(1.12)',
+      accent: '#E5484D',
+      cssFilter: 'contrast(1.18) saturate(1.36) brightness(1.04)',
       overlay: 'comic',
       pixelScale: 1.0,
       driver: {
@@ -58,11 +58,11 @@
       id: 'gtasa',
       name: 'GTA San Andreas',
       short: 'GTA SA',
-      ico: '🌴',
+      ico: '',
       mood: 'golden',
       cond: 'dry',
-      accent: '#f5a623',
-      cssFilter: 'sepia(0.28) saturate(1.32) contrast(1.10) brightness(1.10) hue-rotate(-6deg)',
+      accent: '#E5A43B',
+      cssFilter: 'sepia(0.22) saturate(1.20) contrast(1.06) brightness(1.01) hue-rotate(-4deg)',
       overlay: 'gtasa',
       pixelScale: 1.0,
       driver: {
@@ -75,11 +75,11 @@
       id: 'nfsmw',
       name: 'NFS: Most Wanted',
       short: 'NFS MW',
-      ico: '◆',
+      ico: '',
       mood: 'golden',
       cond: 'dry',
-      accent: '#ffd028',
-      cssFilter: 'sepia(0.38) contrast(1.22) saturate(1.24) brightness(1.06) hue-rotate(4deg)',
+      accent: '#D9B24C',
+      cssFilter: 'sepia(0.24) contrast(1.14) saturate(1.14) brightness(0.99) hue-rotate(2deg)',
       overlay: 'nfsmw',
       pixelScale: 1.0,
       driver: {
@@ -92,16 +92,16 @@
       id: 'nfsu2',
       name: 'NFS: Underground 2',
       short: 'NFS U2',
-      ico: '◈',
+      ico: '',
       mood: 'night',
       cond: 'drizzle',
-      accent: '#32f28a',
-      cssFilter: 'contrast(1.16) saturate(1.36) hue-rotate(10deg) brightness(1.12)',
+      accent: '#2FD160',
+      cssFilter: 'contrast(1.12) saturate(1.24) hue-rotate(8deg) brightness(1.04)',
       overlay: 'nfsu2',
       pixelScale: 1.0,
       driver: {
         name: 'Bayview',
-        skin: 0xc99674, glove: 0x161922, sleeve: 0x261d46, cuff: 0x32f28a, jeans: 0x162238,
+        skin: 0xc99674, glove: 0x161922, sleeve: 0x261d46, cuff: 0x2fd160, jeans: 0x162238,
         useGloves: true, cyberArm: false, webPattern: false,
       },
     },
@@ -194,9 +194,9 @@
     if (cv) {
       let filt = st.cssFilter
       if (st.id === 'nfsmw') {
-        if (mwLook === 'x360') filt = 'sepia(0.30) contrast(1.22) saturate(1.26) brightness(1.08) hue-rotate(2deg)'
-        else if (mwLook === 'clean') filt = 'contrast(1.14) saturate(1.16) brightness(1.08)'
-        else filt = 'sepia(0.46) contrast(1.18) saturate(1.12) brightness(1.04) hue-rotate(5deg)'
+        if (mwLook === 'x360') filt = 'sepia(0.24) contrast(1.14) saturate(1.14) brightness(0.99) hue-rotate(2deg)'
+        else if (mwLook === 'clean') filt = 'contrast(1.08) saturate(1.10) brightness(1.01)'
+        else filt = 'sepia(0.36) contrast(1.14) saturate(1.08) brightness(0.98) hue-rotate(4deg)'
       }
       cv.style.filter = filt
       cv.style.imageRendering = 'auto'
@@ -209,12 +209,12 @@
     const g = window.__g
     if (g?.renderer) {
       g.resizeRenderer?.()
-      // Subtle scene tone-mapping exposure adjustments per aesthetic
-      if (st.id === 'nfsmw') g.renderer.toneMappingExposure = mwLook === 'x360' ? 1.28 : mwLook === 'clean' ? 1.20 : 1.18
-      else if (st.id === 'cyberpunk') g.renderer.toneMappingExposure = 1.38
-      else if (st.id === 'comic') g.renderer.toneMappingExposure = 1.34
-      else if (st.id === 'gtasa') g.renderer.toneMappingExposure = 1.24
-      else g.renderer.toneMappingExposure = 1.16
+      // Balanced exposure preventing blown-out sunlit whiteout across all styles
+      if (st.id === 'nfsmw') g.renderer.toneMappingExposure = mwLook === 'x360' ? 1.10 : mwLook === 'clean' ? 1.12 : 1.06
+      else if (st.id === 'cyberpunk') g.renderer.toneMappingExposure = 1.24
+      else if (st.id === 'comic') g.renderer.toneMappingExposure = 1.18
+      else if (st.id === 'gtasa') g.renderer.toneMappingExposure = 1.14
+      else g.renderer.toneMappingExposure = 1.12
     }
     if (Street.fx) {
       if (st.id === 'nfsmw') {
@@ -229,10 +229,14 @@
     const ov = ensureOverlay()
     ov.dataset.style = st.overlay
 
-    // Sync sky/weather mood cleanly if requested
+    // Sync sky/weather mood cleanly if requested (Realism preserves live regional Belarus/Moscow clock!)
     if (syncWeather && Street.weather) {
-      Street.weather.setMood(st.mood)
-      Street.weather.setCondition(st.cond)
+      if (st.mood === null) {
+        Street.weather.setRealTime(true, true)
+      } else {
+        Street.weather.setMood(st.mood, true, false)
+      }
+      Street.weather.setCondition(st.cond, true)
       g?.d6?.wx?.()
       Street.syncWeatherUI?.()
     }
@@ -251,7 +255,7 @@
     if (drvLbl) drvLbl.textContent = st.driver.name
 
     if (!silent) {
-      g?.toast?.(`${st.ico} ${st.name}`, `Водитель: ${st.driver.name}`, 2.0)
+      g?.toast?.(st.name, `Водитель: ${st.driver.name}`, 2.0)
     }
   }
 

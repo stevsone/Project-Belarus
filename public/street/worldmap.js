@@ -445,33 +445,33 @@
   function drawPoiBadge(sx, sy, cat, isDest = false) {
     ctx.save()
     if (isDest) {
-      // Bright yellow teardrop pin (Moscow / Destination — Photo 8!)
-      ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
-      ctx.fillStyle = '#ffe01b'; ctx.strokeStyle = '#091118'; ctx.lineWidth = 2.5
+      // Crisp sky-blue/platinum navigation destination pin
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.72)'; ctx.shadowBlur = 14
+      ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0b0d12'; ctx.lineWidth = 2.5
       ctx.beginPath()
       ctx.arc(sx, sy - 16, 11, Math.PI * 0.85, Math.PI * 2.15)
       ctx.lineTo(sx, sy)
       ctx.closePath(); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#091118'; ctx.beginPath(); ctx.arc(sx, sy - 16, 4.2, 0, PI * 2); ctx.fill()
+      ctx.fillStyle = '#0b0d12'; ctx.beginPath(); ctx.arc(sx, sy - 16, 4.2, 0, PI * 2); ctx.fill()
       ctx.restore(); return
     }
     if (cat === 'place') {
-      // Yandex/Google-style iconic landmark badge (obsidian circle + golden star!)
-      ctx.fillStyle = 'rgba(14, 18, 26, 0.94)'
-      ctx.strokeStyle = '#c8ff00'; ctx.lineWidth = 1.9
-      ctx.beginPath(); ctx.arc(sx, sy, 11.5, 0, PI * 2); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#c8ff00'
+      // Refined luxury landmark pin (obsidian disc + platinum-white star)
+      ctx.fillStyle = 'rgba(13, 16, 22, 0.94)'
+      ctx.strokeStyle = 'rgba(244, 246, 250, 0.86)'; ctx.lineWidth = 1.8
+      ctx.beginPath(); ctx.arc(sx, sy, 11.2, 0, PI * 2); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#f4f6fa'
       ctx.beginPath()
       for (let i = 0; i < 10; i++) {
         const a = (i * PI) / 5 - PI / 2
-        const r = i % 2 === 0 ? 5.6 : 2.5
+        const r = i % 2 === 0 ? 5.2 : 2.3
         i === 0 ? ctx.moveTo(sx + cos(a) * r, sy + sin(a) * r) : ctx.lineTo(sx + cos(a) * r, sy + sin(a) * r)
       }
       ctx.closePath(); ctx.fill()
       ctx.restore(); return
     }
     const ico = cat === 'race' ? 'R' : cat === 'garage' ? 'G' : cat === 'gas' ? 'A' : 'S'
-    const ringCol = cat === 'race' ? '#ff4d6d' : cat === 'garage' ? '#c8ff00' : cat === 'gas' ? '#38bdf8' : '#f59e0b'
+    const ringCol = cat === 'race' ? '#e5484d' : cat === 'garage' ? '#f4f6fa' : cat === 'gas' ? '#38bdf8' : '#e5a43b'
     ctx.fillStyle = 'rgba(12, 16, 22, 0.92)'
     ctx.strokeStyle = ringCol; ctx.lineWidth = 1.8
     ctx.beginPath(); ctx.arc(sx, sy, 11, 0, PI * 2); ctx.fill(); ctx.stroke()
@@ -578,19 +578,19 @@
       if (data.mscRoads) strokeSegs(data.mscRoads, 'rgba(190, 206, 224, 0.42)', max(0.9, min(5.5, 20 * state.scale)))
     }
 
-    // Iconic Glowing Yellow 1:1 M1 Highway (kept subtle when zoomed into Minsk city streets so active lime GPS route pops!)
+    // Calm Muted-Amber 1:1 M1 Highway corridor
     if (state.scale < 0.035) {
       ctx.save()
-      ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
+      ctx.shadowColor = 'rgba(217, 178, 76, 0.45)'; ctx.shadowBlur = 10
       if (Street.ruMapM1 && Street.ruMapM1.length) {
-        strokeWayList(Street.ruMapM1, 'rgba(255, 224, 27, 0.34)', max(6, min(14, 42 * state.scale)), 2)
-        strokeWayList(Street.ruMapM1, '#ffe01b', max(2.8, min(6.5, 18 * state.scale)), 2)
+        strokeWayList(Street.ruMapM1, 'rgba(217, 178, 76, 0.28)', max(6, min(14, 42 * state.scale)), 2)
+        strokeWayList(Street.ruMapM1, '#e5b84b', max(2.8, min(6.5, 18 * state.scale)), 2)
       } else {
-        ctx.strokeStyle = 'rgba(255, 224, 27, 0.36)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
+        ctx.strokeStyle = 'rgba(217, 178, 76, 0.28)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
         ctx.beginPath()
         M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         ctx.stroke()
-        ctx.strokeStyle = '#ffe01b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
+        ctx.strokeStyle = '#e5b84b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
         ctx.beginPath()
         M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         ctx.stroke()
@@ -598,11 +598,11 @@
       ctx.restore()
     }
 
-    // Yellow M1 Highway Shield Badge near Orsha–Smolensk (Photo 8!)
+    // M1 Highway Shield Badge near Orsha–Smolensk
     const [m1x, m1y] = proj(235000, -86000)
     if (m1x > 20 && m1x < W - 20 && m1y > 20 && m1y < H - 20) {
-      ctx.fillStyle = '#ffe01b'; ctx.beginPath(); ctx.roundRect(m1x - 18, m1y - 11, 36, 22, 5); ctx.fill()
-      ctx.fillStyle = '#090d12'; ctx.font = '900 12px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillStyle = '#e5b84b'; ctx.beginPath(); ctx.roundRect(m1x - 18, m1y - 11, 36, 22, 5); ctx.fill()
+      ctx.fillStyle = '#0b0d12'; ctx.font = '900 12px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillText('M1', m1x, m1y + 0.5)
     }
 
@@ -723,16 +723,16 @@
       }
     }
 
-    // Active GTA 6 Neon-Lime Glowing Route Ribbon!
+    // Active Ice-Blue Navigation Route Ribbon
     const pw = playerWorld()
     if (state.route && hypot(state.route.x - 659776, state.route.z + 206028) > 15000) {
       const [px0, py0] = proj(pw.x, pw.z), [rx0, ry0] = proj(state.route.x, state.route.z)
       ctx.save()
       ctx.lineCap = 'round'
-      ctx.strokeStyle = 'rgba(200, 255, 0, 0.30)'; ctx.lineWidth = 14
-      ctx.shadowColor = '#c8ff00'; ctx.shadowBlur = 18
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'; ctx.lineWidth = 13
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14
       ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
-      ctx.strokeStyle = '#c8ff00'; ctx.lineWidth = 5.2
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.6
       ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
       ctx.restore()
     }
@@ -797,7 +797,7 @@
             const shortNm = p.name.split('·')[0].trim()
             ctx.font = '700 11px Manrope, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
             ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(8, 12, 18, 0.94)'; ctx.strokeText(shortNm, sx + 15, sy)
-            ctx.fillStyle = isDest ? '#ffe01b' : '#f2f6fc'; ctx.fillText(shortNm, sx + 15, sy)
+            ctx.fillStyle = isDest ? '#38bdf8' : '#f2f6fc'; ctx.fillText(shortNm, sx + 15, sy)
           }
         }
       }
@@ -822,11 +822,11 @@
       }
     }
 
-    // Bright Yellow Player Telemetry Arrow (Photo 8!)
+    // Crisp Platinum-White Player Telemetry Arrow
     const [ux, uy] = proj(pw.x, pw.z)
     ctx.save(); ctx.translate(ux, uy); ctx.rotate(pw.a)
-    ctx.shadowColor = '#ffe01b'; ctx.shadowBlur = 14
-    ctx.fillStyle = '#ffe01b'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6
+    ctx.shadowColor = 'rgba(244, 246, 250, 0.75)'; ctx.shadowBlur = 12
+    ctx.fillStyle = '#f4f6fa'; ctx.strokeStyle = '#0b0d12'; ctx.lineWidth = 2.6
     ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -10); ctx.lineTo(-4, 0); ctx.lineTo(-10, 10); ctx.closePath()
     ctx.fill(); ctx.stroke(); ctx.restore()
 
@@ -892,20 +892,20 @@
       } else if (Street.moscowData?.river) stroke(Street.moscowData.river, '#1b5a96', 16)
       if (Street.ruMapMsc) strokeWays(Street.ruMapMsc, '#7a879a', 6)
       else if (Street.moscowData?.mscRoads) stroke(Street.moscowData.mscRoads, '#6e7b8e', 7)
-      if (Street.ruMapM1) strokeWays(Street.ruMapM1, '#ffe01b', 9)
-      else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#ffe01b', 9)
-      ctxM.restore()
+      if (Street.ruMapM1) strokeWays(Street.ruMapM1, '#e5b84b', 9)
+      else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#e5b84b', 9)
+      ctx.restore()
     }
-    // Crisp Photo 7 yellow player chevron in center of rounded-square minimap
+    // Crisp Platinum Player Chevron + Ice-Blue GPS destination pip
     ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
-    ctxM.fillStyle = '#ffe01b'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 4
+    ctxM.fillStyle = '#f4f6fa'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 4
     ctxM.beginPath()
     ctxM.moveTo(cx, cy - 22); ctxM.lineTo(cx + 16, cy + 16); ctxM.lineTo(cx, cy + 7); ctxM.lineTo(cx - 16, cy + 16)
     ctxM.closePath(); ctxM.stroke(); ctxM.fill()
     if (state.route) {
       const ang = Math.atan2(state.route.z - pw.z, state.route.x - pw.x) - pw.a - PI / 2
       const r = w * 0.42
-      ctxM.fillStyle = '#ffe01b'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 3.5
+      ctxM.fillStyle = '#38bdf8'; ctxM.strokeStyle = '#0a0e14'; ctxM.lineWidth = 3.5
       ctxM.beginPath(); ctxM.arc(cx + cos(ang) * r, h * 0.5 + sin(ang) * r, 9, 0, PI * 2); ctxM.fill(); ctxM.stroke()
     }
     ctxM.restore()

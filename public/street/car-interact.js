@@ -24,9 +24,13 @@
     se3p:     { bg: '#1c2028', fg: '#f0f4fa', acc: '#d41c24', top: 'MAZDA ROTARY', main: 'RENESIS 13B' },
     a80:      { bg: '#cfd6de', fg: '#141820', acc: '#d41c24', top: 'TOYOTA 3000 TWIN CAM 24', main: '2JZ-GTE TURBO' },
     is300:    { bg: '#242830', fg: '#eef4fa', acc: '#a0b0c0', top: 'LEXUS VVT-i', main: '2JZ-GE 3.0 I6' },
-    gti:      { bg: '#1d2128', fg: '#f0f5fc', acc: '#d41c24', top: 'VOLKSWAGEN', main: '2.0T FSI' },
-    r34:      { bg: '#b8141c', fg: '#ffffff', acc: '#e8eef6', top: 'NISSAN SKYLINE GT-R', main: 'RB26DETT TWIN TURBO' },
-    z350:     { bg: '#c8d0da', fg: '#151920', acc: '#e05a14', top: 'NISSAN', main: 'V6 3.5 · VQ35DE' },
+    gti:        { bg: '#1d2128', fg: '#f0f5fc', acc: '#d41c24', top: 'VOLKSWAGEN', main: '2.0T FSI' },
+    r34:        { bg: '#b8141c', fg: '#ffffff', acc: '#e8eef6', top: 'NISSAN SKYLINE GT-R', main: 'RB26DETT TWIN TURBO' },
+    z350:       { bg: '#c8d0da', fg: '#151920', acc: '#e05a14', top: 'NISSAN', main: 'V6 3.5 · VQ35DE' },
+    charger70:  { bg: '#181a20', fg: '#f4f7fc', acc: '#d41c24', top: 'DODGE 1970 R/T · DOM', main: '426 HEMI SUPERCHARGED' },
+    rx7veil:    { bg: '#1a1c22', fg: '#ff9020', acc: '#ff6a00', top: 'VEILSIDE FORTUNE · HAN', main: '13B-REW TWIN TURBO' },
+    challenger: { bg: '#181b22', fg: '#f4f7fc', acc: '#d82028', top: 'DODGE SRT PERFORMANCE', main: '6.4L HEMI V8' },
+    gtr35:      { bg: '#b61620', fg: '#ffffff', acc: '#e8eef6', top: 'NISSAN GT-R NISMO', main: 'VR38DETT 3.8 TWIN TURBO' },
   }
 
   function getEngineBadgeTex(T, id) {

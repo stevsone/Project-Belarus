@@ -158,10 +158,46 @@
     p997:     [[-2.18, 0.28, -0.48, 0, 0.92], [-2.18, 0.28, 0.48, 0, 0.92]],         // Porsche 911 997: dual rear!
     se3p:     [[-2.18, 0.29, -0.52, 0, 0.94], [-2.18, 0.29, 0.52, 0, 0.94]],         // Mazda RX-8: dual rear!
     a80:      [[-2.22, 0.26, 0.50, 0, 1.12]],                                        // Toyota Supra RZ: SINGLE right cannon!
-    is300:    [[-2.18, 0.25, 0.48, 0, 1.02]],                                        // Lexus IS 300: SINGLE right pipe!
-    gti:      [[-2.06, 0.26, -0.44, 0, 0.92]],                                       // VW Golf GTI Mk5: SINGLE left twin!
+    is300:      [[-2.18, 0.25, 0.48, 0, 1.02]],                                        // Lexus IS 300: SINGLE right pipe!
+    gti:        [[-2.06, 0.26, -0.44, 0, 0.92]],                                       // VW Golf GTI Mk5: SINGLE left twin!
+    charger70:  [[-2.58, 0.26, -0.58, 0, 1.06], [-2.58, 0.26, 0.58, 0, 1.06]],         // 1970 Charger R/T: dual thunder pipes!
+    rx7veil:    [[-2.18, 0.25, -0.54, 0, 0.98], [-2.18, 0.25, 0.54, 0, 0.98]],         // VeilSide RX-7 Fortune: dual cannons!
+    challenger: [[-2.46, 0.27, -0.56, 0, 1.02], [-2.46, 0.27, 0.56, 0, 1.02]],         // Challenger SRT: dual rectangular exits!
+    gtr35:      [[-2.32, 0.28, -0.54, 0, 0.88], [-2.32, 0.28, -0.38, 0, 0.88], [-2.32, 0.28, 0.38, 0, 0.88], [-2.32, 0.28, 0.54, 0, 0.88]], // GT-R R35: quad titanium cannons!
   }
   Street.EXHAUST_PIPES = EXHAUST_PIPES
+
+  // Shared 79 BPM European automotive blinker clock synced 1:1 across 3D lights, HUD dial & relay click-clack audio!
+  Street.getBlinkerState = () => {
+    const opt = Street.optics || {}
+    const any = !!(opt.left || opt.right || opt.hazard)
+    if (!any) return { any: false, phase: false, left: false, right: false }
+    const phase = (Math.floor(performance.now() / 380) % 2) === 0
+    return {
+      any: true,
+      phase,
+      left: phase && !!(opt.left || opt.hazard),
+      right: phase && !!(opt.right || opt.hazard),
+    }
+  }
+
+  let turnBulbTex = null
+  function getTurnBulbTexture(T) {
+    if (turnBulbTex) return turnBulbTex
+    const c = document.createElement('canvas')
+    c.width = c.height = 128
+    const g = c.getContext('2d')
+    const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62)
+    gr.addColorStop(0.0, 'rgba(255, 250, 210, 1.0)')
+    gr.addColorStop(0.32, 'rgba(255, 178, 16, 0.98)')
+    gr.addColorStop(0.62, 'rgba(255, 122, 0, 0.88)')
+    gr.addColorStop(0.84, 'rgba(230, 88, 0, 0.30)')
+    gr.addColorStop(1.0, 'rgba(200, 60, 0, 0.0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 128, 128)
+    turnBulbTex = new T.CanvasTexture(c)
+    return turnBulbTex
+  }
 
   Street.attachCarFX = (car) => {
     const api = window.__g
@@ -254,32 +290,53 @@
       revCoronas.push(sp)
     }
 
-    // 4. Amber Turn Signal / Hazard Lights (Front & Rear Left/Right!)
+    // 4. Amber Turn Signal / Hazard Lights (Front & Rear Left/Right — Solid Daylight Core + Additive Halo!)
     // Note: in car local coords (+X forward, +Z right -> -Z is left, +Z is right)
-    const turnMatL = new T.SpriteMaterial({
-      map: tex, color: 0xff9812, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
+    const bulbTex = getTurnBulbTexture(T)
+    const turnCoreL = new T.SpriteMaterial({
+      map: bulbTex, color: 0xffffff, transparent: true, depthWrite: false, opacity: 0.98,
     })
-    const turnMatR = new T.SpriteMaterial({
-      map: tex, color: 0xff9812, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
+    const turnHaloL = new T.SpriteMaterial({
+      map: tex, color: 0xff9408, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
+    })
+    const turnCoreR = new T.SpriteMaterial({
+      map: bulbTex, color: 0xffffff, transparent: true, depthWrite: false, opacity: 0.98,
+    })
+    const turnHaloR = new T.SpriteMaterial({
+      map: tex, color: 0xff9408, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.95,
     })
     const blinkL = [], blinkR = []
-    for (const [bx, by, bz] of [[hx + 0.02, hy - 0.02, -(hz + 0.09)], [tx - 0.02, ty, -(tz + 0.08)]]) {
-      const sp = new T.Sprite(turnMatL)
-      sp.position.set(bx, by, bz)
-      sp.scale.set(0.72, 0.48, 1)
-      sp.visible = false
-      sp.renderOrder = 15
-      group.add(sp)
-      blinkL.push(sp)
+    for (const [bx, by, bz] of [[hx + 0.04, hy - 0.02, -(hz + 0.11)], [tx - 0.04, ty, -(tz + 0.10)]]) {
+      const core = new T.Sprite(turnCoreL)
+      core.position.set(bx, by, bz)
+      core.scale.set(0.38, 0.28, 1)
+      core.visible = false
+      core.renderOrder = 16
+      group.add(core)
+      blinkL.push(core)
+      const halo = new T.Sprite(turnHaloL)
+      halo.position.set(bx, by, bz)
+      halo.scale.set(0.95, 0.64, 1)
+      halo.visible = false
+      halo.renderOrder = 15
+      group.add(halo)
+      blinkL.push(halo)
     }
-    for (const [bx, by, bz] of [[hx + 0.02, hy - 0.02, hz + 0.09], [tx - 0.02, ty, tz + 0.08]]) {
-      const sp = new T.Sprite(turnMatR)
-      sp.position.set(bx, by, bz)
-      sp.scale.set(0.72, 0.48, 1)
-      sp.visible = false
-      sp.renderOrder = 15
-      group.add(sp)
-      blinkR.push(sp)
+    for (const [bx, by, bz] of [[hx + 0.04, hy - 0.02, hz + 0.11], [tx - 0.04, ty, tz + 0.10]]) {
+      const core = new T.Sprite(turnCoreR)
+      core.position.set(bx, by, bz)
+      core.scale.set(0.38, 0.28, 1)
+      core.visible = false
+      core.renderOrder = 16
+      group.add(core)
+      blinkR.push(core)
+      const halo = new T.Sprite(turnHaloR)
+      halo.position.set(bx, by, bz)
+      halo.scale.set(0.95, 0.64, 1)
+      halo.visible = false
+      halo.renderOrder = 15
+      group.add(halo)
+      blinkR.push(halo)
     }
 
     // 5. NFS Underground 2 Underglow Neon plane under chassis
@@ -479,17 +536,16 @@
       api.li.add(p.x - r * (Math.abs(car.sp.len[1]) + 2.6), p.z - a * (Math.abs(car.sp.len[1]) + 2.6), p.a, 5.5, 3.2, 0, 1.35, 1.4, 1.5)
     }
 
-    // 4. Blinking Left / Right Turn Signals & Hazard Lights!
-    const opt = Street.optics || {}
-    const blinkOn = Math.floor(performance.now() * 0.0026) % 2 === 0
-    const showL = !inCockpit && blinkOn && (opt.left || opt.hazard)
-    const showR = !inCockpit && blinkOn && (opt.right || opt.hazard)
+    // 4. Blinking Left / Right Turn Signals & Hazard Lights (Synced 1:1 with HUD dial & relay click-clack!)
+    const blk = Street.getBlinkerState ? Street.getBlinkerState() : { left: false, right: false }
+    const showL = !inCockpit && blk.left
+    const showR = !inCockpit && blk.right
     for (const sp of fx.blinkL) sp.visible = showL
     for (const sp of fx.blinkR) sp.visible = showR
     if ((showL || showR) && api.li && api.S.mode === 'play') {
       const r = Math.cos(p.a), a = Math.sin(p.a)
       const lat = (showR ? 1 : 0) - (showL ? 1 : 0)
-      api.li.add(p.x - a * lat * 1.4, p.z + r * lat * 1.4, p.a, 4.2, 3.5, 0, 1.4, 0.65, 0.06)
+      api.li.add(p.x - a * lat * 1.45, p.z + r * lat * 1.45, p.a, 4.8, 3.8, 0, 1.8, 0.85, 0.08)
     }
 
     // 5. NFS Underground 2 Underglow Neon (subtle/off in bright noon daylight so contact shadows stay crisp!)

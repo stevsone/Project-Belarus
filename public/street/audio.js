@@ -44,8 +44,12 @@
     jz:       profile(6, 840,  7650, 74, 0.12,  { gin: 'GIN_SUPRA.gin',             ginVol: 0.60, flutter: 1.45, crackle: 1.22, formant1: 185, formant2: 780 }),
     is6:      profile(6, 800,  6850, 78, 0.13,  { gin: 'GIN_GT86.gin',              ginVol: 0.56, crackle: 0.76, formant1: 170, formant2: 690 }),
     fsi:      profile(4, 860,  7000, 92, 0.14,  { gin: 'GIN_CIVICCX.gin',           ginVol: 0.56, flutter: 0.88, crackle: 0.96, formant1: 165, formant2: 620 }),
-    rb26:     profile(6, 900,  8250, 82, 0.11,  { gin: 'GIN_BNR32GTR.gin',          ginVol: 0.62, flutter: 1.55, whine: 0.24, crackle: 1.24, formant1: 195, formant2: 860 }),
-    vq35:     profile(6, 810,  7250, 94, 0.17,  { gin: 'GIN_RX7FD.gin',             ginVol: 0.56, crackle: 1.02, formant1: 235, formant2: 610, formantQ: 4.0 }),
+    rb26:      profile(6, 900,  8250, 82, 0.11,  { gin: 'GIN_BNR32GTR.gin',          ginVol: 0.62, flutter: 1.55, whine: 0.24, crackle: 1.24, formant1: 195, formant2: 860 }),
+    vq35:      profile(6, 810,  7250, 94, 0.17,  { gin: 'GIN_RX7FD.gin',             ginVol: 0.56, crackle: 1.02, formant1: 235, formant2: 610, formantQ: 4.0 }),
+    v8charger: profile(8, 620,  6400, 44, 0.42,  { gin: 'GIN_MUSTANGGT.gin',         ginVol: 0.64, sc: 1.65, crackle: 1.42, grit: 1.0, lope: 0.62, formant1: 112, formant2: 390 }),
+    rx7fd:     profile(6, 1180, 9200, 168, 0.03, { gin: 'GIN_RX7FD.gin',             ginVol: 0.62, flutter: 1.38, crackle: 1.36, cut: [1200, 5600], formant1: 295, formant2: 1380 }),
+    v8hemi:    profile(8, 650,  6600, 48, 0.36,  { gin: 'GIN_AMG.gin',               ginVol: 0.62, sc: 0.55, crackle: 1.32, grit: 0.96, lope: 0.48, formant1: 120, formant2: 430 }),
+    vr38:      profile(6, 880,  7600, 80, 0.12,  { gin: 'GIN_BNR32GTR.gin',          ginVol: 0.64, flutter: 1.50, crackle: 1.30, formant1: 185, formant2: 820 }),
   }
 
   // ===== BIT-EXACT EA Gnsu20 / EA-XAS v0 (.gin) DECODER =====
@@ -181,7 +185,28 @@
     prevLoad = 0,
     prevGear = 1,
     prevEngOn = true,
+    prevBlinkPhase = false,
     lastPopTime = 0
+
+  function triggerRelayClick(ctx, out, isOn) {
+    try {
+      const t = ctx.currentTime
+      const osc = ctx.createOscillator()
+      const g = ctx.createGain()
+      const bp = ctx.createBiquadFilter()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(isOn ? 1860 : 1380, t)
+      osc.frequency.exponentialRampToValueAtTime(isOn ? 520 : 380, t + 0.016)
+      bp.type = 'bandpass'
+      bp.frequency.value = isOn ? 2100 : 1550
+      bp.Q.value = 2.4
+      g.gain.setValueAtTime(isOn ? 0.11 : 0.075, t)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.020)
+      osc.connect(bp).connect(g).connect(out)
+      osc.start(t)
+      osc.stop(t + 0.024)
+    } catch {}
+  }
 
   function makeWarmDistortion(amount = 22) {
     const n = 512, curve = new Float32Array(n)
@@ -546,6 +571,17 @@
       nodes.sirenFilter.frequency.setTargetAtTime(wail * 1.1, t, 0.05)
       nodes.sirenGain.gain.setTargetAtTime(clamp(Street._sirenLevel, 0, 1) * 0.055, t, 0.08)
     } else if (nodes.sirenGain) nodes.sirenGain.gain.setTargetAtTime(0, t, 0.12)
+
+    // Authentic automotive turn-signal relay click-clack (tik-tok synced 1:1 with HUD dial & 3D amber lamps!)
+    const blk = Street.getBlinkerState ? Street.getBlinkerState() : { any: false, phase: false }
+    if (s.mode === 'play' && !onFoot && blk.any) {
+      if (blk.phase !== prevBlinkPhase) {
+        triggerRelayClick(ctx, out, blk.phase)
+        prevBlinkPhase = blk.phase
+      }
+    } else {
+      prevBlinkPhase = false
+    }
 
     prevGear = curGear
     prevLoad = load

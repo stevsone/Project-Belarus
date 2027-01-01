@@ -24,6 +24,10 @@
     gti: 'vw',
     r34: 'nissan',
     z350: 'nissan',
+    charger70: 'dodge',
+    challenger: 'dodge',
+    rx7veil: 'mazda',
+    gtr35: 'nissan',
   }
 
   function drawChromeRing(ctx, cx, cy, r, thickness = 16) {
@@ -220,6 +224,16 @@
       for (const y of [116, 128, 138]) { ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(226, y); ctx.stroke() }
       ctx.fillStyle = '#0d4029'; ctx.fillRect(88, 108, 80, 26)
       ctx.fillStyle = '#fff'; ctx.font = '800 13px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ASTON MARTIN', cx, 125)
+    } else if (brand === 'dodge') {
+      // Classic Dodge red twin-slash performance badge
+      ctx.fillStyle = '#0d1016'
+      ctx.beginPath(); ctx.roundRect(22, 74, 212, 108, 16); ctx.fill()
+      ctx.strokeStyle = '#d6dde8'; ctx.lineWidth = 6; ctx.stroke()
+      ctx.fillStyle = '#f2f6fc'; ctx.font = '900 44px Arial Black, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillText('DODGE', cx - 18, cy + 2)
+      ctx.fillStyle = '#e01e26'
+      ctx.beginPath(); ctx.moveTo(192, 92); ctx.lineTo(206, 92); ctx.lineTo(190, 164); ctx.lineTo(176, 164); ctx.closePath(); ctx.fill()
+      ctx.beginPath(); ctx.moveTo(212, 92); ctx.lineTo(226, 92); ctx.lineTo(210, 164); ctx.lineTo(196, 164); ctx.closePath(); ctx.fill()
     } else {
       drawChromeRing(ctx, cx, cy, 104, 14)
     }
@@ -248,6 +262,7 @@
     lamborghini: [0.076, 0.086],
     porsche: [0.076, 0.086],
     viper: [0.086, 0.094],
+    dodge: [0.15, 0.068],
   }
 
   function isLampLensMat(matName) {
@@ -261,6 +276,8 @@
     if (/wheel|tire|tyre|rim|llanta|rueda|caliper|disc|rotor|seat|door|mirror|windshield|defroster/i.test(nl)) return false
     if (carId === 'eclipse' && matName === 'Material') return true
     if (carId === 'z350' && /^headlight_headlight/i.test(nl)) return true
+    if (carId === 'rx7veil' && /^(hdlightbulbs|vehiclelights[23])/i.test(nl)) return true
+    if (carId === 'challenger' && /^material\.003$/i.test(nl)) return true
     if (/base|fondo|dullplastic|plastic|molding|chrome|cromo|borde|lateral|reflector|interior|rear|tras|brake|stop|rojo|red|reverse|tail|back_light|glass|cristal|ventan|parabris|grille|reja|parrilla/i.test(nl)) {
       if (carId === 'db9' && /^(low_beams|high_beams|day_lights)$/i.test(matName)) return true
       if (carId === 'p997' && /^(ext_front_light|ext_flat_light|ext_at_light)/i.test(matName)) return true
@@ -279,6 +296,9 @@
     if (carId === 'eclipse' && matName === 'Material.004') return true
     if (carId === 'z350' && (/brakelightglass/i.test(nl) || /^sy_basic_plastic(_dull)?_red$/i.test(nl))) return true
     if (carId === 'slr' && matName === 'Material.002') return true
+    if (carId === 'challenger' && /^(light_red|material\.004|material\.015)$/i.test(nl)) return true
+    if (carId === 'gtr35' && /^material\.008$/i.test(nl)) return true
+    if (carId === 'rx7veil' && /^rx7_kit00_brake/i.test(nl)) return true
     return /(?<!e)tail|rear.?l(ight|amp)|brake.?l(ight|amp)|stop.?l(ight|amp)|faro.?_?tras|faros_tras|rojo_faros_tras|rojo_luces_tras|luces_traseras|luces_trras|luz_caj|luz_cjuela|luztras|back_light|glass_red/i.test(nl)
       || matName === '__db9_tail'
   }

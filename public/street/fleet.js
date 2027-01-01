@@ -429,6 +429,67 @@ window.Street = Object.assign(window.Street || {}, (() => {
     },
   )
 
+  // ===== FAST & FURIOUS LEGENDARY HERO CARS (4 REAL 3D GLB MODELS) =====
+  coupe(
+    'charger70', 'Dodge Charger R/T 1970', '7.0 HEMI V8 Supercharged', 'v8charger', 900, 'RWD', 324, 9.25, 13.5, 1.68, 10,
+    5.26, 1.95, 1.35, 2.97,
+    [0.88, 0.94, 0.96, 0.90, 0.84, 0.78, 0.72],
+    [[-1.92, 0.94], [-0.90, 1.32], [0.10, 1.33], [1.06, 0.88]],
+    [[-0.44, -0.38], [-1.85, -1.42], [0.80, 1.04]],
+    {
+      badge: 'Dodge', edition: 'Charger R/T 1970', gen: 'B-Body · Форсаж',
+      blacklist: 'ФОРСАЖ · DOM', driver: 'Доминик Торетто · 1970 R/T', neon: 0, vinyl: 3, brake: 26.5,
+      radius: 0.355, ax: [1.52, -1.45], belt: 0.90, track: [0.82, 0.84],
+      lights: 0.14, bulge: 0.14, tail: 0.16, front: 0.22, roofWidth: 0.62,
+      rs: 0.45, bite: 0.98, slide: 1.24, curve: [1.18, 1.16, 1.08, 0.98], ratios: [0.22, 0.38, 0.56, 0.77, 1.03],
+    },
+  )
+
+  coupe(
+    'rx7veil', 'Mazda RX-7 VeilSide Fortune', '1.3 13B-REW Twin Turbo', 'rx7fd', 420, 'RWD', 312, 8.55, 14.9, 1.26, 4,
+    4.42, 1.92, 1.23, 2.43,
+    [0.80, 0.88, 0.91, 0.83, 0.73, 0.60, 0.50],
+    [[-1.80, 0.86], [-0.82, 1.20], [0.02, 1.21], [0.96, 0.80]],
+    [[-0.50, -0.42], [-1.80, -1.32], [0.74, 1.04]],
+    {
+      badge: 'Mazda', edition: 'RX-7 VeilSide', gen: 'FD3S · Токийский дрифт',
+      blacklist: 'ФОРСАЖ · HAN', driver: 'Хан Лю · Tokyo Drift', neon: 5, vinyl: 3, brake: 28.5,
+      radius: 0.335, ax: [1.26, -1.17], belt: 0.84, track: [0.82, 0.84],
+      lights: 0.12, bulge: 0.08, tail: 0.18, front: 0.32, roofWidth: 0.56,
+      rs: 0.50, bite: 1.14, slide: 1.22, curve: [0.90, 1.02, 1.18, 1.22], ratios: [0.21, 0.36, 0.52, 0.69, 0.86, 1.04],
+    },
+  )
+
+  coupe(
+    'challenger', 'Dodge Challenger SRT', '6.4 HEMI V8 SRT-8', 'v8hemi', 525, 'RWD', 310, 8.48, 13.9, 1.78, 10,
+    5.02, 1.94, 1.44, 2.95,
+    [0.92, 0.97, 0.98, 0.93, 0.86, 0.79, 0.73],
+    [[-1.88, 0.98], [-0.88, 1.40], [0.12, 1.41], [1.04, 0.92]],
+    [[-0.44, -0.38], [-1.82, -1.40], [0.80, 1.04]],
+    {
+      badge: 'Dodge', edition: 'Challenger SRT', gen: 'LC · Форсаж 5/6',
+      blacklist: 'ФОРСАЖ · F5', driver: 'Доминик Торетто · SRT-8', neon: 0, vinyl: 3, brake: 27.5,
+      radius: 0.355, ax: [1.50, -1.45], belt: 0.93, track: [0.83, 0.84],
+      lights: 0.14, bulge: 0.09, tail: 0.16, front: 0.22, roofWidth: 0.62,
+      rs: 0.46, bite: 1.02, slide: 1.18, curve: [1.12, 1.15, 1.09, 0.98], ratios: [0.21, 0.36, 0.52, 0.69, 0.86, 1.04],
+    },
+  )
+
+  coupe(
+    'gtr35', 'Nissan GT-R R35 Nismo', '3.8 V6 VR38DETT Twin Turbo', 'vr38', 600, 'AWD', 338, 9.40, 15.6, 1.72, 3,
+    4.71, 1.90, 1.37, 2.78,
+    [0.88, 0.95, 0.97, 0.91, 0.83, 0.72, 0.64],
+    [[-1.82, 0.94], [-0.88, 1.34], [0.06, 1.35], [0.98, 0.88]],
+    [[-0.46, -0.40], [-1.80, -1.34], [0.78, 1.04]],
+    {
+      badge: 'Nissan', edition: 'GT-R R35 Nismo', gen: 'R35 · Форсаж 6/7',
+      blacklist: 'ФОРСАЖ · BRIAN', driver: "Брайан О'Коннор · GT-R", neon: 1, vinyl: 3, brake: 30.2,
+      radius: 0.348, ax: [1.44, -1.34], belt: 0.90, track: [0.81, 0.82],
+      lights: 0.14, bulge: 0.07, tail: 0.18, front: 0.26, roofWidth: 0.60,
+      rs: 0.51, bite: 1.18, slide: 0.86, curve: [0.96, 1.10, 1.22, 1.16], ratios: [0.20, 0.34, 0.49, 0.66, 0.84, 1.03],
+    },
+  )
+
   const levels = {
     paint: paints.length - 1,
     rim: 3,

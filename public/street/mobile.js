@@ -39,8 +39,13 @@ Street.initMobile = () => {
       </button>
     </div>
 
-    <!-- Bottom-Left Ergonomic Steering Zone (Buttons OR Smooth 1:1 Direct-Touch Slider) -->
+    <!-- Bottom-Left Ergonomic Steering Zone (Blinker Pills + Buttons OR Smooth 1:1 Direct-Touch Slider) -->
     <div class="ut-pad ut-steer-zone">
+      <div class="ut-blink-row" aria-label="Поворотники">
+        <button type="button" class="ut-btn ut-chip ut-blink" data-mblink="left" aria-label="Левый поворотник">◀</button>
+        <button type="button" class="ut-btn ut-chip ut-blink" data-mblink="hazard" aria-label="Аварийка">▲</button>
+        <button type="button" class="ut-btn ut-chip ut-blink" data-mblink="right" aria-label="Правый поворотник">▶</button>
+      </div>
       <div class="ut-steer-btns">
         <button type="button" class="ut-btn ut-arrow" data-key="KeyA" aria-label="Поворот влево">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -126,7 +131,7 @@ Street.initMobile = () => {
   const syncKeys = () => {
     const keys = api.keys || {}
     const held = new Set(activePointers.values())
-    for (const btn of wrap.querySelectorAll('.ut-btn')) {
+    for (const btn of wrap.querySelectorAll('.ut-btn[data-key]')) {
       const k = btn.dataset.key
       const down = held.has(k)
       btn.classList.toggle('down', down)
@@ -137,7 +142,15 @@ Street.initMobile = () => {
     }
   }
 
-  for (const btn of wrap.querySelectorAll('.ut-btn')) {
+  // Mobile Turn Signal & Hazard quick toggles
+  wrap.querySelector('.ut-blink-row')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mblink]')
+    if (!b) return
+    e.stopPropagation()
+    Street.toggleOptic?.(b.dataset.mblink)
+  })
+
+  for (const btn of wrap.querySelectorAll('.ut-btn[data-key]')) {
     const k = btn.dataset.key
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault()

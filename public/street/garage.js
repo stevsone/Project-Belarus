@@ -33,19 +33,19 @@ Street.init = () => {
   let spotIdx = 0
 
   const WX_CYCLE = [
-    ['evening',  'Вечер',      '11°', '21:15'],
-    ['nightFog', 'Ночь+Туман', '6°',  '23:50'],
-    ['dawn',     'Утро',       '9°',  '06:45'],
-    ['day',      'День',       '16°', '14:35'],
-    ['golden',   'Закат',      '14°', '19:40'],
-    ['blizzard', 'Сугробы',    '-5°', '16:20'],
+    ['auto',     'LIVE',       ''],
+    ['day',      'День',       ''],
+    ['golden',   'Закат',      ''],
+    ['evening',  'Вечер',      ''],
+    ['nightFog', 'Ночь и туман',''],
+    ['blizzard', 'Метель',     ''],
   ]
   let wxCycleIdx = 0
   let menuBgMode = 'minsk'
   try {
     if (localStorage.pbMenuScene === 'moscow') menuBgMode = 'moscow'
   } catch {}
-  let userPickedWeather = false
+  let userPickedWeather = Street.weather?.state?.realTime === false
 
   // Clean monochrome outline SVG icons matching reference menu!
   const ICONS = {
@@ -58,8 +58,12 @@ Street.init = () => {
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>',
   }
 
   let page = 'home',
@@ -75,16 +79,16 @@ Street.init = () => {
   const saveStats = () => { try { localStorage.byStats4 = JSON.stringify(totals) } catch {} }
   addEventListener('pagehide', saveStats)
 
-  // Belarusian geometric ornament SVG strip matching Photo 3!
+  // Refined monochrome hairline ornament strip (subtle platinum precision)
   const ORNAMENT_SVG = `
-    <svg class="u-ornament" viewBox="0 0 360 14" fill="none" aria-hidden="true">
+    <svg class="u-ornament" viewBox="0 0 360 12" fill="none" aria-hidden="true">
       <defs>
-        <pattern id="byOrn" width="24" height="14" patternUnits="userSpaceOnUse">
-          <path d="M12 1 L17 7 L12 13 L7 7 Z M12 4 L14.5 7 L12 10 L9.5 7 Z M2 7 L5 4 M2 7 L5 10 M22 7 L19 4 M22 7 L19 10 M0 1 L3 1 M21 1 L24 1 M0 13 L3 13 M21 13 L24 13" stroke="#d8ff00" stroke-width="1.35" stroke-linecap="square"/>
-          <rect x="11.2" y="6.2" width="1.6" height="1.6" fill="#ffe01b"/>
+        <pattern id="byOrn" width="24" height="12" patternUnits="userSpaceOnUse">
+          <path d="M12 1 L17 6 L12 11 L7 6 Z M2 6 L5 3.5 M2 6 L5 8.5 M22 6 L19 3.5 M22 6 L19 8.5" stroke="rgba(244,246,250,0.42)" stroke-width="1.15" stroke-linecap="square"/>
+          <circle cx="12" cy="6" r="1.1" fill="rgba(244,246,250,0.68)"/>
         </pattern>
       </defs>
-      <rect width="360" height="14" fill="url(#byOrn)"/>
+      <rect width="360" height="12" fill="url(#byOrn)"/>
     </svg>`
 
   // Inject Photo 3 Clean Main Menu + Garage / Tuning / Online Panels into #menu
@@ -116,9 +120,9 @@ Street.init = () => {
           <span id="uStyleLbl">Реализм</span>
         </button>
         <span class="u-p3-sep">|</span>
-        <button class="u-p3-wx" id="uMenuWxBtn" title="Сменить время суток и погоду">
+        <button class="u-p3-wx" id="uMenuWxBtn" title="Реальное время региона / погода">
           <span id="uMenuWxIco" class="u-p3-wx-svg">${ICONS.sun}</span>
-          <span id="uMenuWxLbl">Вечер</span>
+          <span id="uMenuWxLbl">12:00</span>
         </button>
         <span class="u-p3-sep">|</span>
         <button class="u-p3-gear" id="uMenuSettingsTop" title="Настройки, графика и управление">${ICONS.gear}</button>
@@ -185,7 +189,7 @@ Street.init = () => {
 
     <aside id="uFleetPanel">
       <div class="u-panel-head">
-        <h2>АВТОПАРК · 19</h2>
+        <h2>АВТОПАРК · ${Street.cars.length}</h2>
         <button class="u-back-btn" data-nav="home">← Меню</button>
       </div>
       <div id="uCarList"></div>
@@ -305,14 +309,14 @@ Street.init = () => {
     Street.arrival = label
   }
 
-  const landmarks = selectPlace('🏛 Минск · Топ-места', places, (row) => {
+  const landmarks = selectPlace('Минск · Главные места', places, (row) => {
     stations.selectedIndex = cinemas.selectedIndex = 0; portals.hidden = true; visit(row)
   })
-  const cinemas = selectPlace('🎬 Кинотеатры', city.cinemas.map(([x, z, n]) => [n, x, z]), (row) => {
+  const cinemas = selectPlace('Кинотеатры', city.cinemas.map(([x, z, n]) => [n, x, z]), (row) => {
     stations.selectedIndex = landmarks.selectedIndex = 0; portals.hidden = true; visit(row)
   })
   let portals
-  const stations = selectPlace('🚇 Метро · 36 станций (1:1)', city.stations.map((n) => [n]), ([name]) => {
+  const stations = selectPlace('Метро · 36 станций (1:1)', city.stations.map((n) => [n]), ([name]) => {
     cinemas.selectedIndex = landmarks.selectedIndex = 0
     const entries = city.entrances.filter((e) => e[3].split('/').includes(name))
     portals?.remove()
@@ -395,19 +399,20 @@ Street.init = () => {
   hud.insertAdjacentHTML(
     'beforeend',
     `
-    <!-- Photo 7 Top-Left Minimal Menu Pill -->
+    <!-- Minimal Top-Left Menu Pill -->
     <button id="uHudMenuBtn" class="u-p7-pill u-p7-left" aria-label="Меню и пауза">
       <span class="u-p7-burger">☰</span>
       <span>Меню</span>
       <kbd>P</kbd>
     </button>
 
-    <!-- Photo 7 Top-Right Minimal Weather & Time Pill -->
-    <button id="uHudWxPill" class="u-p7-pill u-p7-right" title="Погода и время суток">
-      <span id="uHudWxIco">⛅</span>
+    <!-- Minimal Top-Right Regional Clock & Weather Pill -->
+    <button id="uHudWxPill" class="u-p7-pill u-p7-right" title="Время региона и погода">
+      <span id="uHudWxIco" class="u-p7-ico">${ICONS.sun}</span>
       <b id="uHudTemp">12°</b>
-      <i class="u-p7-div">|</i>
-      <span id="uHudClock">14:35</span>
+      <i class="u-p7-div"></i>
+      <span id="uHudRegion" class="u-p7-reg">Минск</span>
+      <span id="uHudClock" class="u-p7-clk">12:00</span>
     </button>
 
     <!-- Automotive Head-Unit Mini-Player (top-right, auto-shows whenever music is playing in city!) -->
@@ -429,29 +434,29 @@ Street.init = () => {
       <span class="u-cs-time" id="uCsTime">0:00</span>
     </div>
 
-    <!-- North arrow badge over rounded-square minimap (Photo 7!) -->
+    <!-- North arrow badge over minimap -->
     <div id="uMmNorth" aria-hidden="true"><span>N</span><b>▲</b></div>
 
-    <!-- Full-Screen GTA 6 Style PAUSE Overlay (exact match to Image 2!) -->
+    <!-- Calm Smoked-Glass Pause Rail (Obsidian Telemetry) -->
     <aside id="uPauseDrawer" class="g6-pause" aria-label="Меню паузы">
       <div class="g6-p-scrim" aria-hidden="true"></div>
       <div class="g6-p-left">
         <div class="g6-p-brand"><i></i><span>PROJECT <em>BELARUS</em></span></div>
-        <div class="g6-p-title">ПАУЗА</div>
+        <div class="g6-p-title">Пауза</div>
         <button id="uPauseClose" class="g6-p-cta">
           <span class="g6-p-play">▶</span>
-          <b>ПРОДОЛЖИТЬ</b>
+          <b>Продолжить</b>
           <kbd>P</kbd>
         </button>
         <nav class="g6-p-nav">
-          <button id="uBtnMap"><span class="g6-ico">${ICONS.map}</span><b>КАРТА</b><kbd>M</kbd></button>
-          <button id="uBtnGar"><span class="g6-ico">${ICONS.car}</span><b>АВТОМОБИЛЬ</b><kbd>G</kbd></button>
-          <button id="uBtnCar"><span class="g6-ico">${ICONS.wrench}</span><b>КУЗОВ И СВЕТ</b></button>
-          <button id="uBtnWx"><span class="g6-ico">${ICONS.sun}</span><b>МИР И ПОГОДА</b></button>
-          <button id="uBtnRadio"><span class="g6-ico">♫</span><b>РАДИО (62 ТРЕКА)</b></button>
-          <button id="uBtnChat"><span class="g6-ico">${ICONS.globe}</span><b>ОНЛАЙН</b></button>
-          <button id="uBtnPerf"><span class="g6-ico">${ICONS.gear}</span><b>НАСТРОЙКИ</b></button>
-          <button id="uBtnMainMenu"><span class="g6-ico">⌂</span><b>ГЛАВНОЕ МЕНЮ</b></button>
+          <button id="uBtnMap"><span class="g6-ico">${ICONS.map}</span><b>Карта</b><kbd>M</kbd></button>
+          <button id="uBtnGar"><span class="g6-ico">${ICONS.car}</span><b>Автопарк</b><kbd>G</kbd></button>
+          <button id="uBtnCar"><span class="g6-ico">${ICONS.wrench}</span><b>Кузов и свет</b></button>
+          <button id="uBtnWx"><span class="g6-ico">${ICONS.sun}</span><b>Время и погода</b></button>
+          <button id="uBtnRadio"><span class="g6-ico">${ICONS.music}</span><b>Радио (62 трека)</b></button>
+          <button id="uBtnChat"><span class="g6-ico">${ICONS.globe}</span><b>Онлайн</b></button>
+          <button id="uBtnPerf"><span class="g6-ico">${ICONS.gear}</span><b>Настройки</b></button>
+          <button id="uBtnMainMenu"><span class="g6-ico">${ICONS.home}</span><b>Главное меню</b></button>
         </nav>
         <div class="g6-p-hints">
           <button id="uBtnFoot"><kbd>F</kbd><span>Выйти из машины</span></button>
@@ -461,23 +466,23 @@ Street.init = () => {
         </div>
       </div>
 
-      <!-- Top-Right Cloned Rounded Minimap + Weather/Clock Card (Image 2!) -->
+      <!-- Top-Right Cloned Minimap + Live Regional Time/Weather Card -->
       <div class="g6-p-mapcard">
         <div class="g6-p-maphead"><i></i><span id="uPauseLoc">Минск • Центр</span></div>
         <canvas id="uPauseMm" width="320" height="210"></canvas>
         <div class="g6-p-wxbar">
-          <span id="uPauseWxIco">☀</span>
-          <b id="uPauseTemp">+16°</b>
-          <span class="g6-div">/</span>
-          <span id="uPauseClock">14:35</span>
+          <span id="uPauseWxIco" class="u-p7-ico">${ICONS.sun}</span>
+          <b id="uPauseTemp">+12°</b>
+          <span class="g6-div"></span>
+          <span id="uPauseClock">12:00</span>
         </div>
       </div>
 
-      <!-- Bottom Horizontal 7-Style World & Driver Switcher Bar -->
+      <!-- Bottom Horizontal 6-Style World & Driver Switcher Bar -->
       <div class="g6-p-styles">
-        <div class="g6-st-head"><span>СТИЛЬ МИРА</span><small>Водитель: <b id="uDriverLbl">GTA 6</b></small></div>
+        <div class="g6-st-head"><span>Стиль мира</span><small>Водитель: <b id="uDriverLbl">GTA 6</b></small></div>
         <div class="g6-st-row" id="uPauseStyles">
-          ${(Street.styles?.list || []).map((s) => `<button type="button" data-worldstyle="${s.id}" class="${s.id === (Street.styles?.current || 'realism') ? 'on' : ''}"><span>${s.ico}</span><b>${s.short}</b></button>`).join('')}
+          ${(Street.styles?.list || []).map((s) => `<button type="button" data-worldstyle="${s.id}" class="${s.id === (Street.styles?.current || 'realism') ? 'on' : ''}"><i class="ot-sdot" style="background:${s.accent}"></i><b>${s.short}</b></button>`).join('')}
         </div>
       </div>
     </aside>
@@ -487,7 +492,8 @@ Street.init = () => {
       <div class="uwx-head"><span>ПОГОДА И ГРАФИКА</span><button class="uwx-x" data-closepop>✕</button></div>
       <div class="uwx-sec">Время суток</div>
       <div class="uwx-row">
-        <button data-mood="dawn">Утро</button>
+        <button data-realtime="1" id="uWxRealTime">LIVE (регион)</button>
+        <button data-mood="dawn">Рассвет</button>
         <button data-mood="day">День</button>
         <button data-mood="golden">Закат</button>
         <button data-mood="evening">Вечер</button>
@@ -593,7 +599,7 @@ Street.init = () => {
     }
     const stTxt = $('#st b')?.textContent
     if ($('#uPauseLoc') && stTxt) $('#uPauseLoc').textContent = stTxt
-    if ($('#uPauseWxIco') && $('#uHudWxIco')) $('#uPauseWxIco').textContent = $('#uHudWxIco').textContent
+    if ($('#uPauseWxIco') && $('#uHudWxIco')) $('#uPauseWxIco').innerHTML = $('#uHudWxIco').innerHTML
     if ($('#uPauseTemp') && $('#uHudTemp')) {
       const raw = $('#uHudTemp').textContent.trim()
       const num = parseInt(raw, 10)
@@ -625,27 +631,37 @@ Street.init = () => {
 
   function applyWeatherQuick(mode) {
     if (!Street.weather) return
-    if (Street.weather.MOODS[mode]) Street.weather.setMood(mode)
+    if (mode === 'auto') Street.weather.setRealTime(true)
+    else if (Street.weather.MOODS[mode]) Street.weather.setMood(mode)
     else if (Street.weather.CONDITIONS[mode]) Street.weather.setCondition(mode)
     api.d6?.wx?.()
     syncWeatherButtons()
   }
 
   const MOOD_INFO = {
-    dawn:     ['🌅', 'Утро',       '9°',  '06:45'],
-    day:      ['☀', 'День',       '16°', '14:35'],
-    golden:   ['🌇', 'Закат',      '14°', '19:40'],
-    evening:  ['🌆', 'Вечер',      '11°', '21:15'],
-    night:    ['🌙', 'Ночь',       '7°',  '23:30'],
-    nightFog: ['🌫', 'Ночь+Туман', '5°',  '01:15'],
-    neon:     ['💜', 'Неон-Ночь',  '8°',  '00:40'],
+    dawn:     ['sun',   'Рассвет',       '06:45'],
+    day:      ['sun',   'День',          '14:35'],
+    golden:   ['sun',   'Закат',         '19:15'],
+    evening:  ['moon',  'Вечер',         '21:00'],
+    night:    ['moon',  'Ночь',          '23:30'],
+    nightFog: ['cloud', 'Ночь и туман',  '01:15'],
+    neon:     ['moon',  'Неон-ночь',     '00:40'],
   }
-  const COND_TEMP_OFF = { dry: 0, cloudy: -2, drizzle: -4, storm: -6, fog: -5, snow: -14, blizzard: -20 }
-  const COND_ICO = { dry: null, cloudy: '⛅', drizzle: '🌦', storm: '⛈', fog: '🌫', snow: '❄', blizzard: '🌨' }
+  const COND_TEMP_OFF = { dry: 0, cloudy: -2, drizzle: -4, storm: -6, fog: -5, snow: -6, blizzard: -11 }
+
+  function pickWxSvg(mood, cond) {
+    if (cond === 'snow' || cond === 'blizzard') return ICONS.snow
+    if (cond === 'drizzle' || cond === 'storm') return ICONS.rain
+    if (cond === 'cloudy' || cond === 'fog' || mood === 'nightFog') return ICONS.cloud
+    if (mood === 'night' || mood === 'evening' || mood === 'neon') return ICONS.moon
+    return ICONS.sun
+  }
 
   function syncMenuBackdrop() {
     const bgEl = $('#uMenuBg')
-    const visualMood = userPickedWeather ? (Street.weather?.state?.mood || 'evening') : WX_CYCLE[wxCycleIdx][0]
+    const clk = Street.clock?.getNow?.()
+    const isReal = Street.weather?.state?.realTime !== false
+    const visualMood = isReal && clk ? clk.mood : (userPickedWeather ? (Street.weather?.state?.mood || 'evening') : WX_CYCLE[wxCycleIdx][0])
     menu.dataset.bg = menuBgMode
     if (bgEl) {
       bgEl.dataset.bg = menuBgMode
@@ -667,29 +683,29 @@ Street.init = () => {
   }
 
   function syncWeatherButtons() {
-    const ws = Street.weather?.state || { mood: api.S.mood, condition: 'dry', drifts: 0, fogManual: 0 }
-    const menuMood = userPickedWeather ? ws.mood : WX_CYCLE[wxCycleIdx][0]
-    const menuMi = MOOD_INFO[menuMood] || MOOD_INFO.evening
-    const mi = MOOD_INFO[ws.mood] || MOOD_INFO.day
-    const ico = COND_ICO[ws.condition] || mi[0]
-    const baseT = parseInt(mi[2], 10) || 14
-    const temp = baseT + (COND_TEMP_OFF[ws.condition] || 0)
+    const clk = Street.clock?.getNow?.() || { region: 'Минск', tzShort: 'UTC+3', timeStr: '12:00', mood: 'day', baseTemp: 12 }
+    const ws = Street.weather?.state || { mood: clk.mood, condition: 'dry', realTime: true, drifts: 0, fogManual: 0 }
+    const isReal = ws.realTime !== false
+    const activeMood = isReal ? clk.mood : ws.mood
+    const mi = MOOD_INFO[activeMood] || MOOD_INFO.day
+    const icoSvg = pickWxSvg(activeMood, ws.condition)
+    const temp = clk.baseTemp + (COND_TEMP_OFF[ws.condition] || 0)
+    const clockText = isReal ? clk.timeStr : mi[2]
 
-    if ($('#uMenuWxIco')) {
-      $('#uMenuWxIco').innerHTML = menuMood === 'night' || menuMood === 'nightFog' || menuMood === 'neon'
-        ? ICONS.moon
-        : (ws.condition === 'blizzard' || menuMood === 'blizzard' ? ICONS.snow : ICONS.sun)
-    }
-    if ($('#uMenuWxLbl')) $('#uMenuWxLbl').textContent = (userPickedWeather && ws.condition === 'blizzard') ? 'Сугробы' : menuMi[1]
-    if ($('#uHudWxIco')) $('#uHudWxIco').textContent = ico
-    if ($('#uHudTemp')) $('#uHudTemp').textContent = `${temp}°`
-    if ($('#uHudClock')) $('#uHudClock').textContent = mi[3]
+    if ($('#uMenuWxIco')) $('#uMenuWxIco').innerHTML = icoSvg
+    if ($('#uMenuWxLbl')) $('#uMenuWxLbl').textContent = isReal ? `${clk.timeStr}` : ((ws.condition === 'blizzard') ? 'Метель' : mi[1])
+    if ($('#uHudWxIco')) $('#uHudWxIco').innerHTML = icoSvg
+    if ($('#uHudTemp')) $('#uHudTemp').textContent = `${temp > 0 ? '+' : ''}${temp}°`
+    if ($('#uHudRegion')) $('#uHudRegion').textContent = clk.region
+    if ($('#uHudClock')) $('#uHudClock').textContent = clockText
 
     const bgEl = $('#uMenuBg')
-    if (bgEl) bgEl.dataset.mood = menuMood
-    studio?.setMood?.(menuMood)
+    if (bgEl) bgEl.dataset.mood = activeMood
+    studio?.setMood?.(activeMood)
 
-    document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('on', b.dataset.mood === ws.mood))
+    const rtBtn = $('#uWxRealTime')
+    if (rtBtn) rtBtn.classList.toggle('on', isReal)
+    document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('on', !isReal && b.dataset.mood === ws.mood))
     document.querySelectorAll('[data-cond]').forEach((b) => b.classList.toggle('on', b.dataset.cond === ws.condition))
     const dPct = Math.round((ws.drifts || 0) * 100)
     const curFog = api.U?.uFog?.value || 0.00035
@@ -698,8 +714,13 @@ Street.init = () => {
     if ($('#uDriftVal')) $('#uDriftVal').textContent = dPct + '%'
     if ($('#uFogRng')) $('#uFogRng').value = String(Math.round((ws.fogManual || 0) * 100))
     if ($('#uFogVal')) $('#uFogVal').textContent = fPct + '%'
+    if ($('#uPauseDrawer')?.classList.contains('open')) syncPauseCard()
   }
   Street.syncWeatherUI = syncWeatherButtons
+  // Keep live regional clock ticking smoothly every 10 seconds!
+  setInterval(() => {
+    if (Street.weather?.state?.realTime !== false) syncWeatherButtons()
+  }, 10000)
 
   // ===== USERNAME ENTRY FLOW (Apple Dark Frosted Glass) =====
   function syncPlayerNickUI(val) {
@@ -790,9 +811,10 @@ Street.init = () => {
     })
   }
   $('#uMenuWxBtn').onclick = () => {
-    userPickedWeather = true
     wxCycleIdx = (wxCycleIdx + 1) % WX_CYCLE.length
-    applyWeatherQuick(WX_CYCLE[wxCycleIdx][0])
+    const next = WX_CYCLE[wxCycleIdx][0]
+    userPickedWeather = next !== 'auto'
+    applyWeatherQuick(next)
   }
   $('#uMenuSettingsTop').onclick = () => Street.openHelpModal?.('graphics')
   $('#uMenuSettingsBtn').onclick = () => Street.openHelpModal?.('graphics')
@@ -847,6 +869,7 @@ Street.init = () => {
   $('#uBtnMainMenu').onclick = () => { togglePauseDrawer(false); dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyG' })) }
 
   $('#uWxPop').addEventListener('click', (e) => {
+    if (e.target.closest('[data-realtime]')) return Street.weather?.setRealTime(true)
     const bm = e.target.closest('[data-mood]')
     if (bm) return Street.weather?.setMood(bm.dataset.mood)
     const bc = e.target.closest('[data-cond]')
@@ -1062,6 +1085,41 @@ Street.init = () => {
     true,
   )
 
+  // Build Unified Bottom-Left Navigation Pod wrapping #st (street + live speed-limit sign), #mm, and active GPS bar
+  const navPod = document.createElement('div')
+  navPod.id = 'uNavPod'
+  navPod.innerHTML = `
+    <div class="unp-head">
+      <div class="unp-street" id="uNavStreetSlot"></div>
+      <div class="unp-limit" id="uNavLimit" title="Ограничение скорости">60</div>
+    </div>
+    <div class="unp-map" id="uNavMapSlot"></div>
+    <div class="unp-gps" id="uNavGps" hidden>
+      <i class="unp-dot"></i>
+      <span id="uNavGpsTxt">Национальная библиотека</span>
+      <b id="uNavGpsDist">8,4 км</b>
+    </div>
+  `
+  hud.appendChild(navPod)
+  const stEl = $('#st'), mmEl = $('#mm'), northEl = $('#uMmNorth')
+  if (stEl) navPod.querySelector('#uNavStreetSlot').appendChild(stEl)
+  if (mmEl) navPod.querySelector('#uNavMapSlot').appendChild(mmEl)
+  if (northEl) navPod.querySelector('#uNavMapSlot').appendChild(northEl)
+
+  let navTick = 0
+  function syncNavPod() {
+    const rt = Street.gpsRoute
+    const gpsEl = $('#uNavGps')
+    if (!gpsEl) return
+    if (!rt || !api.P) { gpsEl.hidden = true; return }
+    const ox = api.C?.ox || 0, oz = api.C?.oz || 0
+    const distM = Math.hypot(rt.x - (api.P.x + ox), rt.z - (api.P.z + oz))
+    gpsEl.hidden = false
+    const tEl = $('#uNavGpsTxt'), dEl = $('#uNavGpsDist')
+    if (tEl) tEl.textContent = (rt.name || '').split('·')[0].trim()
+    if (dEl) dEl.textContent = distM < 1000 ? `${Math.round(distM)} м` : `${(distM / 1000).toFixed(1).replace('.', ',')} км`
+  }
+
   const dial = Street.dial()
   Street.initMobile?.()
   Street.initMultiplayer?.()
@@ -1090,6 +1148,7 @@ Street.init = () => {
       if (prev === 'play') rec.fines += Math.max(0, (p.dmg || 0) - lastDmg) * 1000
       lastDmg = p.dmg || 0
       if ((timer += dt) > 5) { saveStats(); timer = 0 }
+      if ((navTick += dt) > 0.35) { syncNavPod(); navTick = 0 }
       dial(p, 1)
       Street.weather?.update(dt)
       Street.onFoot?.update(dt)

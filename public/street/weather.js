@@ -8,67 +8,139 @@
 
   const MOODS = {
     dawn: {
-      label: '🌅 Утро / Рассвет',
-      top: 0x3b699e, mid: 0x9ab5d4, hor: 0xf4bfa0, glow: 0xffa870,
-      amb: 0xcbd0dc, ambG: 0x706c72, city: 0x382824,
-      night: 0, sun: 0.68, fog: 0.00048, bloom: 0.58, sunD: [0.78, 0.24, -0.58],
+      label: 'Рассвет',
+      top: 0x366094, mid: 0x8ea9ca, hor: 0xe6b494, glow: 0xf09c64,
+      amb: 0xbec5d4, ambG: 0x64626a, city: 0x322420,
+      night: 0, sun: 0.62, fog: 0.00044, bloom: 0.40, sunD: [0.78, 0.24, -0.58],
     },
     day: {
-      label: '☀ Ясный день',
-      top: 0x3b86d6, mid: 0x7eb8ee, hor: 0xd0e6fa, glow: 0xfff4d8,
-      amb: 0xf4f6fa, ambG: 0x90928e, city: 0x1e2022,
-      night: 0, sun: 1.12, fog: 0.00018, bloom: 0.28, sunD: [-0.46, 0.68, 0.57],
+      label: 'Ясный день',
+      top: 0x387ec8, mid: 0x76b0e6, hor: 0xc6dff5, glow: 0xf6ebd2,
+      amb: 0xe8edf4, ambG: 0x828684, city: 0x1c1e22,
+      night: 0, sun: 1.04, fog: 0.00018, bloom: 0.24, sunD: [-0.46, 0.68, 0.57],
     },
     golden: {
-      label: '🌇 Золотой закат',
-      top: 0x2c4a78, mid: 0x9d6864, hor: 0xff9a48, glow: 0xffb844,
-      amb: 0xd8a884, ambG: 0x6e5446, city: 0x683820,
-      night: 0.22, sun: 0.85, fog: 0.00052, bloom: 0.82, sunD: [-0.88, 0.16, 0.44],
+      label: 'Золотой закат',
+      top: 0x263f6a, mid: 0x7e5456, hor: 0xd9803e, glow: 0xe69c40,
+      amb: 0xb08b6e, ambG: 0x56433a, city: 0x4e2c1a,
+      night: 0.24, sun: 0.66, fog: 0.00046, bloom: 0.42, sunD: [-0.88, 0.16, 0.44],
     },
     evening: {
-      label: '🌆 Сумерки',
-      top: 0x050d2e, mid: 0x1c1440, hor: 0x4c2450, glow: 0x4a1f48,
-      amb: 0x45455f, ambG: 0x322e43, city: 0x2a1822,
-      night: 0.92, sun: 0.0, fog: 0.00038, bloom: 0.85, sunD: [-0.72, 0.08, 0.68],
+      label: 'Вечер',
+      top: 0x060e2c, mid: 0x1a153a, hor: 0x44244a, glow: 0x461f46,
+      amb: 0x444660, ambG: 0x302d42, city: 0x281822,
+      night: 0.88, sun: 0.0, fog: 0.00038, bloom: 0.64, sunD: [-0.72, 0.08, 0.68],
     },
     night: {
-      label: '🌙 Ночь',
-      top: 0x02040c, mid: 0x060a1a, hor: 0x15121f, glow: 0x100818,
-      amb: 0x20263f, ambG: 0x181726, city: 0x24161c,
-      night: 1.0, sun: 0.0, fog: 0.00032, bloom: 1.02, sunD: [-0.52, 0.5, 0.69],
+      label: 'Ночь',
+      top: 0x02040c, mid: 0x060a1a, hor: 0x141220, glow: 0x100818,
+      amb: 0x202740, ambG: 0x181828, city: 0x24161c,
+      night: 1.0, sun: 0.0, fog: 0.00032, bloom: 0.82, sunD: [-0.52, 0.5, 0.69],
     },
     nightFog: {
-      label: '🌫 Ночь + Туман + Блики',
+      label: 'Ночь и туман',
       top: 0x070d1a, mid: 0x121d30, hor: 0x243248, glow: 0x38587a,
       amb: 0x2e3c54, ambG: 0x202836, city: 0x42342c,
-      night: 1.0, sun: 0.0, fog: 0.0023, bloom: 1.62, sunD: [-0.52, 0.5, 0.69],
+      night: 1.0, sun: 0.0, fog: 0.0022, bloom: 1.24, sunD: [-0.52, 0.5, 0.69],
     },
     neon: {
-      label: '💜 Неон-Ночь',
-      top: 0x05041c, mid: 0x1b0a35, hor: 0x5a1450, glow: 0x0c4a6a,
+      label: 'Неон-ночь',
+      top: 0x05041c, mid: 0x1b0a35, hor: 0x56144c, glow: 0x0c4a6a,
       amb: 0x3a3c70, ambG: 0x2c2240, city: 0x3a0f3c,
-      night: 1.0, sun: 0.0, fog: 0.00046, bloom: 1.28, sunD: [-0.52, 0.5, 0.69],
+      night: 1.0, sun: 0.0, fog: 0.00046, bloom: 1.06, sunD: [-0.52, 0.5, 0.69],
     },
   }
 
   const CONDITIONS = {
-    dry:      { label: '✨ Сухо / Ясно',       rain: 0,    snow: 0,    fogAdd: 0,       sunMul: 1.0,  storm: false, drifts: 0 },
-    cloudy:   { label: '☁ Пасмурно',           rain: 0,    snow: 0,    fogAdd: 0.00045, sunMul: 0.42, storm: false, drifts: 0 },
-    drizzle:  { label: '🌦 Лёгкий дождь',      rain: 0.45, snow: 0,    fogAdd: 0.00065, sunMul: 0.30, storm: false, drifts: 0 },
-    storm:    { label: '⛈ Ливень + Гроза',    rain: 1.0,  snow: 0,    fogAdd: 0.0011,  sunMul: 0.14, storm: true,  drifts: 0 },
-    fog:      { label: '🌫 Густой туман',      rain: 0,    snow: 0,    fogAdd: 0.0029,  sunMul: 0.28, storm: false, drifts: 0 },
-    snow:     { label: '❄ Снегопад',           rain: 0,    snow: 0.85, fogAdd: 0.0008,  sunMul: 0.45, storm: false, drifts: 0.38 },
-    blizzard: { label: '🌨 Метель + Сугробы',  rain: 0,    snow: 1.0,  fogAdd: 0.0021,  sunMul: 0.20, storm: false, drifts: 0.82 },
+    dry:      { label: 'Ясно',        rain: 0,    snow: 0,    fogAdd: 0,       sunMul: 1.0,  storm: false, drifts: 0 },
+    cloudy:   { label: 'Пасмурно',    rain: 0,    snow: 0,    fogAdd: 0.00045, sunMul: 0.44, storm: false, drifts: 0 },
+    drizzle:  { label: 'Дождь',       rain: 0.45, snow: 0,    fogAdd: 0.00065, sunMul: 0.32, storm: false, drifts: 0 },
+    storm:    { label: 'Гроза',       rain: 1.0,  snow: 0,    fogAdd: 0.0011,  sunMul: 0.16, storm: true,  drifts: 0 },
+    fog:      { label: 'Туман',       rain: 0,    snow: 0,    fogAdd: 0.0028,  sunMul: 0.30, storm: false, drifts: 0 },
+    snow:     { label: 'Снегопад',    rain: 0,    snow: 0.85, fogAdd: 0.0008,  sunMul: 0.46, storm: false, drifts: 0.38 },
+    blizzard: { label: 'Метель',      rain: 0,    snow: 1.0,  fogAdd: 0.0021,  sunMul: 0.22, storm: false, drifts: 0.82 },
+  }
+
+  // ===== REAL LIVE REGIONAL CLOCK (Belarus Europe/Minsk UTC+3 & Moscow Europe/Moscow UTC+3) =====
+  let savedRealTime = true
+  try { if (localStorage.byRealTime === '0') savedRealTime = false } catch {}
+
+  function detectRegionInfo() {
+    const api = window.__g
+    let wx = -660, wz = 920
+    if (api?.S?.mode === 'play' && api?.P && api?.C) {
+      wx = (api.P.x || 0) + (api.C.ox || 0)
+      wz = (api.P.z || 0) + (api.C.oz || 0)
+    } else {
+      try {
+        if (localStorage.pbMenuScene === 'moscow') { wx = 659776; wz = -206028 }
+      } catch {}
+    }
+    if (wx > 615000) return { region: 'Москва', country: 'РФ', timeZone: 'Europe/Moscow', tzShort: 'МСК' }
+    if (wx > 224000) {
+      if (Math.hypot(wx - 294083, wz + 98085) < 28000) return { region: 'Смоленск', country: 'РФ', timeZone: 'Europe/Moscow', tzShort: 'МСК' }
+      if (Math.hypot(wx - 441646, wz + 145627) < 24000) return { region: 'Вязьма', country: 'РФ', timeZone: 'Europe/Moscow', tzShort: 'МСК' }
+      return { region: 'Россия · М1', country: 'РФ', timeZone: 'Europe/Moscow', tzShort: 'МСК' }
+    }
+    if (wx < -200000 && wz > 120000) return { region: 'Брест', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    if (wx < -180000) return { region: 'Гродно', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    if (wx > 120000 && wz < -100000) return { region: 'Витебск', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    if (wx > 140000 && wz > 90000) return { region: 'Гомель', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    if (wx > 140000) return { region: 'Могилёв', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    if (Math.hypot(wx, wz) < 36000) return { region: 'Минск', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+    return { region: 'Беларусь', country: 'РБ', timeZone: 'Europe/Minsk', tzShort: 'UTC+3' }
+  }
+
+  function moodForHour(hFloat) {
+    if (hFloat >= 5.5 && hFloat < 8.5) return 'dawn'
+    if (hFloat >= 8.5 && hFloat < 17.5) return 'day'
+    if (hFloat >= 17.5 && hFloat < 20.0) return 'golden'
+    if (hFloat >= 20.0 && hFloat < 22.0) return 'evening'
+    return 'night'
+  }
+
+  function getRegionalClock() {
+    const loc = detectRegionInfo()
+    const now = new Date()
+    let hh = now.getHours(), mm = now.getMinutes(), ss = now.getSeconds()
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: loc.timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).formatToParts(now)
+      const g = (t) => Number(parts.find((p) => p.type === t)?.value || 0)
+      hh = g('hour') % 24
+      mm = g('minute')
+      ss = g('second')
+    } catch {}
+    const hourFloat = hh + mm / 60
+    const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+    const mood = moodForHour(hourFloat)
+    const month = now.getMonth() // 0..11 seasonal Belarus/Moscow baseline temperature
+    const seasonBase = [-4, -3, 3, 10, 16, 20, 22, 21, 15, 9, 2, -2][month] ?? 12
+    const diurnal = Math.round(Math.sin(((hourFloat - 9) / 24) * Math.PI * 2) * 3.5)
+    return { ...loc, hh, mm, ss, hourFloat, timeStr, mood, baseTemp: seasonBase + diurnal }
+  }
+
+  Street.clock = {
+    getNow: getRegionalClock,
+    moodForHour,
+    detectRegionInfo,
   }
 
   const state = {
-    mood: 'day',
+    mood: getRegionalClock().mood,
     condition: 'dry',
+    realTime: savedRealTime,
     drifts: 0,        // 0..1 controllable snowdrift depth!
     fogManual: 0,     // 0..1 extra manual fog boost
     lightning: 0,     // active lightning flash brightness
     nextBolt: 6,
     windPhase: 0,
+    lastRealSync: 0,
   }
 
   // 3D Roadside Snowdrift Banks (instanced low sculpted snow piles that scale dynamically with snowdrifts slider!)
@@ -263,11 +335,43 @@
     CONDITIONS,
     state,
 
-    setMood(id, silent = false) {
+    setMood(id, silent = false, fromRealClock = false) {
       if (!MOODS[id]) return
+      if (!fromRealClock) {
+        state.realTime = false
+        try { localStorage.byRealTime = '0' } catch {}
+      }
       state.mood = id
       applyAtmosphere()
       if (!silent) window.__g?.toast?.('Время суток', MOODS[id].label, 1.6)
+      Street.syncWeatherUI?.()
+    },
+
+    setRealTime(on, silent = false) {
+      state.realTime = !!on
+      try { localStorage.byRealTime = state.realTime ? '1' : '0' } catch {}
+      if (state.realTime) {
+        const clk = getRegionalClock()
+        state.mood = clk.mood
+        state.lastRealSync = performance.now()
+        applyAtmosphere()
+        if (!silent) window.__g?.toast?.('Время региона', `${clk.region} · ${clk.timeStr} (${clk.tzShort})`, 1.8)
+      } else if (!silent) {
+        window.__g?.toast?.('Время суток', 'Ручной режим', 1.4)
+      }
+      Street.syncWeatherUI?.()
+    },
+
+    syncRealTime(force = false) {
+      if (!state.realTime) return
+      const nowMs = performance.now()
+      if (!force && nowMs - state.lastRealSync < 30000) return
+      state.lastRealSync = nowMs
+      const clk = getRegionalClock()
+      if (force || state.mood !== clk.mood) {
+        state.mood = clk.mood
+        applyAtmosphere()
+      }
       Street.syncWeatherUI?.()
     },
 
@@ -309,6 +413,7 @@
       if (!api?.U || !api?.P || api.S.mode !== 'play') return
       const U = api.U
       const p = api.P
+      if (state.realTime) this.syncRealTime(false)
       const m = MOODS[state.mood] || MOODS.evening
       const c = CONDITIONS[state.condition] || CONDITIONS.dry
 
