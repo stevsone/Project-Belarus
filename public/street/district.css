@@ -2580,27 +2580,22 @@ body.touch-ui #hud #osm { display: none; }
 #uStyleFx[data-style='none'] { opacity: 0; }
 #uStyleFx[data-style='comic'] {
   opacity: 1;
-  background-image: radial-gradient(rgba(10, 12, 16, 0.22) 1.2px, transparent 1.2px);
-  background-size: 8px 8px;
-  box-shadow: inset 0 0 0 5px #0a0c10, inset 0 0 90px rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 0 0 4px #0a0c10, inset 0 0 36px rgba(0, 0, 0, 0.22);
 }
 #uStyleFx[data-style='cyberpunk'] {
   opacity: 1;
-  background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 28%, transparent 72%, rgba(255, 0, 160, 0.12) 100%);
-  box-shadow: inset 0 0 110px rgba(0, 240, 255, 0.18);
+  box-shadow: inset 0 0 85px rgba(0, 240, 255, 0.14);
 }
 #uStyleFx[data-style='gtasa'] {
-  opacity: 1;
-  background: linear-gradient(180deg, rgba(255, 168, 52, 0.16) 0%, rgba(255, 140, 32, 0.04) 55%, rgba(120, 62, 12, 0.14) 100%);
+  opacity: 0;
 }
 #uStyleFx[data-style='nfsmw'] {
   opacity: 1;
-  background: linear-gradient(180deg, rgba(224, 174, 48, 0.16) 0%, rgba(196, 148, 28, 0.04) 52%, rgba(22, 16, 6, 0.34) 100%);
-  box-shadow: inset 0 0 95px rgba(255, 198, 42, 0.14);
+  box-shadow: inset 0 0 80px rgba(245, 158, 11, 0.12);
 }
 #uStyleFx[data-style='nfsu2'] {
   opacity: 1;
-  background: linear-gradient(180deg, rgba(42, 12, 88, 0.20) 0%, transparent 50%, rgba(0, 228, 160, 0.10) 100%);
+  box-shadow: inset 0 0 85px rgba(47, 209, 96, 0.12);
 }
 
 /* Full-Screen GTA 6 Style ПАУЗА Overlay (Image 2!) */
@@ -5976,4 +5971,140 @@ body.touch-ui #hud #uNavPod #mm {
   #uTouch[data-psize="md"] .ut-brake { width: 62px !important; height: 84px !important; }
   #uTouch .ut-pedal-row { gap: 7px !important; }
   #uTouch .ut-steer-btns { gap: 7px !important; }
+}
+
+/* ===== END-TO-END WORLD STYLE THEMES (RADAR, FULL MAP & HUD CHROME) ===== */
+html[data-style='gtasa'] #uNavPod {
+  border-radius: 3px !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 0 0 0 1.5px #e5a43b, 0 14px 36px rgba(0,0,0,0.75) !important;
+  background: #1c1f1a !important;
+}
+html[data-style='gtasa'] #uNavPod .unp-head { background: #141712 !important; border-bottom-color: rgba(229, 164, 59, 0.35) !important; }
+html[data-style='gtasa'] #uNavPod #st b { color: #f4e6c0 !important; }
+html[data-style='gtasa'] #uNavPod .unp-map { background: #1e221b !important; }
+html[data-style='gtasa'] #uWorldMap .wm8-filters,
+html[data-style='gtasa'] #uWorldMap .wm8-route-card,
+html[data-style='gtasa'] #uWorldMap .wm8-places,
+html[data-style='gtasa'] #uWorldMap .wm8-compass,
+html[data-style='gtasa'] #uWorldMap .wm8-zoom-pill {
+  background: rgba(26, 28, 22, 0.94) !important;
+  border: 2px solid #e5a43b !important;
+  border-radius: 4px !important;
+}
+html[data-style='gtasa'] #uWorldMap .wm8-filters button.on,
+html[data-style='gtasa'] #uWorldMap .wm8-rc-go,
+html[data-style='gtasa'] #uWorldMap .wm8-pl-tabs button.on { background: #e5a43b !important; color: #12100a !important; }
+
+html[data-style='nfsmw'] #uNavPod {
+  border-radius: 6px !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.55) !important;
+  background: rgba(22, 18, 12, 0.90) !important;
+}
+html[data-style='nfsmw'] #uNavPod #st b { color: #ffdfa0 !important; }
+html[data-style='nfsmw'] #uWorldMap .wm8-filters,
+html[data-style='nfsmw'] #uWorldMap .wm8-route-card,
+html[data-style='nfsmw'] #uWorldMap .wm8-places,
+html[data-style='nfsmw'] #uWorldMap .wm8-compass,
+html[data-style='nfsmw'] #uWorldMap .wm8-zoom-pill {
+  background: rgba(24, 20, 14, 0.93) !important;
+  border-color: rgba(245, 158, 11, 0.52) !important;
+}
+html[data-style='nfsmw'] #uWorldMap .wm8-filters button.on,
+html[data-style='nfsmw'] #uWorldMap .wm8-rc-go,
+html[data-style='nfsmw'] #uWorldMap .wm8-pl-tabs button.on { background: #f59e0b !important; color: #141008 !important; }
+html[data-style='nfsmw'] #uWorldMap .wm8-karta { color: #ffe6a3 !important; }
+
+html[data-style='nfsu2'] #uNavPod {
+  border-radius: 12px !important;
+  border: 1.5px solid rgba(47, 209, 96, 0.55) !important;
+  box-shadow: 0 0 22px rgba(0, 232, 255, 0.22), 0 14px 36px rgba(0,0,0,0.7) !important;
+  background: rgba(7, 15, 30, 0.90) !important;
+}
+html[data-style='nfsu2'] #uNavPod #st b { color: #b8fff0 !important; }
+html[data-style='nfsu2'] #uWorldMap .wm8-filters,
+html[data-style='nfsu2'] #uWorldMap .wm8-route-card,
+html[data-style='nfsu2'] #uWorldMap .wm8-places,
+html[data-style='nfsu2'] #uWorldMap .wm8-compass,
+html[data-style='nfsu2'] #uWorldMap .wm8-zoom-pill {
+  background: rgba(8, 16, 34, 0.92) !important;
+  border-color: rgba(47, 209, 96, 0.48) !important;
+}
+html[data-style='nfsu2'] #uWorldMap .wm8-filters button.on,
+html[data-style='nfsu2'] #uWorldMap .wm8-rc-go,
+html[data-style='nfsu2'] #uWorldMap .wm8-pl-tabs button.on { background: #2fd160 !important; color: #040914 !important; }
+html[data-style='nfsu2'] #uWorldMap .wm8-karta { color: #9effe8 !important; }
+
+html[data-style='cyberpunk'] #uNavPod {
+  border-radius: 4px !important;
+  border: 1.5px solid #00f0ff !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.30), inset 0 0 14px rgba(255, 46, 147, 0.14) !important;
+  background: rgba(9, 8, 22, 0.92) !important;
+}
+html[data-style='cyberpunk'] #uNavPod #st b { color: #00f0ff !important; }
+html[data-style='cyberpunk'] #uWorldMap .wm8-filters,
+html[data-style='cyberpunk'] #uWorldMap .wm8-route-card,
+html[data-style='cyberpunk'] #uWorldMap .wm8-places,
+html[data-style='cyberpunk'] #uWorldMap .wm8-compass,
+html[data-style='cyberpunk'] #uWorldMap .wm8-zoom-pill {
+  background: rgba(10, 8, 24, 0.94) !important;
+  border-color: #00f0ff !important;
+  border-radius: 4px !important;
+}
+html[data-style='cyberpunk'] #uWorldMap .wm8-filters button.on,
+html[data-style='cyberpunk'] #uWorldMap .wm8-rc-go,
+html[data-style='cyberpunk'] #uWorldMap .wm8-pl-tabs button.on { background: #00f0ff !important; color: #060410 !important; }
+
+html[data-style='comic'] #uNavPod {
+  border-radius: 8px !important;
+  border: 3px solid #0c0e14 !important;
+  box-shadow: 5px 5px 0 #0c0e14 !important;
+  background: #faf3e3 !important;
+}
+html[data-style='comic'] #uNavPod .unp-head { background: #ffdf29 !important; border-bottom: 2.5px solid #0c0e14 !important; }
+html[data-style='comic'] #uNavPod #st b { color: #0c0e14 !important; font-weight: 900 !important; }
+html[data-style='comic'] #uNavPod #st span { color: #3d424f !important; }
+html[data-style='comic'] #uNavPod .unp-map { background: #faf3e3 !important; }
+html[data-style='comic'] #uWorldMap .wm8-filters,
+html[data-style='comic'] #uWorldMap .wm8-route-card,
+html[data-style='comic'] #uWorldMap .wm8-places,
+html[data-style='comic'] #uWorldMap .wm8-compass,
+html[data-style='comic'] #uWorldMap .wm8-zoom-pill,
+html[data-style='comic'] #uWorldMap .wm8-close,
+html[data-style='comic'] #uWorldMap .wm8-search-wrap input {
+  background: #faf3e3 !important;
+  color: #0c0e14 !important;
+  border: 2.5px solid #0c0e14 !important;
+  box-shadow: 4px 4px 0 #0c0e14 !important;
+}
+html[data-style='comic'] #uWorldMap .wm8-brand,
+html[data-style='comic'] #uWorldMap .wm8-rc-title,
+html[data-style='comic'] #uWorldMap .wm8-filters button,
+html[data-style='comic'] #uWorldMap .wm8-pl-head b,
+html[data-style='comic'] #uWorldMap .wm8-pl-info b,
+html[data-style='comic'] #uWorldMap .wm8-compass,
+html[data-style='comic'] #uWorldMap .wm8-zoom-pill button,
+html[data-style='comic'] #uWorldMap .wm8-close,
+html[data-style='comic'] #uWorldMap .wm8-close kbd,
+html[data-style='comic'] #uWorldMap .wm8-rc-quick button { color: #0c0e14 !important; }
+html[data-style='comic'] #uWorldMap .wm8-rc-quick button {
+  background: rgba(12, 14, 20, 0.08) !important;
+  border: 1.5px solid #0c0e14 !important;
+}
+html[data-style='comic'] #uWorldMap .wm8-rc-sub,
+html[data-style='comic'] #uWorldMap .wm8-pl-info small { color: #363c48 !important; }
+html[data-style='comic'] #uWorldMap .wm8-hint,
+html[data-style='comic'] #uWorldMap .wm8-copy,
+html[data-style='comic'] #uWorldMap .wm8-scale {
+  color: #0c0e14 !important;
+  text-shadow: 0 1px 0 #ffffff, 0 0 6px #ffffff !important;
+  border-color: #0c0e14 !important;
+}
+html[data-style='comic'] #uWorldMap .wm8-filters button.on,
+html[data-style='comic'] #uWorldMap .wm8-rc-go,
+html[data-style='comic'] #uWorldMap .wm8-pl-tabs button.on { background: #ff2d42 !important; color: #ffffff !important; }
+html[data-style='comic'] #uWorldMap .wm8-karta {
+  color: #ffdf29 !important;
+  -webkit-text-stroke: 2px #0c0e14;
+  text-shadow: 4px 4px 0 #0c0e14 !important;
 }

@@ -3,6 +3,13 @@
 // top filter bar (Все | Гонки | Гаражи | АЗС | Сервис | Метро | Транспорт), floating bottom-left Route Card, instant search & teleport!
 ;(() => {
   const { hypot, cos, sin, PI, max, min } = Math
+  const getMapTheme = () => Street.styles?.getMapTheme?.() || {
+    bg: '#070d1f', tileBg: '#0b1530', mmBg: '#10151d', park: '#12241f', water: '#1c4d8c', bld: '#1b2a50',
+    roads: ['#2b3d68', '#5f74a8', '#9fb2dd', '#d5def5', '#ffffff'],
+    m1: '#e5b84b', m1Glow: 'rgba(217, 178, 76, 0.35)', river: '#1b65a8',
+    cityLbl: '#ffffff', distLbl: '#ffdf9a', streetLbl: '#e8f3ff', labelStroke: '#081118',
+    arrowFill: '#f8fafc', arrowStroke: '#090c12',
+  }
 
   const BELARUS_POIS = [
     // ===== МИНСК · ГЛАВНЫЕ МЕСТА, ГАРАЖИ И ГОНКИ =====
@@ -616,16 +623,17 @@
       ctx.stroke()
     }
     if (Street.ruMapReady) {
+      const th = getMapTheme()
       if (Street.ruMapRiv) {
-        ctx.strokeStyle = '#1b65a8'; ctx.lineWidth = max(2.4, 120 * state.scale); ctx.beginPath()
+        ctx.strokeStyle = th.river || '#1b65a8'; ctx.lineWidth = max(2.4, 120 * state.scale); ctx.beginPath()
         for (const pts of Street.ruMapRiv) {
           pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         }
         ctx.stroke()
       }
       if (Street.ruMapMsc) {
-        if (state.scale >= 0.022) strokeWayList(Street.ruMapMsc, 'rgba(148, 174, 210, 0.36)', max(0.8, min(3.4, 10 * state.scale)), 3, 2)
-        strokeWayList(Street.ruMapMsc, 'rgba(208, 224, 246, 0.62)', max(1.1, min(5.4, 18 * state.scale)), 1, 0)
+        if (state.scale >= 0.022) strokeWayList(Street.ruMapMsc, th.roads?.[1] || 'rgba(148, 174, 210, 0.36)', max(0.8, min(3.4, 10 * state.scale)), 3, 2)
+        strokeWayList(Street.ruMapMsc, th.roads?.[3] || 'rgba(208, 224, 246, 0.62)', max(1.1, min(5.4, 18 * state.scale)), 1, 0)
         // Moscow street names when zoomed into Moscow!
         if (state.scale >= 0.08 && state.cx > 625000) {
           const seenMsc = new Set()
@@ -638,7 +646,7 @@
             const cell = `${w.name},${Math.round(sx / 220)},${Math.round(sy / 140)}`
             if (seenMsc.has(cell)) continue
             seenMsc.add(cell)
-            ctx.lineWidth = 3.5; ctx.strokeStyle = '#091118'; ctx.fillStyle = '#e8f3ff'
+            ctx.lineWidth = 3.5; ctx.strokeStyle = th.labelStroke || '#091118'; ctx.fillStyle = th.streetLbl || '#e8f3ff'
             ctx.strokeText(w.name, sx, sy); ctx.fillText(w.name, sx, sy)
           }
         }
@@ -657,23 +665,25 @@
         }
         ctx.stroke()
       }
-      if (data.river) strokeSegs(data.river, '#1b65a8', max(2.2, 120 * state.scale))
-      if (data.mscRoads) strokeSegs(data.mscRoads, 'rgba(190, 206, 224, 0.42)', max(0.9, min(5.5, 20 * state.scale)))
+      const th = getMapTheme()
+      if (data.river) strokeSegs(data.river, th.river || '#1b65a8', max(2.2, 120 * state.scale))
+      if (data.mscRoads) strokeSegs(data.mscRoads, th.roads?.[2] || 'rgba(190, 206, 224, 0.42)', max(0.9, min(5.5, 20 * state.scale)))
     }
 
-    // Calm Muted-Amber 1:1 M1 Highway corridor
+    // M1 Highway corridor themed per world style
+    const thM1 = getMapTheme()
     if (state.scale < 0.035) {
       ctx.save()
-      ctx.shadowColor = 'rgba(217, 178, 76, 0.45)'; ctx.shadowBlur = 10
+      ctx.shadowColor = thM1.m1Glow || 'rgba(217, 178, 76, 0.45)'; ctx.shadowBlur = 10
       if (Street.ruMapM1 && Street.ruMapM1.length) {
-        strokeWayList(Street.ruMapM1, 'rgba(217, 178, 76, 0.28)', max(6, min(14, 42 * state.scale)), 2)
-        strokeWayList(Street.ruMapM1, '#e5b84b', max(2.8, min(6.5, 18 * state.scale)), 2)
+        strokeWayList(Street.ruMapM1, thM1.m1Glow || 'rgba(217, 178, 76, 0.28)', max(6, min(14, 42 * state.scale)), 2)
+        strokeWayList(Street.ruMapM1, thM1.m1 || '#e5b84b', max(2.8, min(6.5, 18 * state.scale)), 2)
       } else {
-        ctx.strokeStyle = 'rgba(217, 178, 76, 0.28)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
+        ctx.strokeStyle = thM1.m1Glow || 'rgba(217, 178, 76, 0.28)'; ctx.lineWidth = max(9, min(18, 56 * state.scale))
         ctx.beginPath()
         M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         ctx.stroke()
-        ctx.strokeStyle = '#e5b84b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
+        ctx.strokeStyle = thM1.m1 || '#e5b84b'; ctx.lineWidth = max(3.6, min(8, 22 * state.scale))
         ctx.beginPath()
         M1_CORRIDOR.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         ctx.stroke()
@@ -681,10 +691,10 @@
       ctx.restore()
     }
 
-    // M1 Highway Shield Badge between Border & Smolensk (clear of Orsha A gas pin!)
+    // M1 Highway Shield Badge
     const [m1x, m1y] = proj(258000, -88500)
     if (m1x > 20 && m1x < W - 20 && m1y > 20 && m1y < H - 20) {
-      ctx.fillStyle = '#e5b84b'; ctx.beginPath(); ctx.roundRect(m1x - 18, m1y - 11, 36, 22, 5); ctx.fill()
+      ctx.fillStyle = thM1.m1 || '#e5b84b'; ctx.beginPath(); ctx.roundRect(m1x - 18, m1y - 11, 36, 22, 5); ctx.fill()
       ctx.fillStyle = '#0b0d12'; ctx.font = '900 12px Unbounded, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillText('M1', m1x, m1y + 0.5)
     }
@@ -709,12 +719,12 @@
       const [sx, sy] = proj(x, z)
       if (sx < -60 || sx > W + 60 || sy < -40 || sy > H + 40) continue
       if (!big) {
-        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0a1218'; ctx.lineWidth = 2.5
+        ctx.fillStyle = thM1.cityLbl || '#ffffff'; ctx.strokeStyle = thM1.labelStroke || '#0a1218'; ctx.lineWidth = 2.5
         ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, PI * 2); ctx.fill(); ctx.stroke()
       }
       ctx.font = `${big ? '800' : '700'} ${sz}px ${big ? 'Unbounded' : 'Manrope'}, sans-serif`
-      ctx.lineWidth = 4; ctx.strokeStyle = '#081118'; ctx.strokeText(nm, sx, sy - (big ? 16 : 9))
-      ctx.fillStyle = '#ffffff'; ctx.fillText(nm, sx, sy - (big ? 16 : 9))
+      ctx.lineWidth = 4; ctx.strokeStyle = thM1.labelStroke || '#081118'; ctx.strokeText(nm, sx, sy - (big ? 16 : 9))
+      ctx.fillStyle = thM1.cityLbl || '#ffffff'; ctx.fillText(nm, sx, sy - (big ? 16 : 9))
     }
     ctx.restore()
   }
@@ -749,7 +759,8 @@
     ctx.setTransform(WM_DPR, 0, 0, WM_DPR, 0, 0)
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
-    ctx.fillStyle = '#0b141a'
+    const thD = getMapTheme()
+    ctx.fillStyle = thD.bg || '#0b141a'
     ctx.fillRect(0, 0, W, H)
     if (bgReady && overlapsBelarus) {
       const k = state.scale / bgReady.s
@@ -780,7 +791,7 @@
           let ang = Math.atan2(C.Z[e[ci]] - C.Z[e[ci - 1]], C.X[e[ci]] - C.X[e[ci - 1]])
           if (Math.abs(ang) > 1.57) ang += PI
           ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang)
-          ctx.lineWidth = 4; ctx.strokeStyle = '#0a1218'; ctx.fillStyle = '#e8f3ff'
+          ctx.lineWidth = 4; ctx.strokeStyle = thD.labelStroke || '#0a1218'; ctx.fillStyle = thD.streetLbl || '#e8f3ff'
           ctx.strokeText(C.strs[e[4]], 0, 0); ctx.fillText(C.strs[e[4]], 0, 0)
           ctx.restore()
         }
@@ -880,8 +891,8 @@
         if (sx < -60 || sy < -30 || sx > W + 60 || sy > H + 30) continue
         ctx.save(); ctx.translate(sx, sy); if (ang) ctx.rotate(ang)
         ctx.font = big ? 'italic 900 24px Unbounded, sans-serif' : '700 11.5px Manrope, sans-serif'
-        ctx.lineWidth = big ? 6 : 4; ctx.strokeStyle = '#091118'
-        ctx.fillStyle = txt === 'Свислочь' ? '#4fa8ff' : txt.includes('Парк') || txt.includes('ботсад') ? '#74d67e' : big ? '#ffffff' : 'rgba(232,240,248,0.88)'
+        ctx.lineWidth = big ? 6 : 4; ctx.strokeStyle = thD.labelStroke || '#091118'
+        ctx.fillStyle = txt === 'Свислочь' ? (thD.river || '#4fa8ff') : txt.includes('Парк') || txt.includes('ботсад') ? '#74d67e' : big ? (thD.cityLbl || '#ffffff') : (thD.streetLbl || 'rgba(232,240,248,0.88)')
         ctx.strokeText(txt, 0, 0); ctx.fillText(txt, 0, 0)
         ctx.restore()
       }
@@ -962,11 +973,11 @@
       }
     }
 
-    // Crisp Platinum-White Player Telemetry Arrow
+    // Themed Player Telemetry Arrow
     const [ux, uy] = proj(pw.x, pw.z)
     ctx.save(); ctx.translate(ux, uy); ctx.rotate(pw.a)
-    ctx.shadowColor = 'rgba(244, 246, 250, 0.75)'; ctx.shadowBlur = 12
-    ctx.fillStyle = '#f4f6fa'; ctx.strokeStyle = '#0b0d12'; ctx.lineWidth = 2.6
+    ctx.shadowColor = thD.arrowFill || 'rgba(244, 246, 250, 0.75)'; ctx.shadowBlur = 12
+    ctx.fillStyle = thD.arrowFill || '#f4f6fa'; ctx.strokeStyle = thD.arrowStroke || '#0b0d12'; ctx.lineWidth = 2.6
     ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -10); ctx.lineTo(-4, 0); ctx.lineTo(-10, 10); ctx.closePath()
     ctx.fill(); ctx.stroke(); ctx.restore()
 
@@ -985,12 +996,13 @@
     const ctxM = mm.getContext('2d')
     if (!ctxM) return
     const pw = playerWorld()
+    const thM = getMapTheme()
     const w = mm.width, h = mm.height, cx = w * 0.5, cy = h * 0.54
     if (pw.x > 221000) {
       Street.loadRuMapData?.()
       const g = window.__g, sc = g?.S?.view === 2 ? 0.065 : 0.14
       ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
-      ctxM.fillStyle = '#151a22'; ctxM.fillRect(0, 0, w, h)
+      ctxM.fillStyle = thM.mmBg || '#151a22'; ctxM.fillRect(0, 0, w, h)
       const ca = cos(-pw.a - PI / 2), sa = sin(-pw.a - PI / 2)
       const pt = (x, z) => [cx + ((x - pw.x) * ca - (z - pw.z) * sa) * sc, cy + ((x - pw.x) * sa + (z - pw.z) * ca) * sc]
       const strokeWays = (ways, col, lw) => {
@@ -1020,7 +1032,7 @@
         ctxM.stroke()
       }
       if (Street.ruMapRiv) {
-        ctxM.strokeStyle = '#1b5a96'; ctxM.lineWidth = 16; ctxM.beginPath()
+        ctxM.strokeStyle = thM.river || '#1b5a96'; ctxM.lineWidth = 16; ctxM.beginPath()
         for (const pts of Street.ruMapRiv) {
           let st = false
           for (const p0 of pts) {
@@ -1029,26 +1041,25 @@
           }
         }
         ctxM.stroke()
-      } else if (Street.moscowData?.river) stroke(Street.moscowData.river, '#1b5a96', 16)
-      if (Street.ruMapMsc) strokeWays(Street.ruMapMsc, '#7a879a', 6)
-      else if (Street.moscowData?.mscRoads) stroke(Street.moscowData.mscRoads, '#6e7b8e', 7)
-      if (Street.ruMapM1) strokeWays(Street.ruMapM1, '#e5b84b', 9)
-      else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#e5b84b', 9)
+      } else if (Street.moscowData?.river) stroke(Street.moscowData.river, thM.river || '#1b5a96', 16)
+      if (Street.ruMapMsc) strokeWays(Street.ruMapMsc, thM.roads?.[2] || '#7a879a', 6)
+      else if (Street.moscowData?.mscRoads) stroke(Street.moscowData.mscRoads, thM.roads?.[2] || '#6e7b8e', 7)
+      if (Street.ruMapM1) strokeWays(Street.ruMapM1, thM.m1 || '#e5b84b', 9)
+      else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, thM.m1 || '#e5b84b', 9)
       ctxM.restore()
     }
-    // Clean GTA-style Radar Overlay (Zero GPS lines/pips — pure radar + sharp player chevron!)
+    // Themed Radar Overlay + Player Chevron
     ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
     const dScale = Math.max(1, h / 174)
-    // Clean soft radial edge vignette inside GTA radar
     const vg = ctxM.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.66)
     vg.addColorStop(0, 'rgba(0,0,0,0)')
-    vg.addColorStop(1, 'rgba(4,7,12,0.42)')
+    vg.addColorStop(1, Street.styles?.current === 'comic' ? 'rgba(12,14,20,0.18)' : 'rgba(4,7,12,0.42)')
     ctxM.fillStyle = vg
     ctxM.fillRect(0, 0, w, h)
     // Sharp Player Arrow
     const ar = 11.5 * dScale
     ctxM.shadowColor = 'rgba(0,0,0,0.65)'; ctxM.shadowBlur = 8 * dScale
-    ctxM.fillStyle = '#f8fafc'; ctxM.strokeStyle = '#090c12'; ctxM.lineWidth = 2.8 * dScale
+    ctxM.fillStyle = thM.arrowFill || '#f8fafc'; ctxM.strokeStyle = thM.arrowStroke || '#090c12'; ctxM.lineWidth = 2.8 * dScale
     ctxM.beginPath()
     ctxM.moveTo(cx, cy - ar * 1.15); ctxM.lineTo(cx + ar * 0.84, cy + ar * 0.85); ctxM.lineTo(cx, cy + ar * 0.38); ctxM.lineTo(cx - ar * 0.84, cy + ar * 0.85)
     ctxM.closePath(); ctxM.stroke(); ctxM.fill()
@@ -1078,7 +1089,17 @@
     }
   }
 
-  Street.worldMap = { toggle, setRoute, travelTo, fitView, state }
+  function refreshStyle() {
+    bgDirty = true
+    bgReady = null
+    bgJob = null
+    if (state.open) {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(draw)
+    }
+  }
+
+  Street.worldMap = { toggle, setRoute, travelTo, fitView, refreshStyle, state }
   addEventListener('keydown', (e) => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return
     if (e.code === 'KeyM' && (window.__g?.S?.mode === 'play' || state.open)) {

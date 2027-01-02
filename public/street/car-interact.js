@@ -379,6 +379,134 @@
     return { hoodPivot, trunkPivot, doors, bodyPaint, dir, tDir }
   }
 
+  // ===== 4. PRE-SPLIT REAL GLB PANELS: attach clean plane-clipped __PB_* nodes to calibrated hinge pivots =====
+  function _measurePartBounds(T, meshes) {
+    const bb = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity }
+    const v = new T.Vector3()
+    const pts = []
+    for (const m of meshes) {
+      const p = m.geometry?.attributes?.position
+      if (!p) continue
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i)
+        if (v.x < bb.x0) bb.x0 = v.x
+        if (v.x > bb.x1) bb.x1 = v.x
+        if (v.y < bb.y0) bb.y0 = v.y
+        if (v.y > bb.y1) bb.y1 = v.y
+        if (v.z < bb.z0) bb.z0 = v.z
+        if (v.z > bb.z1) bb.z1 = v.z
+        pts.push(v.x, v.y, v.z)
+      }
+    }
+    return { bb, pts }
+  }
+
+  function _edgeY(pts, xTarget, tol = 0.08, fallback = 0.72) {
+    let sy = 0, cnt = 0
+    for (let i = 0; i < pts.length; i += 3) {
+      if (Math.abs(pts[i] - xTarget) <= tol) {
+        sy += pts[i + 1]
+        cnt++
+      }
+    }
+    return cnt ? sy / cnt : fallback
+  }
+
+  function _frontDoorHingeZ(pts, xMax, side) {
+    let maxAbs = 0, sum = 0, cnt = 0
+    for (let i = 0; i < pts.length; i += 3) {
+      if (pts[i] >= xMax - 0.14 && pts[i + 1] < 0.92) {
+        const az = Math.abs(pts[i + 2])
+        if (az > maxAbs) maxAbs = az
+        sum += pts[i + 2]
+        cnt++
+      }
+    }
+    return cnt ? side * Math.max(0.62, maxAbs * 0.97) : side * 0.88
+  }
+
+  function attachPreSplitPanels(T, car, isRearMid, doorStyle) {
+    const root = car.model?.root
+    if (!root) return null
+    if (root.userData._realPanels) return root.userData._realPanels
+
+    const groups = { __PB_HOOD__: [], __PB_TRUNK__: [], __PB_DOOR_L__: [], __PB_DOOR_R__: [] }
+    root.traverse((o) => {
+      if (!o.isMesh) return
+      const tag = o.userData?.pbPart || (/(__PB_(?:HOOD|TRUNK|DOOR_L|DOOR_R)__)/i.exec(o.name || '')?.[1]?.toUpperCase())
+      if (tag && groups[tag]) groups[tag].push(o)
+    })
+
+    const hasAny = Object.values(groups).some((arr) => arr.length > 0)
+    if (!hasAny) return null
+
+    const cid = car.sp?.id || ''
+    const isFrontHood = /^(viper|slr|corvette)$/.test(cid)
+
+    const buildPivot = (key, meshes, calcPivot) => {
+      if (!meshes.length) return null
+      const { bb, pts } = _measurePartBounds(T, meshes)
+      if (!Number.isFinite(bb.x0)) return null
+      const { pos, rotScale } = calcPivot(bb, pts)
+      const pivot = new T.Group()
+      pivot.name = 'realPivot_' + key
+      pivot.position.copy(pos)
+      pivot.userData._panelPart = true
+      for (const m of meshes) {
+        if (m.parent) m.parent.remove(m)
+        m.geometry = m.geometry.clone()
+        m.geometry.translate(-pos.x, -pos.y, -pos.z)
+        m.geometry.computeBoundingSphere()
+        m.geometry.computeBoundingBox()
+        m.position.set(0, 0, 0)
+        m.rotation.set(0, 0, 0)
+        m.scale.set(1, 1, 1)
+        m.frustumCulled = false
+        m.userData._panelPart = true
+        pivot.add(m)
+      }
+      root.add(pivot)
+      return { pivot, dir: rotScale }
+    }
+
+    const hoodData = buildPivot('hood', groups.__PB_HOOD__, (bb, pts) => {
+      // Mid-engine rear engine bay cover & front-clamshell Viper/SLR/Corvette hinge at bb.x1; standard front hood hinges at cowl bb.x0
+      const hingeAtMaxX = isRearMid || isFrontHood
+      const hx = hingeAtMaxX ? bb.x1 - 0.025 : bb.x0 + 0.025
+      const hy = _edgeY(pts, hx, 0.08, hingeAtMaxX ? (isRearMid ? bb.y1 - 0.02 : bb.y0 + 0.08) : bb.y1 - 0.02)
+      return { pos: new T.Vector3(hx, hy, 0), rotScale: hingeAtMaxX ? -1 : 1 }
+    })
+
+    const trunkData = buildPivot('trunk', groups.__PB_TRUNK__, (bb, pts) => {
+      // Mid-engine front frunk hinges at rear cowl (bb.x0); standard trunk / rear hatch hinges at top/front edge (bb.x1)
+      const hingeAtMinX = isRearMid
+      const tx = hingeAtMinX ? bb.x0 + 0.025 : bb.x1 - 0.025
+      const ty = _edgeY(pts, tx, 0.08, bb.y1 - 0.02)
+      return { pos: new T.Vector3(tx, ty, 0), rotScale: hingeAtMinX ? 1 : -1 }
+    })
+
+    const res = {
+      hood: hoodData?.pivot || null,
+      hoodDir: hoodData?.dir ?? 1,
+      trunk: trunkData?.pivot || null,
+      trunkDir: trunkData?.dir ?? -1,
+      doors: [],
+      style: doorStyle,
+    }
+
+    for (const [key, side] of [['__PB_DOOR_L__', -1], ['__PB_DOOR_R__', 1]]) {
+      const dd = buildPivot(key, groups[key], (bb, pts) => {
+        const dx = bb.x1 - 0.025
+        const dz = _frontDoorHingeZ(pts, bb.x1, side)
+        const dy = (bb.y0 + Math.min(bb.y1, bb.y0 + 0.56)) * 0.5
+        return { pos: new T.Vector3(dx, dy, dz), rotScale: side }
+      })
+      if (dd) res.doors.push({ pivot: dd.pivot, side })
+    }
+
+    return (root.userData._realPanels = res)
+  }
+
   Street.attachCarInteract = (car) => {
     const T = window.__g?.THREE
     if (!T || !car?.body) return
@@ -391,7 +519,9 @@
     group.name = 'streetCarInteract'
 
     const engineBay = buildEngineBay(T, spec)
+    engineBay.group.position.y -= 0.045
     const trunkBay = buildTrunkBay(T, spec)
+    trunkBay.group.position.y -= 0.025
     const panels = buildHingedPanels(T, spec, engineBay, trunkBay)
 
     group.add(engineBay.group, trunkBay.group, panels.hoodPivot, panels.trunkPivot)
@@ -410,20 +540,59 @@
       })
     }
 
-    const cabinMat = matStd(T, 0x161a24, 0.78, 0.15)
-    const seatCol = spec.id === 'slr' ? matStd(T, 0x7c1820, 0.65, 0.12) : matStd(T, 0x20242c, 0.72, 0.10)
+    const cabinMat = matStd(T, 0x151821, 0.78, 0.14)
+    const carpetMat = matStd(T, 0x101218, 0.92, 0.04)
+    const dashMat = matStd(T, 0x181c26, 0.72, 0.18)
+    const metalMat = matStd(T, 0x8e96a6, 0.28, 0.86)
+    const seatCol = spec.id === 'slr' ? matStd(T, 0x7c1820, 0.65, 0.12)
+      : spec.id === 'db9' ? matStd(T, 0x3b2a1e, 0.68, 0.10)
+      : matStd(T, 0x20242e, 0.70, 0.10)
+    const seatStitch = matStd(T, spec.id === 'e46' ? 0x2266dd : 0xc82828, 0.62, 0.15)
     const cabinGroup = new T.Group()
-    for (const s of [-0.36, 0.36]) {
-      addBox(T, cabinGroup, cabinMat, -0.18, 0.34, s, 0.48, 0.12, 0.42)
-      addBox(T, cabinGroup, seatCol, -0.36, 0.62, s, 0.12, 0.56, 0.38, 0, 0, 0.22)
-      addBox(T, cabinGroup, cabinMat, -0.38, 0.94, s, 0.10, 0.16, 0.20, 0, 0, 0.18)
+    // Sealed lower tub floorpan & center transmission tunnel (eliminates see-through ground when doors open!)
+    addBox(T, cabinGroup, carpetMat, -0.05, 0.19, 0, 1.38, 0.045, 1.24)
+    addBox(T, cabinGroup, cabinMat, -0.02, 0.30, 0, 1.26, 0.18, 0.24)
+    // Center console shifter + handbrake lever
+    addBox(T, cabinGroup, metalMat, 0.24, 0.44, 0, 0.03, 0.14, 0.03, 0, 0, -0.15)
+    addBox(T, cabinGroup, cabinMat, 0.04, 0.42, -0.05, 0.22, 0.04, 0.035, 0, 0, 0.22)
+    // Sculpted sport bucket seats (seat base + side bolsters + contoured backrest + shoulder harness loops + headrests)
+    for (const s of [-0.35, 0.35]) {
+      addBox(T, cabinGroup, seatCol, -0.14, 0.29, s, 0.48, 0.10, 0.40)
+      for (const bz of [-0.19, 0.19]) addBox(T, cabinGroup, cabinMat, -0.14, 0.34, s + bz, 0.44, 0.10, 0.07)
+      addBox(T, cabinGroup, seatCol, -0.35, 0.56, s, 0.11, 0.54, 0.36, 0, 0, 0.22)
+      for (const bz of [-0.17, 0.17]) addBox(T, cabinGroup, seatStitch, -0.33, 0.56, s + bz, 0.10, 0.46, 0.05, 0, 0, 0.22)
+      addBox(T, cabinGroup, cabinMat, -0.40, 0.88, s, 0.09, 0.16, 0.20, 0, 0, 0.16)
     }
+    // Cockpit dashboard + binnacle hood + dual gauges + sport steering wheel (driver left -Z)
+    addBox(T, cabinGroup, dashMat, 0.52, 0.62, 0, 0.32, 0.22, 1.26)
+    addBox(T, cabinGroup, cabinMat, 0.44, 0.74, -0.35, 0.22, 0.12, 0.36)
+    const rimMesh = new T.Mesh(new T.TorusGeometry(0.165, 0.022, 10, 26), cabinMat)
+    rimMesh.position.set(0.32, 0.72, -0.35)
+    rimMesh.rotation.y = Math.PI / 2
+    rimMesh.rotation.x = 0.26
+    cabinGroup.add(rimMesh)
+    addBox(T, cabinGroup, metalMat, 0.36, 0.70, -0.35, 0.16, 0.04, 0.04, 0, 0, -0.26)
     cabinGroup.visible = false
+    Street.attachSeatDoberman?.(cabinGroup, -0.04, 0.34, 0.35)
     group.add(cabinGroup)
+
+    const isRearMid = engineBay.isRearMid ?? /^(gallardo|cayman|p997)$/.test(spec.id)
+    const doorStyle = spec.body?.doors || 'standard'
+    let real = null
+    try {
+      real = attachPreSplitPanels(T, car, isRearMid, doorStyle)
+    } catch (err) {
+      console.warn('real panel attach failed', spec.id, err)
+    }
+    if (real) {
+      if (real.hood) panels.hoodPivot.visible = false
+      if (real.trunk) panels.trunkPivot.visible = false
+      if (real.doors.length) for (const d of panels.doors) d.pivot.visible = false
+    }
 
     car.body.add(group)
     car.interact = {
-      group, engineBay, trunkBay, panels, nativeHoods, cabinGroup,
+      group, engineBay, trunkBay, panels, nativeHoods: real?.hood ? [] : nativeHoods, cabinGroup, real,
       hoodAmt: 0, trunkAmt: 0, doorsAmt: 0,
     }
   }
@@ -475,9 +644,32 @@
       it.trunkBay.tuneGroup.visible = (car.sp.setup?.nitro || 0) >= 2
     }
 
+    // Real GLB panels swing on their hinges (placeholder lids stay hidden for pre-split panels)
+    const R = it.real
+    if (R) {
+      const ease = (x) => x * x * (3 - 2 * x)
+      if (R.hood) {
+        it.panels.hoodPivot.visible = false
+        R.hood.rotation.z = ease(it.hoodAmt) * 0.86 * R.hoodDir
+      }
+      if (R.trunk) {
+        it.panels.trunkPivot.visible = false
+        R.trunk.rotation.z = ease(it.trunkAmt) * 0.90 * R.trunkDir
+      }
+      if (R.doors.length) {
+        for (const fd of it.panels.doors) fd.pivot.visible = false
+      }
+      for (const d of R.doors) {
+        const k = ease(it.doorsAmt)
+        if (R.style === 'scissor') d.pivot.rotation.set(0, d.side * k * 0.16, -k * 1.15)
+        else if (R.style === 'butterfly') { d.pivot.rotation.order = 'YZX'; d.pivot.rotation.set(0, d.side * k * 0.54, -k * 0.86) }
+        else d.pivot.rotation.set(0, d.side * k * 1.05, 0)
+      }
+    }
+
     const hoodVis = !inCockpit && it.hoodAmt > 0.015
     it.engineBay.group.visible = hoodVis
-    it.panels.hoodPivot.visible = hoodVis
+    it.panels.hoodPivot.visible = hoodVis && !R?.hood
     if (hoodVis) {
       it.panels.hoodPivot.rotation.z = it.hoodAmt * 0.86 * it.panels.dir
       it.engineBay.group.position.y = 0.04 + it.hoodAmt * 0.14
@@ -502,7 +694,7 @@
 
     const trunkVis = !inCockpit && it.trunkAmt > 0.015
     it.trunkBay.group.visible = trunkVis
-    it.panels.trunkPivot.visible = trunkVis
+    it.panels.trunkPivot.visible = trunkVis && !R?.trunk
     if (trunkVis) {
       it.panels.trunkPivot.rotation.z = it.panels.tDir * it.trunkAmt * 0.92
       it.trunkBay.group.position.y = 0.06 + it.trunkAmt * 0.15
@@ -515,7 +707,7 @@
     const doorsVis = !inCockpit && it.doorsAmt > 0.015
     it.cabinGroup.visible = doorsVis
     for (const d of it.panels.doors) {
-      d.pivot.visible = doorsVis
+      d.pivot.visible = doorsVis && !R?.doors?.length
       if (doorsVis) {
         if (d.style === 'scissor') d.pivot.rotation.set(0, -d.side * it.doorsAmt * 0.16, -it.doorsAmt * 0.92)
         else if (d.style === 'butterfly') d.pivot.rotation.set(d.side * it.doorsAmt * 0.52, -d.side * it.doorsAmt * 0.55, -it.doorsAmt * 0.62)

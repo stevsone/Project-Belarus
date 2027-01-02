@@ -576,9 +576,11 @@
       api.li.add(p.x - a * lat * 1.45, p.z + r * lat * 1.45, p.a, 4.8, 3.8, 0, 1.8, 0.85, 0.08)
     }
 
-    // 5. NFS Underground 2 Underglow Neon (subtle/off in bright noon daylight so contact shadows stay crisp!)
+    // 5. NFS Underground 2 Underglow Neon (only active at true night or Underground 2 / Cyberpunk styles!)
     const neonCfg = Street.neons[car.sp.setup.neon || 0]
-    const neonVis = Math.max(night * 0.96, rain * 0.30, fogBoost * 0.22)
+    const stId = Street.styles?.current
+    const allowNeon = night > 0.42 || stId === 'nfsu2' || stId === 'cyberpunk'
+    const neonVis = allowNeon ? Math.max(night * 0.96, rain * 0.30, fogBoost * 0.22) : 0
     const neonOn = neonCfg && neonCfg.hex !== 0 && !inCockpit && neonVis > 0.08
     fx.neonMesh.visible = neonOn
     if (neonOn) {
