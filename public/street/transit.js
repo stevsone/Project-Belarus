@@ -763,6 +763,7 @@
     group.traverse((o) => { if (o.isMesh) { o.layers.enable(1); o.frustumCulled = false } })
     return { group, wheels, blinkers, glassMat, rearPivot, midPivot }
   }
+  Street.buildTransitMesh = buildTransitMesh
 
   let fleet = [], m1Trucks = [], transitGroup = null, m1Group = null, initialized = false
 

@@ -116,10 +116,10 @@
     showTransit: true,
     selRoute: null,
     query: '',
-    route: null,
+    route: null, // selected target point for instant Teleport (NO GPS routing!)
     _hits: [],
   }
-  Street.gpsRoute = state.route
+  Street.gpsRoute = null
 
   let overlay = null, cv = null, ctx = null, resEl = null, placesListEl = null, raf = 0
   let bgReady = null, bgJob = null, bgDirty = true
@@ -201,50 +201,48 @@
     const rt = state.route
     const ttl = overlay.querySelector('#wmRouteTitle')
     const sub = overlay.querySelector('#wmRouteSub')
-    const goBtn = overlay.querySelector('#wmStartRoute')
     const tpBtn = overlay.querySelector('#wmFastTravel')
     const clrBtn = overlay.querySelector('#wmClearRoute')
     const plBtn = overlay.querySelector('#wmPlatform')
     if (!rt) {
       if (plBtn) plBtn.hidden = true
-      if (goBtn) goBtn.hidden = true
       if (tpBtn) tpBtn.hidden = true
       if (clrBtn) clrBtn.hidden = true
-      if (ttl) ttl.textContent = 'Маршрут не выбран'
-      if (sub) sub.textContent = 'Нажмите на любую точку на карте'
+      if (ttl) ttl.textContent = 'Точка не выбрана'
+      if (sub) sub.textContent = 'Нажмите на любую точку на карте для телепорта'
       return
     }
     if (plBtn) plBtn.hidden = !rt.base
-    if (goBtn) goBtn.hidden = false
     if (tpBtn) tpBtn.hidden = false
     if (clrBtn) clrBtn.hidden = false
     const distKm = hypot(rt.x - pw.x, rt.z - pw.z) / 1000
-    const origin = pw.x > 630000 ? 'Москва' : pw.x > 224000 ? 'Трасса М1' : 'Минск'
     const destShort = rt.name.split('·')[0].trim()
-    if (ttl) ttl.textContent = rt.label && origin === 'Минск' && destShort === 'Москва' ? rt.label : destShort
+    if (ttl) ttl.textContent = destShort
     if (sub) {
-      const mins = Math.max(1, Math.round(distKm * 1.42))
-      sub.textContent = `${distKm < 1 ? Math.round(distKm * 1000) + ' м' : distKm.toFixed(1).replace('.', ',') + ' км'}  •  ${mins} мин`
+      const distTxt = distKm < 1 ? `${Math.round(distKm * 1000)} м` : `${distKm.toFixed(1).replace('.', ',')} км`
+      sub.textContent = `${distTxt}  •  Двойной клик — быстрый телепорт`
     }
   }
 
   function setRoute(poi, silent = false) {
     if (!poi) { state.route = null; Street.gpsRoute = null; updateRouteCard(); return }
-    state.route = { base:poi.base,road:poi.road,look:poi.look,name: poi.name, x: poi.x, z: poi.z, a: poi.a ?? null, label: poi.id === 'moscow' ? 'Минск → Москва' : '' }
-    Street.gpsRoute = state.route
+    state.route = { base: poi.base, road: poi.road, look: poi.look, name: poi.name, x: poi.x, z: poi.z, a: poi.a ?? null }
+    Street.gpsRoute = null
     updateRouteCard()
-    if (!silent) {
-      const pw = playerWorld()
-      const km = (hypot(poi.x - pw.x, poi.z - pw.z) / 1000).toFixed(1)
-      window.__g?.toast?.('GPS Маршрут', `${poi.name} · ${km} км`, 2.0)
-    }
   }
 
   function travelTo(poi) {
     toggle(false)
     if (Street.onFoot?.active) Street.onFoot.toggle()
-    const [x,z]=poi.road||[poi.x,poi.z]
-    window.__g?.travel?.(x,z,{name:poi.name,a:poi.a??null,look:poi.look||(poi.base?[poi.x,poi.z]:null),snap:poi.x<395000})
+    const [x, z] = poi.road || [poi.x, poi.z]
+    const inBelarus = x >= -295000 && x <= 221000 && z >= -235000 && z <= 240000
+    const inRussiaRoadCorridor = x > 220000 && x <= 695000 && z >= -245000 && z <= -60000
+    window.__g?.travel?.(x, z, {
+      name: poi.name,
+      a: poi.a ?? null,
+      look: poi.look || (poi.base ? [poi.x, poi.z] : null),
+      snap: inBelarus || inRussiaRoadCorridor,
+    })
   }
 
   function renderSearchDropdown() {
@@ -332,18 +330,17 @@
         <button id="wmClose" class="wm8-close" title="Закрыть"><kbd>M</kbd></button>
       </div>
 
-      <!-- GTA 6 Bottom-Left Route Card + Close Hint (Image 1!) -->
+      <!-- GTA 6 Bottom-Left Teleport Card + Close Hint (Pure Teleport — ZERO GPS!) -->
       <div class="wm8-bl">
         <div class="wm8-route-card">
           <div class="wm8-rc-title-row">
             <span class="wm8-pin"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-            <span class="wm8-rc-title" id="wmRouteTitle">Маршрут не выбран</span>
-            <button type="button" id="wmClearRoute" class="wm8-rc-x" title="Сбросить маршрут" aria-label="Сбросить маршрут" hidden>×</button>
+            <span class="wm8-rc-title" id="wmRouteTitle">Точка не выбрана</span>
+            <button type="button" id="wmClearRoute" class="wm8-rc-x" title="Сбросить выбор" aria-label="Сбросить выбор" hidden>×</button>
           </div>
-          <div class="wm8-rc-sub" id="wmRouteSub">Нажмите на любую точку на карте</div>
-          <button id="wmStartRoute" class="wm8-rc-go" hidden>В ПУТЬ →</button>
+          <div class="wm8-rc-sub" id="wmRouteSub">Нажмите на любую точку на карте для телепорта</div>
+          <button id="wmFastTravel" class="wm8-rc-go" hidden>ТЕЛЕПОРТ →</button>
           <button id="wmPlatform" class="wm8-rc-tp" hidden>На платформу метро</button>
-          <button id="wmFastTravel" class="wm8-rc-tp" hidden>Телепорт к точке</button>
           <div class="wm8-rc-quick">
             <button id="wmFitMskBy">Минск</button>
             <button id="wmFitVit">Витебск</button>
@@ -421,12 +418,6 @@
       }
     })
 
-    overlay.querySelector('#wmStartRoute').onclick = () => {
-      if (state.route) {
-        setRoute(state.route, false)
-        toggle(false)
-      }
-    }
     overlay.querySelector('#wmClearRoute').onclick = () => {
       setRoute(null, true)
       renderPlacesDrawer()
@@ -452,7 +443,7 @@
     overlay.querySelector('#wmZoomIn').onclick = () => { state.scale = min(2.2, state.scale * 1.48); bgDirty = true }
     overlay.querySelector('#wmZoomOut').onclick = () => { state.scale = max(0.00072, state.scale / 1.48); bgDirty = true }
 
-    let drag = null, moved = 0
+    let drag = null, moved = 0, lastClickT = 0, lastClickPos = null
     cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId) })
     cv.addEventListener('pointermove', (e) => {
       if (!drag) return
@@ -471,11 +462,22 @@
           const [sx, sy] = proj(p.x, p.z)
           return hypot(sx - mx, sy - my) < 16
         })
-        if (hit) setRoute(hit)
-        else {
+        const now = performance.now()
+        const isDbl = lastClickPos && now - lastClickT < 360 && hypot(mx - lastClickPos[0], my - lastClickPos[1]) < 14
+        lastClickT = now; lastClickPos = [mx, my]
+        let target = hit
+        if (!target) {
           const [wx, wz] = screenToWorld(mx, my)
-          setRoute({ name: wx > 640000 ? 'Москва · Точка' : wx > 224000 ? 'Трасса М1 · Точка' : 'Беларусь · Точка', x: wx, z: wz, a: null })
+          const zoneNm = wx > 635000 ? 'Москва · Точка'
+            : wx > 222000 ? 'Россия · Трасса М1'
+            : wx < -290000 ? 'Западная граница'
+            : wz < -230000 ? 'Северная граница'
+            : wz > 235000 ? 'Южная граница'
+            : 'Беларусь · Точка'
+          target = { name: zoneNm, x: wx, z: wz, a: null }
         }
+        setRoute(target)
+        if (isDbl) travelTo(target)
       }
       drag = null
     })
@@ -582,14 +584,28 @@
       ctx.beginPath(); ctx.arc(mox, moy, rPx, 0, PI * 2); ctx.stroke()
     }
 
+    // Subtle urban landmass tint for Smolensk, Vyazma, Mozhaisk & Moscow outside Belarus tile coverage
+    for (const [ux, uz, ur, col] of [
+      [294083, -98085, 11000, 'rgba(38, 52, 74, 0.42)'],
+      [441646, -145627, 7500, 'rgba(38, 52, 74, 0.36)'],
+      [555397, -178133, 6500, 'rgba(38, 52, 74, 0.34)'],
+      [659776, -206028, 28000, 'rgba(32, 46, 72, 0.54)'],
+    ]) {
+      const [sx, sy] = proj(ux, uz), rPx = ur * state.scale
+      if (rPx < 4 || sx + rPx < -40 || sx - rPx > W + 40 || sy + rPx < -40 || sy - rPx > H + 40) continue
+      const gr = ctx.createRadialGradient(sx, sy, rPx * 0.1, sx, sy, rPx)
+      gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(11, 20, 26, 0)')
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(sx, sy, rPx, 0, PI * 2); ctx.fill()
+    }
+
     // Trigger lazy download of 1:1 OSM M1 (715km) + 33,976 Moscow roads + rivers!
     Street.loadRuMapData?.()
 
     // Russia OSM rivers & 1:1 Moscow street network (MKAD, TTK, Garden Ring, every avenue!)
-    const strokeWayList = (ways, col, lw, maxCls = 3) => {
+    const strokeWayList = (ways, col, lw, maxCls = 3, minCls = 0) => {
       ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath()
       for (const w of ways) {
-        if (w.cls > maxCls || !w.pts || w.pts.length < 2) continue
+        if (w.cls > maxCls || w.cls < minCls || !w.pts || w.pts.length < 2) continue
         let st = false
         for (const pt of w.pts) {
           const [sx, sy] = proj(pt[0], pt[1])
@@ -601,15 +617,31 @@
     }
     if (Street.ruMapReady) {
       if (Street.ruMapRiv) {
-        ctx.strokeStyle = '#1b65a8'; ctx.lineWidth = max(2.2, 120 * state.scale); ctx.beginPath()
+        ctx.strokeStyle = '#1b65a8'; ctx.lineWidth = max(2.4, 120 * state.scale); ctx.beginPath()
         for (const pts of Street.ruMapRiv) {
           pts.forEach(([x, z], i) => { const [sx, sy] = proj(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy) })
         }
         ctx.stroke()
       }
       if (Street.ruMapMsc) {
-        const mc = state.scale >= 0.022 ? 3 : state.scale >= 0.01 ? 2 : 1
-        strokeWayList(Street.ruMapMsc, 'rgba(195, 212, 232, 0.44)', max(0.75, min(4.8, 16 * state.scale)), mc)
+        if (state.scale >= 0.022) strokeWayList(Street.ruMapMsc, 'rgba(148, 174, 210, 0.36)', max(0.8, min(3.4, 10 * state.scale)), 3, 2)
+        strokeWayList(Street.ruMapMsc, 'rgba(208, 224, 246, 0.62)', max(1.1, min(5.4, 18 * state.scale)), 1, 0)
+        // Moscow street names when zoomed into Moscow!
+        if (state.scale >= 0.08 && state.cx > 625000) {
+          const seenMsc = new Set()
+          ctx.font = '700 11px Manrope, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+          for (const w of Street.ruMapMsc) {
+            if (!w.name || w.cls > 2 || !w.pts || w.pts.length < 2) continue
+            const mid = w.pts[w.pts.length >> 1]
+            const [sx, sy] = proj(mid[0], mid[1])
+            if (sx < 20 || sx > W - 20 || sy < 20 || sy > H - 20) continue
+            const cell = `${w.name},${Math.round(sx / 220)},${Math.round(sy / 140)}`
+            if (seenMsc.has(cell)) continue
+            seenMsc.add(cell)
+            ctx.lineWidth = 3.5; ctx.strokeStyle = '#091118'; ctx.fillStyle = '#e8f3ff'
+            ctx.strokeText(w.name, sx, sy); ctx.fillText(w.name, sx, sy)
+          }
+        }
       }
     } else if (data) {
       const strokeSegs = (segs, col, lw) => {
@@ -693,10 +725,12 @@
     const g = window.__g
 
     // Native local Belarus 1:1 vector engine background at TRUE Retina HiDPI!
-    // NOTE: game.js Px() calls setTransform(1,0,0,1,0,0) internally, so we pass physical pixel dims (pw, ph) and (scale * WM_DPR)!
-    const moreCache = g?.stepMapCache ? g.stepMapCache(8) : 0
+    // Skip redundant Belarus vector canvas renders when zoomed completely outside Belarus bounds (zero lag/freeze in Russia & abroad!)
+    const viewHalfX = (W * 0.5) / state.scale, viewHalfZ = (H * 0.5) / state.scale
+    const overlapsBelarus = (state.cx + viewHalfX > -405000) && (state.cx - viewHalfX < 405000) && (state.cz + viewHalfZ > -285000) && (state.cz - viewHalfZ < 445000)
+    const moreCache = overlapsBelarus && g?.stepMapCache ? g.stepMapCache(8) : 0
     if (bgReady && bgReady.dpr !== WM_DPR) bgDirty = true
-    if (bgDirty && g?.renderVectorMap && !(bgJob && bgJob.t < 3)) {
+    if (overlapsBelarus && bgDirty && g?.renderVectorMap && !(bgJob && bgJob.t < 3)) {
       const pw = Math.round(W * WM_DPR), ph = Math.round(H * WM_DPR)
       const off = document.createElement('canvas')
       off.width = pw; off.height = ph
@@ -709,7 +743,7 @@
       const t0 = performance.now()
       let done = false
       while (performance.now() - t0 < 14 && !(done = bgJob.it.next().done)) {}
-      if (done) { bgReady = bgJob; bgJob = null; if (moreCache || bgReady.more) bgDirty = true }
+      if (done) { bgReady = bgJob; bgJob = null; if (overlapsBelarus && (moreCache || bgReady.more)) bgDirty = true }
     }
 
     ctx.setTransform(WM_DPR, 0, 0, WM_DPR, 0, 0)
@@ -717,7 +751,7 @@
     ctx.imageSmoothingQuality = 'high'
     ctx.fillStyle = '#0b141a'
     ctx.fillRect(0, 0, W, H)
-    if (bgReady) {
+    if (bgReady && overlapsBelarus) {
       const k = state.scale / bgReady.s
       const dw = (bgReady.w || bgReady.q.width) * k, dh = (bgReady.h || bgReady.q.height) * k
       ctx.save()
@@ -824,19 +858,8 @@
       }
     }
 
-    // Active Ice-Blue Navigation Route Ribbon
+    // Pure Teleport mode — NO GPS route line drawn on the map!
     const pw = playerWorld()
-    if (state.route && hypot(state.route.x - 659776, state.route.z + 206028) > 15000) {
-      const [px0, py0] = proj(pw.x, pw.z), [rx0, ry0] = proj(state.route.x, state.route.z)
-      ctx.save()
-      ctx.lineCap = 'round'
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)'; ctx.lineWidth = 13
-      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 14
-      ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.6
-      ctx.beginPath(); ctx.moveTo(px0, py0); ctx.lineTo(rx0, ry0); ctx.stroke()
-      ctx.restore()
-    }
     // Crisp Iconic Minsk Landmark & Avenue Labels when zoomed into Minsk (Image 1!)
     if (state.scale >= 0.04 && state.scale <= 0.65) {
       const MINSK_LBLS = [
@@ -1013,30 +1036,9 @@
       else if (Street.moscowData?.m1) stroke(Street.moscowData.m1, '#e5b84b', 9)
       ctxM.restore()
     }
-    // Crisp Platinum/Yellow GTA-style Player Chevron + Ice-Blue GPS Vector Ribbon & Edge Pip!
+    // Clean GTA-style Radar Overlay (Zero GPS lines/pips — pure radar + sharp player chevron!)
     ctxM.save(); ctxM.setTransform(1, 0, 0, 1, 0, 0)
     const dScale = Math.max(1, h / 174)
-    if (state.route) {
-      const ca = cos(-pw.a - PI / 2), sa = sin(-pw.a - PI / 2)
-      const dx = state.route.x - pw.x, dz = state.route.z - pw.z
-      const dist = hypot(dx, dz)
-      const ang = Math.atan2(dz, dx) - pw.a - PI / 2
-      const rx = cos(ang), ry = sin(ang)
-      const maxLen = Math.min(w * 0.44, h * 0.42)
-      if (dist > 30) {
-        // Subtle dashed ice-blue GPS heading line pointing cleanly toward chosen destination
-        ctxM.strokeStyle = 'rgba(56, 189, 248, 0.72)'
-        ctxM.lineWidth = 3.2 * dScale
-        ctxM.setLineDash([7 * dScale, 5 * dScale])
-        ctxM.beginPath()
-        ctxM.moveTo(cx, cy)
-        ctxM.lineTo(cx + rx * maxLen, h * 0.52 + ry * maxLen)
-        ctxM.stroke()
-        ctxM.setLineDash([])
-      }
-      ctxM.fillStyle = '#38bdf8'; ctxM.strokeStyle = '#090c12'; ctxM.lineWidth = 2.6 * dScale
-      ctxM.beginPath(); ctxM.arc(cx + rx * maxLen, h * 0.52 + ry * maxLen, 5.5 * dScale, 0, PI * 2); ctxM.fill(); ctxM.stroke()
-    }
     // Clean soft radial edge vignette inside GTA radar
     const vg = ctxM.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.34, w * 0.5, h * 0.5, Math.max(w, h) * 0.66)
     vg.addColorStop(0, 'rgba(0,0,0,0)')
@@ -1060,11 +1062,12 @@
     overlay.classList.toggle('open', next)
     if (window.__g?.S) window.__g.S.map = next
     if (next) {
+      Street.loadRuMapData?.()
       sizeWorldCanvas()
-      // Open cleanly on Minsk / Moscow WITHOUT forcing any unwanted GPS destination!
+      // Open cleanly centered on player's region WITHOUT forcing any GPS destination!
       const pw = playerWorld()
       if (pw.x > 630000) fitView(646000, -216000, 672000, -196000, 60)
-      else if (pw.x > 200000) fitView(-275000, -230000, 685000, 210000, 95)
+      else if (pw.x > 200000) fitView(pw.x - 18000, pw.z - 14000, pw.x + 18000, pw.z + 14000, 60)
       else fitView(-4200, -3400, 6400, 2600, 48)
       updateRouteCard()
       bgDirty = true

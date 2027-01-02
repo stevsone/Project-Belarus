@@ -1054,7 +1054,7 @@ Street.init = () => {
     true,
   )
 
-  // Build Unified Bottom-Left Navigation Pod wrapping #st (street + live speed-limit sign), #mm, and active GPS bar
+  // Build Unified Bottom-Left Navigation Pod wrapping #st (street + live speed-limit sign) and #mm (pure clean radar, zero GPS!)
   const navPod = document.createElement('div')
   navPod.id = 'uNavPod'
   navPod.innerHTML = `
@@ -1063,37 +1063,14 @@ Street.init = () => {
       <div class="unp-limit" id="uNavLimit" title="Ограничение скорости">60</div>
     </div>
     <div class="unp-map" id="uNavMapSlot"></div>
-    <div class="unp-gps" id="uNavGps" hidden>
-      <i class="unp-dot"></i>
-      <span id="uNavGpsTxt"></span>
-      <b id="uNavGpsDist"></b>
-      <button type="button" id="uNavGpsClear" class="unp-gps-x" title="Сбросить маршрут" aria-label="Сбросить маршрут">×</button>
-    </div>
   `
   hud.appendChild(navPod)
-  navPod.querySelector('#uNavGpsClear')?.addEventListener('click', (e) => {
-    e.stopPropagation()
-    Street.worldMap?.setRoute?.(null, true)
-    syncNavPod()
-  })
   const stEl = $('#st'), mmEl = $('#mm'), northEl = $('#uMmNorth')
   if (stEl) navPod.querySelector('#uNavStreetSlot').appendChild(stEl)
   if (mmEl) navPod.querySelector('#uNavMapSlot').appendChild(mmEl)
   if (northEl) navPod.querySelector('#uNavMapSlot').appendChild(northEl)
 
-  let navTick = 0
-  function syncNavPod() {
-    const rt = Street.gpsRoute
-    const gpsEl = $('#uNavGps')
-    if (!gpsEl) return
-    if (!rt || !api.P) { gpsEl.hidden = true; return }
-    const ox = api.C?.ox || 0, oz = api.C?.oz || 0
-    const distM = Math.hypot(rt.x - (api.P.x + ox), rt.z - (api.P.z + oz))
-    gpsEl.hidden = false
-    const tEl = $('#uNavGpsTxt'), dEl = $('#uNavGpsDist')
-    if (tEl) tEl.textContent = (rt.name || '').split('·')[0].trim()
-    if (dEl) dEl.textContent = distM < 1000 ? `${Math.round(distM)} м` : `${(distM / 1000).toFixed(1).replace('.', ',')} км`
-  }
+  function syncNavPod() {}
 
   const dial = Street.dial()
   Street.initMobile?.()
@@ -1125,7 +1102,6 @@ Street.init = () => {
       if (prev === 'play') rec.fines += Math.max(0, (p.dmg || 0) - lastDmg) * 1000
       lastDmg = p.dmg || 0
       if ((timer += dt) > 5) { saveStats(); timer = 0 }
-      if ((navTick += dt) > 0.35) { syncNavPod(); navTick = 0 }
       dial(p, 1)
       Street.weather?.update(dt)
       Street.onFoot?.update(dt)

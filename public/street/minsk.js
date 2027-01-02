@@ -450,59 +450,87 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
           g.bar({ c: silver }, [0.1, 0.85, 0], [6.1, -2.15, 0], 0.032)
           for (let j = 1; j <= 6; j += 2) solid(j, 0, 1.99)
 
-          // === ARCHITECTURAL FAMILY 1: PUSHKINSKAYA SOUTH MODERNIST GLASS PAVILION (PRITITSKOGO 28A) ===
+          // === ARCHITECTURAL FAMILY 1: PUSHKINSKAYA 1:1 CURVED BRONZE-GLASS & GOLD-FASCIA PAVILIONS (YANDEX 2026 PANORAMAS!) ===
           if (type === 'pushkin_modern') {
-            const tanGold = 0xc8a978, bronze = 0x3d3028, woodSlat = 0xa87c4f
+            const goldFascia = 0xd6a42a, bronze = 0x362c24, bronzeGlass = 0x4c4230, woodSlat = 0xa87c4f
+            const exitTag = ref ? `УВАХОД ${ref}` : 'УВАХОД'
             for (const side of [-1, 1]) {
-              // Low polished light-grey granite curb plinth (~0.48m above sidewalk)
+              // Low polished grey/brown granite curb plinth (~0.56m above sidewalk) + stone shrub planter boxes flanking entrance!
               for (let j = 0; j < 8; j++) {
-                box(0x888b90 + (j % 2) * 0x040404, 0.41 + j * 0.82, -1.42, side * 2.08, 0.815, 3.72, 0.36, 56)
-                box(0x6c7075, 0.41 + j * 0.82, 0.48, side * 2.08, 0.82, 0.11, 0.42, 56)
+                box(0x7c7b78 + (j % 2) * 0x050504, 0.41 + j * 0.82, -1.36, side * 2.12, 0.815, 3.84, 0.38, 56)
+                box(0x524c46, 0.41 + j * 0.82, 0.56, side * 2.12, 0.82, 0.12, 0.44, 56)
               }
-              // Dark bronze/espresso vertical structural mullions
+              // Flanking stone flowerbed planter boxes with lush clipped shrubs (exact Yandex 2026 step_80_shot_4!)
+              box(0x88847c, 2.2, 0.24, side * 2.75, 4.4, 0.52, 0.92, 56)
+              for (let bx0 = 0.6; bx0 <= 3.8; bx0 += 1.05) {
+                g.sph({ c: 0x2a5426 }, bx0, 0.62, side * 2.75, 0.42, [1.15, 0.68, 0.95], 8)
+              }
+              // Dark bronze vertical mullions + clear/bronze architectural glass side walls
               for (let j = 0; j < 6; j++) {
-                box(bronze, j * 1.32 - 0.15, 1.78, side * 2.08, 0.095, 2.74, 0.13)
+                box(bronze, j * 1.32 - 0.15, 1.66, side * 2.12, 0.095, 2.22, 0.13)
               }
-              // Clear full-height architectural glass walls
-              const gl = new T.Mesh(new T.PlaneGeometry(6.65, 2.52), shelterWindow)
+              const gl = new T.Mesh(new T.PlaneGeometry(6.65, 2.12), smokedGlass)
               gl.rotation.y = -a
               gl.position.set(
-                x + 3.16 * cos(a) - side * 2.09 * sin(a),
-                ctx.H(x, z) + 1.76,
-                z + 3.16 * sin(a) + side * 2.09 * cos(a),
+                x + 3.16 * cos(a) - side * 2.13 * sin(a),
+                ctx.H(x, z) + 1.64,
+                z + 3.16 * sin(a) + side * 2.13 * cos(a),
               )
               ctx.group.add(gl)
+              // Signature warm yellow/gold horizontal fascia beam along springline (exact Yandex 2026 Pushkinskaya canopy!)
+              box(goldFascia, 3.10, 2.86, side * 2.22, 7.95, 0.34, 0.24, 56)
+              box(bronze, 3.10, 2.66, side * 2.24, 7.98, 0.08, 0.26)
+              // Crisp numbered side entrance navigation plaque (М2 ПУШКІНСКАЯ · УВАХОД 3-3)
+              box(bronze, 1.33, 1.65, side * 2.19, 1.18, 1.46, 0.10)
+              const face = side === 1 ? 0 : PI
+              sign(`М2  ${ref || ''}`, 1.33, 2.12, side * 2.255, 1.08, 0.40, '#fff', '#d1242b', face)
+              sign('ПУШКІНСКАЯ', 1.33, 1.75, side * 2.255, 1.08, 0.22, '#fff', '#162535', face)
+              sign(`↓ ${exitTag}`, 1.33, 1.34, side * 2.255, 1.08, 0.38, '#14283c', '#f2f0e8', face)
             }
-            for(const q of [-1,1]){
-              box(bronze,1.33,1.65,q*2.15,1.04,1.39,.1)
-              const face=q===1?0:PI
-              sign('М2',1.33,2.1,q*2.211,.94,.39,'#fff','#bd252a',face)
-              sign('ПУШКІНСКАЯ',1.33,1.75,q*2.211,.94,.21,'#fff','#162535',face)
-              sign('↓ УВАХОД',1.33,1.35,q*2.211,.94,.37,'#14283c','#e7e5df',face)
+            // Rear bronze glazed end wall
+            box(bronze, 6.62, 1.85, 0, 0.14, 2.95, 4.45)
+            // Sweeping curved bronze-tinted glass barrel-vault roof + dark-bronze arch ribs (exact Yandex 2026!)
+            for (let j = 0; j < 12; j++) {
+              const t = (PI * (j + 0.5)) / 12
+              box(
+                bronzeGlass,
+                3.12,
+                2.88 + 1.26 * sin(t),
+                2.28 * cos(t),
+                7.68,
+                0.10,
+                0.56,
+                168,
+                0,
+                Math.atan2(-1.26 * cos(t), -2.28 * sin(t)),
+              )
             }
-            // Rear glass/bronze end wall
-            box(bronze, 6.55, 1.65, 0, 0.14, 2.75, 4.35)
-            // Warm tan-gold / beige horizontal metal roof fascia wrapping the flat cantilevered canopy
-            box(bronze, 3.05, 3.12, 0, 7.85, 0.14, 4.92)
-            box(tanGold, 3.05, 3.34, 0, 7.98, 0.34, 5.04)
-            box(bronze, 3.05, 3.53, 0, 8.04, 0.07, 5.08)
-            // Iconic warm wood-slat angled ceiling soffit descending parallel to the stairs + recessed LED strips
-            for (let j = 0; j < 11; j++) {
-              const sx = 0.25 + j * 0.58
-              const sy = 2.98 - j * 0.16
-              box(j % 2 === 0 ? woodSlat : 0x916840, sx, sy, 0, 0.50, 0.09, 4.18, 0, -0.27)
-              if (j % 3 === 1) box(0xfff4d6, sx, sy - 0.06, 0, 0.08, 0.03, 3.75, 110)
+            for (let j = 0; j <= 5; j++) {
+              const rx = -0.68 + j * 1.50
+              const rCol = j === 0 || j === 5 ? goldFascia : bronze
+              const rad = j === 0 || j === 5 ? 0.088 : 0.055
+              for (let k = 0; k < 12; k++) {
+                const t0 = (PI * k) / 12, t1 = (PI * (k + 1)) / 12
+                g.bar({ c: rCol }, [rx, 2.88 + 1.30 * sin(t0), 2.32 * cos(t0)], [rx, 2.88 + 1.30 * sin(t1), 2.32 * cos(t1)], rad)
+              }
             }
-            // Front portal Belarusian signboard under fascia + bold RED Minsk Metro "М" above front roof edge
-            sign(`СТАНЦЫЯ  ${beName}`, -0.98, 3.02, 0, 4.35, 0.38, '#fff', '#3d3028', -PI / 2)
-            box(bronze, -0.82, 3.68, 0, 0.10, 0.30, 0.12)
-            for (const s of [-1, 1]) decal(metroCircleMat, -0.82 + s * 0.06, 4.10, 0, 1.00, 1.00, (s * PI) / 2)
-            // Iconic Pushkinskaya roadside backlit white-red square "М" pole right beside entrance (Photo 6!)
-            box(0xd8dde2, -1.35, 2.05, 2.55, 0.11, 4.10, 0.11)
-            box(0x4a4f56, -1.35, 0.10, 2.55, 0.28, 0.20, 0.28)
-            box(0xf4f7fa, -1.35, 4.18, 2.55, 0.22, 0.92, 0.92)
-            for (const s of [-1, 1]) decal(metroSquareMat, -1.35 + s * 0.122, 4.18, 2.55, 0.90, 0.90, (s * PI) / 2)
-            for (const s of [-1, 1]) decal(metroSquareMat, -1.35, 4.18, 2.55 + s * 0.122, 0.90, 0.90, s > 0 ? 0 : PI)
+            // Warm slatted soffit LED lighting inside the vault descending over the stairs
+            for (let j = 0; j < 7; j++) {
+              box(0xfff4d6, 0.6 + j * 0.92, 3.85 - j * 0.04, 0, 0.14, 0.05, 2.4, 110)
+            }
+            // Prominent front Belarusian station + 2026 numbered exit fascia & red-white Minsk Metro "М" crown!
+            box(bronze, -0.78, 2.88, 0, 0.18, 0.54, 4.56)
+            box(goldFascia, -0.76, 3.20, 0, 0.22, 0.12, 4.62)
+            sign(`М2  ${beName}  ·  ${exitTag}`, -0.90, 2.88, 0, 4.44, 0.46, '#ffffff', '#c8242b', -PI / 2)
+            box(bronze, -0.76, 4.28, 0, 0.10, 0.30, 0.12)
+            for (const s of [-1, 1]) decal(metroCircleMat, -0.76 + s * 0.06, 4.74, 0, 1.08, 1.08, (s * PI) / 2)
+            // Iconic Pushkinskaya roadside backlit white-red square "М" pylon right beside entrance
+            box(0x52463a, -1.45, 2.08, 2.65, 0.13, 4.16, 0.13)
+            box(0x286e3c, -1.45, 1.55, 2.65, 0.15, 1.25, 0.15)
+            box(0x4a4f56, -1.45, 0.10, 2.65, 0.30, 0.20, 0.30)
+            box(0xf4f7fa, -1.45, 4.24, 2.65, 0.24, 0.96, 0.96)
+            for (const s of [-1, 1]) decal(metroSquareMat, -1.45 + s * 0.132, 4.24, 2.65, 0.92, 0.92, (s * PI) / 2)
+            for (const s of [-1, 1]) decal(metroSquareMat, -1.45, 4.24, 2.65 + s * 0.132, 0.92, 0.92, s > 0 ? 0 : PI)
           }
 
           // === ARCHITECTURAL FAMILIES 2 & 3: CURVED BARREL-VAULT ARCHES (RED LINE 2 & BLUE LINE 1) ===
@@ -1441,9 +1469,13 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       const toW = (lx, lz) => [-704 + cos(a) * lx - sin(a) * lz, 1028 + sin(a) * lx + cos(a) * lz]
       const bronze = 0x5c492b, tanClad = 0xb4a488, roofGrey = 0x9ea2a6, goldTxt = '#ffd966'
 
-      // 1. Geometric Terracotta-Reddish (#9E786E) & Warm Tan-Grey (#ACA597) Plaza Paver Apron (step_98_shot_1!)
-      box(0xaca597, -14, 0.14, -27, 178, 0.24, 24, 56)
-      for (let bx0 = -90; bx0 <= 62; bx0 += 14) box(0x9e786e, bx0, 0.16, -34, 6.2, 0.24, 10.5, 56)
+      // 1. Geometric Terracotta-Reddish (#9E786E) & Warm Tan-Grey (#ACA597) Привокзальная пл. Esplanade (covers grass cleanly to curb!)
+      box(0xaca597, -14, 0.14, -29, 186, 0.28, 30, 56)
+      for (let bx0 = -94; bx0 <= 66; bx0 += 14) box(0x9e786e, bx0, 0.17, -34, 6.4, 0.26, 14.5, 56)
+      // Wide low granite entry steps leading up from Привокзальная площадь onto the terminal esplanade
+      for (let st = 0; st < 4; st++) {
+        box(0xb6b2a8, 0, 0.12 + st * 0.14, -24.2 + st * 0.48, 34, 0.16, 0.52, 56)
+      }
       // Tall grey cylindrical plaza floodlight masts with circular top light rings (step_98_shot_1!)
       for (const [mx, mz] of [[-78, -26], [-26, -29], [28, -29]]) {
         g.cyl({ c: 0x7c8084 }, mx, 9.5, mz, 0.22, 0.34, 19.0, 'y', 10)
@@ -1695,17 +1727,25 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       sign('MF · GJ · LETOILE', ax0 - radA - 1.8, 13.5, az0 + 3.5, 8.8, 3.2, '#f0f4f8', '#16181c', -PI / 2)
       sign('ПАРКИНГ  ВЪЕЗД', ax0 - radA - 1.8, 6.4, az0 + 3.5, 8.6, 2.1, '#ffffff', '#22262c', -PI / 2)
 
-      // 3. CENTRAL & EAST CHAMPAGNE-SAND VENTILATED COMPOSITE WING CANTILEVERED OVER COVERED АВТОВОКЗАЛ BAYS
-      const sandPanel = 0xc5a87a, mullionDark = 0x262d36
+      // 3. CENTRAL & EAST CHAMPAGNE-SAND VENTILATED COMPOSITE WING CANTILEVERED OVER COVERED АВТОВОКЗАЛ BAYS (Yandex 2026 step_53_shot_3!)
+      const sandPanel = 0xc9b492, mullionDark = 0x222830
       box(sandPanel, 6, 15.5, -4, 62, 18.2, 36, 56)
       box(0x1f242c, 6, 25.2, -4, 63, 1.4, 37, 56) // crisp dark parapet roof cap
-      // Vertical anodized facade cassette seams across the cantilevered Galileo upper skin
-      for (let vx = -22; vx <= 34; vx += 5.4) {
-        box(0x9f855c, vx, 15.5, -22.08, 0.14, 18.0, 0.14)
+      // Crisp large-format square ceramic ventilated cassette grid seams across the cantilevered Galileo upper skin
+      for (let vx = -24; vx <= 36; vx += 3.0) {
+        box(0x8c7b60, vx, 15.5, -22.06, 0.08, 18.0, 0.08)
       }
-      // Framed reflective panoramic upper window grid with silver mullions & subtle interior mall glow
-      for (let row = 0; row < 3; row++) {
-        const wy = 10.6 + row * 4.8
+      for (let hy = 7.4; hy <= 24.0; hy += 2.2) {
+        box(0x8c7b60, 6, hy, -22.06, 61.8, 0.07, 0.08)
+      }
+      // Signature continuous 2nd-floor dark reflective panoramic ribbon window directly above bus bays (exact Yandex 2026!)
+      box(0x1a2c3e, 6, 9.4, -22.16, 58.6, 3.6, 0.18, 168)
+      for (let mx = -23; mx <= 35; mx += 2.9) box(mullionDark, mx, 9.4, -22.28, 0.12, 3.65, 0.10)
+      box(0x282e36, 6, 7.55, -22.24, 59.2, 0.22, 0.26)
+      box(0x282e36, 6, 11.25, -22.24, 59.2, 0.22, 0.26)
+      // Framed reflective panoramic upper window grid on floors 3-4 with silver mullions & warm mall glow
+      for (let row = 0; row < 2; row++) {
+        const wy = 15.2 + row * 4.8
         for (let wx = -20; wx <= 32; wx += 5.4) {
           box(0xc8cfd8, wx, wy, -22.14, 3.15, 3.15, 0.18) // silver window surround frame
           box(0x1c3144, wx, wy, -22.24, 2.85, 2.85, 0.18, 168) // reflective tinted glass
@@ -1713,11 +1753,11 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
           box(0xf4d299, wx, wy + 1.0, -22.20, 2.2, 0.25, 0.06, 110) // warm ceiling glow inside mall
         }
       }
-      // Sleek architectural stainless soffit tension rail beneath 2F windows
-      box(0x889098, 6, 8.2, -23.1, 58, 0.22, 0.22)
-      for (let sx = -18; sx <= 30; sx += 9.6) box(0x6e7680, sx, 8.2, -22.6, 0.16, 0.16, 1.1)
+      // Sleek architectural stainless soffit tension rail beneath 2F ribbon window
+      box(0x889098, 6, 7.1, -22.9, 58, 0.18, 0.18)
+      for (let sx = -18; sx <= 30; sx += 9.6) box(0x6e7680, sx, 7.1, -22.5, 0.14, 0.14, 0.9)
 
-      // OPEN COVERED АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» UNDERCROFT (clean open view of parked coaches — NO grey wall slicing across buses!)
+      // OPEN COVERED АВТОВОКЗАЛ «ЦЭНТРАЛЬНЫ» UNDERCROFT (clean open view of parked coaches + diagonal yellow bay lines!)
       box(0x1b1f25, 6, 6.2, -8, 61, 0.65, 28, 56) // dark charcoal waffle-grid ceiling soffit
       for (let lx = -16; lx <= 28; lx += 11) {
         box(0xfff0c8, lx, 5.82, -13.5, 4.8, 0.08, 0.45, 110) // overhead warm bay LED strip lights
@@ -1727,21 +1767,37 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         box(0x243b4e, gx, 3.0, 5.85, 5.4, 4.4, 0.18, 168)
         box(0xa8b0b8, gx, 3.0, 5.75, 0.12, 4.45, 0.12)
       }
-      // Clean dark-granite & brushed-steel cylindrical support columns with numbered yellow departure tags
+      // Authentic twin champagne-gold / dark-middle-banded cylindrical portal columns (exact Yandex 2026!)
       for (let cx = -18; cx <= 30; cx += 9.6) {
-        g.cyl({ c: 0xbda274 }, cx, 1.6, -20.5, 0.62, 0.62, 9.2, 'y', 14)
+        g.cyl({ c: 0xc2ab82 }, cx, 1.6, -20.5, 0.60, 0.60, 9.2, 'y', 14)
+        g.cyl({ c: 0x262b32 }, cx, 3.1, -20.5, 0.63, 0.63, 0.95, 'y', 14) // dark middle collar band
+        g.cyl({ c: 0x22262c }, cx, 0.45, -20.5, 0.66, 0.66, 0.90, 'y', 14) // dark granite column base
         box(0x6e747c, cx, 6.0, -20.5, 1.65, 0.55, 1.65, 56)
-        box(0xf0c618, cx, 3.6, -21.18, 0.62, 0.88, 0.08, 110)
+        box(0xf0c618, cx, 4.1, -21.18, 0.62, 0.72, 0.08, 110)
       }
-      // Sleek low stainless safety bollards + raised yellow-edged passenger boarding strips (full unobstructed view of coaches!)
+      // Sleek low stainless bollards + dark wood/metal Bobruyskaya sidewalk benches & square litter bins + tactile yellow strip!
       for (let rx = -20; rx <= 32; rx += 3.2) {
         g.cyl({ c: 0xadb4bc }, rx, 0.46, -22.25, 0.09, 0.09, 0.92, 'y', 8)
         box(0xf2c818, rx, 0.78, -22.25, 0.20, 0.08, 0.20, 110)
+      }
+      box(0xe8c426, 6, 0.04, -23.6, 56, 0.03, 0.34) // continuous yellow tactile sidewalk warning strip (step_53_shot_3!)
+      for (const bnx of [-12, 2, 16, 28]) {
+        box(0x5c3e2a, bnx, 0.46, -22.9, 2.2, 0.10, 0.56, 56)
+        box(0x282c32, bnx - 0.85, 0.24, -22.9, 0.12, 0.44, 0.52)
+        box(0x282c32, bnx + 0.85, 0.24, -22.9, 0.12, 0.44, 0.52)
+        box(0x4a3428, bnx + 1.65, 0.38, -22.9, 0.42, 0.76, 0.42, 56) // square brown street trash bin
+      }
+      // Painted yellow bus-bay zigzag marking (1.17) along Bobruyskaya drop-off curb outside Avtovokzal!
+      for (let zx = -18; zx <= 32; zx += 3.6) {
+        box(0xf0c618, zx, 0.04, -25.2, 2.2, 0.03, 0.22, 0, 0.55)
+        box(0xf0c618, zx + 1.8, 0.04, -25.2, 2.2, 0.03, 0.22, 0, -0.55)
       }
       for (let bx = -18; bx <= 30; bx += 11.8) {
         box(0x9ea4ac, bx, 0.08, -12.6, 1.8, 0.16, 13.5, 56) // raised granite boarding island between buses
         box(0xf5c518, bx - 0.82, 0.17, -12.6, 0.14, 0.03, 13.4)
         box(0xf5c518, bx + 0.82, 0.17, -12.6, 0.14, 0.03, 13.4)
+        // Diagonal yellow bus parking bay stall guide lines on dark undercroft asphalt!
+        box(0xf2c618, bx + 5.6, 0.04, -13.2, 0.16, 0.03, 11.8, 0, 0.36)
       }
       // Crisp individual backlit destination gantries above each bus bay (typos FIXED!)
       const baySigns = [
@@ -1875,13 +1931,38 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
       box(emerald, vx + 11.4, 5.3, vz, 3.3, 0.22, 3.3, 110)
       sign('ЛІФТ · М3', vx + 11.4, 4.6, vz - 1.7, 2.6, 0.45, '#ffffff', '#16a34a', PI)
 
-      // ДС «Дружная» modern glass-and-steel bus/trolleybus turnaround shelter canopy (west/east bay strip)
+      // ДС «Дружная» modern glass-and-steel bus/trolleybus turnaround shelter canopy + 4 GROUNDED HD MAZ-303 / BKM-303T transit vehicles (exact Yandex 2026 step_94_shot_3!)
       const dx = 94, dz = -18
-      box(0x1f242c, dx, 3.7, dz, 32, 0.32, 5.2, 56)
-      box(0x88b0cc, dx, 3.52, dz, 31.4, 0.12, 4.8, 168)
-      for (let px = -14; px <= 14; px += 7) box(0x3a4048, dx + px, 1.8, dz + 1.8, 0.22, 3.6, 0.22)
-      box(0xf0c618, dx, 0.06, dz - 2.6, 32.2, 0.06, 0.32, 110)
-      sign('ДС «ДРУЖНАЯ» · ТРОЛ. 4, 20, 27, 44, 58 · АЎТ. 47С, 100', dx, 3.72, dz - 2.65, 24, 0.62, '#ffe066', '#141920', PI)
+      const [dwx, dwz] = toW(dx, dz)
+      const dOffY = ctx.H(dwx, dwz) - base // exact terrain height delta at ДС «Дружная» (zero floating!)
+      box(0xb4b0a8, dx, dOffY + 0.08, dz + 3.5, 48, 0.24, 16, 56) // clean brick-paver boarding island
+      box(0x1f242c, dx, dOffY + 3.7, dz, 32, 0.32, 5.2, 56)
+      box(0x88b0cc, dx, dOffY + 3.52, dz, 31.4, 0.12, 4.8, 168)
+      for (let px = -14; px <= 14; px += 7) box(0x3a4048, dx + px, dOffY + 1.8, dz + 1.8, 0.22, 3.6, 0.22)
+      box(0xf0c618, dx, dOffY + 0.21, dz - 2.6, 32.2, 0.04, 0.32, 110)
+      sign('ДС «ДРУЖНАЯ» · ТРОЛ. 4, 20, 27, 44, 58 · АЎТ. 47С, 100', dx, dOffY + 3.72, dz - 2.65, 24, 0.62, '#ffe066', '#141920', PI)
+      // Tall sleek galvanized lighting masts on ДС «Дружная» turnaround plaza
+      for (const lx0 of [dx - 22, dx + 22]) {
+        g.cyl({ c: 0x9aa2aa }, lx0, dOffY + 5.5, dz + 9, 0.12, 0.18, 11.0, 'y', 8)
+        box(0xfff4d4, lx0, dOffY + 11.0, dz + 8.2, 0.65, 0.14, 1.4, 110)
+      }
+      // 4 REAL HD Minsktrans Yellow МАЗ-303 Buses & Turquoise МАЗ-303Т Trolleybuses grounded to exact ctx.H(wx, wz) clear of crosswalk!
+      const druzhSpecs = [
+        { ox: dx - 9,  oz: dz - 5.4, type: 'maz303', num: '100', color: 0xf4c414, upperColor: 0xf4c414, accent: 0x161a20 },
+        { ox: dx + 6,  oz: dz - 5.4, type: 'maz303', num: '47С', color: 0xf4c414, upperColor: 0xf4c414, accent: 0x161a20 },
+        { ox: dx + 21, oz: dz - 5.4, type: 'bkm433', num: '4',   color: 0x18a89d, upperColor: 0xf0f4f8, accent: 0x14181e },
+        { ox: dx + 36, oz: dz - 5.4, type: 'maz303', num: '40',  color: 0xf4c414, upperColor: 0xf4c414, accent: 0x161a20 },
+      ]
+      for (const ds of druzhSpecs) {
+        const [bwx, bwz] = toW(ds.ox, ds.oz)
+        const by = ctx.H(bwx, bwz)
+        if (Street.buildTransitMesh) {
+          const v = Street.buildTransitMesh(T, { ...ds, title: 'Мінск · ДС Дружная', fleet: '303' })
+          v.group.position.set(bwx, by + 0.02, bwz)
+          v.group.rotation.y = -a + PI
+          ctx.group.add(v.group)
+        }
+      }
 
       // Hard OBB collision barriers (cars cannot drive into Minsk City Mall or Vokzalnaya pavilion!)
       Street.addBarrier?.('city_mall', ...toW(0, 0), a, 30, 23)
@@ -2134,6 +2215,19 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
         box(0x1b2b36, -42.8, 1.8, kz, 0.16, 1.9, 6.8, 168)
         box(0xe86e25, -46, 3.45, kz, 6.5, 0.28, 9.5, 110)
       }
+      // Arched translucent polycarbonate south entrance canopy + west retaining-wall stairs off ул. Дунина-Марцинкевича (Yandex 2026!)
+      for (let k = -4; k <= 4; k++) {
+        const angC = (k / 4) * 0.62
+        box(0xcfdce2, -16 + k * 1.95, 4.8 + cos(angC) * 1.35, 32.8, 2.05, 0.16, 5.6, 168)
+      }
+      for (const px0 of [-23.4, -8.6]) box(0xa8b0b8, px0, 2.5, 35.0, 0.30, 5.0, 0.30, 56)
+      // West retaining wall + exterior concrete staircase climbing from ул. Дунина-Марцинкевича onto Rakovsky upper promenade!
+      box(0x7c8084, -44.0, 0.85, 56.5, 18.0, 2.4, 0.55, 56)
+      box(0x1f5a34, -44.0, 2.35, 56.5, 18.0, 0.85, 0.12) // dark-green metal top guardrail
+      for (let st = 0; st < 9; st++) {
+        box(st % 2 ? 0xa6a39b : 0xb5b2aa, -42.5 + st * 0.58, 0.14 + st * 0.18, 59.0, 0.62, 0.36 + st * 0.18, 3.4, 56)
+      }
+      g.bar({ c: 0x1d5e32 }, [-42.5, 1.1, 60.5], [-37.3, 2.6, 60.5], 0.04)
       solid(0, 2, 24)
       solid(-46, 22, 5)
       finish()
@@ -2141,97 +2235,340 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
     1400,
   )
 
-  // ===== 7E-1B. ПР. ПУШКИНА, 33 (АРКАДА!) + ПР. ПУШКИНА, 37 (GREEN!) + УЛ. ДУНИНА-МАРЦИНКЕВИЧА, 10 (КРАСНЫЙ ДОМ + ЛЕСТНИЦА!) =====
-  // 1. пр. Пушкина, 33 — 9-story modernized M-335BK residential building with arched ground-floor arcade!
+  // ===== 7E-1B. 1:1 ПО ЯНДЕКС 2026: GREEN (ПР. ПУШКИНА, 37) + ВХОДНАЯ ЛЕСТНИЦА + ГОРКА С ПОВОРОТОМ НА ПАРКИНГ + ДУНИНА-МАРЦИНКЕВИЧА, 10 + ПР. ПУШКИНА, 33 («ЦИРЮЛЬНИКЪ» + АРКИ + ГОРКА!) =====
+  // 1. Супермаркет «Green» (пр. Пушкина, 37 — EXACT real OSM footprint (-4392.6, -780.2) + elevated parking deck + segmented concrete retaining wall + entrance stairs + curved turning ramp!)
   near(
-    -4157,
-    -952,
+    -4392.6,
+    -780.2,
     (ctx) => {
-      const a = 0.08
-      const { box, sign, solid, g, finish } = kit(ctx, -4157, -952, a)
-      // Elevated ground-floor commercial arcade plinth + proud rounded arches facing пр. Пушкина (-X)!
-      box(0xdedbd2, 0, 16.9, 0, 16.5, 23.6, 48, 56) // Floors 2–9 start at y=5.1m so full 5m ground arcade stays open!
-      box(0x9a9890, 0, 29.0, 0, 17.2, 0.7, 48.8, 56) // roof cornice parapet
-      box(0x262c34, 0.6, 2.55, 0, 14.8, 5.1, 47.4, 56) // recessed dark shop arcade wall
-      // 9 signature arched concrete columns & dark storefronts proud of upper facade (-X = -8.35)
-      for (let i = -4; i <= 4; i++) {
-        const az = i * 5.0
-        box(0xd5d2c8, -8.30, 2.5, az - 2.3, 1.15, 5.0, 0.85, 56)
-        g.tor({ c: 0xd5d2c8 }, -8.35, 3.6, az, 1.95, 0.34, 0, PI / 2, 0, PI, 14)
-        box(0x1b2d3e, -6.92, 2.15, az, 0.18, 3.6, 3.8, 168)
+      const a = -0.075 // Parallel to пр. Пушкина: +X = East toward avenue, -X = West toward Rakovsky, -Z = North toward Pushkinskaya, +Z = South toward Dunina-Martsinkevicha!
+      const { box, sign, solid, g, finish } = kit(ctx, -4392.6, -780.2, a)
+      const base = ctx.H(-4392.6, -780.2)
+      const toW = (lx, lz) => [-4392.6 + cos(a) * lx - sin(a) * lz, -780.2 + sin(a) * lx + cos(a) * lz]
+
+      // Measure sidewalk height at bottom of Green retaining wall along пр. Пушкина (lx = +61)
+      const [swX, swZ] = toW(61.0, 0)
+      const swY = ctx.H(swX, swZ)
+      const deckY = max(0.22, (swY + 2.35) - base)
+      Street.greenDeckLift = max(1.9, (base + deckY) - swY)
+
+      // A. Authentic 1:1 GREEN Supermarket Building (68m × 52m × 8.8m — light-grey horizontal ribbed metal + dark-green accent fascia, ZERO glowing cyan/white box!)
+      const wallGrey = 0xc5c9cc, darkCap = 0x2b3036, greenDark = 0x1d5e2e
+      box(wallGrey, 0, deckY + 4.3, 0, 67.5, 8.6, 51.5, 56)
+      box(darkCap, 0, deckY + 8.75, 0, 68.4, 0.55, 52.4, 56) // crisp dark parapet trim
+      // Horizontal corrugated cladding ribs along east (Pushkina) & south (Dunina-Martsinkevicha) walls
+      for (let ry = 1.2; ry <= 7.8; ry += 1.1) {
+        box(0xb2b7bb, 33.82, deckY + ry, 0, 0.08, 0.10, 51.6, 56)
+        box(0xb2b7bb, 0, deckY + ry, 25.82, 67.6, 0.10, 0.08, 56)
       }
-      sign('ПР. ПУШКІНА, 33  ·  ОПТЫКА · КВЕТКІ · СТУДЫЯ', -8.46, 5.45, 0, 28, 1.05, '#ffffff', '#2c3440', -PI / 2)
-      for (let fl = 2; fl <= 8; fl++) {
-        const fy = 3.2 + fl * 2.95
-        for (let wz = -19; wz <= 19; wz += 6.2) {
-          box(0x253442, -8.32, fy, wz, 0.16, 1.5, 2.2, 168)
-          box(0xc5c2b8, -8.55, fy - 0.55, wz, 0.85, 0.95, 2.8, 56)
+      // Signature dark forest-green horizontal accent stripe across east entrance wall (exact Yandex 2026 final_step_139.png!)
+      box(greenDark, 33.92, deckY + 5.15, 0, 0.28, 0.72, 52.0, 56)
+      box(greenDark, 0, deckY + 5.15, 25.92, 68.0, 0.72, 0.28, 56)
+      // Iconic recessed dark-green rooftop logo pavilion with crisp natural «Green» sign (NO over-bright emissive glare!)
+      box(greenDark, 32.8, deckY + 7.55, -2.0, 2.8, 3.6, 17.8, 56)
+      box(0xd8dcd8, 34.25, deckY + 7.55, -2.0, 0.14, 2.95, 16.2, 56)
+      sign('Green', 34.38, deckY + 7.55, -2.0, 15.2, 2.65, '#1e6e2e', '#e4e8e2', PI / 2)
+      // Ground-level dark-framed supermarket entrance vestibule & tenant storefronts (zoobazar · АПТЕКА · Формат)
+      for (let wz = -20; wz <= 20; wz += 6.5) {
+        box(0x262c34, 33.84, deckY + 2.15, wz, 0.22, 3.85, 5.5, 56)
+        box(0x1f3442, 33.94, deckY + 2.15, wz, 0.10, 3.45, 5.0, 168)
+      }
+      box(darkCap, 35.4, deckY + 4.35, -2.0, 3.2, 0.34, 14.5, 56) // entrance canopy
+      sign('zoobazar  ·  АПТЕКА  ·  ФОРМАТ', 34.05, deckY + 4.55, 14.5, 15.8, 0.92, '#ffffff', '#222830', PI / 2)
+      sign('37', 34.08, deckY + 6.35, 22.8, 1.8, 1.15, '#ffffff', '#1d56b8', PI / 2)
+
+      // B. ELEVATED PARKING DECK + TALL (~2.3m) GREY SEGMENTED CONCRETE-BLOCK RETAINING WALL ALONG ПР. ПУШКИНА (exact final_step_139.png!)
+      box(0x42464c, 45.8, deckY - 0.18, -3.0, 24.4, 0.44, 62.5, 56) // dark asphalt elevated parking deck
+      // Tall grey segmented concrete-block retaining wall on the east edge (lx = +57.8, lz = -34.2 .. +28.2)
+      const wallBotY = swY - base - 0.9
+      const wallTopY = deckY + 0.08
+      const wallH = max(2.2, wallTopY - wallBotY)
+      for (let seg = 0; seg < 16; seg++) {
+        const bz = -32.2 + seg * 3.9
+        const col = seg % 2 === 0 ? 0x7b7f83 : 0x73777b
+        box(col, 57.9, wallBotY + wallH * 0.5, bz, 0.62, wallH, 3.84, 56)
+        box(0x52565a, 58.24, wallBotY + wallH * 0.5, bz + 1.92, 0.06, wallH, 0.06) // vertical block seam
+      }
+      // Horizontal segmented block course lines & concrete top coping cap + metal safety guardrail!
+      for (let c = 1; c <= 4; c++) {
+        box(0x5a5e62, 58.24, wallBotY + (wallH * c) / 5, -3.0, 0.06, 0.05, 62.4)
+      }
+      box(0x989ca0, 57.9, wallTopY + 0.07, -3.0, 0.78, 0.14, 62.8, 56) // coping stones
+      box(0x6e747a, 57.9, wallTopY + 0.88, -3.0, 0.07, 0.07, 62.4) // top guardrail
+      box(0x6e747a, 57.9, wallTopY + 0.48, -3.0, 0.05, 0.05, 62.4) // mid guardrail
+      for (let pz = -33; pz <= 27; pz += 3.0) box(0x686e74, 57.9, wallTopY + 0.48, pz, 0.07, 0.92, 0.07)
+
+      // Painted parking stalls + 9 realistic parked cars along the top of the retaining wall (exact final_step_139.png!)
+      const carCols = [0xdde2e6, 0x262a30, 0x8f2428, 0x3b4d62, 0xc2c6ca, 0x1e2228, 0x62686e, 0xe8ecf0, 0x2e4a3a]
+      for (let ci = 0; ci < 9; ci++) {
+        const cz0 = -28.0 + ci * 6.4
+        box(0xe4e8ec, 52.8, deckY + 0.06, cz0 - 3.0, 5.2, 0.02, 0.14) // stall stripe
+        const cc = carCols[ci % carCols.length]
+        box(cc, 53.6, deckY + 0.62, cz0, 4.35, 0.78, 1.78, 56) // car body
+        box(cc, 53.2, deckY + 1.18, cz0, 2.25, 0.56, 1.56, 56) // car cabin
+        box(0x182634, 53.2, deckY + 1.18, cz0, 2.30, 0.46, 1.50, 168) // car windows
+        for (const wx0 of [-1.3, 1.3]) for (const wz0 of [-0.88, 0.88]) g.cyl({ c: 0x1a1d22 }, 53.6 + wx0, deckY + 0.34, cz0 + wz0, 0.32, 0.32, 0.22, 'z', 8)
+      }
+
+      // C. PEDESTRIAN ENTRANCE STAIRCASE («лестница, где человек заходит» — EXACT real OSM (-4353.8,-820.7)->(-4333.1,-822.0), matching final_step_139.png!)
+      // Local coords: top lx = +37.5 -> bottom lx = +59.5, centered at lz = -37.2 (right at north end of retaining wall!)
+      const stTopX = 38.0, stBotX = 59.5, stZ = -37.2, stW = 3.8, stN = 18
+      const [stBotWX, stBotWZ] = toW(stBotX, stZ)
+      const stBotY = ctx.H(stBotWX, stBotWZ) - base
+      const stDrop = max(1.6, deckY - stBotY)
+      for (let i = 0; i < stN; i++) {
+        const t = i / stN
+        const sx = stTopX + (i + 0.5) * ((stBotX - stTopX) / stN)
+        const sy = deckY - t * stDrop
+        const stepDepth = (stBotX - stTopX) / stN + 0.05
+        box(i % 2 ? 0xaba8a0 : 0xb8b5ad, sx, sy - 0.9, stZ, stepDepth, 1.85, stW, 56)
+        box(0x4e5258, sx + stepDepth * 0.44, sy + 0.01, stZ, 0.06, 0.02, stW - 0.08)
+      }
+      box(0xe8c426, stTopX - 0.3, deckY + 0.04, stZ, 0.45, 0.03, stW - 0.2)
+      box(0xe8c426, stBotX + 0.3, stBotY + 0.04, stZ, 0.45, 0.03, stW - 0.2)
+      // Concrete cheek walls + 3 continuous galvanized tubular handrails (left, center, right — exact final_step_139.png!)
+      const stLen = hypot(stBotX - stTopX, stDrop)
+      const stPitch = Math.atan2(-stDrop, stBotX - stTopX)
+      for (const hz of [stZ - stW * 0.5 - 0.16, stZ + stW * 0.5 + 0.16]) {
+        box(0x8c9094, (stTopX + stBotX) * 0.5, (deckY + stBotY) * 0.5 - 0.3, hz, stLen + 0.2, 1.25, 0.30, 56, stPitch)
+      }
+      for (const hz of [stZ - stW * 0.5 + 0.12, stZ, stZ + stW * 0.5 - 0.12]) {
+        g.bar({ c: 0xbac2ca }, [stTopX, deckY + 0.95, hz], [stBotX, stBotY + 0.95, hz], 0.036)
+        g.bar({ c: 0xbac2ca }, [stTopX, deckY + 0.52, hz], [stBotX, stBotY + 0.52, hz], 0.024)
+        for (let p = 0; p <= 5; p++) {
+          const fp = p / 5
+          box(0xbac2ca, stTopX + fp * (stBotX - stTopX), deckY - fp * stDrop + 0.48, hz, 0.048, 0.96, 0.048)
         }
       }
-      solid(0, 0, 14)
-      finish()
-    },
-    1400,
-  )
-
-  // 2. пр. Пушкина, 37 — Супермаркет «Green» (signature bright lime-green fascia & glowing logo!)
-  near(
-    -4105,
-    -818,
-    (ctx) => {
-      const a = 0.08
-      const { box, sign, solid, finish } = kit(ctx, -4105, -818, a)
-      box(0xe2e4e6, 0, 4.8, 0, 22, 9.6, 42, 56) // crisp light-grey modern retail volume
-      box(0x2b3036, 0, 0.55, 0, 22.4, 1.2, 42.4, 56)
-      // Vivid signature GREEN supermarket band wrapping west (-X) & north (-Z)
-      box(0x6ec62c, -11.3, 8.2, 0, 0.85, 2.1, 43.2, 110)
-      box(0x6ec62c, 0, 8.2, -21.3, 23.2, 2.1, 0.85, 110)
-      // Crisp dark-framed panoramic retail glazing with warm interior tint & mullions
-      for (let wz = -16; wz <= 16; wz += 6.4) {
-        box(0x262d36, -11.08, 2.4, wz, 0.18, 3.7, 5.4, 56)
-        box(0x203846, -11.18, 2.4, wz, 0.12, 3.3, 4.9, 168)
-        box(0x3a424c, -11.24, 2.4, wz, 0.08, 3.3, 0.12, 56)
+      // Sculpted green grassy slope hugging the hillside north of the staircase (matching final_step_139.png!)
+      for (let gi = 0; gi < 8; gi++) {
+        const gt = gi / 7
+        const gx = stTopX + gt * (stBotX - stTopX)
+        const gy = deckY - gt * stDrop
+        box(0x3a6428, gx, gy - 0.65, stZ - 8.5, 3.2, 1.3, 13.0, 56, stPitch * 0.95)
       }
-      box(0x262b32, -12.6, 4.2, 0, 3.2, 0.35, 12.5, 56)
-      sign('GREEN', -11.82, 8.25, 0, 13.5, 1.75, '#ffffff', '#6ec62c', -PI / 2)
-      sign('GREEN  ·  ФРУНЗЕНСКІ', 0, 8.25, -21.82, 14.5, 1.65, '#ffffff', '#6ec62c', PI)
-      solid(0, 0, 14)
+
+      // D. CURVED HILLSIDE DRIVEWAY RAMP TURNING ONTO THE PARKING DECK («горка с поворотом на паркинг» — EXACT OSM service way (-4352.1,-712.3)->(-4353.8,-736.9)->(-4336.8,-755.8)!)
+      // Transform exact OSM ramp curve into Green local coordinates & build smooth banked asphalt ramp + retaining walls + curbs!
+      const rampWorld = [
+        [-4352.1, -714.5], // bottom off ул. Дунина-Марцинкевича
+        [-4353.2, -724.0],
+        [-4353.8, -734.5],
+        [-4350.2, -742.5], // smooth right-hand curve up the hill!
+        [-4343.5, -748.2],
+        [-4338.8, -752.0],
+        [-4338.2, -758.5], // merges seamlessly onto Green elevated parking deck!
+      ]
+      const toLocal = (wx, wz) => {
+        const ddx = wx - -4392.6, ddz = wz - -780.2
+        return [cos(a) * ddx + sin(a) * ddz, -sin(a) * ddx + cos(a) * ddz]
+      }
+      const rBotH = ctx.H(rampWorld[0][0], rampWorld[0][1]) - base
+      for (let i = 0; i < rampWorld.length - 1; i++) {
+        const [x0, z0] = toLocal(...rampWorld[i])
+        const [x1, z1] = toLocal(...rampWorld[i + 1])
+        const f0 = i / (rampWorld.length - 1), f1 = (i + 1) / (rampWorld.length - 1)
+        const s0 = f0 * f0 * (3 - 2 * f0), s1 = f1 * f1 * (3 - 2 * f1)
+        const y0 = rBotH + s0 * (deckY - rBotH)
+        const y1 = rBotH + s1 * (deckY - rBotH)
+        const xm = (x0 + x1) * 0.5, zm = (z0 + z1) * 0.5, ym = (y0 + y1) * 0.5
+        const segL = hypot(x1 - x0, z1 - z0)
+        const yaw = Math.atan2(z1 - z0, x1 - x0)
+        const pitch = Math.atan2(y1 - y0, segL)
+        // Wide banked asphalt carriageway (7.4m wide) + concrete retaining foundation underneath (zero floating!)
+        const sub = new T.Group()
+        const [wmx, wmz] = toW(xm, zm)
+        sub.position.set(wmx, base + ym, wmz)
+        sub.rotation.order = 'YXZ'
+        sub.rotation.y = -a - yaw
+        sub.rotation.z = pitch
+        const rMat = new T.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.92, metalness: 0.02 })
+        const cMat = new T.MeshStandardMaterial({ color: 0x868a90, roughness: 0.88, metalness: 0.02 })
+        const deckM = new T.Mesh(new T.BoxGeometry(segL + 1.2, 0.34, 7.4), rMat)
+        deckM.position.y = -0.14; deckM.layers.enable(1); sub.add(deckM)
+        // Concrete embankment skirt below ramp so sides look solidly built into the hill!
+        const skirtM = new T.Mesh(new T.BoxGeometry(segL + 1.0, 2.8, 7.6), cMat)
+        skirtM.position.y = -1.65; skirtM.layers.enable(1); sub.add(skirtM)
+        // Left & right raised granite curbs + reflective roadside posts along curve
+        for (const sd of [-1, 1]) {
+          const cb = new T.Mesh(new T.BoxGeometry(segL + 0.8, 0.28, 0.34), cMat)
+          cb.position.set(0, 0.14, sd * 3.72); cb.layers.enable(1); sub.add(cb)
+        }
+        // Crisp white directional painted arrow on curve
+        if (i === 1 || i === 3) {
+          const arr = new T.Mesh(new T.BoxGeometry(2.4, 0.03, 0.32), new T.MeshBasicMaterial({ color: 0xeef2f6 }))
+          arr.position.set(0, 0.05, 0); sub.add(arr)
+        }
+        ctx.group.add(sub)
+      }
+      // West branch curb & paved ramp linking Green ramp top to Rakovsky Kirmash parking (-4362.7,-744.0 -> -4430.6,-738.2)
+      box(0x3b3f46, 0, deckY - 0.18, 34.0, 68.0, 0.42, 10.5, 56)
+      // South service yard dark-green vertical-picket metal fence & small green-roofed guard booth along ул. Дунина-Марцинкевича (exact step_80_shot_2!)
+      box(0x8a877e, -16, 0.45, 55.5, 86.0, 1.1, 0.48, 56) // stone retaining curb north of street
+      box(0x1f5634, -16, 1.55, 55.5, 86.0, 1.3, 0.12) // dark-green fence band
+      for (let fx = -58; fx <= 26; fx += 2.6) box(0x18462a, fx, 1.55, 55.5, 0.08, 1.35, 0.14)
+      // Small cream guard booth with dark-green pitched roof (exact Yandex 2026 step_80_shot_2 center!)
+      box(0xe4dec8, -36, 1.45, 52.8, 3.2, 2.6, 2.8, 56)
+      box(0x1d5836, -36, 3.05, 52.8, 3.8, 0.72, 3.4, 56)
+      box(0x223442, -36, 1.65, 54.24, 1.8, 1.1, 0.08, 168)
+
+      solid(0, 0, 26)
+      Street.addBarrier?.('green_37', ...toW(0, 0), a, 34.5, 26.2)
       finish()
     },
     1400,
   )
 
-  // 3. ул. Дунина-Марцинкевича, 10 — 12-story clay-red brick residential tower (1988) + exterior staircase!
+  // 2. ул. Дунина-Марцинкевича, 10 — EXACT real OSM (-4350.0, -686.8) 12-story red-orange brick tower + hillside stairs (ZERO road overlap!)
   near(
-    -4478,
-    -718,
+    -4350.0,
+    -686.8,
     (ctx) => {
-      const a = -0.06
-      const { box, sign, solid, g, finish } = kit(ctx, -4478, -718, a)
-      box(0x9b4432, 0, 18.0, 0, 32, 36, 16, 56) // authentic clay-red brick 12-story tower
-      box(0xded9cf, 0, 36.2, 0, 32.8, 0.9, 16.8, 56) // crisp white-stone upper cornice
-      box(0x4b4642, 0, 1.2, 0, 32.6, 2.4, 16.6, 56) // dark stone base
+      const a = -0.075 // Local -Z = North toward ул. Дунина-Марцинкевича (road at z=-712.3, 12.5m clear north of facade!)
+      const { box, sign, solid, g, finish } = kit(ctx, -4350.0, -686.8, a)
+      const base = ctx.H(-4350.0, -686.8)
+      const toW = (lx, lz) => [-4350.0 + cos(a) * lx - sin(a) * lz, -686.8 + sin(a) * lx + cos(a) * lz]
+
+      // 12-story authentic red-orange brick residential tower (26.4m × 26.8m × 36.8m — exact OSM X=[-4363.9..-4336.3], Z=[-698.1..-669.3]!)
+      box(0xa64632, 0, 18.2, 0, 26.2, 36.4, 26.4, 56)
+      box(0xe6e1d7, 0, 36.8, 0, 27.0, 1.0, 27.2, 56) // crisp cream-white roof parapet crown
+      box(0x524c48, 0, 0.6, 0, 26.8, 3.8, 27.0, 56) // grounded dark granite hillside base
       for (let fl = 1; fl <= 11; fl++) {
-        const fy = 1.6 + fl * 2.95
-        for (let wx = -12; wx <= 12; wx += 4.8) {
-          box(0xf0eee8, wx, fy, -8.14, 2.4, 1.65, 0.16, 56)
-          box(0x20303e, wx, fy, -8.24, 2.0, 1.38, 0.12, 168)
-          box(0xf0eee8, wx, fy, 8.14, 2.4, 1.65, 0.16, 56)
-          box(0x20303e, wx, fy, 8.24, 2.0, 1.38, 0.12, 168)
+        const fy = 1.8 + fl * 2.95
+        for (let wx = -9.6; wx <= 9.6; wx += 4.8) {
+          for (const sd of [-1, 1]) {
+            box(0xf0eee8, wx, fy, sd * 13.28, 2.35, 1.65, 0.16, 56)
+            box(0x203240, wx, fy, sd * 13.38, 1.98, 1.38, 0.12, 168)
+            box(0xf0eee8, sd * 13.18, fy, wx, 0.16, 1.65, 2.35, 56)
+            box(0x203240, sd * 13.28, fy, wx, 0.12, 1.38, 1.98, 168)
+          }
         }
-        // White-trimmed vertical recessed loggia stacks aligned squarely beneath wx = -7.2 & +7.2!
-        for (const lx of [-7.2, 7.2]) {
-          box(0xe8e4dc, lx, fy - 0.55, -8.55, 3.6, 0.92, 1.1, 56)
+        // Recessed white-trimmed vertical balcony/loggia stacks
+        for (const lx of [-4.8, 4.8]) {
+          box(0xe6e2da, lx, fy - 0.55, -13.68, 3.5, 0.92, 0.95, 56)
+          box(0xe6e2da, lx, fy - 0.55, 13.68, 3.5, 0.92, 0.95, 56)
         }
       }
-      // Sloped concrete/granite exterior staircase beside the hillside entrance
+      sign('10', 10.5, 4.2, -13.45, 1.8, 1.15, '#ffffff', '#1d4ed8', PI)
+      sign('ДУНІНА-МАРЦІНКЕВІЧА, 10', -2.0, 3.6, -13.45, 8.8, 0.72, '#ffffff', '#1d4ed8', PI)
+
+      // Straight multi-flight concrete staircase climbing the grassy hillside from ул. Дунина-Марцинкевича (z=-708) up to house #10 plateau (z=-698)!
+      const [nbX, nbZ] = toW(0, -21.5)
+      const nDrop = max(1.0, base - ctx.H(nbX, nbZ) + 0.55)
+      for (let st = 0; st < 10; st++) {
+        const sz = -14.2 - st * 0.72
+        const sy = 0.25 - (st / 10) * nDrop
+        box(st % 2 ? 0xa8a59d : 0xb8b5ad, 0, sy - 0.65, sz, 4.4, 1.35, 0.76, 56)
+      }
+      for (const hx of [-2.25, 2.25]) {
+        box(0x888c90, hx, 0.05 - nDrop * 0.5, -17.8, 0.34, 1.15, 7.6, 56)
+        g.bar({ c: 0xc2cad2 }, [hx * 0.94, 1.15, -14.0], [hx * 0.94, 1.15 - nDrop, -21.4], 0.036)
+      }
+      // Exact real OSM west exterior staircase beside house #10: (-4366.7,-677.0)->(-4367.3,-684.5) (local lx = -16.8, lz = -2..+10)
       for (let st = 0; st < 8; st++) {
-        box(0xb6b2aa, -2.0, 0.10 + (7 - st) * 0.14, -9.2 - st * 0.52, 4.8, 0.22 + (7 - st) * 0.14, 0.54, 56)
+        box(st % 2 ? 0xa8a59d : 0xb6b3ab, -16.6, -0.15 + st * 0.14, -2.5 + st * 0.92, 3.2, 0.9, 0.96, 56)
       }
-      g.bar({ c: 0xcbd5e1 }, [-4.3, 1.5, -9.0], [-4.3, 0.7, -13.2], 0.036)
-      g.bar({ c: 0xcbd5e1 }, [0.3, 1.5, -9.0], [0.3, 0.7, -13.2], 0.036)
-      sign('10', -13.5, 4.2, -8.25, 1.8, 1.2, '#ffffff', '#1d4ed8', PI)
-      solid(0, 0, 13)
+      for (const hx of [-18.1, -15.1]) g.bar({ c: 0xc2cad2 }, [hx, 0.75, -2.5], [hx, 1.85, 4.8], 0.034)
+
+      solid(0, 0, 14)
+      Street.addBarrier?.('dm_10', ...toW(0, 0), a, 13.8, 13.8)
+      finish()
+    },
+    1400,
+  )
+
+  // 3. пр. Пушкина, 33 («Салон красоты ЦирюльникЪ» + 2-эт. пешеходные арки, где люди ходят + горка и подпорная стена из бутового камня + лестницы!)
+  // Anchored on EXACT OSM east facade line (-4321.6,-597.8) -> (-4315.4,-513.5), proud in front of wall so arches, stairs & «ЦирюльникЪ» are 100% visible!
+  near(
+    -4318.2,
+    -555.0,
+    (ctx) => {
+      const a = -0.073 // Exact east-wall tangent: lx = 0 is OSM east wall, +X = East toward пр. Пушкина (13.8m clear to road curb!)
+      const { box, sign, solid, g, finish } = kit(ctx, -4318.2, -555.0, a)
+      const base = ctx.H(-4318.2, -555.0)
+      const toW = (lx, lz) => [-4318.2 + cos(a) * lx - sin(a) * lz, -555.0 + sin(a) * lx + cos(a) * lz]
+      const terrY = 1.38 // elevated terrace height above sidewalk
+
+      // A. Continuous 84m Rough Fieldstone (Бутовый камень / Rubble Masonry) Retaining Wall + Grassy Hillside Bank («горка к дому Пушкина, 33», exact step_80_shot_1!)
+      // Positioned cleanly at lx = +7.4 (6+m clear west of пр. Пушкина curb!), with stair openings at lz in [-24..-18] and [+4..+10]!
+      const wallSegs = [[-40, -24.2], [-17.8, 3.8], [10.2, 42]]
+      for (const [z0, z1] of wallSegs) {
+        const len = z1 - z0, zm = (z0 + z1) * 0.5
+        const [wmX, wmZ] = toW(7.4, zm)
+        const wDy = ctx.H(wmX, wmZ) - base
+        box(0x887f74, 7.4, wDy + terrY * 0.5 - 0.1, zm, 0.68, terrY + 0.55, len, 56) // rubble-stone retaining wall core
+        for (let fz = z0 + 0.6; fz < z1 - 0.4; fz += 1.45) {
+          for (let row = 0; row < 3; row++) {
+            const stCol = (Math.floor(fz * 3 + row) % 3 === 0) ? 0x776e64 : (row % 2 ? 0x9b9184 : 0x6c655c)
+            box(stCol, 7.76, wDy + 0.28 + row * 0.40, fz + (row % 2) * 0.35, 0.10, 0.34, 1.12, 56)
+          }
+        }
+        box(0xa6a198, 7.4, wDy + terrY + 0.12, zm, 0.84, 0.14, len + 0.1, 56) // coping stones
+        // Sloped green grassy embankment («горка») behind fieldstone wall up to raised walkway
+        box(0x3a6428, 5.4, wDy + terrY - 0.22, zm, 3.6, 0.55, len, 56, 0.08)
+      }
+      // Raised concrete pedestrian promenade hugging front of house #33 (lx = +0.5 .. +5.2)
+      box(0xa9a69e, 2.8, terrY - 0.18, 1.0, 4.8, 0.42, 82, 56)
+
+      // B. Two Wide Straight Concrete Staircases with Dark-Red Tubular Handrails rising through the fieldstone wall (exact step_80_shot_1!)
+      for (const stZ of [-21.0, 7.0]) {
+        const stW = 5.4
+        const [sbX, sbZ] = toW(8.5, stZ)
+        const sbDy = ctx.H(sbX, sbZ) - base
+        for (let i = 0; i < 8; i++) {
+          const sx = 8.4 - i * 0.54
+          const sy = sbDy + (i + 1) * (terrY / 8)
+          box(i % 2 ? 0xaba8a0 : 0xb9b6ae, sx, sy * 0.5 - 0.15, stZ, 0.58, max(0.35, sy - sbDy + 0.35), stW, 56)
+        }
+        // Flared stone cheek walls & signature DARK-RED metal pipe handrails (exact Yandex 2026 step_80_shot_1!)
+        for (const dz of [-stW * 0.5 - 0.15, stW * 0.5 + 0.15]) {
+          box(0x7c6f64, 6.4, sbDy + terrY * 0.55, stZ + dz, 4.6, 0.95, 0.32, 56, -0.26)
+          g.bar({ c: 0x992422 }, [8.4, sbDy + 1.02, stZ + dz * 0.9], [4.2, sbDy + terrY + 1.02, stZ + dz * 0.9], 0.038)
+          g.bar({ c: 0x992422 }, [8.4, sbDy + 0.58, stZ + dz * 0.9], [4.2, sbDy + terrY + 0.58, stZ + dz * 0.9], 0.026)
+        }
+        box(0x992422, 4.2, sbDy + terrY + 0.95, stZ - 5.2, 0.06, 0.06, 4.8)
+        box(0x992422, 4.2, sbDy + terrY + 0.52, stZ - 5.2, 0.04, 0.04, 4.8)
+      }
+
+      // C. TWO PROUD 2-STORY TRAPEZOIDAL SALMON-BEIGE PEDESTRIAN ARCHWAYS («арки, где люди ходят» — 100% clean open dark through-passage!)
+      const salmonArch = 0xc9a38d, warmBeige = 0xd8d0c2
+      for (const az of [-21.0, 7.0]) {
+        // Massive 2-story trapezoidal salmon-beige masonry portal framing the open walk-through arch
+        box(salmonArch, 1.35, terrY + 3.25, az - 3.7, 2.5, 6.5, 1.55, 56) // north arch pier
+        box(salmonArch, 1.35, terrY + 3.25, az + 3.7, 2.5, 6.5, 1.55, 56) // south arch pier
+        box(salmonArch, 1.35, terrY + 5.85, az, 2.6, 1.55, 9.0, 56)       // wide 2-story arch lintel
+        // Signature angled trapezoidal haunches inside top arch corners (exact Yandex 2026 step_80_shot_1!)
+        box(salmonArch, 1.35, terrY + 4.80, az - 2.45, 2.4, 1.35, 1.30, 56, 0, 0.54)
+        box(salmonArch, 1.35, terrY + 4.80, az + 2.45, 2.4, 1.35, 1.30, 56, 0, -0.54)
+        // Deep recessed dark walkthrough tunnel interior proud of OSM wall so zero windows poke through!
+        box(0x1b1918, 0.68, terrY + 2.70, az, 0.36, 5.4, 6.2, 56)         // deep shadowed through-passage depth
+        box(0x2a2725, 1.25, terrY + 5.05, az, 2.1, 0.16, 5.9, 56)         // recessed archway ceiling soffit
+        box(0xffe6b0, 1.40, terrY + 4.95, az, 1.5, 0.12, 1.5, 110)        // warm overhead archway lamp
+        box(0x9a968e, 1.45, terrY - 0.08, az, 2.8, 0.24, 5.8, 56)         // paved walkthrough floor
+        // Realistic pedestrians walking through & beside the archway!
+        for (const [px0, pz0, coat] of [[1.55, az - 0.65, 0x26384e], [2.9, az + 1.05, 0x842c34]]) {
+          box(0x1e222a, px0, terrY + 0.42, pz0 - 0.12, 0.16, 0.82, 0.16, 56)
+          box(0x1e222a, px0, terrY + 0.42, pz0 + 0.12, 0.16, 0.82, 0.16, 56)
+          box(coat, px0, terrY + 1.12, pz0, 0.30, 0.66, 0.46, 56)
+          g.sph({ c: 0xe6bfa0 }, px0, terrY + 1.62, pz0, 0.14, [1, 1.08, 1], 8)
+        }
+      }
+
+      // D. САЛОН КРАСОТЫ «ЦИРЮЛЬНИКЪ» (Proud storefront directly beside north archway & stairs at lz = -9.5, exact step_80_shot_1!)
+      box(warmBeige, 0.75, terrY + 2.35, -9.5, 1.8, 4.7, 11.4, 56)
+      box(0x1a2c3c, 1.70, terrY + 1.65, -9.5, 0.14, 2.9, 9.6, 168)        // glazed salon storefront & doors
+      box(0xffe8bc, 1.48, terrY + 1.75, -9.5, 0.10, 2.4, 8.8, 110)        // warm salon interior light
+      // Signature bright crimson-red «ЦирюльникЪ» fascia signboard + blue oval Minsk house badge «33»!
+      box(0xc81d25, 1.78, terrY + 3.55, -9.5, 0.24, 1.06, 10.6, 56)
+      sign('ЦИРЮЛЬНИКЪ  ·  САЛОН КРАСОТЫ', 1.94, terrY + 3.55, -9.5, 10.2, 0.90, '#ffffff', '#c81d25', PI / 2)
+      sign('33', 1.94, terrY + 4.95, -16.2, 1.75, 1.12, '#ffffff', '#1d56b8', PI / 2)
+      // Adjacent dark-glass «Дуніна-Марцінкевіча» bus shelter along the avenue sidewalk (north end, lx = +10.2, lz = -46)
+      const [bsX, bsZ] = toW(10.2, -46.0)
+      const bsDy = ctx.H(bsX, bsZ) - base
+      box(0x22262c, 10.2, bsDy + 1.42, -46.0, 1.8, 2.7, 5.2, 56)
+      box(0x284054, 9.35, bsDy + 1.42, -46.0, 0.10, 2.3, 4.8, 168)
+      sign('ДУНІНА-МАРЦІНКЕВІЧА', 11.15, bsDy + 2.62, -46.0, 4.8, 0.42, '#ffffff', '#1c222a', PI / 2)
+
       finish()
     },
     1400,
@@ -2660,8 +2997,7 @@ Street.registerMinsk = (register, Geometry, T, uniforms, shader) => {
   }
 
   facade(-846, 3670, 'Авиа Молл', 'mall', 0.45, -0.89)
-  facade(-4393, -790, 'GREEN', 'green', 1, -0.15)
-  facade(-4525, -783, 'Раковский Кирмаш', 'rak', 0, 1)
+  // Green (пр. Пушкина, 37) and Раковский Кирмаш (ул. Дунина-Марцинкевича, 11) now use full 1:1 custom PBR geometry above!
   facade(-4435, -920, 'Орбита', 'hotel', 1, 0)
   city.cinemas.push([-4514, -961, 'Аврора'], [-910, -1080, 'Москва'], [-1222, -559, 'Беларусь'])
   for (const [x, z, n] of city.cinemas) if(n!=='Аврора') facade(x, z, n, 'cinema')

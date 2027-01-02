@@ -72772,6 +72772,7 @@ L+=sk*vec3(.10,.035,.02)*max(0.,.5-abs(n))*uSun;float r=pow(1.-max(dot(N,V),0.),
     $a = null,
     dc = [];
   function pb(n, e) {
+    if (!Po?.set?.has(Math.floor(n / 20) + "_" + Math.floor(e / 20))) return;
     let t = n + "," + e;
     lf.has(t) || ng.has(t) || (ng.add(t), dc.push([n, e, t]));
   }
@@ -76659,6 +76660,15 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   var He = (n, e, t) => (n < e ? e : n > t ? t : n),
     Ot = (n, e, t) => n + (e - n) * t;
   function g1(n, e, t = 6, i = null) {
+    let wx0 = n + j.ox,
+      wz0 = e + j.oz;
+    if (wx0 > 220000 && Street.snapRussiaRoad) {
+      let rs = Street.snapRussiaRoad(wx0, wz0, i);
+      if (rs) return { x: rs.x - j.ox, z: rs.z - j.oz, a: rs.a };
+    }
+    if (wx0 > 221000 || wx0 < -295000 || wz0 < -235000 || wz0 > 240000) {
+      return { x: n, z: e, a: i ?? 0 };
+    }
     let s = null;
     if (i !== null) {
       let v = Math.floor(n / 32),
@@ -79588,7 +79598,10 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   function bN(n) {
     if (((jx += n), jx < 0.033)) return;
     jx = 0;
-    if (b.x + j.ox > 221000) return;
+    if (b.x + j.ox > 221000) {
+      Street.updateMapHud?.();
+      return;
+    }
     let e = wt("#mm"),
       t = e.getContext("2d"),
       w = e.width || 600,
@@ -79778,9 +79791,18 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       (z.uBase.value = _2(t, i)),
       _e.position.set(t, z.uBase.value + 2, i),
       Ih(t, i, _e.position));
-    let s = qh(t, i);
-    ((wt("#trip i").style.transform = "scaleX(" + s + ")"),
-      (s > 0.985 || (e.gx > 395e3 && e.t > 0.65) || (e.t > 40 && s > 0.8)) &&
+    let regK =
+        Math.floor(Math.floor(e.gx / Vt) / 20) +
+        "_" +
+        Math.floor(Math.floor(e.gz / Vt) / 20),
+      outBY = e.gx > 221000 || !Po?.set?.has(regK),
+      s = qh(t, i),
+      prog = outBY ? Math.max(s, Math.min(1, e.t / 0.65)) : Math.max(s, Math.min(0.95, e.t / 8));
+    ((wt("#trip i").style.transform = "scaleX(" + prog + ")"),
+      (s > 0.985 ||
+        (outBY && (s > 0.92 || e.t > 0.7)) ||
+        (e.t > 6.5 && s > 0.5) ||
+        e.t > 12.0) &&
         ((yc = null),
         (Se.live = 1),
         (_r = { n: 0, t: 0 }),

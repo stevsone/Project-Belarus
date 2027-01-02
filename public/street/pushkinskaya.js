@@ -24,6 +24,22 @@
   Street.pushkinGymBotY = 26.42
 
   Street.pushkinStep = (wx, wz, ground) => {
+    // 1. Walkable Green (пр. Пушкина, 37) entrance stairs: (-4353.8, -820.7) top -> (-4333.1, -822.0) bottom!
+    if (wx >= -4355.5 && wx <= -4331.5 && wz >= -824.8 && wz <= -817.8) {
+      const f = min(1, max(0, (-4333.1 - wx) / 20.7))
+      const topLift = Street.greenDeckLift ?? 2.35
+      return max(ground, ground + f * topLift)
+    }
+    // 2. Walkable пр. Пушкина, 33 fieldstone-wall stairs («ЦирюльникЪ» terrace): x in [-4316..-4308], z in [-580..-571] & [-552..-543]
+    if (wx >= -4316.5 && wx <= -4308.0 && ((wz >= -580.5 && wz <= -571.0) || (wz >= -552.5 && wz <= -543.0))) {
+      const f = min(1, max(0, (-4309.0 - wx) / 6.2))
+      return max(ground, ground + f * 1.38)
+    }
+    // 3. Walkable ул. Дунина-Марцинкевича, 10 hillside stairs: x in [-4356..-4344], z in [-708..-698]
+    if (wx >= -4356.0 && wx <= -4344.0 && wz >= -708.5 && wz <= -698.0) {
+      const f = min(1, max(0, (wz - -708.0) / 9.5))
+      return max(ground, ground + f * 1.45)
+    }
     const dx = wx - GX0,
       dz = wz - GZ0
     if (abs(dx) > 72 || abs(dz) > 68) return ground

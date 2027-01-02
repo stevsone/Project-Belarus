@@ -1020,6 +1020,35 @@
 
   Street.isOnRussiaRoad = (wx, wz) => wx > 218000 && distToRussiaRoad(wx, wz) <= 3.5
 
+  // Snap teleport coordinates in Russia cleanly onto nearest M1 / Moscow OSM road if within 240m
+  Street.snapRussiaRoad = (wx, wz, yaw = null) => {
+    if (wx <= 220000) return null
+    const g = ensureRoadGrid()
+    const gx0 = Math.floor(wx / GRID_CELL), gz0 = Math.floor(wz / GRID_CELL)
+    let bestD = 240, best = null
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        const list = g.get((gx0 + dx) * 65536 + (gz0 + dz))
+        if (!list) continue
+        for (let i = 0; i < list.length; i++) {
+          const [x1, z1, x2, z2] = list[i]
+          const sdx = x2 - x1, sdz = z2 - z1, l2 = sdx * sdx + sdz * sdz || 1
+          let t = ((wx - x1) * sdx + (wz - z1) * sdz) / l2
+          if (t < 0) t = 0; else if (t > 1) t = 1
+          const px = x1 + sdx * t, pz = z1 + sdz * t
+          const d = hypot(wx - px, wz - pz)
+          if (d < bestD) {
+            bestD = d
+            let a = atan2(sdz, sdx)
+            if (yaw != null && cos(yaw - a) < 0) a += PI
+            best = { x: px, z: pz, a }
+          }
+        }
+      }
+    }
+    return best
+  }
+
   // Authoritative unified physics/collision surface height for Russia, M1 Highway & Moscow!
   // Smooth 6km transition across wx = 332000..338000 eliminates any elevation step between Western M1 & Moscow plateau!
   function blendM1Y(wx, baseY) {
@@ -1465,7 +1494,7 @@
     return container
   }
 
-  let rusRoot = null, sunLight = null, hemiLight = null, skyEnvTex = null
+  let rusRoot = null, sunLight = null, hemiLight = null, skyEnvTex = null, rusGround = null
   const built = {}
   let lastToastZone = ''
 
@@ -1541,9 +1570,24 @@
         hemiLight.intensity = 0.26 + (1 - night) * 0.36
         hemiLight.color.setHex(night > 0.6 ? 0x486488 : 0xb8d8f8)
       }
+      // Keep a solid countryside ground plane following the car outside Belarus far-field (>335km) & outside central Moscow so zero void ever appears!
+      if (wx > 334000 && hypot(wx - 659776, wz + 206028) > 22000) {
+        if (!rusGround) {
+          const gm = new T.MeshStandardMaterial({ map: makeCityGroundTex(T), color: 0x9aa494, roughness: 0.96, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: 3 })
+          rusGround = new T.Mesh(new T.PlaneGeometry(36000, 36000), gm)
+          rusGround.rotation.x = -PI / 2
+          rusGround.layers.enable(1)
+          rusRoot.add(rusGround)
+        }
+        rusGround.visible = true
+        rusGround.position.set(wx, -0.02, wz)
+      } else if (rusGround) {
+        rusGround.visible = false
+      }
       updateRussianHud(wx, wz)
     } else if (sunLight) {
       sunLight.visible = hemiLight.visible = false
+      if (rusGround) rusGround.visible = false
     }
 
     const env = api.scene.environment || getSkyEnv(T)
