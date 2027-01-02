@@ -286,9 +286,9 @@
     overlay.innerHTML = `
       <canvas id="uWmCanvas"></canvas>
 
-      <!-- GTA 6 Style Top-Left Brand + Giant КАРТА + Lime Filter Pills (Image 1!) -->
+      <!-- GTA 6 Style Top-Left Brand + Giant КАРТА + Filter Pills -->
       <div class="wm8-tl">
-        <div class="wm8-brand"><i></i>PROJECT <em>BELARUS</em></div>
+        <div class="wm8-brand"><i></i>NEED FOR SPEED <em>CIS</em></div>
         <div class="wm8-karta">КАРТА</div>
         <div class="wm8-filters">
           <button data-flt="all" class="on">Все</button>

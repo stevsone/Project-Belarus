@@ -429,6 +429,9 @@
       car.model.root.position.y = Math.max(-0.14, Math.min(0.08, -drop))
 
       const vinylMode = setup.vinyl ?? 3
+      const fin = Street.finishes?.[setup.finish || 0] || { roughness: 0.14, metalness: 0.34, clearcoat: 1.0, ccRough: 0.045, env: 1.95 }
+      const decalCode = Street.resolveDecalUniform ? Street.resolveDecalUniform(spec.id, vinylMode) : 0
+      const isChameleon = fin.iridescence ? 1 : 0
       const col = new T.Color(spec.color)
       for (const mat of car.model.paint || []) {
         if (mat._origMap === undefined) {
@@ -437,8 +440,11 @@
           mat._origRough = mat.roughness
           mat._origMetal = mat.metalness
         }
-        if (vinylMode === 3 && mat.userData?.uFFOn) {
-          mat.userData.uFFOn.value = 1
+        if (Street.installPaintDecalShader) {
+          Street.installPaintDecalShader(mat, decalCode, vinylMode === 3 ? 0 : isChameleon)
+        }
+        if (vinylMode === 3 && (spec.id === 'r34ff' || spec.id === 'eclipse95')) {
+          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 1
           mat.map = null
           mat.color.setHex(0xffffff)
           mat.roughness = 0.13
@@ -467,44 +473,60 @@
           mat.metalness = 0.28
           if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.055 }
           mat.envMapIntensity = 2.15
-        } else if (vinylMode === 2) {
-          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
-          mat.map = null
-          mat.color.copy(col)
-          mat.roughness = 0.58
-          mat.metalness = 0.28
-          if ('clearcoat' in mat) { mat.clearcoat = 0.12; mat.clearcoatRoughness = 0.42 }
-          mat.envMapIntensity = 0.92
-        } else if (vinylMode === 1) {
-          if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
-          mat.map = null
-          mat.color.copy(col)
-          mat.roughness = 0.08
-          mat.metalness = 0.72
-          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.035 }
-          mat.envMapIntensity = 2.55
         } else {
           if (mat.userData?.uFFOn) mat.userData.uFFOn.value = 0
           mat.map = null
           mat.color.copy(col)
-          mat.roughness = 0.15
-          mat.metalness = 0.36
-          if ('clearcoat' in mat) { mat.clearcoat = 1.0; mat.clearcoatRoughness = 0.055 }
-          mat.envMapIntensity = 2.2
+          mat.roughness = fin.roughness
+          mat.metalness = fin.metalness
+          if ('clearcoat' in mat) { mat.clearcoat = fin.clearcoat; mat.clearcoatRoughness = fin.ccRough }
+          mat.envMapIntensity = fin.env
         }
         mat.needsUpdate = true
       }
 
       Street.syncCarUpgrade?.(car)
 
-      const rimHex = [0xd4dae2, 0x2c3038, 0xc48b35, 0xf8f6ec][setup.rim || 0]
+      const rimList = Street.rimColors || [null, 0x2c3038, 0xc48b35, 0xf8f6ec, 0xd8a832, 0xe8eef6]
+      const rimHex = rimList[setup.rim || 0]
       for (const mat of car.model.rimMats || []) {
-        if (setup.rim === 0 && mat._origColor) mat.color.copy(mat._origColor)
-        else mat.color.setHex(rimHex)
-        mat.metalness = Math.max(0.72, mat.metalness)
-        mat.roughness = Math.min(0.24, mat.roughness)
+        if (!rimHex && mat._origColor) mat.color.copy(mat._origColor)
+        else if (rimHex) mat.color.setHex(rimHex)
+        mat.metalness = setup.rim === 5 ? 0.96 : Math.max(0.76, mat.metalness)
+        mat.roughness = setup.rim === 5 ? 0.06 : Math.min(0.22, mat.roughness)
         mat.needsUpdate = true
       }
+
+      // Apply tuned Brembo brake caliper colors to all road wheels
+      const calCfg = Street.calipers?.[setup.caliper || 0]
+      for (const w of car.model.wheels || []) {
+        w.h?.traverse?.((o) => {
+          const m = o.material
+          if (m?.userData?.caliperMat) {
+            const hex = calCfg?.hex ?? m.userData._origCaliperHex ?? 0xc9281a
+            m.color.setHex(hex)
+            m.needsUpdate = true
+          }
+        })
+        // Subtle sport negative camber on steering hub (YXZ order -> zero wheel wobble!)
+        const camb = (setup.stance || 0) * 0.032
+        if (w.h) {
+          w.h.rotation.order = 'YXZ'
+          w.h.rotation.x = Math.sign(w.z) * camb
+        }
+      }
+
+      // Apply window glass tint level (0=Clear .. 3=Bunker 95%)
+      const tintOp = Street.tints?.[setup.tint ?? 1] ?? 0.56
+      car.model.root?.traverse?.((o) => {
+        const m = o.material
+        if (!m || !m.transparent) return
+        const nl = (m.name || '').toLowerCase()
+        if ((/glass|glace|vitre|steklo|window|ventana|cristal|parabris/i.test(nl) && !/faro|light|lamp|brake/i.test(nl)) || m.name === '__db9_glass') {
+          m.opacity = tintOp
+          m.needsUpdate = true
+        }
+      })
     }
 
     if (car.fx) {
@@ -576,19 +598,23 @@
       api.li.add(p.x - a * lat * 1.45, p.z + r * lat * 1.45, p.a, 4.8, 3.8, 0, 1.8, 0.85, 0.08)
     }
 
-    // 5. NFS Underground 2 Underglow Neon (only active at true night or Underground 2 / Cyberpunk styles!)
+    // 5. NFS Underground 2 Underglow Neon (vivid at night/U2/Cyberpunk, subtle glow in dusk/day when equipped!)
     const neonCfg = Street.neons[car.sp.setup.neon || 0]
     const stId = Street.styles?.current
-    const allowNeon = night > 0.42 || stId === 'nfsu2' || stId === 'cyberpunk'
-    const neonVis = allowNeon ? Math.max(night * 0.96, rain * 0.30, fogBoost * 0.22) : 0
-    const neonOn = neonCfg && neonCfg.hex !== 0 && !inCockpit && neonVis > 0.08
+    const strongNeon = night > 0.35 || stId === 'nfsu2' || stId === 'cyberpunk'
+    const neonOn = neonCfg && (neonCfg.hex !== 0 || neonCfg.rainbow) && !inCockpit
     fx.neonMesh.visible = neonOn
     if (neonOn) {
+      if (neonCfg.rainbow) {
+        fx.neonMat.uniforms.uColor.value.setHSL((t * 0.24) % 1, 0.96, 0.56)
+      }
       fx.neonMat.uniforms.uTime.value = t
-      fx.neonMat.uniforms.uOpacity.value = Math.min(0.92, 0.06 + night * 0.72 + rain * 0.16)
-      if (api.li && api.S.mode === 'play' && night > 0.15) {
+      fx.neonMat.uniforms.uOpacity.value = strongNeon
+        ? Math.min(0.95, 0.38 + night * 0.58 + rain * 0.16)
+        : Math.min(0.42, 0.24 + rain * 0.14 + fogBoost * 0.12)
+      if (api.li && api.S.mode === 'play' && (night > 0.12 || strongNeon)) {
         const c = fx.neonMat.uniforms.uColor.value
-        const str = 0.25 + night * 1.45
+        const str = strongNeon ? 0.45 + night * 1.35 : 0.25
         api.li.add(p.x, p.z, p.a, car.sp.body.L * 0.85, car.sp.body.W * 1.25, 0, c.r * str, c.g * str, c.b * str)
       }
     }

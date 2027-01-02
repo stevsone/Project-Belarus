@@ -16,6 +16,18 @@ window.Street = Object.assign(window.Street || {}, (() => {
     0x00a896, // Изумруд
     0xc87a1c, // Бронзовый закат
     0x7e838c, // Титан
+    0xff5a00, // Оранжевый VeilSide
+    0xffe014, // Жёлтый Gallardo
+    0x0e7c44, // Racing Green
+    0xf42a4e, // Неон Рубин
+  ]
+
+  const finishes = [
+    { name: 'Глянец', roughness: 0.14, metalness: 0.34, clearcoat: 1.0, ccRough: 0.045, env: 1.95 },
+    { name: 'Металлик', roughness: 0.11, metalness: 0.66, clearcoat: 1.0, ccRough: 0.035, env: 2.25 },
+    { name: 'Матовый', roughness: 0.56, metalness: 0.22, clearcoat: 0.08, ccRough: 0.44, env: 0.78 },
+    { name: 'Хром', roughness: 0.05, metalness: 0.96, clearcoat: 1.0, ccRough: 0.02, env: 2.75 },
+    { name: 'Хамелеон', roughness: 0.10, metalness: 0.58, clearcoat: 1.0, ccRough: 0.03, env: 2.35, iridescence: 1.0 },
   ]
 
   const neons = [
@@ -26,6 +38,9 @@ window.Street = Object.assign(window.Street || {}, (() => {
     { name: 'Фиолет', hex: 0x8f2dff, css: '#8f2dff' },
     { name: 'Огонь', hex: 0xff6b00, css: '#ff6b00' },
     { name: 'Лёд', hex: 0xdff6ff, css: '#dff6ff' },
+    { name: 'Красный', hex: 0xff1a2c, css: '#ff1a2c' },
+    { name: 'Золото MW', hex: 0xffb81c, css: '#ffb81c' },
+    { name: 'RGB Пульс', hex: 0x00e8ff, rainbow: true, css: 'conic-gradient(#00e8ff,#9dff00,#ffb81c,#ff1e8a,#8f2dff,#00e8ff)' },
   ]
 
   const lampColors = [
@@ -33,7 +48,21 @@ window.Street = Object.assign(window.Street || {}, (() => {
     { name: 'Лёд 8000K', hex: 0x88d4ff, beam: [0.58, 0.84, 1.0] },
     { name: 'Галоген 4300K', hex: 0xfff0cc, beam: [1.0, 0.93, 0.78] },
     { name: 'Жёлтый GT', hex: 0xffd24a, beam: [1.0, 0.82, 0.30] },
+    { name: 'Фиолет Demon', hex: 0xc464ff, beam: [0.78, 0.38, 1.0] },
   ]
+
+  const calipers = [
+    { name: 'Завод / Brembo', hex: null, css: 'linear-gradient(135deg,#d8241e,#f1af13)' },
+    { name: 'Красный Brembo', hex: 0xd81f1a, css: '#d81f1a' },
+    { name: 'Жёлтый AMG', hex: 0xf4b810, css: '#f4b810' },
+    { name: 'Синий M-Sport', hex: 0x1668e8, css: '#1668e8' },
+    { name: 'Лайм Acid', hex: 0x8cf018, css: '#8cf018' },
+    { name: 'Оранжевый GT', hex: 0xff5e14, css: '#ff5e14' },
+    { name: 'Чёрный Stealth', hex: 0x1c2028, css: '#252a34' },
+  ]
+
+  const rimColors = [null, 0x2c3038, 0xc48b35, 0xf8f6ec, 0xd8a832, 0xe8eef6]
+  const tints = [0.34, 0.56, 0.78, 0.94]
 
   const cars = []
   function coupe(
@@ -120,17 +149,20 @@ window.Street = Object.assign(window.Street || {}, (() => {
       eye: [-0.02, H - 0.295, -0.365],
       steer: 0.66,
       tw: id === 'se3p' ? 0.228 : 0.252,
-      glb: 'models/blacklist/' + id + '.glb',
+      glb: 'models/blacklist/' + (id === 'eclipse95' ? 'eclipse' : id) + '.glb',
       wrap: true,
       body,
     }
     spec.stock = { hp, max, acc, grip, brake: spec.brake, steer: spec.steer }
     spec.defaults = {
       paint: color,
+      finish: opts.finish ?? 0,
       rim: opts.rim ?? 0,
-      wing: opts.wing ?? 2,
-      kit: opts.kit ?? 1,
-      vinyl: opts.vinyl ?? 3, // 3 = Original Blacklist Livery
+      caliper: opts.caliper ?? 0,
+      tint: opts.tint ?? 1,
+      wing: opts.wing ?? 2, // 2 = Заводской (MW / Форсаж)
+      kit: opts.kit ?? 0,
+      vinyl: opts.vinyl ?? 3, // 3 = Фирменный (MW / Форсаж)
       neon: opts.neon ?? 1,
       lamps: opts.lamps ?? 0,
       stance: opts.stance ?? 0,
@@ -143,7 +175,7 @@ window.Street = Object.assign(window.Street || {}, (() => {
     cars.push(spec)
   }
 
-  // ===== ALL 15 NFS: MOST WANTED BLACKLIST BOSSES + HERO M3 GTR + UNDERGROUND LEGENDS (19 REAL 3D GLB MODELS) =====
+  // ===== ALL 15 NFS: MOST WANTED BLACKLIST BOSSES + HERO M3 GTR + UNDERGROUND LEGENDS + STREET COUPES =====
   coupe(
     'e46', 'BMW M3 GTR', '4.0 V8 P60B40', 'p60', 450, 'RWD', 328, 8.65, 14.8, 1.35, 0,
     4.55, 1.87, 1.30, 2.731,
@@ -522,10 +554,13 @@ window.Street = Object.assign(window.Street || {}, (() => {
 
   const levels = {
     paint: paints.length - 1,
-    rim: 3,
-    wing: 2,
+    finish: finishes.length - 1,
+    rim: rimColors.length - 1,
+    caliper: calipers.length - 1,
+    tint: tints.length - 1,
+    wing: 5,
     kit: 2,
-    vinyl: 3,
+    vinyl: 6,
     neon: neons.length - 1,
     lamps: lampColors.length - 1,
     stance: 2,
@@ -610,5 +645,5 @@ window.Street = Object.assign(window.Street || {}, (() => {
     return g
   }
 
-  return { cars, first, save, tune, paints, neons, lampColors, levels, wheel }
+  return { cars, first, save, tune, paints, finishes, neons, lampColors, calipers, rimColors, tints, levels, wheel }
 })())

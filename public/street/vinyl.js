@@ -175,23 +175,181 @@
     return ''
   }
 
-  Street.applyFFLiveryStudio = (mat, carId, vinylMode) => {
-    const snippet = vinylMode === 3 ? Street.ffLiveryShader(carId) : ''
-    if (!snippet) return
-    mat.map = null
-    mat.color.setHex(0xffffff)
-    mat.userData.uFFOn = mat.userData.uFFOn || { value: 1 }
-    mat.userData.uFFOn.value = 1
-    mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uFFOn = mat.userData.uFFOn
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vFFPos; varying vec3 vFFN;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFFPos = transformed; vFFN = normalize(normal);')
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uFFOn;\nvarying vec3 vFFPos; varying vec3 vFFN;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\nif (uFFOn > 0.5) {\n' + snippet + '\n}')
+  // Unified zero-stutter object-space shader for BOTH iconic Fast & Furious liveries (mode 3/7)
+  // AND custom street decals (1=Le Mans Stripes, 2=Underground Bolts, 4=JDM Drift, 5=Blacklist Flames, 6=Carbon Hood+Roof)
+  // plus Chameleon iridescence angle shift! Compiles once per material, switches instantaneously via uniforms.
+  const UNIVERSAL_DECAL_GLSL = `
+    vec3 baseCol = diffuseColor.rgb;
+    float ax = vFFPos.x;
+    float ay = vFFPos.y;
+    float az = abs(vFFPos.z);
+    if (uChameleon > 0.5) {
+      vec3 vDir = normalize(-vFFViewPos);
+      float fres = pow(1.0 - clamp(abs(dot(normalize(vFFViewN), vDir)), 0.0, 1.0), 1.8);
+      vec3 shiftA = vec3(baseCol.b * 0.85 + 0.12, baseCol.r * 0.65 + 0.18, baseCol.g * 0.9 + 0.25);
+      vec3 shiftB = vec3(0.42, 0.06, 0.68);
+      baseCol = mix(baseCol, mix(shiftA, shiftB, 0.45), fres * 0.72);
     }
-    mat.customProgramCacheKey = () => 'ff_studio_' + carId
+    if (uDecalMode > 0.5 && uDecalMode < 1.5) {
+      // 1: Dual Le Mans Racing Stripes + Pinstripes across nose, hood, roof, trunk
+      float onTop = (smoothstep(0.32, 0.64, abs(vFFN.y)) * step(0.42, ay)
+        + smoothstep(0.48, 0.84, abs(vFFN.x)) * step(az, 0.34) * step(ay, 0.94)) * (1.0 - step(0.38, az));
+      float mainSt = 1.0 - smoothstep(0.072, 0.080, abs(az - 0.132));
+      float pinSt  = 1.0 - smoothstep(0.010, 0.016, abs(az - 0.238));
+      float luma = dot(baseCol, vec3(0.299, 0.587, 0.114));
+      vec3 stripeCol = luma > 0.42 ? vec3(0.03, 0.035, 0.045) : vec3(0.86, 0.89, 0.94);
+      baseCol = mix(baseCol, stripeCol, clamp(mainSt + pinSt, 0.0, 1.0) * clamp(onTop, 0.0, 1.0));
+    } else if (uDecalMode >= 1.5 && uDecalMode < 2.5) {
+      // 2: Underground 2 Neon-Silver Lightning Slashes + Rocker Strip
+      float onSide = smoothstep(0.46, 0.76, abs(vFFN.z)) * smoothstep(0.68, 0.78, az);
+      float diag = ax * 0.85 + ay * 1.15;
+      float bolt1 = (1.0 - smoothstep(0.056, 0.066, abs(diag - 0.48))) * smoothstep(0.22, 0.30, ay) * (1.0 - smoothstep(0.88, 0.96, ay));
+      float bolt2 = (1.0 - smoothstep(0.042, 0.052, abs(diag + 0.12))) * smoothstep(0.24, 0.32, ay) * (1.0 - smoothstep(0.92, 0.98, ay));
+      float bolt3 = (1.0 - smoothstep(0.034, 0.044, abs(diag + 0.68))) * smoothstep(0.28, 0.36, ay) * (1.0 - smoothstep(0.92, 0.98, ay));
+      float sill = (1.0 - smoothstep(0.034, 0.044, abs(ay - 0.28))) * smoothstep(-1.62, -1.52, ax) * (1.0 - smoothstep(1.38, 1.48, ax));
+      baseCol = mix(baseCol, vec3(0.02, 0.025, 0.035), clamp(bolt1 + bolt2 + sill, 0.0, 1.0) * onSide * 0.55);
+      baseCol = mix(baseCol, vec3(0.04, 0.78, 0.98), clamp(bolt2 + sill, 0.0, 1.0) * onSide);
+      baseCol = mix(baseCol, vec3(0.82, 0.86, 0.92), clamp(bolt1 + bolt3, 0.0, 1.0) * onSide);
+    } else if (uDecalMode >= 2.5 && uDecalMode < 3.5) {
+      // 3: Iconic 2 Fast 2 Furious R34 Skyline GT-R Silver + Twin Electric-Blue Stripes
+      vec3 ffCol = vec3(0.58, 0.63, 0.70);
+      vec3 ffBlue = vec3(0.012, 0.17, 0.92);
+      vec3 ffDark = vec3(0.015, 0.03, 0.08);
+      float onTop = (smoothstep(0.32, 0.62, abs(vFFN.y)) * step(0.45, ay) + smoothstep(0.48, 0.85, abs(vFFN.x)) * step(az, 0.30) * step(ay, 0.92)) * (1.0 - step(0.36, az));
+      onTop = clamp(onTop, 0.0, 1.0);
+      float mainSt = 1.0 - smoothstep(0.068, 0.075, abs(az - 0.128));
+      float pinSt  = 1.0 - smoothstep(0.008, 0.013, abs(az - 0.232));
+      float topMask = clamp(mainSt + pinSt, 0.0, 1.0) * onTop;
+      float onSide = smoothstep(0.52, 0.78, abs(vFFN.z)) * smoothstep(0.76, 0.84, az);
+      float diag = ax + ay * 0.78;
+      float barLo = (1.0 - smoothstep(0.052, 0.060, abs(ay - 0.34))) * smoothstep(-1.74, -1.66, ax) * (1.0 - smoothstep(1.52, 1.62, ax));
+      float barHi = (1.0 - smoothstep(0.024, 0.030, abs(ay - 0.455))) * smoothstep(-1.68, -1.60, ax) * (1.0 - smoothstep(1.32, 1.42, ax));
+      float q1 = (1.0 - smoothstep(0.058, 0.066, abs(diag + 0.56))) * smoothstep(0.28, 0.33, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+      float q2 = (1.0 - smoothstep(0.038, 0.046, abs(diag + 0.92))) * smoothstep(0.30, 0.35, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+      float q3 = (1.0 - smoothstep(0.030, 0.038, abs(diag + 1.18))) * smoothstep(0.34, 0.39, ay) * (1.0 - smoothstep(0.95, 1.00, ay));
+      float f1 = (1.0 - smoothstep(0.038, 0.046, abs(diag - 1.32))) * smoothstep(0.24, 0.29, ay) * (1.0 - smoothstep(0.68, 0.74, ay));
+      float sideBlue = clamp(barLo + barHi + q1 + q2 + q3 + f1, 0.0, 1.0) * onSide;
+      ffCol = mix(ffCol, ffBlue, clamp(topMask + sideBlue, 0.0, 1.0));
+      ffCol = mix(ffCol, ffDark, (1.0 - smoothstep(0.006, 0.011, abs(az - 0.214))) * onTop * 0.42);
+      baseCol = ffCol;
+    } else if (uDecalMode >= 3.5 && uDecalMode < 4.5) {
+      // 4: JDM Drift / Street Team Graphics + Carbon Hood
+      float onHood = smoothstep(0.42, 0.68, vFFN.y) * smoothstep(0.55, 0.65, ax) * (1.0 - smoothstep(0.62, 0.70, az)) * (1.0 - smoothstep(0.98, 1.08, ay));
+      float weave = 0.5 + 0.5 * sin((ax + az) * 185.0) * sin((ax - az) * 185.0);
+      vec3 carb = mix(vec3(0.018, 0.021, 0.026), vec3(0.062, 0.070, 0.082), weave);
+      float onSide = smoothstep(0.46, 0.76, abs(vFFN.z)) * smoothstep(0.68, 0.78, az);
+      float rearSplit = smoothstep(-0.25, 0.08, -ax + (ay - 0.5) * 0.95);
+      float chev1 = (1.0 - smoothstep(0.042, 0.052, abs((ax + 0.10) - (ay - 0.48) * 1.15))) * smoothstep(0.22, 0.30, ay) * (1.0 - smoothstep(0.94, 1.0, ay));
+      float chev2 = (1.0 - smoothstep(0.026, 0.036, abs((ax - 0.18) - (ay - 0.48) * 1.15))) * smoothstep(0.22, 0.30, ay) * (1.0 - smoothstep(0.92, 0.98, ay));
+      // Crisp geometric sponsor-stack blocks on lower front door
+      float doorX = smoothstep(0.05, 0.12, ax) * (1.0 - smoothstep(0.72, 0.78, ax));
+      float stack = (step(0.55, fract(ay * 13.0)) * smoothstep(0.28, 0.31, ay) * (1.0 - smoothstep(0.62, 0.65, ay))) * doorX;
+      baseCol = mix(baseCol, vec3(0.035, 0.04, 0.052), rearSplit * onSide * 0.82);
+      baseCol = mix(baseCol, vec3(0.92, 0.14, 0.18), chev1 * onSide);
+      baseCol = mix(baseCol, vec3(0.92, 0.94, 0.96), clamp(chev2 + stack * 0.88, 0.0, 1.0) * onSide);
+      baseCol = mix(baseCol, carb, onHood);
+    } else if (uDecalMode >= 4.5 && uDecalMode < 5.5) {
+      // 5: Blacklist Hot-Rod Tribal Flames (layered gold -> orange -> crimson)
+      float onSide = smoothstep(0.45, 0.75, abs(vFFN.z)) * smoothstep(0.68, 0.78, az);
+      float onHood = smoothstep(0.40, 0.68, vFFN.y) * smoothstep(0.52, 0.68, ax) * (1.0 - smoothstep(0.66, 0.76, az));
+      float wave1 = sin(ax * 6.5 + ay * 9.0) * 0.085 + sin(ax * 13.0 - ay * 6.0) * 0.04;
+      float tongue = smoothstep(-0.85, 0.65, ax + wave1 * 3.8) * (1.0 - smoothstep(0.55 + wave1, 0.72 + wave1, ay)) * smoothstep(0.18, 0.28, ay);
+      float inner = smoothstep(-0.35, 0.95, ax + wave1 * 3.2) * (1.0 - smoothstep(0.44 + wave1 * 0.7, 0.56 + wave1 * 0.7, ay)) * smoothstep(0.20, 0.30, ay);
+      vec3 flameCol = mix(vec3(0.78, 0.04, 0.02), vec3(1.0, 0.42, 0.02), smoothstep(0.1, 0.7, tongue));
+      flameCol = mix(flameCol, vec3(1.0, 0.88, 0.14), inner);
+      float hWave = sin(az * 14.0 + ax * 5.0) * 0.16;
+      float hFlame = smoothstep(0.82 + hWave, 1.48 + hWave, ax) * onHood;
+      baseCol = mix(baseCol, flameCol, clamp(tongue * onSide + hFlame * 0.92, 0.0, 1.0));
+    } else if (uDecalMode >= 5.5 && uDecalMode < 6.5) {
+      // 6: Full 2x2 Twill Carbon Fiber Hood + Roof + Trunk Center Insert
+      float onTop = smoothstep(0.44, 0.72, vFFN.y) * (1.0 - smoothstep(0.58, 0.68, az));
+      float weave = 0.5 + 0.5 * sin((ax + az) * 195.0) * sin((ax - az) * 195.0);
+      vec3 carb = mix(vec3(0.016, 0.019, 0.024), vec3(0.068, 0.076, 0.088), weave);
+      float pin = (1.0 - smoothstep(0.008, 0.016, abs(az - 0.61))) * smoothstep(0.44, 0.72, vFFN.y);
+      baseCol = mix(baseCol, carb, onTop);
+      baseCol = mix(baseCol, vec3(0.88, 0.12, 0.16), pin * 0.85);
+    } else if (uDecalMode >= 6.5) {
+      // 7: Iconic F&F 1 Brian O'Conner Mitsubishi Eclipse GSX
+      vec3 ffLime = vec3(0.11, 0.64, 0.018);
+      vec3 ffSilver = vec3(0.62, 0.67, 0.73);
+      vec3 ffBlue = vec3(0.015, 0.32, 0.95);
+      vec3 ffBlack = vec3(0.014, 0.017, 0.022);
+      float onHood = smoothstep(0.42, 0.65, vFFN.y) * smoothstep(0.56, 0.64, ax) * (1.0 - smoothstep(0.60, 0.68, az)) * (1.0 - smoothstep(0.95, 1.03, ay));
+      float weave = 0.5 + 0.5 * sin((ax + az) * 180.0) * sin((ax - az) * 180.0);
+      vec3 carbonCol = mix(vec3(0.018, 0.021, 0.026), vec3(0.058, 0.066, 0.078), weave);
+      float onSide = smoothstep(0.48, 0.76, abs(vFFN.z)) * smoothstep(0.70, 0.78, az);
+      float lineY = 0.40 + 0.14 * smoothstep(-1.45, 1.10, -ax);
+      float spearSilver = (1.0 - smoothstep(0.065, 0.076, abs(ay - lineY))) * smoothstep(-1.82, -1.60, ax) * (1.0 - smoothstep(1.18, 1.42, ax));
+      float chevron1 = (1.0 - smoothstep(0.044, 0.052, abs((ax - 0.12) + (ay - 0.46) * 1.35))) * smoothstep(0.24, 0.30, ay) * (1.0 - smoothstep(0.78, 0.84, ay));
+      float chevron2 = (1.0 - smoothstep(0.052, 0.060, abs((ax + 0.68) + (ay - 0.54) * 1.25))) * smoothstep(0.24, 0.30, ay) * (1.0 - smoothstep(0.90, 0.96, ay));
+      float chevron3 = (1.0 - smoothstep(0.036, 0.044, abs((ax + 1.22) + (ay - 0.60) * 1.15))) * smoothstep(0.32, 0.38, ay) * (1.0 - smoothstep(0.92, 0.98, ay));
+      float skirtBlue = (1.0 - smoothstep(0.026, 0.034, abs(ay - 0.22))) * smoothstep(-1.05, -0.96, ax) * (1.0 - smoothstep(0.96, 1.05, ax));
+      float silverMask = clamp(spearSilver + chevron1, 0.0, 1.0) * onSide;
+      float blueMask = clamp(chevron2 + chevron3 + skirtBlue, 0.0, 1.0) * onSide;
+      float blackOutline = clamp(
+        (1.0 - smoothstep(0.078, 0.090, abs(ay - lineY))) * smoothstep(-1.84, -1.60, ax) * (1.0 - smoothstep(1.18, 1.44, ax))
+        + (1.0 - smoothstep(0.064, 0.074, abs((ax + 0.68) + (ay - 0.54) * 1.25))) * smoothstep(0.23, 0.30, ay) * (1.0 - smoothstep(0.91, 0.97, ay)),
+        0.0, 1.0
+      ) * onSide;
+      vec3 col = ffLime;
+      col = mix(col, ffBlack, blackOutline * 0.85);
+      col = mix(col, ffSilver, silverMask);
+      col = mix(col, ffBlue, blueMask);
+      col = mix(col, carbonCol, onHood);
+      baseCol = col;
+    }
+    diffuseColor.rgb = baseCol;
+  `
+
+  Street.installPaintDecalShader = (mat, decalMode = 0, chameleon = 0) => {
+    if (!mat) return
+    mat.userData.uDecalMode = mat.userData.uDecalMode || { value: 0 }
+    mat.userData.uChameleon = mat.userData.uChameleon || { value: 0 }
+    mat.userData.uDecalMode.value = decalMode
+    mat.userData.uChameleon.value = chameleon
+    if (mat.userData._hasUniversalDecal) return
+    mat.userData._hasUniversalDecal = true
+    const prevCompile = mat.onBeforeCompile
+    mat.onBeforeCompile = function (sh, r) {
+      if (typeof prevCompile === 'function') prevCompile.call(this, sh, r)
+      sh.uniforms.uDecalMode = mat.userData.uDecalMode
+      sh.uniforms.uChameleon = mat.userData.uChameleon
+      if (!sh.vertexShader.includes('vFFPos')) {
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vFFPos; varying vec3 vFFN; varying vec3 vFFViewPos; varying vec3 vFFViewN;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFFPos = transformed; vFFN = normalize(normal); vFFViewPos = (modelViewMatrix * vec4(transformed, 1.0)).xyz; vFFViewN = normalize(normalMatrix * normal);')
+      }
+      if (!sh.fragmentShader.includes('uDecalMode')) {
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uDecalMode; uniform float uChameleon;\nvarying vec3 vFFPos; varying vec3 vFFN; varying vec3 vFFViewPos; varying vec3 vFFViewN;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{\n' + UNIVERSAL_DECAL_GLSL + '\n}')
+      }
+    }
+    const prevKey = mat.customProgramCacheKey
+    mat.customProgramCacheKey = function () {
+      let base = ''
+      try { base = typeof prevKey === 'function' ? prevKey.call(this) : '' } catch {}
+      return base + '_uniDecalV1'
+    }
     mat.needsUpdate = true
+  }
+
+  Street.resolveDecalUniform = (carId, vinylMode) => {
+    if (vinylMode === 3) {
+      if (carId === 'r34ff') return 3
+      if (carId === 'eclipse95') return 7
+      return 0 // factory GLB texture handles MW/F&F livery
+    }
+    if (vinylMode === 1 || vinylMode === 2 || vinylMode === 4 || vinylMode === 5 || vinylMode === 6) return vinylMode
+    return 0
+  }
+
+  Street.applyFFLiveryStudio = (mat, carId, vinylMode, chameleon = 0) => {
+    const code = Street.resolveDecalUniform(carId, vinylMode)
+    Street.installPaintDecalShader(mat, code, chameleon)
+    if (code === 3 || code === 7) {
+      mat.map = null
+      mat.color.setHex(0xffffff)
+    }
   }
 })()

@@ -6,21 +6,26 @@ Street.init = () => {
     old = menu.querySelector('.t')
 
   const options = {
-    vinyl:  ['Покрытие', ['Металлик', 'Перламутр', 'Матовый', 'Blacklist Винил']],
-    lamps:  ['Огни фар', Street.lampColors.map((x) => x.name)],
-    stance: ['Подвеска', ['Сток', 'Спорт −3см', 'Стенс −6см']],
-    rim:    ['Диски', ['Завод', 'Графит', 'Бронза', 'Белые']],
-    motor:  ['Двигатель', ['Сток', 'Спорт', 'Про', 'Гонка']],
-    turbo:  ['Наддув / Турбо', ['Сток', 'Спорт', 'Про', 'Гонка']],
-    tires:  ['Шины / Сцепление', ['Сток', 'Спорт', 'Про', 'Слик']],
-    brakes: ['Тормоза', ['Сток', 'Спорт', 'Про', 'Керамика']],
-    nitro:  ['Нитро (NOS)', ['Выкл.', 'Баллон I', 'Баллон II', 'Баллон III']],
+    finish:  ['Тип покрытия', (Street.finishes || []).map((x) => x.name)],
+    vinyl:   ['Винилы / Наклейки', ['Чистый кузов', 'Полосы Le Mans', 'Молнии U2', 'MW / Форсаж', 'Дрифт JDM', 'Пламя Blacklist', 'Карбон-капот']],
+    tint:    ['Тонировка стёкол', ['Прозрачные', 'Лёгкая 35%', 'Тёмная 70%', 'Бункер 95%']],
+    lamps:   ['Огни фар', Street.lampColors.map((x) => x.name)],
+    wing:    ['Спойлер', ['Без спойлера', 'Карбон-лип', 'Завод MW / Ф&Ф', 'GT-крыло Carbon', 'Time Attack Big', 'Ducktail']],
+    kit:     ['Обвес / Аэро', ['Заводской', 'Street Сплиттер', 'Blacklist Pro']],
+    rim:     ['Диски', ['Завод', 'Графит', 'Бронза Volk', 'Белые JDM', 'Золото BBS', 'Хром']],
+    stance:  ['Подвеска / Стенс', ['Сток', 'Спорт −3см', 'Стенс −6см']],
+    motor:   ['Двигатель', ['Сток', 'Спорт', 'Про', 'Гонка']],
+    turbo:   ['Наддув / Турбо', ['Сток', 'Спорт', 'Про', 'Гонка']],
+    tires:   ['Шины / Сцепление', ['Сток', 'Спорт', 'Про', 'Слик']],
+    brakes:  ['Тормоза', ['Сток', 'Спорт', 'Про', 'Керамика']],
+    nitro:   ['Нитро (NOS)', ['Выкл.', 'Баллон I', 'Баллон II', 'Баллон III']],
   }
 
   const paintNames = [
     'Серебро', 'Неон Циан', 'Кармин', 'Кобальт', 'Янтарь GT', 'Лайм NOS',
     'Ультрафиолет', 'Перламутр', 'Графит', 'Маджента', 'Обсидиан', 'Океан',
-    'Индиго', 'Изумруд', 'Бронза', 'Титан',
+    'Индиго', 'Изумруд', 'Бронза', 'Титан', 'Оранжевый RX-7', 'Жёлтый GT',
+    'Racing Green', 'Неон Рубин',
   ]
 
   const QUICK_SPOTS = [
@@ -66,7 +71,7 @@ Street.init = () => {
     rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>',
   }
 
-  let page = 'home',
+  let page = new URLSearchParams(location.search).has('inspect') ? 'inspect' : 'home',
     prev = 'menu',
     start = QUICK_SPOTS[0].label,
     totals = {},
@@ -106,7 +111,7 @@ Street.init = () => {
 
     <header id="uTopbar" class="u-p3-top">
       <div class="u-brand-p3">
-        <div class="u-brand-p3-title">PROJECT <em>BELARUS</em></div>
+        <div class="u-brand-p3-title">NEED FOR SPEED <em>CIS</em></div>
         ${ORNAMENT_SVG}
       </div>
       <div class="u-p3-right">
@@ -132,7 +137,7 @@ Street.init = () => {
     <!-- Apple Dark Frosted Glass Username Entry Gate (shown once on first launch, or via @username pill) -->
     <div id="uNickGate" class="ag-nick-gate" role="dialog" aria-modal="true" aria-labelledby="uNickGateTitle">
       <form id="uNickGateForm" class="ag-nick-card" autocomplete="off">
-        <span class="ag-kicker">PROJECT BELARUS · 1:1</span>
+        <span class="ag-kicker">NEED FOR SPEED: CIS · 1:1</span>
         <h2 id="uNickGateTitle">Добро пожаловать</h2>
         <p class="ag-nick-sub">Введите ваш никнейм для свободной езды по Беларуси, России и онлайна</p>
         <label class="ag-nick-field">
@@ -192,29 +197,81 @@ Street.init = () => {
         <h2>АВТОПАРК · ${Street.cars.length}</h2>
         <button class="u-back-btn" data-nav="home">← Меню</button>
       </div>
+      <button id="openWorkshop" data-nav="inspect">Осмотреть машину <kbd>I</kbd></button>
       <div id="uCarList"></div>
     </aside>
 
+    <section id="workshop" aria-label="Осмотр автомобиля">
+      <header>
+        <button data-nav="fleet">← Автопарк</button>
+        <button data-nav="tune">Тюнинг <kbd>T</kbd></button>
+        <div><small id="workshopNum"></small><strong id="workshopCar"></strong></div>
+        <button data-swap="-1" aria-label="Предыдущая машина">←</button>
+        <button data-swap="1" aria-label="Следующая машина">→</button>
+      </header>
+      <footer>
+        <div class="ws-row">
+          <button data-view="all">Общий вид</button>
+          <button data-view="hood">Мотор</button>
+          <button data-view="left">Салон</button>
+          <button data-view="trunk">Багажный отсек</button>
+          <button data-view="wheel">Колесо</button>
+        </div>
+        <div class="ws-row ws-control">
+          <button data-joint="hood">Капот</button>
+          <button data-joint="left">Левая дверь</button>
+          <button data-joint="right">Правая дверь</button>
+          <button data-joint="trunk">Багажник</button>
+          <button data-joint="spin">Вращать колёса</button>
+          <label>Руль <input id="workshopSteer" type="range" min="-32" max="32" value="0" aria-label="Поворот колёс"></label>
+          <button data-view="reset">Сброс</button>
+        </div>
+        <small>Потяните мышью для обзора · Колесо мыши для приближения · Esc для выхода</small>
+      </footer>
+    </section>
     <aside id="uTunePanel">
       <div class="u-panel-head">
-        <h2>ТЮНИНГ-АТЕЛЬЕ</h2>
-        <button class="u-back-btn" data-nav="fleet">← Автопарк</button>
-      </div>
-      <div id="uTuneScroll">
-        <div class="u-sec-label">Цвет кузова (Металлик / Перламутр / Матовый)</div>
-        <div id="uSwatches"></div>
-        <div class="u-sec-label">Неон под днищем (Underground 2)</div>
-        <div id="uNeonSwatches"></div>
-        <div class="u-sec-label">Детали и апгрейды</div>
-        <div id="uKitList"></div>
-        <div class="u-sec-label">Тонкая настройка NFS: Most Wanted</div>
-        <div id="uMwSliders"></div>
-        <div class="u-mw-assists">
-          <button class="u-mini-btn" id="uMwTcs">TCS: ВКЛ</button>
-          <button class="u-mini-btn" id="uMwAbs">ABS: ВКЛ</button>
-          <button class="u-mini-btn" id="uMwReset">↺ Сброс MW</button>
+        <h2>ТЮНИНГ</h2>
+        <div class="u-tune-head-btns">
+          <button class="u-back-btn" data-nav="inspect" title="Открыть капот, двери и колёса">Осмотр</button>
+          <button class="u-back-btn" data-nav="fleet">← Авто</button>
         </div>
-        <button class="u-mini-btn" id="uResetStock" style="margin-top:6px">Сбросить в заводской Blacklist</button>
+      </div>
+      <div class="u-tune-tabs" id="uTuneTabs" role="tablist">
+        <button type="button" class="on" data-ttab="body">Кузов и Винилы</button>
+        <button type="button" data-ttab="aero">Аэро и Колёса</button>
+        <button type="button" data-ttab="perf">Мотор и MW</button>
+      </div>
+      <div id="uTuneScroll" data-tab="body">
+        <div class="u-tune-sec" data-tsec="body">
+          <div class="u-sec-label">Цвет кузова (20 оттенков)</div>
+          <div id="uSwatches"></div>
+          <div class="u-sec-label">Покрытие, Винилы и Оптика</div>
+          <div id="uKitBody"></div>
+          <div class="u-sec-label">Неон под днищем (Underground 2 · RGB)</div>
+          <div id="uNeonSwatches"></div>
+        </div>
+        <div class="u-tune-sec" data-tsec="aero">
+          <div class="u-sec-label">Спойлер, Обвес, Диски и Стенс</div>
+          <div id="uKitAero"></div>
+          <div class="u-sec-label">Цвет тормозных суппортов (Brembo)</div>
+          <div id="uCaliperSwatches"></div>
+        </div>
+        <div class="u-tune-sec" data-tsec="perf">
+          <div class="u-sec-label">Силовая установка и ходовая</div>
+          <div id="uKitPerf"></div>
+          <div class="u-sec-label">Тонкая настройка NFS: Most Wanted</div>
+          <div id="uMwSliders"></div>
+          <div class="u-mw-assists">
+            <button class="u-mini-btn" id="uMwTcs">TCS: ВКЛ</button>
+            <button class="u-mini-btn" id="uMwAbs">ABS: ВКЛ</button>
+            <button class="u-mini-btn" id="uMwReset">↺ Сброс MW</button>
+          </div>
+        </div>
+        <div class="u-tune-foot">
+          <button class="u-mini-btn" id="uResetStock">↺ Заводской MW / Форсаж</button>
+          <button class="u-mini-btn go" data-cmd="play">В город →</button>
+        </div>
       </div>
     </aside>
 
@@ -353,9 +410,27 @@ Street.init = () => {
     .map((n, i) => `<button class="u-swatch" data-neon="${i}" style="--sw:${n.css}" title="Неон: ${n.name}" aria-label="Неон: ${n.name}"></button>`)
     .join('')
 
-  $('#uKitList').innerHTML = Object.entries(options)
-    .map(([k, [label]]) => `<div class="u-mod-row" data-mod="${k}"><b>${label}</b><button data-dir="-1" aria-label="${label} назад">‹</button><span></span><button data-dir="1" aria-label="${label} вперёд">›</button></div>`)
+  if ($('#uCaliperSwatches')) {
+    $('#uCaliperSwatches').innerHTML = (Street.calipers || [])
+      .map((c, i) => `<button class="u-swatch" data-caliper="${i}" style="--sw:${c.css}" title="Суппорты: ${c.name}" aria-label="Суппорты: ${c.name}"></button>`)
+      .join('')
+  }
+
+  const mkRows = (keys) => keys
+    .filter((k) => options[k])
+    .map((k) => `<div class="u-mod-row" data-mod="${k}"><b>${options[k][0]}</b><button data-dir="-1" aria-label="${options[k][0]} назад">‹</button><span></span><button data-dir="1" aria-label="${options[k][0]} вперёд">›</button></div>`)
     .join('')
+  if ($('#uKitBody')) $('#uKitBody').innerHTML = mkRows(['finish', 'vinyl', 'tint', 'lamps'])
+  if ($('#uKitAero')) $('#uKitAero').innerHTML = mkRows(['wing', 'kit', 'rim', 'stance'])
+  if ($('#uKitPerf')) $('#uKitPerf').innerHTML = mkRows(['motor', 'turbo', 'tires', 'brakes', 'nitro'])
+
+  $('#uTuneTabs')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ttab]')
+    if (!b) return
+    const tab = b.dataset.ttab
+    $('#uTuneScroll').dataset.tab = tab
+    $('#uTuneTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b))
+  })
 
   // NFS: Most Wanted Performance Tuning Sliders (-5 .. +5)
   const mwDefs = [
@@ -422,7 +497,7 @@ Street.init = () => {
     <aside id="uPauseDrawer" class="g6-pause" aria-label="Меню паузы">
       <div class="g6-p-scrim" aria-hidden="true"></div>
       <div class="g6-p-left">
-        <div class="g6-p-brand"><i></i><span>PROJECT <em>BELARUS</em></span></div>
+        <div class="g6-p-brand"><i></i><span>NEED FOR SPEED <em>CIS</em></span></div>
         <div class="g6-p-title">Пауза</div>
         <button id="uPauseClose" class="g6-p-cta">
           <span class="g6-p-play">▶</span>
@@ -957,10 +1032,29 @@ Street.init = () => {
 
   const studio = Street.studio($('#studio'))
   Street.studioInstance = studio
+  const pose = studio.inspect
+  function syncInspection() {
+    for (const b of menu.querySelectorAll('[data-joint]')) {
+      b.setAttribute('aria-pressed', String(!!pose[b.dataset.joint]))
+    }
+    $('#workshopSteer').value = Math.round(pose.steer * 180 / Math.PI)
+  }
+  function resetInspection() {
+    Object.assign(pose, { hood: false, left: false, right: false, trunk: false, spin: false, steer: 0 })
+    studio.inspectView('all')
+    syncInspection()
+  }
+  $('#workshopSteer').oninput = (e) => { pose.steer = Number(e.target.value) * Math.PI / 180 }
+  $('#workshopSteer').onchange = (e) => e.target.blur()
   Street.onModelLoaded = () => studio.update()
 
   function refresh() {
     const c = profile(), o = c.setup
+    if (page === 'inspect') {
+      if (menu.dataset.screen !== page) resetInspection()
+      $('#workshopCar').textContent = c.name
+      $('#workshopNum').textContent = 'ОСМОТР   /   ' + (api.S.car + 1) + ' ИЗ ' + Street.cars.length
+    }
     menu.dataset.screen = page
     if ($('#uHomeSpot')) $('#uHomeSpot').textContent = start
     if ($('#uHomeCarName')) $('#uHomeCarName').textContent = c.name.toUpperCase()
@@ -979,6 +1073,7 @@ Street.init = () => {
     $('#uCarList').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String(api.S.car === i)))
     $('#uSwatches').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String(o.paint === i)))
     $('#uNeonSwatches').querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String((o.neon || 0) === i)))
+    $('#uCaliperSwatches')?.querySelectorAll('button').forEach((el, i) => el.setAttribute('aria-pressed', String((o.caliper || 0) === i)))
 
     for (const [k, [, names]] of Object.entries(options)) {
       const el = $(`[data-mod="${k}"] span`)
@@ -1002,7 +1097,7 @@ Street.init = () => {
   function fit(k, v) {
     const c = profile()
     c.setup[k] = v
-    if (k === 'paint' && c.setup.vinyl === 3) c.setup.vinyl = 0
+    if ((k === 'paint' || k === 'finish') && c.setup.vinyl === 3) c.setup.vinyl = 0
     api.fit(k)
     refresh()
   }
@@ -1016,12 +1111,26 @@ Street.init = () => {
     const el = e.target.closest('button')
     if (!el) return
     const d = el.dataset
+    if (d.swap) return choose(api.S.car + Number(d.swap))
+    if (d.joint) {
+      pose[d.joint] = !pose[d.joint]
+      syncInspection()
+      return
+    }
+    if (d.view) {
+      if (d.view === 'reset') return resetInspection()
+      if (['left', 'hood', 'trunk'].includes(d.view)) pose[d.view] = true
+      studio.inspectView(d.view)
+      syncInspection()
+      return
+    }
     if (d.nav) { page = d.nav; refresh(); return }
     if (d.cmd === 'play') return $('#go').click()
     if (d.cmd === 'sound') { api.rev(); return }
     if (d.index !== undefined) return choose(+d.index)
     if (d.paint !== undefined) return fit('paint', +d.paint)
     if (d.neon !== undefined) return fit('neon', +d.neon)
+    if (d.caliper !== undefined) return fit('caliper', +d.caliper)
     if (d.dir) return increment(el.parentElement.dataset.mod, +d.dir)
     if (el.id === 'uResetStock') {
       const c = profile(); c.setup = { ...c.defaults }; api.fit('reset'); refresh()
@@ -1036,13 +1145,30 @@ Street.init = () => {
         if (e.code === 'Escape' && $('#uNickGate').dataset.dismiss === '1') closeNickGate()
         return
       }
+      if (page === 'inspect' && e.code === 'Escape' && e.target.id === 'workshopSteer') {
+        e.stopImmediatePropagation()
+        e.target.blur()
+        page = 'fleet'
+        refresh()
+        return
+      }
       if (api.S.mode !== 'menu' || ['INPUT', 'SELECT'].includes(e.target.tagName) || e.ctrlKey || e.altKey || e.metaKey) return
       const k = e.code
-      if (['Escape', 'Space', 'Enter', 'KeyG', 'KeyT', 'KeyM', 'KeyR', 'ArrowLeft', 'ArrowRight'].includes(k)) {
+      if (page === 'inspect' && ['Digit7', 'Digit8', 'Digit9'].includes(k)) {
+        e.stopImmediatePropagation()
+        if (e.repeat) return
+        if (k === 'Digit9') pose.left = pose.right = !(pose.left && pose.right)
+        else if (k === 'Digit7') pose.hood = !pose.hood
+        else pose.trunk = !pose.trunk
+        syncInspection()
+        return
+      }
+      if (['Escape', 'Space', 'Enter', 'KeyI', 'KeyG', 'KeyT', 'KeyM', 'KeyR', 'ArrowLeft', 'ArrowRight'].includes(k)) {
         e.stopImmediatePropagation(); e.preventDefault()
         if (e.repeat || !$('#trip').classList.contains('hide')) return
-        if (k === 'Escape') { page = page === 'tune' ? 'fleet' : 'home'; refresh() }
+        if (k === 'Escape') { page = page === 'tune' || page === 'inspect' ? 'fleet' : 'home'; refresh() }
         else if (k === 'Space' || k === 'Enter') $('#uDriveBtn').click()
+        else if (k === 'KeyI') { page = 'inspect'; refresh() }
         else if (k === 'KeyG') { page = 'fleet'; refresh() }
         else if (k === 'KeyT') { page = 'tune'; refresh() }
         else if (k === 'KeyM') Street.worldMap ? Street.worldMap.toggle(true) : ((page = 'route'), refresh())

@@ -598,7 +598,12 @@ Street.studio = function (canvas) {
     lastTime = performance.now()
   const accentColor = new T.Color(0xdce6f5)
 
+  let inspection = null, studioMaterials = new Set(), focusX = 0, focusY = .64, focusZ = 0, viewName = 'all'
+  const inspect = { steer: 0, spin: false }
   function cloneForShowroom(src) {
+    inspection = null
+    for (const m of studioMaterials) m.dispose()
+    studioMaterials.clear()
     // CRITICAL: zero stageGroup rotation while measuring wheel/badge boxes so tire contact-AO ovals stay dead-center under every tire!
     const prevRotY = stageGroup.rotation.y
     stageGroup.rotation.y = 0
@@ -608,12 +613,18 @@ Street.studio = function (canvas) {
     const setup = spec.setup
     const paintCol = new T.Color(spec.color)
     const vinylMode = setup.vinyl ?? 3
-    const rimHex = [0xd4dae2, 0x2c3038, 0xc48b35, 0xf8f6ec][setup.rim || 0]
+    const fin = Street.finishes?.[setup.finish || 0] || { roughness: 0.14, metalness: 0.34, clearcoat: 1.0, ccRough: 0.045, env: 1.95 }
+    const decalCode = Street.resolveDecalUniform ? Street.resolveDecalUniform(spec.id, vinylMode) : 0
+    const isChameleon = fin.iridescence && vinylMode !== 3 ? 1 : 0
+    const rimList = Street.rimColors || [null, 0x2c3038, 0xc48b35, 0xf8f6ec, 0xd8a832, 0xe8eef6]
+    const rimHex = rimList[setup.rim || 0]
+    const calCfg = Street.calipers?.[setup.caliper || 0]
+    const tintOp = Street.tints?.[setup.tint ?? 1] ?? 0.56
     const lc = Street.lampColors[setup.lamps || 0] || Street.lampColors[0]
     const nc = Street.neons[setup.neon || 0] || Street.neons[0]
 
   // Update showroom neon & lamp lighting colors (OFF unless player equips neon!)
-    const neonOn = (setup.neon || 0) > 0 && !!nc.hex
+    const neonOn = (setup.neon || 0) > 0 && (!!nc.hex || !!nc.rainbow)
     const neonHex = nc.hex || 0x00e8ff
     underLight.color.setHex(neonHex)
     underLight.intensity = neonOn ? 2.8 : 0.0
@@ -661,18 +672,31 @@ Street.studio = function (canvas) {
         const isMustangBase = spec.id === 'mustang' && /base.?faro/i.test(nl)
         const isPaint = !isLogo && !isHead && !isTail && !isLampLens && (
           (src.model.paint || []).includes(origMat) ||
+          (spec.id === 'e46' && /^(Material\.016|caroceria)$/i.test(name)) ||
           (spec.id === 'charger70' && name === 'CAR_BODY_PAINT') ||
           (spec.id === 'r34ff' && name === 'Material.001') ||
-          (spec.id === 'eclipse95' && name === 'carroceria')
+          (spec.id === 'eclipse95' && name === 'carroceria') ||
+          (spec.id === 'gti' && name === 'Material') ||
+          (spec.id === 'gtr35' && name === 'material_17') ||
+          (spec.id === 'is300' && name === 'Material.006') ||
+          (spec.id === 'r34' && name === 'Material.005') ||
+          (spec.id === 'se3p' && /^carriceria$/i.test(name)) ||
+          (spec.id === 'challenger' && /^Carosserie$/i.test(name))
         ) && name !== '__db9_glass' && name !== '__db9_grille'
         const isRim = (src.model.rimMats || []).includes(origMat) ||
+          (spec.id === 'e46' && name === 'Material.008') ||
           (spec.id === 'z350' && name === 'Material.003') ||
           (spec.id === 'db9' && name === 'Rim_White') ||
           (spec.id === 'gallardo' && name === 'RINES') ||
           (spec.id === 'charger70' && name === 'TARMAC_WHEEL') ||
-          (spec.id === 'rx7veil' && name === 'wheel1__spec_1') ||
+          (spec.id === 'rx7veil' && (name === 'wheel1__spec_1' || name === 'e7f7c111__spec_1')) ||
           (spec.id === 'eclipse95' && name === 'RINES') ||
-          (spec.id === 'r34ff' && name === 'Material.012')
+          (spec.id === 'r34ff' && name === 'Material.012') ||
+          (spec.id === 'r34' && name === 'Material.002') ||
+          (spec.id === 'is300' && name === 'Material.001') ||
+          (spec.id === 'p997' && /^EXT_Rim/i.test(name)) ||
+          (spec.id === 'gti' && /jante/i.test(name)) ||
+          /^rines$/i.test(name)
         const isChrome = !isLogo && /chrome|cromo|espejo|mirror/i.test(nl)
 
         const isTire = /tire|tyre|neumat|rubber|goma|llanta_g|caucho|conti1|conti-sc1|tarmac_tyre/i.test(nl) || (spec.id === 'r34ff' && name === 'Material.010')
@@ -683,6 +707,8 @@ Street.studio = function (canvas) {
         const m = new T.MeshPhysicalMaterial({
           color: origMat.color ? origMat.color.clone() : new T.Color(0xffffff),
           map: dropMaps ? null : (origMat.map || null),
+          bumpMap: origMat.bumpMap || null,
+          bumpScale: origMat.bumpScale ?? 1,
           normalMap: dropMaps ? null : (origMat.normalMap || null),
           roughnessMap: dropMaps ? null : (origMat.roughnessMap || null),
           metalnessMap: dropMaps ? null : (origMat.metalnessMap || null),
@@ -693,7 +719,7 @@ Street.studio = function (canvas) {
           reflectivity: isPaint || isGlass || isLampLens || isChrome ? 0.96 : 0.45,
           ior: isGlass || isLampLens ? 1.54 : 1.50,
           transparent: origMat.transparent || isGlass || isLampLens,
-          opacity: isLampLens ? 0.16 : isGlass ? 0.58 : (origMat.opacity ?? 1.0),
+          opacity: isLampLens ? 0.16 : isGlass ? tintOp : (origMat.opacity ?? 1.0),
           side: T.DoubleSide,
           envMap: studioEnv,
           envMapIntensity: isPaint ? 1.85 : isGlass || isLampLens ? 2.35 : isChrome ? 2.1 : isRim ? 2.0 : 1.35,
@@ -772,14 +798,26 @@ Street.studio = function (canvas) {
           m.roughness = 0.06
           m.envMapIntensity = 2.2
         } else if (spec.id === 'rx7veil' && /^(matte__ff8e040c1|matte__ff880d0d1)$/i.test(nl)) {
-          // Authentic Han's VeilSide Fortune RX-7 burnt metallic orange!
+          // Authentic Han's VeilSide Fortune RX-7 burnt metallic orange (or tuned custom color/finish/decal!)
           m.map = null
-          m.color.setHex(vinylMode === 3 ? 0xea5b0c : paintCol.getHex())
-          m.roughness = 0.13
-          m.metalness = 0.36
-          m.clearcoat = 1.0
-          m.clearcoatRoughness = 0.045
-          m.envMapIntensity = 1.95
+          if (vinylMode === 3) {
+            m.color.setHex(0xea5b0c)
+            m.roughness = 0.13
+            m.metalness = 0.36
+            m.clearcoat = 1.0
+            m.clearcoatRoughness = 0.045
+            m.envMapIntensity = 1.95
+          } else {
+            m.color.copy(paintCol)
+            m.roughness = fin.roughness
+            m.metalness = fin.metalness
+            m.clearcoat = fin.clearcoat
+            m.clearcoatRoughness = fin.ccRough
+            m.envMapIntensity = fin.env
+            if ((decalCode > 0 || isChameleon > 0) && Street.installPaintDecalShader) {
+              Street.installPaintDecalShader(m, decalCode, isChameleon)
+            }
+          }
         } else if (spec.id === 'rx7veil' && nl === 'vehiclelights1') {
           m.color.setHex(0xb81018)
           m.emissive = new T.Color(0xd81018)
@@ -813,8 +851,8 @@ Street.studio = function (canvas) {
           m.roughness = 0.08
           m.metalness = 0.14
         } else if (spec.id === 'r34ff' && name === 'Material.015') {
-          // Vivid Brembo red brake calipers
-          m.color.setHex(0xd81820)
+          // Vivid Brembo brake calipers (respects tuned caliper color!)
+          m.color.setHex(calCfg?.hex ?? 0xd81820)
           m.roughness = 0.24
           m.metalness = 0.45
         } else if (spec.id === 'charger70' && name === 'SHINY_METAL') {
@@ -870,9 +908,9 @@ Street.studio = function (canvas) {
           m.clearcoat = 0.0
           m.envMapIntensity = 0.12
         } else if (spec.id === 'rx7veil' && (nl === 'e7f7c111__spec_1' || nl === '98245ec6__spec_1')) {
-          m.color.setHex(setup.rim > 0 ? rimHex : 0x3a404a)
-          m.metalness = 0.86
-          m.roughness = 0.18
+          m.color.setHex(rimHex || 0x3a404a)
+          m.metalness = setup.rim === 5 ? 0.96 : 0.86
+          m.roughness = setup.rim === 5 ? 0.06 : 0.18
           m.clearcoat = 0.55
           m.envMapIntensity = 1.9
         } else if (spec.id === 'rx7veil' && nl === 'matte__ffb9b9b1') {
@@ -880,14 +918,6 @@ Street.studio = function (canvas) {
           m.metalness = 0.92
           m.roughness = 0.18
           m.envMapIntensity = 2.0
-        } else if (spec.id === 'rx7veil' && nl === 'vehiclelights1') {
-          m.color.setHex(0xb81018)
-          m.emissive = new T.Color(0xd81018)
-          m.emissiveIntensity = 0.72
-          m.transparent = true
-          m.opacity = 0.42
-          m.roughness = 0.06
-          m.depthWrite = false
         } else if (spec.id === 'rx7veil' && nl === 'rx7_kit00_brake1') {
           m.color.setHex(0xc80a10)
           m.emissive = new T.Color(0xff141c)
@@ -895,9 +925,9 @@ Street.studio = function (canvas) {
           m.roughness = 0.08
           m.metalness = 0.14
         } else if (spec.id === 'rx7veil' && nl === 'wheel1__spec_1') {
-          m.color.setHex(setup.rim > 0 ? rimHex : 0x262930)
-          m.metalness = 0.86
-          m.roughness = 0.18
+          m.color.setHex(rimHex || 0x262930)
+          m.metalness = setup.rim === 5 ? 0.96 : 0.86
+          m.roughness = setup.rim === 5 ? 0.06 : 0.18
           m.clearcoat = 0.52
           m.envMapIntensity = 1.95
         } else if (spec.id === 'eclipse95' && name === 'spopiler') {
@@ -906,9 +936,9 @@ Street.studio = function (canvas) {
           m.roughness = 0.24
           m.clearcoat = 0.95
         } else if (spec.id === 'eclipse95' && name === 'RINES') {
-          m.color.setHex(setup.rim > 0 ? rimHex : 0x3b4048)
-          m.metalness = 0.86
-          m.roughness = 0.18
+          m.color.setHex(rimHex || 0x3b4048)
+          m.metalness = setup.rim === 5 ? 0.96 : 0.86
+          m.roughness = setup.rim === 5 ? 0.06 : 0.18
           m.clearcoat = 0.55
           m.envMapIntensity = 2.1
         } else if (isTail) {
@@ -931,7 +961,7 @@ Street.studio = function (canvas) {
         } else if (isPaint) {
           const origMap = origMat._origMap !== undefined ? origMat._origMap : origMat.map
           if (vinylMode === 3 && (spec.id === 'r34ff' || spec.id === 'eclipse95') && Street.applyFFLiveryStudio) {
-            Street.applyFFLiveryStudio(m, spec.id, vinylMode)
+            Street.applyFFLiveryStudio(m, spec.id, vinylMode, 0)
             m.roughness = 0.13
             m.metalness = spec.id === 'r34ff' ? 0.56 : 0.36
             m.clearcoat = 1.0
@@ -951,25 +981,22 @@ Street.studio = function (canvas) {
             m.roughness = spec.id === 'slr' ? 0.28 : 0.15
             m.metalness = spec.id === 'slr' ? 0.26 : 0.22
             m.envMapIntensity = spec.id === 'slr' ? 1.15 : 1.65
-          } else if (vinylMode === 2) {
-            m.map = null
-            m.color.copy(paintCol)
-            m.roughness = 0.55
-            m.metalness = 0.3
-            m.envMapIntensity = 0.75
-          } else if (vinylMode === 1) {
-            m.map = null
-            m.color.copy(paintCol)
-            m.roughness = spec.id === 'slr' ? 0.26 : 0.12
-            m.metalness = spec.id === 'slr' ? 0.48 : 0.62
-            m.envMapIntensity = spec.id === 'slr' ? 1.25 : 1.85
           } else {
             m.map = null
             m.color.copy(paintCol)
-            m.roughness = spec.id === 'slr' ? 0.28 : 0.16
-            m.metalness = spec.id === 'slr' ? 0.30 : 0.36
-            m.envMapIntensity = spec.id === 'slr' ? 1.15 : 1.7
+            m.roughness = spec.id === 'slr' && fin.roughness < 0.22 ? 0.24 : fin.roughness
+            m.metalness = fin.metalness
+            m.clearcoat = fin.clearcoat
+            m.clearcoatRoughness = fin.ccRough
+            m.envMapIntensity = fin.env
+            if ((decalCode > 0 || isChameleon > 0) && Street.installPaintDecalShader) {
+              Street.installPaintDecalShader(m, decalCode, isChameleon)
+            }
           }
+        } else if (origMat.userData?.caliperMat) {
+          m.color.setHex(calCfg?.hex ?? origMat.userData._origCaliperHex ?? 0xc9281a)
+          m.roughness = 0.26
+          m.metalness = 0.42
         } else if (spec.id === 'db9' && name === 'lambert1') {
           m.color.setHex(0x1b1e24)
           m.roughness = 0.65
@@ -980,11 +1007,11 @@ Street.studio = function (canvas) {
           m.metalness = 0.03
           m.envMapIntensity = 0.55
         } else if (isRim) {
-          if (setup.rim > 0) m.color.setHex(rimHex)
+          if (rimHex) m.color.setHex(rimHex)
           else if (m.color.r > 0.88 && m.color.g > 0.88 && m.color.b > 0.88) m.color.setHex(0xc4ccd6)
           else if (spec.id === 'z350') m.color.setHex(0x9aa3b0)
-          m.metalness = 0.88
-          m.roughness = 0.15
+          m.metalness = setup.rim === 5 ? 0.96 : 0.88
+          m.roughness = setup.rim === 5 ? 0.06 : 0.15
           m.clearcoat = 0.48
           m.clearcoatRoughness = 0.08
           m.envMapIntensity = 2.15
@@ -994,55 +1021,86 @@ Street.studio = function (canvas) {
         return m
       }
 
-      const bodyGroup = new T.Group()
-      bodyGroup.position.copy(src.model.root.position)
-      bodyGroup.position.y = -drop
-      src.model.root.updateMatrixWorld(true)
-      const rootInv = new T.Matrix4().copy(src.model.root.matrixWorld).invert()
-      const relMat = new T.Matrix4()
-      const posV = new T.Vector3(), quatV = new T.Quaternion(), sclV = new T.Vector3()
-      const isVisibleBranch = (node, stopAt) => {
-        for (let cur = node; cur && cur !== stopAt; cur = cur.parent) {
-          if (cur.visible === false) return false
+      // The inspection rig has its own joints. Share vertex data and textures with the
+      // road model, never its transforms or animation state.
+      const copies = new Map()
+      function copyNode(node, detail = false) {
+        const original = node.material
+        let mat
+        if (node.isMesh) {
+          if (detail || original.userData.workshop) {
+            if (!matMap.has(original)) {
+              const m = original.clone()
+              if (m.isMeshStandardMaterial) m.envMap = studioEnv
+              if (original.userData.caliperMat) {
+                m.color.setHex(calCfg?.hex ?? original.userData._origCaliperHex ?? 0xc9281a)
+              }
+              matMap.set(original, m)
+            }
+            mat = matMap.get(original)
+          } else mat = makeStudioMat(original)
         }
-        return true
+        const target = node.isMesh ? new T.Mesh(node.geometry, mat) : new T.Group()
+        copies.set(node, target)
+        target.position.copy(node.position)
+        target.quaternion.copy(node.quaternion)
+        target.scale.copy(node.scale)
+        target.visible = node.visible
+        target.name = node.name
+        target.renderOrder = node.renderOrder
+        for (const child of node.children) {
+          if (child.isSkinnedMesh || child.isBone || child.isLight) continue
+          if (!detail && child.geometry?.type === 'PlaneGeometry') continue
+          target.add(copyNode(child, detail))
+        }
+        return target
       }
-      src.model.root.traverse((obj) => {
-        if (!obj.isMesh || !obj.geometry) return
-        if (!isVisibleBranch(obj, src.model.root)) return
-        if (obj.geometry.type === 'PlaneGeometry') return // skip license plate custom ShaderMaterial in studio
-        const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
-        relMat.multiplyMatrices(rootInv, obj.matrixWorld)
-        relMat.decompose(posV, quatV, sclV)
-        mesh.position.copy(posV)
-        mesh.quaternion.copy(quatV)
-        mesh.scale.copy(sclV)
-        bodyGroup.add(mesh)
-      })
+      const bodyGroup = copyNode(src.model.root)
+      bodyGroup.visible = true
+      bodyGroup.position.y = -drop
       carContainer.add(bodyGroup)
-
       const wheelBoxes = []
-      for (const w of src.model.wheels) {
-        const wg = new T.Group()
-        wg.position.copy(w.h.position)
-        w.m.updateMatrixWorld(true)
-        const wInv = new T.Matrix4().copy(w.m.matrixWorld).invert()
-        w.m.traverse((obj) => {
-          if (!obj.isMesh || !obj.geometry) return
-          if (!isVisibleBranch(obj, w.m)) return
-          const mesh = new T.Mesh(obj.geometry, makeStudioMat(obj.material))
-          relMat.multiplyMatrices(wInv, obj.matrixWorld)
-          relMat.decompose(posV, quatV, sclV)
-          mesh.position.copy(posV)
-          mesh.quaternion.copy(quatV)
-          mesh.scale.copy(sclV)
-          wg.add(mesh)
-        })
-        carContainer.add(wg)
-        wg.updateMatrixWorld(true)
-        const wb = new T.Box3().setFromObject(wg)
-        if (!wb.isEmpty()) wheelBoxes.push(wb)
+      const wheels = src.model.wheels.map(w => {
+        const h = copyNode(w.h), m = copies.get(w.m)
+        h.visible = true
+        h.rotation.order = 'YXZ'
+        h.rotation.set(Math.sign(w.z) * (setup.stance || 0) * 0.032, 0, 0)
+        m.rotation.z = 0
+        carContainer.add(h)
+        h.updateWorldMatrix(true, true)
+        const box = new T.Box3().setFromObject(h)
+        if (!box.isEmpty()) wheelBoxes.push(box)
+        return { ...w, h, m }
+      })
+      const it = src.interact
+      if (it?.real) {
+        const R = it.real
+        const joint = o => copies.get(o)
+        const real = { ...R, hood: joint(R.hood), trunk: joint(R.trunk),
+          doors: R.doors.map(d => ({ side: d.side, pivot: joint(d.pivot) })) }
+        for (const obj of [real.hood, real.trunk, ...real.doors.map(d => d.pivot)]) obj?.rotation.set(0, 0, 0)
+        for (const o of [...it.doorCards, ...it.stays.map(d => d.stay)]) joint(o).visible = false
+        if (canvas.parentElement.dataset.screen === 'inspect') {
+          const group = copyNode(it.group, true)
+          group.position.y = -drop
+          carContainer.add(group)
+          const mirror = record => Object.fromEntries(Object.entries(record).map(([k, v]) =>
+            [k, copies.get(v) || matMap.get(v) || v]))
+          const trunkBay = mirror(it.trunkBay)
+          trunkBay.subCones = it.trunkBay.subCones?.map(joint)
+          const panels = mirror(it.panels)
+          panels.doors = it.panels.doors.map(mirror)
+          const interact = {
+            real, group, panels, engineBay: mirror(it.engineBay), trunkBay,
+            glassCabin: joint(it.glassCabin), steerWheel: joint(it.steerWheel), cabinGroup: joint(it.cabinGroup),
+            doorCards: it.doorCards.map(joint), stays: it.stays.map(mirror),
+            nativeHoods: [], hoodAmt: 0, trunkAmt: 0, doorsAmt: 0,
+          }
+          inspection = { sp: spec, interact, wheels }
+          if (lastCar !== src && viewName !== 'all') Street.studioInstance?.inspectView(viewName)
+        }
       }
+      studioMaterials = new Set(matMap.values())
 
       // GROUNDING FIX: snap carContainer mathematically so the LOWEST tire tread kisses y = 0.000!
       carContainer.position.y = 0
@@ -1077,7 +1135,18 @@ Street.studio = function (canvas) {
         const bBox = new T.Box3().setFromObject(bodyGroup)
         if (!bBox.isEmpty()) {
           const bm = Street.badges.buildCarBadgeMeshes(T, spec.id, bBox, studioEnv)
-          if (bm) carContainer.add(bm)
+          if (bm) {
+            carContainer.add(bm)
+            if (inspection) {
+              const { real, engineBay } = inspection.interact
+              const front = engineBay.isRearMid ? real.trunk : real.hood
+              if (front) {
+                const badge = bm.children[0]
+                badge.position.sub(bodyGroup.position).sub(front.position)
+                front.add(badge)
+              }
+            }
+          }
         }
       }
     } else {
@@ -1205,19 +1274,34 @@ Street.studio = function (canvas) {
       mode = page
       autoSpin = false
       baseAngle = isHome ? -0.56 : page === 'tune' ? -0.78 : page === 'fleet' ? -0.56 : -0.72
-      basePitch = isHome ? 0.056 : page === 'tune' ? 0.11 : 0.085
-      baseZoom = isHome ? 1.32 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.08 : 1.24
-      angle = baseAngle
-      height = basePitch
-      dist = baseZoom
+      basePitch = isHome ? 0.056 : page === 'tune' ? 0.11 : page === 'inspect' ? 0.23 : 0.085
+      baseZoom = isHome ? 1.32 : page === 'tune' ? 1.18 : page === 'inspect' ? 1.19 : 1.24
+      if (page !== 'inspect' || viewName === 'all') {
+        angle = baseAngle
+        height = basePitch
+        dist = baseZoom
+      }
     }
 
     const src = window.__g.car()
-    if (src && (lastCar !== src || lastModel !== (src.model || null))) {
+    if (src && (lastCar !== src || lastModel !== (src.model || null) || (page === 'inspect' && src.model && !inspection))) {
       cloneForShowroom(src)
     }
 
+    if (inspection && page === 'inspect') {
+      Street.updateCarInteract(inspection, { st: inspect.steer, v: 0, rpm: inspect.spin ? .48 : .12 }, dt, inspect)
+      Street.rollWheels(inspection.wheels, inspect.steer, inspect.spin ? 1.55 : 0, dt)
+    }
     const sec = now * 0.001
+    // Live RGB Pulse underglow neon animation inside Showroom / Tuning / Inspect
+    const activeNeon = Street.neons?.[lastCar?.sp?.setup?.neon || 0]
+    if (activeNeon?.rainbow) {
+      const hue = (sec * 0.24) % 1
+      underLight.color.setHSL(hue, 0.96, 0.56)
+      shadowMat.uniforms.uNeon.value.setHSL(hue, 0.96, 0.56)
+      ringMat.uniforms.uColor.value.setHSL(hue, 0.96, 0.56)
+      reflFloorMat.uniforms.uNeon.value.setHSL(hue, 0.96, 0.56)
+    }
     // Smooth, weighted showroom turntable rotation (stops only in manual tune/inspect drag mode!)
     const spinning = isHome || page === 'fleet'
     let swapBoost = 0
@@ -1261,7 +1345,10 @@ Street.studio = function (canvas) {
     const useDist = lockedStatic ? baseZoom : dist
     const carLen = (lastCar?.sp?.body?.L || 4.5) / 4.5
     const portrait = camera.aspect < 0.92
-    const rad = useDist * Math.max(portrait ? 8.2 : 6.0, (isHome ? (portrait ? 9.4 : 7.8) : 8.4) / Math.max(0.68, camera.aspect)) * carLen
+    const overview = page === 'inspect' && viewName === 'all'
+    const shortView = overview && canvas.clientHeight < 540
+    const aspect = Math.max(overview ? .37 : .68, camera.aspect)
+    const rad = useDist * Math.max(portrait ? 8.2 : shortView ? 6.75 : 6.0, (isHome ? (portrait ? 9.4 : 7.8) : 8.4) / aspect) * carLen
 
     // Camera-matched low eye-level perspective: horizon line at ~62% viewport height matches bg_minsk.webp & bg_moscow.webp,
     // planting the flush rotating turntable DOWN ON THE FOREGROUND WET ASPHALT while Minsk/Moscow tower behind!
@@ -1269,10 +1356,10 @@ Street.studio = function (canvas) {
     const fwdZ = -Math.sin(azimuth)
     const rightX = -fwdZ
     const rightZ = fwdX
-    const leftOffset = isHome && camera.aspect >= 1.18 ? 0.96 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? -0.45 * carLen : 0)
-    const tgtX = -rightX * leftOffset
-    const tgtZ = -rightZ * leftOffset
-    const tgtY = isHome ? (portrait ? 1.38 : 1.32) : 0.88
+    const leftOffset = isHome && camera.aspect >= 1.18 ? 0.96 * carLen : (page === 'fleet' && camera.aspect >= 1.2 ? 0.76 * carLen : 0)
+    const tgtX = page === 'inspect' ? focusX : -rightX * leftOffset
+    const tgtZ = page === 'inspect' ? focusZ : -rightZ * leftOffset
+    const tgtY = isHome ? (portrait ? 1.38 : 1.32) : page === 'inspect' ? focusY - (shortView ? .2 : 0) : 0.88
     const camY = isHome ? (portrait ? 0.88 : 0.90) : 0.48 + height * rad
     camera.position.set(tgtX + Math.cos(azimuth) * rad, camY, tgtZ + Math.sin(azimuth) * rad)
     camera.lookAt(tgtX, tgtY, tgtZ)
@@ -1340,11 +1427,12 @@ Street.studio = function (canvas) {
     const p = canvas.parentElement?.dataset?.screen || 'home'
     if (p === 'home' || p === 'fleet') return
     e.preventDefault()
-    dist = Math.max(0.72, Math.min(2.1, dist + e.deltaY * 0.0007))
+    dist = Math.max(p === 'inspect' ? .34 : .72, Math.min(2.1, dist + e.deltaY * 0.0007))
   }
   canvas.ondblclick = () => {
     const p = canvas.parentElement?.dataset?.screen || 'home'
     if (p === 'home' || p === 'fleet') return
+    focusX = 0; focusY = .64; focusZ = 0; viewName = 'all'
     angle = baseAngle
     dist = baseZoom
     height = basePitch
@@ -1360,6 +1448,30 @@ Street.studio = function (canvas) {
     reveal() {
       transition = performance.now() + 420
       swapStart = performance.now()
+    },
+    inspect,
+    inspectView(view) {
+      viewName = view
+      focusZ = 0
+      if (view === 'wheel') {
+        const wheel = inspection?.wheels.find(w => w.f && w.z < 0)
+        focusX = wheel?.h.position.x ?? 1.3
+        focusZ = wheel?.h.position.z ?? -.8
+        focusY = (wheel?.r ?? .33) - .08
+        angle = -1.26
+        height = .04
+        dist = .34
+        transition = 0
+        return
+      }
+      const rear = inspection?.interact.engineBay.isRearMid
+      const end = view === 'hood' ? (rear ? -1 : 1) : view === 'trunk' ? (rear ? 1 : -1) : 0
+      focusX = end * 1.28
+      focusY = end ? .68 : view === 'all' ? .64 : .62
+      angle = end ? (end > 0 ? -.48 : -2.66) : view === 'left' ? -1.81 : view === 'right' ? 1.81 : -.72
+      height = end ? .75 : view === 'all' ? .23 : .33
+      dist = end ? .57 : view === 'all' ? 1.19 : .54
+      transition = 0
     },
     rotate(delta) {
       angle += delta

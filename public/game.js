@@ -54885,6 +54885,7 @@ metalnessFactor*=1.-snw;`,
         .makeScale(x, x, x)
         .multiply(new fe().makeTranslation(-A.x, -u.min.y, -A.z)),
     );
+    if (e.id === "eclipse95") Street.shapeGSX(o);
     let M = new pt(),
       y = (h.z * x) / 2;
     M.position.x = r.x ?? (e.len[0] + e.len[1]) / 2;
@@ -55069,16 +55070,29 @@ metalnessFactor*=1.-snw;`,
               (O.setRGB(0.022, 0.022, 0.024),
               (F.roughness = 0.85),
               (F.metalness = 0));
-            if (/rim|llanta|rueda|alloy|birlos/i.test(mn + " " + D) && !/tire|tyre|rubber|neuma|valve/i.test(mn + " " + D)) {
+            if (
+              (/rim|llanta|rueda|alloy|birlos|rines|jante/i.test(mn + " " + D) && !/tire|tyre|rubber|neuma|valve/i.test(mn + " " + D)) ||
+              (e.id === "e46" && mn === "Material.008") ||
+              (e.id === "r34" && mn === "Material.002") ||
+              (e.id === "is300" && mn === "Material.001")
+            ) {
               F._origColor = F.color.clone();
               rimMats.push(F);
             }
           }
           let isCustomPaint =
+            (e.id === "e46" && /^(Material\.016|caroceria)$/i.test(mn)) ||
             (e.id === "slr" && /^carroceria$/i.test(mn)) ||
             (e.id === "db9" && /^Body_Color$/i.test(mn)) ||
-            (e.id === "p997" && /^EXT_Carpaint(\.004)?$/i.test(mn)) ||
-            (e.id === "mustang" && /^(material|KIT00_BODY)/i.test(mn));
+            (e.id === "p997" && /^EXT_Carpaint(\.004|_Plastic\.001)?$/i.test(mn)) ||
+            (e.id === "mustang" && /^(carroceria|KIT00_BODY)/i.test(mn)) ||
+            (e.id === "se3p" && /^carriceria$/i.test(mn)) ||
+            (e.id === "challenger" && /^Carosserie$/i.test(mn)) ||
+            (e.id === "gti" && /^Material$/i.test(mn)) ||
+            (e.id === "gtr35" && /^material_17$/i.test(mn)) ||
+            (e.id === "is300" && /^Material\.006$/i.test(mn)) ||
+            (e.id === "r34" && /^Material\.005$/i.test(mn)) ||
+            (e.id === "rx7veil" && /^(Matte__FF8E040C1|Matte__FF880D0D1)$/i.test(mn));
           if (e.id === "gti" && /glass|window/i.test(mn)) {
             F.color.setRGB(0.012, 0.016, 0.022);
             F.map = null;
@@ -55133,9 +55147,8 @@ metalnessFactor*=1.-snw;`,
               (e.id === "charger70" && mn === "CAR_BODY_PAINT") ||
               (e.id === "eclipse95" && mn === "carroceria") ||
               (e.id === "r34ff" && mn === "Material.001") ||
-              (/paint|kuzov|body|carrocer|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
-                !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro|int_|aluminium/i.test(mn))) &&
-              (!C.map || r.tint) &&
+              (/paint|kuzov|body|car+ocer|carricer|carosser|base_a|carskin|rad_skin|porsche911|hood|cofre|(?<!b)lack/i.test(mn) &&
+                !/glass|window|light|faro|brake|interior|plastic|rubber|black|negro|int_|aluminium|1_car_paint/i.test(mn))) &&
               S.push(F));
         }
         return E.get(L);
@@ -55335,6 +55348,7 @@ metalnessFactor*=1.-snw;`,
           !/caliper|brembo|pinza|brake_1|brake_disc|disc|disk|freno|hub|steer|spare|interior|salon|volante/i.test(wTag);
       if (
         isValidWheel(D, I, B) &&
+        !/cristal|glass|window|ventana/i.test(C.mat.name) &&
         (isExplicitWheel ||
           (f
             ? !!O
@@ -55428,11 +55442,6 @@ metalnessFactor*=1.-snw;`,
             (L.renderOrder = 6),
             M.add(L));
         }
-      console.log(
-        "\u043D\u043E\u043C\u0435\u0440\u0430",
-        e.id,
-        JSON.stringify(D),
-      );
     }
     ((n.lamps = (() => {
       let C = [],
@@ -55448,23 +55457,12 @@ metalnessFactor*=1.-snw;`,
           (C.push(le), F === 10 && D.push(le), F === 20 && I.push(le));
         }
       }
-      let B = { h: r.head || Nu(D, C, 1), t: r.tail || Nu(I, C, 0) };
-      return (
-        console.log(
-          "\u0444\u0430\u0440\u044B",
-          e.id,
-          B.h.map((L) => L.toFixed(2)).join(" "),
-          "\u0441\u0442\u043E\u043F\u044B",
-          B.t.map((L) => L.toFixed(2)).join(" "),
-          D.length,
-          I.length,
-        ),
-        B
-      );
+      return { h: r.head || Nu(D, C, 1), t: r.tail || Nu(I, C, 0) };
     })()),
       (n.own = [...n.body.children].filter(
         (C) => C !== M && C !== n.ck.g && C !== n.blade && C.name !== "streetCarFX" && C.name !== "streetCarInteract" && C.name !== "streetRichCockpit" && C.name !== "streetVolBeams",
       )),
+      Street.rigChassis(n),
       Street.attachCarUpgrade?.(n),
       LB(n, e, u));
     let q = 0;
@@ -55475,14 +55473,7 @@ metalnessFactor*=1.-snw;`,
       Street.attachCarFX?.(n),
       Street.attachCarInteract?.(n),
       Street.applyCarTuning?.(n),
-      Street.onModelLoaded?.(n),
-      console.log(
-        "\u043C\u043E\u0434\u0435\u043B\u044C",
-        i,
-        Math.round(q / 1e3) +
-          "k \u0442\u0440\u0435\u0443\u0433\u043E\u043B\u044C\u043D\u0438\u043A\u043E\u0432, \u043A\u043E\u043B\u0451\u0441",
-        R.length,
-      ));
+      Street.onModelLoaded?.(n));
   }
   function LB(n, e) {
     if (e.id !== "tractor") return;
@@ -55510,11 +55501,7 @@ metalnessFactor*=1.-snw;`,
       c((q, C, D) => {
         C > r - 0.1 &&
           ((a = Math.min(a, q)), (o = Math.max(o, q)), (l = Math.max(l, D)));
-      }),
-      console.log(
-        "\u043A\u0440\u044B\u0448\u0430",
-        [a, o, l, r].map((q) => +q.toFixed(2)).join(" "),
-      ));
+      }));
     let f = Z.paint,
       u = (a + o) / 2,
       h = o - a,
@@ -65348,7 +65335,7 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
       constructor() {
         super(
           "MB",
-          "uniform mat4 uInv;uniform mat4 uPrev;uniform float uK;void mainImage(const in vec4 ic,const in vec2 uv,const in float depth,out vec4 o){vec4 c=vec4(uv*2.-1.,depth*2.-1.,1.);vec4 w=uInv*c;w/=w.w;vec4 p=uPrev*w;vec2 q=p.xy/p.w*.5+.5;vec2 v=(uv-q)*uK;float l=length(v);v*=min(1.,.045/max(l,1e-5));float vz=getViewZ(depth);float m=smoothstep(11.,26.,-vz)*step(depth,.99999);vec2 cc=uv-.5;m=max(m,smoothstep(.34,.6,length(cc)))*step(depth,.99999);v*=m;vec3 s=ic.rgb;s=min(max(s,vec3(0.)),vec3(60.));float n=fract(sin(dot(uv,vec2(12.9898,78.233)))*43758.5453);for(int i=1;i<8;i++){{vec3 q=texture2D(inputBuffer,uv-v*(float(i)-n*.8)/7.).rgb;s+=min(max(q,vec3(0.)),vec3(60.));}}o=vec4(s/8.,ic.a);}",
+          "uniform mat4 uInv;uniform mat4 uPrev;uniform float uK;vec3 safe3(vec3 x){return vec3(x.r>=0.&&x.r<60.?x.r:0.,x.g>=0.&&x.g<60.?x.g:0.,x.b>=0.&&x.b<60.?x.b:0.);}void mainImage(const in vec4 ic,const in vec2 uv,const in float depth,out vec4 o){vec3 base=safe3(ic.rgb);if(uK<.001||depth>=.9999){o=vec4(base,1.);return;}vec4 c=vec4(uv*2.-1.,depth*2.-1.,1.);vec4 w=uInv*c;if(abs(w.w)<1e-4){o=vec4(base,1.);return;}w/=w.w;vec4 p=uPrev*w;if(p.w<.15){o=vec4(base,1.);return;}vec2 q=p.xy/p.w*.5+.5;vec2 v=(uv-q)*uK;float l=length(v);if(!(l>1e-5&&l<2.)){o=vec4(base,1.);return;}v*=min(1.,.038/l);float vz=getViewZ(depth);float m=smoothstep(11.,26.,-vz)*step(depth,.9999);vec2 cc=uv-.5;m=max(m,smoothstep(.34,.6,length(cc)))*step(depth,.9999);v*=m;vec3 s=base;float n=fract(sin(dot(uv,vec2(12.9898,78.233)))*43758.5453);for(int i=1;i<8;i++){vec2 suv=clamp(uv-v*(float(i)-n*.8)/7.,0.001,0.999);s+=safe3(texture2D(inputBuffer,suv).rgb);}o=vec4(s/8.,1.);}",
           {
             blendFunction: Bt.NORMAL,
             attributes: nr.CONVOLUTION | nr.DEPTH,
@@ -65367,13 +65354,14 @@ void main(){float id=float(gl_InstanceID);vec2 g=vec2(mod(id,uGS.x),floor(id/uGS
           "GR",
           `uniform float uT,uTint,uRayStr,uGrade,uWarmth,uNightMix,uSnowMix,uNos,uStyle;
 uniform vec2 uSunPos,uRes;
+vec3 safe3(vec3 x){return vec3(x.r>=0.&&x.r<60.?x.r:0.,x.g>=0.&&x.g<60.?x.g:0.,x.b>=0.&&x.b<60.?x.b:0.);}
 void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
-  vec3 c=ic.rgb;
+  vec3 c=safe3(ic.rgb);
   // Subtle NOS speed radial chromatic dispersion
   if(uNos>.01){
     vec2 dir=(uv-.5)*(.0045*uNos);
-    c.r=texture2D(inputBuffer,clamp(uv+dir,0.001,0.999)).r;
-    c.b=texture2D(inputBuffer,clamp(uv-dir,0.001,0.999)).b;
+    c.r=safe3(texture2D(inputBuffer,clamp(uv+dir,0.001,0.999)).rgb).r;
+    c.b=safe3(texture2D(inputBuffer,clamp(uv-dir,0.001,0.999)).rgb).b;
   }
   // Volumetric Screen-Space Sun God-Rays (14-tap radial crepuscular light march)
   if(uRayStr>.003){
@@ -65385,7 +65373,7 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
     tc-=delta*jit;
     for(int i=0;i<14;i++){
       tc-=delta;
-      vec3 sp=texture2D(inputBuffer,clamp(tc,0.001,0.999)).rgb;
+      vec3 sp=safe3(texture2D(inputBuffer,clamp(tc,0.001,0.999)).rgb);
       float br=dot(sp,vec3(.299,.587,.114));
       float mask=smoothstep(.66,1.08,br);
       shafts+=sp*mask*decay;
@@ -65445,7 +65433,8 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
       c=mix(c,vec3(.035,.040,.055),ink*.65);
     }
   }
-  o=vec4(c,ic.a);
+  c=clamp(safe3(c),0.,4.);
+  o=vec4(c,1.);
 }`,
           {
             attributes: nr.CONVOLUTION,
@@ -65474,6 +65463,8 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
     ((je = new ou({
       canvas: n,
       antialias: !1,
+      alpha: !1,
+      preserveDrawingBuffer: !0,
       powerPreference: "high-performance",
       stencil: !1,
     })),
@@ -65723,22 +65714,35 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
       }
     return s / i;
   }
-  function nc() {
+  var _ncSig = "",
+    _mbSkip = 3,
+    _mbPrevView = -1,
+    _mbPrevMode = "",
+    _mbPrevX = 0,
+    _mbPrevY = 0,
+    _mbPrevZ = 0;
+  function nc(force) {
     let n = innerWidth,
       e = innerHeight,
       dprMax = Street.perf?.getDprCap ? Street.perf.getDprCap() : 1.5,
-      t = Math.min(devicePixelRatio, dprMax) * yt.scale * (yt.rs || 1);
+      t = Math.min(devicePixelRatio, dprMax) * yt.scale * (yt.rs || 1),
+      i = Math.max(2, Math.round(n * t)),
+      s = Math.max(2, Math.round(e * t)),
+      aa = yt.aa ?? 4,
+      sig = `${n}|${e}|${i}|${s}|${aa}|${yt.refl}`;
+    if (!force && sm && rm && _ncSig === sig) return;
+    _ncSig = sig;
+    _mbSkip = 3;
+    TA = 0;
     (je.setPixelRatio(t),
       Br.setSize(n, e),
       (_e.aspect = n / e),
-      _e.updateProjectionMatrix());
-    let i = Math.round(n * t),
-      s = Math.round(e * t);
-    (z.uRes.value.set(i, s),
+      _e.updateProjectionMatrix(),
+      z.uRes.value.set(i, s),
       um?.uniforms?.get("uRes")?.value?.set(i, s),
       sm?.dispose(),
       rm?.dispose(),
-      (sm = new ut(i, s, { samples: yt.aa ?? 4, depthBuffer: !0, type: Ht })),
+      (sm = new ut(i, s, { samples: aa, depthBuffer: !0, type: Ht })),
       (rm = new ut(
         Math.max(64, Math.round(i * yt.refl)),
         Math.max(64, Math.round(s * yt.refl)),
@@ -66022,11 +66026,22 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
         }
       }
     }
-    let a = z.uCam.value.clone();
+    let a = z.uCam.value.clone(),
+      prevRT = je.getRenderTarget();
     (z.uCam.value.set(0, 0, 0),
       wA?.dispose(),
       (wA = aS.fromScene(i, 0.035, 0.1, 200)),
       (nt.environment = wA.texture),
+      je.setRenderTarget(prevRT),
+      i.traverse((o) => {
+        if (o.isMesh) {
+          o.geometry?.dispose?.();
+          if (o.material && o.material !== s.material) {
+            if (Array.isArray(o.material)) o.material.forEach((m) => m?.dispose?.());
+            else o.material.dispose?.();
+          }
+        }
+      }),
       z.uCam.value.copy(a));
   }
   var bh,
@@ -67796,10 +67811,30 @@ void mainImage(const in vec4 ic,const in vec2 uv,out vec4 o){
     }
     (je.setRenderTarget(null),
       DA.multiplyMatrices(_e.projectionMatrix, _e.matrixWorldInverse));
+    let _dx = _e.position.x - _mbPrevX,
+      _dy = _e.position.y - _mbPrevY,
+      _dz = _e.position.z - _mbPrevZ,
+      _camJump =
+        me.view !== _mbPrevView ||
+        me.mode !== _mbPrevMode ||
+        _dx * _dx + _dy * _dy + _dz * _dz > 16;
+    if (_camJump) {
+      _mbPrevView = me.view;
+      _mbPrevMode = me.mode;
+      _mbSkip = 3;
+      sS.copy(DA);
+    }
+    ((_mbPrevX = _e.position.x),
+      (_mbPrevY = _e.position.y),
+      (_mbPrevZ = _e.position.z));
     let r = NA.uniforms;
     (r.get("uInv").value.copy(DA).invert(),
-      r.get("uPrev").value.copy(sS),
-      (r.get("uK").value = Se.blurK * Math.min(1, 0.0125 / Math.max(t, 0.004))),
+      r.get("uPrev").value.copy(_mbSkip > 0 ? DA : sS),
+      (r.get("uK").value =
+        _mbSkip > 0
+          ? 0
+          : Se.blurK * Math.min(1, 0.0125 / Math.max(t, 0.004))),
+      _mbSkip > 0 && _mbSkip--,
       sS.copy(DA),
       HA(),
       (um.uniforms.get("uT").value = (z.uTime.value * 7) % 1),
@@ -79379,15 +79414,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
               (b.sp.awd || !!f.f != !!b.sp.rwd ? 1 : 0)) *
           n));
     if (ie.model)
-      for (let f of ie.model.wheels)
-        ((f.h.rotation.y = (f.f ? -b.st * (ie.wd ? 0.7 : 1) : 0) - i(f)),
-          (f.m.rotation.z -=
-            (b.v / f.r +
-              ze.spin *
-                11 *
-                (b.rv || b.v < -0.3 ? -1 : 1) *
-                (b.sp.awd || !!f.f != !!b.sp.rwd ? 1 : 0)) *
-            n));
+      Street.rollWheels(ie.model.wheels, b.st * (ie.wd ? .7 : 1), b.v, n, ze.spin, b.sp, i);
     if (ie.blade) {
       let f = Math.min(1, n * 3);
       ((ie.blade.rotation.z = Ot(ie.blade.rotation.z, b.plow ? 0 : 0.17, f)),
@@ -80880,26 +80907,11 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
       s = yt.rs || 1;
     if (((mf = i1 = 0), !(i < 0))) {
       if ((xg > 0 && (xg -= 3), e >= 46)) {
-        if (
-          ((e6 = 0), (Ag += e >= 56 ? 3 : 0), Ag < t6 || (s >= 0.99 && i >= t))
-        )
-          return;
-        ((Ag = 0),
-          (xg = 12),
-          s < 0.99
-            ? ((yt.rs = Math.min(1, s + 0.13)), nc())
-            : ((yt.rs = 1), G0(W0[i + 1])),
-          (gc = 2),
-          rT());
+        // Auto-res thrashing disabled: prevents mid-drive WebGL target disposal black-frame flashes
         return;
       }
       if (((Ag = 0), !(++e6 < 2))) {
-        if (((e6 = 0), xg > 0 && (t6 = Math.min(600, t6 * 3)), s > 0.75))
-          ((yt.rs = s - 0.13), nc(), (gc = 2));
-        else if (e < (i === 1 ? 30 : 38) && i > 0)
-          ((yt.rs = 1), G0(W0[i - 1]), (gc = 5));
-        else return;
-        rT();
+        return;
       }
     }
   }
@@ -81063,10 +81075,10 @@ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);vec2 S=vec2(27.4);float px
   let lastFrameMs = 0;
   function bT(n) {
     if ((requestAnimationFrame(bT), ST)) return;
-    // Smart Thermal Frame Pacer (e.g. 60 FPS cap on 120Hz MacBook M2 ProMotion so MacBook stays cool & silent!)
+    // Smart Thermal Frame Pacer (caps 120Hz MacBook ProMotion to 60 FPS without dropping 60Hz vsync frames!)
     let targetFps = Street.perf?.getTargetFps ? Street.perf.getTargetFps() : 0;
     if (targetFps > 0 && lastFrameMs > 0) {
-      let minInterval = 1000 / targetFps - 1.5;
+      let minInterval = 1000 / targetFps - 4.5;
       if (n - lastFrameMs < minInterval) return;
     }
     lastFrameMs = n;

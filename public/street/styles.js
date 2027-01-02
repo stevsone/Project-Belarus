@@ -269,8 +269,7 @@
       g.setStyle(code)
     }
     if (g?.renderer) {
-      g.resizeRenderer?.()
-      // Balanced exposure preventing blown-out sunlit whiteout across all styles
+      // Balanced exposure preventing blown-out sunlit whiteout across all styles (no mid-frame resizeRenderer flash!)
       if (st.id === 'nfsmw') g.renderer.toneMappingExposure = mwLook === 'x360' ? 1.12 : mwLook === 'clean' ? 1.12 : 1.06
       else if (st.id === 'cyberpunk') g.renderer.toneMappingExposure = 1.24
       else if (st.id === 'comic') g.renderer.toneMappingExposure = 1.16

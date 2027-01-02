@@ -37,7 +37,7 @@
 
   function getEngineBadgeTex(T, id) {
     if (badgeTexCache[id]) return badgeTexCache[id]
-    const b = ENGINE_BADGES[id] || { bg: '#20242c', fg: '#f0f4fa', acc: '#d41c24', top: 'PROJECT BELARUS', main: 'SPORT ENGINE' }
+    const b = ENGINE_BADGES[id] || { bg: '#20242c', fg: '#f0f4fa', acc: '#d41c24', top: 'NFS: CIS', main: 'SPORT ENGINE' }
     const c = document.createElement('canvas')
     c.width = 512; c.height = 192
     const g = c.getContext('2d')
@@ -106,7 +106,6 @@
     const goldCover = matStd(T, 0xd4a438, 0.24, 0.74)
     const blueHose = matStd(T, 0x0a78e8, 0.30, 0.14)
     const pinkCoolant = matStd(T, 0xe85a82, 0.26, 0.08)
-    const ledWhite = matStd(T, 0xeef8ff, 0.1, 0.1, 0xd8f4ff, 1.9)
 
     const accentCover =
       id === 'e46' ? carbon
@@ -128,7 +127,7 @@
     addBox(T, g, alu, cx - 0.12, cy + 0.19, 0, 0.082, 0.030, 0.16)
 
     // Aluminum radiator + spinning cooling fan
-    addBox(T, g, alu, cx + 0.46, cy - 0.03, 0, 0.055, 0.34, 0.78)
+    addBox(T, g, alu, cx + 0.46, cy - 0.087, 0, 0.055, 0.302, 0.78)
     const fanGroup = new T.Group()
     fanGroup.position.set(cx + 0.41, cy - 0.03, 0)
     addCyl(T, fanGroup, iron, 0, 0, 0, 0.05, 0.05, 0.04, 'x', 12)
@@ -240,8 +239,6 @@
       addCyl(T, vibGroup, redCover, cx + 0.26, cy + 0.145, fs, 0.018, 0.018, 0.034, 'x', 10)
       addCyl(T, vibGroup, blueHose, cx - 0.30, cy + 0.145, fs, 0.018, 0.018, 0.034, 'x', 10)
     }
-    addBox(T, g, ledWhite, cx, cy + 0.28, -0.36, 0.58, 0.016, 0.020)
-    addBox(T, g, ledWhite, cx, cy + 0.28,  0.36, 0.58, 0.016, 0.020)
 
     g.visible = false
     return { group: g, fan: fanGroup, pulley: pulleyGroup, vib: vibGroup, cx, cy, isRearMid }
@@ -265,14 +262,12 @@
     const nosBlue = matStd(T, 0x00a8ff, 0.16, 0.75, 0x005599, 0.45)
     const neonRing = matStd(T, 0x00e8ff, 0.1, 0.1, 0x00e8ff, 2.2)
     const subCone = matStd(T, 0x1c2028, 0.45, 0.35)
-    const domeLed = matStd(T, 0xfff6dc, 0.1, 0.1, 0xfff0c8, 1.8)
 
     // Deep carpeted OEM trunk / frunk tub with side wheel-well liners + trunk dome LED
     addBox(T, g, carpet, tx, ty - 0.18, 0, 0.72, 0.05, 1.08)
     addBox(T, g, trim, tx, ty - 0.04, -0.52, 0.70, 0.28, 0.05)
     addBox(T, g, trim, tx, ty - 0.04,  0.52, 0.70, 0.28, 0.05)
     addBox(T, g, trim, tx + (isFrunk ? -0.34 : 0.34), ty - 0.02, 0, 0.05, 0.32, 1.04)
-    addBox(T, g, domeLed, tx, ty + 0.10, 0, 0.06, 0.02, 0.14)
 
     if (id === 'e46') {
       // BMW M3 GTR (PDF p. 1): Brushed Aluminum Race Fuel Cell + Welded Tubular X-Brace Rollcage!
@@ -451,14 +446,12 @@
       const pivot = new T.Group()
       pivot.name = 'realPivot_' + key
       pivot.position.copy(pos)
+      pivot.userData.bounds = bb
       pivot.userData._panelPart = true
       for (const m of meshes) {
         if (m.parent) m.parent.remove(m)
-        m.geometry = m.geometry.clone()
-        m.geometry.translate(-pos.x, -pos.y, -pos.z)
-        m.geometry.computeBoundingSphere()
-        m.geometry.computeBoundingBox()
-        m.position.set(0, 0, 0)
+        // Original vertex positions drive the continuous paint shader across panels.
+        m.position.copy(pos).negate()
         m.rotation.set(0, 0, 0)
         m.scale.set(1, 1, 1)
         m.frustumCulled = false
@@ -540,38 +533,7 @@
       })
     }
 
-    const cabinMat = matStd(T, 0x151821, 0.78, 0.14)
-    const carpetMat = matStd(T, 0x101218, 0.92, 0.04)
-    const dashMat = matStd(T, 0x181c26, 0.72, 0.18)
-    const metalMat = matStd(T, 0x8e96a6, 0.28, 0.86)
-    const seatCol = spec.id === 'slr' ? matStd(T, 0x7c1820, 0.65, 0.12)
-      : spec.id === 'db9' ? matStd(T, 0x3b2a1e, 0.68, 0.10)
-      : matStd(T, 0x20242e, 0.70, 0.10)
-    const seatStitch = matStd(T, spec.id === 'e46' ? 0x2266dd : 0xc82828, 0.62, 0.15)
     const cabinGroup = new T.Group()
-    // Sealed lower tub floorpan & center transmission tunnel (eliminates see-through ground when doors open!)
-    addBox(T, cabinGroup, carpetMat, -0.05, 0.19, 0, 1.38, 0.045, 1.24)
-    addBox(T, cabinGroup, cabinMat, -0.02, 0.30, 0, 1.26, 0.18, 0.24)
-    // Center console shifter + handbrake lever
-    addBox(T, cabinGroup, metalMat, 0.24, 0.44, 0, 0.03, 0.14, 0.03, 0, 0, -0.15)
-    addBox(T, cabinGroup, cabinMat, 0.04, 0.42, -0.05, 0.22, 0.04, 0.035, 0, 0, 0.22)
-    // Sculpted sport bucket seats (seat base + side bolsters + contoured backrest + shoulder harness loops + headrests)
-    for (const s of [-0.35, 0.35]) {
-      addBox(T, cabinGroup, seatCol, -0.14, 0.29, s, 0.48, 0.10, 0.40)
-      for (const bz of [-0.19, 0.19]) addBox(T, cabinGroup, cabinMat, -0.14, 0.34, s + bz, 0.44, 0.10, 0.07)
-      addBox(T, cabinGroup, seatCol, -0.35, 0.56, s, 0.11, 0.54, 0.36, 0, 0, 0.22)
-      for (const bz of [-0.17, 0.17]) addBox(T, cabinGroup, seatStitch, -0.33, 0.56, s + bz, 0.10, 0.46, 0.05, 0, 0, 0.22)
-      addBox(T, cabinGroup, cabinMat, -0.40, 0.88, s, 0.09, 0.16, 0.20, 0, 0, 0.16)
-    }
-    // Cockpit dashboard + binnacle hood + dual gauges + sport steering wheel (driver left -Z)
-    addBox(T, cabinGroup, dashMat, 0.52, 0.62, 0, 0.32, 0.22, 1.26)
-    addBox(T, cabinGroup, cabinMat, 0.44, 0.74, -0.35, 0.22, 0.12, 0.36)
-    const rimMesh = new T.Mesh(new T.TorusGeometry(0.165, 0.022, 10, 26), cabinMat)
-    rimMesh.position.set(0.32, 0.72, -0.35)
-    rimMesh.rotation.y = Math.PI / 2
-    rimMesh.rotation.x = 0.26
-    cabinGroup.add(rimMesh)
-    addBox(T, cabinGroup, metalMat, 0.36, 0.70, -0.35, 0.16, 0.04, 0.04, 0, 0, -0.26)
     cabinGroup.visible = false
     Street.attachSeatDoberman?.(cabinGroup, -0.04, 0.34, 0.35)
     group.add(cabinGroup)
@@ -593,8 +555,9 @@
     car.body.add(group)
     car.interact = {
       group, engineBay, trunkBay, panels, nativeHoods: real?.hood ? [] : nativeHoods, cabinGroup, real,
-      hoodAmt: 0, trunkAmt: 0, doorsAmt: 0,
+      hoodAmt: 0, trunkAmt: 0, doorsAmt: 0, doorCards: [], stays: [],
     }
+    Street.finishCabin(car)
   }
 
   Street.toggleCarPart = (part) => {
@@ -616,23 +579,23 @@
     return on
   }
 
-  Street.updateCarInteract = (car, p, dt) => {
+  Street.updateCarInteract = (car, p, dt, preview) => {
     if (!car) return
     if (!car.interact && car.body) Street.attachCarInteract(car)
     const it = car.interact
     if (!it) return
 
-    const inCockpit = window.__g?.S?.view === 1
+    const inCockpit = !preview && window.__g?.S?.view === 1
     if (Math.abs(p.v || 0) * 3.6 > 95) {
       if (Street.carState.doors) Street.carState.doors = false
       if (Street.carState.hood) Street.carState.hood = false
       if (Street.carState.trunk) Street.carState.trunk = false
     }
 
-    const st = Street.carState
+    const st = preview || Street.carState
     it.hoodAmt = damp(it.hoodAmt, st.hood ? 1 : 0, 7.5, dt)
     it.trunkAmt = damp(it.trunkAmt, st.trunk ? 1 : 0, 7.5, dt)
-    it.doorsAmt = damp(it.doorsAmt, st.doors ? 1 : 0, 7.0, dt)
+    it.doorsAmt = damp(it.doorsAmt, st.doors || st.left || st.right ? 1 : 0, 7.0, dt)
 
     it.panels.bodyPaint.color.setHex(car.sp.color || 0x1e2530)
     const nc = Street.neons[car.sp.setup.neon || 0]
@@ -660,19 +623,22 @@
         for (const fd of it.panels.doors) fd.pivot.visible = false
       }
       for (const d of R.doors) {
-        const k = ease(it.doorsAmt)
+        const open = st.doors || (d.side < 0 ? st.left : st.right)
+        d.amount = damp(d.amount || 0, open ? 1 : 0, 7, dt)
+        const k = ease(d.amount)
         if (R.style === 'scissor') d.pivot.rotation.set(0, d.side * k * 0.16, -k * 1.15)
         else if (R.style === 'butterfly') { d.pivot.rotation.order = 'YZX'; d.pivot.rotation.set(0, d.side * k * 0.54, -k * 0.86) }
         else d.pivot.rotation.set(0, d.side * k * 1.05, 0)
       }
     }
 
+    Street.poseDetails(window.__g.THREE, it, p.st)
     const hoodVis = !inCockpit && it.hoodAmt > 0.015
     it.engineBay.group.visible = hoodVis
     it.panels.hoodPivot.visible = hoodVis && !R?.hood
     if (hoodVis) {
       it.panels.hoodPivot.rotation.z = it.hoodAmt * 0.86 * it.panels.dir
-      it.engineBay.group.position.y = 0.04 + it.hoodAmt * 0.14
+      if (!it.engineBay.fitted) it.engineBay.group.position.y = 0.04
       const rpm = (p.rpm || 0.15) * 28 + 5
       it.engineBay.fan.rotation.x += dt * rpm * 1.4
       it.engineBay.pulley.rotation.x += dt * rpm * 2.1
@@ -697,7 +663,7 @@
     it.panels.trunkPivot.visible = trunkVis && !R?.trunk
     if (trunkVis) {
       it.panels.trunkPivot.rotation.z = it.panels.tDir * it.trunkAmt * 0.92
-      it.trunkBay.group.position.y = 0.06 + it.trunkAmt * 0.15
+      if (!it.trunkBay.fitted) it.trunkBay.group.position.y = 0.06
       if (it.trunkBay.subCones?.length && it.trunkBay.tuneGroup?.visible) {
         const beat = Math.pow(Math.abs(Math.sin(performance.now() * 0.0085)), 4) * 0.012
         for (const sc of it.trunkBay.subCones) sc.position.x = it.trunkBay.tx + 0.05 - beat

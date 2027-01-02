@@ -79,7 +79,7 @@
         <!-- Left Sidebar Rail -->
         <aside class="ag-sidebar" aria-label="Разделы настроек">
           <div class="ag-sb-brand">
-            <span class="ag-kicker">PROJECT BELARUS</span>
+            <span class="ag-kicker">NEED FOR SPEED: CIS</span>
             <h2>Настройки</h2>
           </div>
           <nav class="ag-sb-nav" role="tablist">

@@ -1449,63 +1449,126 @@ body.touch-ui #hud #osm { display: none; }
   transform: scale(1.045) !important;
   pointer-events: none !important;
 }
-/* ----- BEAT-SYNCED FULL-BLEED SINGLE-IMAGE ZOOMING SLIDESHOW ----- */
+/* ----- GTA IV / GTA V 2.5D MULTI-PLANE PARALLAX LOADING SCREEN ----- */
 .gta-stage {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #06090f;
-  transform: scale(calc(1 + var(--beat, 0) * 0.016));
+  background: #05070c;
+  transform: scale(calc(1 + var(--beat, 0) * 0.012));
   will-change: transform;
   transition: transform 0.09s linear;
 }
+.gta-dip {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #04060b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gta-dip.in { opacity: 0.88; }
 .gta-slide {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
+  inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.05s step-end;
-  will-change: opacity, transform;
-  background-color: #06090f;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s step-end;
+  will-change: opacity;
+  background-color: #05070c;
+  overflow: hidden;
 }
 .gta-slide.active {
   opacity: 1;
   visibility: visible;
-  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear;
 }
-.gta-slide img {
+/* Plane 1: Atmospheric wide-bleed blurred background plane (slower drift vector A) */
+.gta-bg {
+  position: absolute;
+  inset: -7%;
+  width: 114%;
+  height: 114%;
+  overflow: hidden;
+}
+.gta-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+  filter: blur(5.5px) brightness(0.68) contrast(1.06) saturate(1.12);
+  transform: translate3d(0, 0, 0) scale(1.10);
+  will-change: transform;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* Plane 2: Crisp GTA IV/V foreground hero subject layer gliding on OPPOSING/FASTER vector B */
+.gta-fg {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 54% 52%, #000 54%, rgba(0,0,0,0.68) 76%, transparent 98%);
+  mask-image: radial-gradient(ellipse 68% 76% at 54% 52%, #000 54%, rgba(0,0,0,0.68) 76%, transparent 98%);
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85));
+}
+.gta-fg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 50%;
   display: block;
-  transform: translate3d(0, 0, 0) scale(1.0);
+  filter: contrast(1.08) saturate(1.12);
+  transform: translate3d(0, 0, 0) scale(1.01);
   will-change: transform;
   user-select: none;
   -webkit-user-drag: none;
 }
-.gta-slide.active.kb-0 img { animation: gtaKb0 7.2s ease-out forwards; }
-.gta-slide.active.kb-1 img { animation: gtaKb1 7.2s ease-out forwards; }
-.gta-slide.active.kb-2 img { animation: gtaKb2 7.2s ease-out forwards; }
-.gta-slide.active.kb-3 img { animation: gtaKb3 7.2s ease-out forwards; }
-@keyframes gtaKb0 {
-  from { transform: translate3d(-1.0%, 0.4%, 0) scale(1.01); }
-  to   { transform: translate3d(1.2%, -0.7%, 0) scale(1.13); }
+/* 4 opposing 2.5D parallax choreographies (Background & Foreground drift in opposite depth vectors!) */
+.gta-slide.active.kb-0 .gta-bg img { animation: gtaBg0 6.8s ease-out forwards; }
+.gta-slide.active.kb-0 .gta-fg img { animation: gtaFg0 6.8s ease-out forwards; }
+.gta-slide.active.kb-1 .gta-bg img { animation: gtaBg1 6.8s ease-out forwards; }
+.gta-slide.active.kb-1 .gta-fg img { animation: gtaFg1 6.8s ease-out forwards; }
+.gta-slide.active.kb-2 .gta-bg img { animation: gtaBg2 6.8s ease-out forwards; }
+.gta-slide.active.kb-2 .gta-fg img { animation: gtaFg2 6.8s ease-out forwards; }
+.gta-slide.active.kb-3 .gta-bg img { animation: gtaBg3 6.8s ease-out forwards; }
+.gta-slide.active.kb-3 .gta-fg img { animation: gtaFg3 6.8s ease-out forwards; }
+
+@keyframes gtaBg0 {
+  from { transform: translate3d(-1.4%, 0.4%, 0) scale(1.10); }
+  to   { transform: translate3d(1.6%, -0.5%, 0) scale(1.17); }
 }
-@keyframes gtaKb1 {
-  from { transform: translate3d(1.2%, -0.4%, 0) scale(1.02); }
-  to   { transform: translate3d(-1.2%, 0.7%, 0) scale(1.14); }
+@keyframes gtaFg0 {
+  from { transform: translate3d(2.4%, -0.6%, 0) scale(1.01); }
+  to   { transform: translate3d(-2.2%, 0.6%, 0) scale(1.095); }
 }
-@keyframes gtaKb2 {
-  from { transform: translate3d(-0.8%, -0.6%, 0) scale(1.01); }
-  to   { transform: translate3d(1.0%, 0.5%, 0) scale(1.13); }
+@keyframes gtaBg1 {
+  from { transform: translate3d(1.5%, -0.4%, 0) scale(1.12); }
+  to   { transform: translate3d(-1.5%, 0.6%, 0) scale(1.19); }
 }
-@keyframes gtaKb3 {
-  from { transform: translate3d(0.9%, 0.6%, 0) scale(1.02); }
-  to   { transform: translate3d(-1.0%, -0.6%, 0) scale(1.14); }
+@keyframes gtaFg1 {
+  from { transform: translate3d(-2.4%, 0.5%, 0) scale(1.02); }
+  to   { transform: translate3d(2.2%, -0.7%, 0) scale(1.10); }
+}
+@keyframes gtaBg2 {
+  from { transform: translate3d(-1.1%, -0.9%, 0) scale(1.11); }
+  to   { transform: translate3d(1.2%, 0.9%, 0) scale(1.18); }
+}
+@keyframes gtaFg2 {
+  from { transform: translate3d(1.9%, 0.9%, 0) scale(1.015); }
+  to   { transform: translate3d(-1.9%, -0.9%, 0) scale(1.095); }
+}
+@keyframes gtaBg3 {
+  from { transform: translate3d(1.2%, 0.8%, 0) scale(1.12); }
+  to   { transform: translate3d(-1.3%, -0.8%, 0) scale(1.18); }
+}
+@keyframes gtaFg3 {
+  from { transform: translate3d(-2.1%, -0.8%, 0) scale(1.02); }
+  to   { transform: translate3d(2.0%, 0.8%, 0) scale(1.10); }
 }
 #load .gta-ring {
   transform: scale(calc(1 + var(--beat, 0) * 0.08));
@@ -1606,116 +1669,7 @@ body.touch-ui #hud #osm { display: none; }
   box-shadow: 0 0 8px #ffe01b;
 }
 
-/* NFS Soundtrack Pill (Top-right) */
-.gta-music {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(390px, 54vw);
-  padding: 8px 12px 8px 11px;
-  border-radius: 12px;
-  background: rgba(9, 13, 22, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
-}
-.gta-music.needs-unlock {
-  border-color: rgba(255, 224, 27, 0.85);
-  box-shadow: 0 0 0 1px rgba(255, 224, 27, 0.35), 0 0 26px rgba(255, 224, 27, 0.28), 0 12px 32px rgba(0, 0, 0, 0.55);
-  animation: gtaMusicPulse 2s ease-in-out infinite;
-  cursor: pointer;
-}
-@keyframes gtaMusicPulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 224, 27, 0.35), 0 0 20px rgba(255, 224, 27, 0.22), 0 12px 32px rgba(0, 0, 0, 0.55); }
-  50%      { box-shadow: 0 0 0 2px rgba(255, 224, 27, 0.75), 0 0 34px rgba(255, 224, 27, 0.42), 0 12px 32px rgba(0, 0, 0, 0.55); }
-}
-.gta-eq {
-  display: flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  height: 18px;
-  width: 18px;
-  flex: none;
-  padding-bottom: 1px;
-}
-.gta-eq i {
-  display: block;
-  width: 3px;
-  height: 5px;
-  border-radius: 2px;
-  background: #ffe01b;
-  transition: height 0.2s;
-}
-.gta-music.playing .gta-eq i:nth-child(1) { animation: gtaEq 0.62s ease-in-out infinite alternate; }
-.gta-music.playing .gta-eq i:nth-child(2) { animation: gtaEq 0.46s ease-in-out 0.14s infinite alternate; }
-.gta-music.playing .gta-eq i:nth-child(3) { animation: gtaEq 0.74s ease-in-out 0.28s infinite alternate; }
-.gta-music.playing .gta-eq i:nth-child(4) { animation: gtaEq 0.52s ease-in-out 0.08s infinite alternate; }
-@keyframes gtaEq {
-  from { height: 4px; opacity: 0.7; }
-  to   { height: 17px; opacity: 1; }
-}
-.gta-tr-meta {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.gta-tr-kicker {
-  font: 800 9.5px/1 Manrope, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #ffe01b;
-  white-space: nowrap;
-}
-.gta-tr-title {
-  font: 700 13px/1.2 Manrope, sans-serif;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 210px;
-}
-.gta-tr-artist {
-  font: 600 10.5px/1.1 Manrope, sans-serif;
-  color: rgba(220, 230, 248, 0.68);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 210px;
-}
-.gta-m-btns {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: none;
-}
-.gta-m-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-  font: 800 13px/1 Manrope, sans-serif;
-  transition: background 0.16s, color 0.16s, transform 0.12s;
-}
-.gta-m-btn svg { width: 16px; height: 16px; display: block; }
-.gta-m-btn:hover { background: rgba(255, 224, 27, 0.24); border-color: rgba(255, 224, 27, 0.55); }
-.gta-m-btn:active { transform: scale(0.94); }
-.gta-music.needs-unlock .gta-m-play {
-  background: #ffe01b;
-  color: #090d14;
-  border-color: #ffe01b;
-}
-
-/* Bottom Row: Tips/Dots (Left) + GTA Online Spinner/Progress (Right) */
+/* Bottom Row: Tips (Left) + GTA IV Spinner/Progress (Right) */
 .gta-bottom {
   display: flex;
   align-items: flex-end;
@@ -1727,38 +1681,6 @@ body.touch-ui #hud #osm { display: none; }
   flex-direction: column;
   gap: 11px;
   max-width: 58vw;
-}
-.gta-dots {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  pointer-events: auto;
-}
-.gta-dot {
-  width: 28px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.26);
-  padding: 0;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.2s, width 0.25s;
-}
-.gta-dot.active {
-  width: 46px;
-  background: rgba(255, 255, 255, 0.32);
-}
-.gta-dot.active::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #ffe01b;
-  transform-origin: left center;
-  animation: gtaDotFill 5.2s linear forwards;
-}
-@keyframes gtaDotFill {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
 }
 .u-ld-hint {
   display: flex;
@@ -4562,22 +4484,12 @@ body.touch-ui #big span { font-size: 11.5px !important; }
 }
 #load .gta-logo em { opacity: 0.45 !important; }
 #load .gta-loc i { background: var(--ot-emerald) !important; box-shadow: 0 0 8px rgba(47, 209, 96, 0.55) !important; }
-#load .gta-tr-kicker { color: var(--ot-muted) !important; }
-#load .gta-music {
-  background: var(--ot-glass) !important;
-  backdrop-filter: var(--ot-blur) !important;
-  border: 1px solid var(--ot-border) !important;
-  border-radius: 14px !important;
-  box-shadow: var(--ot-spec), var(--ot-shadow-sm) !important;
-}
-#load .gta-eq i { background: var(--ot-ink) !important; }
 #load .gta-st-pct { color: var(--ot-ink) !important; }
 #load .gta-ring .fg { stroke: var(--ot-ink) !important; }
 #load #lb i {
   background: linear-gradient(90deg, rgba(244, 246, 250, 0.65), #f4f6fa) !important;
   box-shadow: 0 0 12px rgba(244, 246, 250, 0.35) !important;
 }
-#load .gta-dot.active { background: var(--ot-ink) !important; }
 #load .gta-status {
   background: var(--ot-glass) !important;
   backdrop-filter: var(--ot-blur) !important;
@@ -6107,4 +6019,112 @@ html[data-style='comic'] #uWorldMap .wm8-karta {
   color: #ffdf29 !important;
   -webkit-text-stroke: 2px #0c0e14;
   text-shadow: 4px 4px 0 #0c0e14 !important;
+}
+
+/* Interactive vehicle inspection */
+#openWorkshop, #workshop button, #workshop label {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  min-height:38px; padding:0 15px; border-radius:9px; color:#f0f3f6;
+  background:#232833e6; border:1px solid #ffffff24;
+  font:600 13px/1.1 -apple-system,system-ui,sans-serif; cursor:pointer; white-space:nowrap;
+}
+#openWorkshop { background:#f3f4f6; color:#15171a; width:100%; margin-bottom:12px; font-weight:700; }
+#openWorkshop kbd { border:1px solid #17181a50; padding:2px 6px; border-radius:4px; }
+#workshop, #menu[data-screen="inspect"] #uCarCard { display:none !important; }
+#menu[data-screen="inspect"] #workshop {
+  display:flex !important; flex-direction:column; justify-content:space-between;
+  align-items:center; position:fixed; inset:0; z-index:12; pointer-events:none; padding:22px;
+  color:#f5f6fa; background:linear-gradient(#05070bd9,transparent 23%,transparent 68%,#05070bee);
+  font:500 14px/1.3 -apple-system,system-ui,sans-serif;
+}
+#menu[data-screen="inspect"] > :not(#workshop,#studio,#uMenuBg,#uNickGate) { display:none !important; }
+#menu[data-screen="inspect"] #studio { pointer-events:auto !important; }
+#workshop header, #workshop .ws-row, #workshop footer {
+  display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap;
+}
+#workshop header { width:100%; text-shadow:0 2px 6px black; }
+#workshop header div { flex:1; margin-left:14px; }
+#workshop small { display:block; letter-spacing:.045em; color:#c6ccd6; }
+#workshop header small { color:#efbd65; letter-spacing:.16em; font-size:11px; }
+#workshop strong { display:block; font-size:clamp(16px,2vw,27px); font-style:italic; }
+#workshop footer { flex-direction:column; gap:12px; }
+#workshop .ws-control { background:#0b0e13ec; border:1px solid #ffffff21; padding:9px; border-radius:16px; }
+#workshop button,#workshop label { pointer-events:auto; font:600 13px/1.1 -apple-system,system-ui,sans-serif; }
+#workshop button:hover, #openWorkshop:hover { background:#fff; color:#111; }
+#workshop button[aria-pressed="true"] { background:#efbd65; color:#101215; }
+#workshop input { width:110px; accent-color:#efbd65; }
+@media (max-width:900px),(max-height:620px) {
+  #menu[data-screen="inspect"] #workshop { padding:8px; }
+  #workshop button,#workshop label { padding:0 8px; min-height:32px; font-size:12px; }
+  #workshop footer small { display:none; }
+  #workshop footer { gap:5px; }
+}
+
+/* Phase 36 Tabbed Tuning Studio (Apple Dark Frosted Glass) */
+.u-tune-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.u-tune-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.u-tune-tabs button {
+  padding: 8px 6px;
+  border-radius: 9px;
+  font: 700 11px/1.15 Manrope, sans-serif;
+  color: rgba(244, 246, 250, 0.64);
+  background: transparent;
+  transition: background 0.18s, color 0.18s;
+  white-space: nowrap;
+}
+.u-tune-tabs button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+.u-tune-tabs button.on {
+  background: #f4f6fa;
+  color: #0b0e14;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+#uTuneScroll .u-tune-sec { display: none; }
+#uTuneScroll[data-tab="body"] .u-tune-sec[data-tsec="body"],
+#uTuneScroll[data-tab="aero"] .u-tune-sec[data-tsec="aero"],
+#uTuneScroll[data-tab="perf"] .u-tune-sec[data-tsec="perf"] { display: block; }
+#uCaliperSwatches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin: 8px 0 14px;
+}
+#uTunePanel .u-sec-label {
+  margin: 12px 0 7px;
+}
+#uTunePanel .u-sec-label:first-child {
+  margin-top: 2px;
+}
+#uKitBody, #uKitAero, #uKitPerf {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.u-tune-foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.u-tune-foot .u-mini-btn {
+  padding: 10px 12px;
+  font-size: 12px;
 }
