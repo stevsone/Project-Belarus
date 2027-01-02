@@ -24,10 +24,10 @@
   Street.pushkinGymBotY = 26.42
 
   Street.pushkinStep = (wx, wz, ground) => {
-    // 1. Walkable Green (пр. Пушкина, 37) entrance stairs: (-4353.8, -820.7) top -> (-4333.1, -822.0) bottom!
-    if (wx >= -4355.5 && wx <= -4331.5 && wz >= -824.8 && wz <= -817.8) {
-      const f = min(1, max(0, (-4333.1 - wx) / 20.7))
-      const topLift = Street.greenDeckLift ?? 2.35
+    // 1. Walkable Green (пр. Пушкина, 37) entrance stairs: (-4353.8, -820.7) top -> (-4329.5, -822.2) bottom!
+    if (wx >= -4355.5 && wx <= -4327.5 && wz >= -824.8 && wz <= -817.8) {
+      const f = min(1, max(0, (-4329.5 - wx) / 24.3))
+      const topLift = Street.greenDeckLift ?? 1.25
       return max(ground, ground + f * topLift)
     }
     // 2. Walkable пр. Пушкина, 33 fieldstone-wall stairs («ЦирюльникЪ» terrace): x in [-4316..-4308], z in [-580..-571] & [-552..-543]
@@ -739,40 +739,40 @@
       -4435,
       -985,
       (ctx) => {
-        const { box, sign, decal, g, solid, finish } = kit(ctx, GX0, GZ0, GA, Street.pushkinGymTopY)
-        const topY = Street.pushkinGymTopY
         const toW = (lx, lz) => [GX0 + GCA * lx - GSA * lz, GZ0 + GSA * lx + GCA * lz]
-
-        // Measure exact ground level at the foot of the GYM24 staircase (lx = -4.5, lz = -36.8)
+        // Measure exact real terrain at staircase foot & podium center so ZERO floating ledge can ever occur!
         const [botWX, botWZ] = toW(-4.5, -36.8)
         const botY = ctx.H(botWX, botWZ)
+        const centerGroundY = ctx.H(GX0, GZ0)
+        const topY = (Street.pushkinGymTopY = max(centerGroundY + 0.35, botY + 3.05))
         Street.pushkinGymBotY = botY
         const drop = max(0.8, topY - botY)
+        const { box, sign, decal, g, solid, finish } = kit(ctx, GX0, GZ0, GA, topY)
 
-        // --- A. 1-TO-1 2-STORY DARK-GRAPHITE COMMERCIAL PODIUM (GYM24 + COLIZEUM, replacing OSM 16763!) ---
+        // --- A. 1-TO-1 2-STORY DARK-GRAPHITE COMMERCIAL PODIUM (GYM24 + COLIZEUM, grounded deeply into terrain!) ---
         const darkWall = 0x26292e,
           darkTrim = 0x1b1e23,
           midGrey = 0x3b4048,
           silver = 0xc2c7cc
-        // Main 2-story dark commercial podium massing (lx: -56.5 .. +1.5, lz: 0.4 .. 33.4, height 10.6m above topY)
-        box(darkWall, -27.5, 5.2, 16.9, 58.2, 10.4, 33.0, 56)
-        // Lower stepped plinth band + upper architectural cornice parapet
-        box(darkTrim, -27.5, 0.55, 16.9, 58.6, 1.3, 33.4, 56)
-        box(midGrey, -27.5, 10.55, 16.9, 58.8, 0.55, 33.6, 56)
-        box(darkTrim, -27.5, 5.45, 0.12, 58.5, 0.72, 0.52) // strong mid-level horizontal fascia separating floors 1 & 2
-        box(darkTrim, -27.5, 9.55, 0.12, 58.5, 1.65, 0.56) // bold upper signage fascia band (exact Photo 4!)
+        // Deep foundation plinth extending 3.6m below topY so zero gap ever shows on any slope!
+        box(darkTrim, -27.5, -1.5, 16.9, 58.6, 3.8, 33.4, 56)
+        // Main 2-story dark commercial podium massing (lx: -56.5 .. +1.5, lz: 0.4 .. 33.4, height 10.2m above topY)
+        box(darkWall, -27.5, 5.1, 16.9, 58.2, 10.2, 33.0, 56)
+        box(midGrey, -27.5, 10.35, 16.9, 58.8, 0.55, 33.6, 56)
+        box(darkTrim, -27.5, 5.35, 0.12, 58.5, 0.72, 0.52)
+        box(darkTrim, -27.5, 9.35, 0.12, 58.5, 1.65, 0.56)
 
         // Panoramic tinted glass storefront bays across BOTH floors facing Prytytskogo (lz = 0.2)!
         const [winWX, winWZ] = toW(-27.5, 0.08)
-        pane(ctx, winWX, topY + 2.85, winWZ, 55.6, 4.1, GA, galileoGlass)
-        pane(ctx, winWX, topY + 7.25, winWZ, 55.6, 2.8, GA, smokedGlass)
+        pane(ctx, winWX, topY + 2.85, winWZ, 55.6, 4.0, GA, shelterWindow)
+        pane(ctx, winWX, topY + 7.15, winWZ, 55.6, 2.7, GA, shelterWindow)
         // Vertical dark-graphite & silver structural mullions + warm interior fitness/cyber glow!
         for (let i = 0; i <= 16; i++) {
           const mx = -55.3 + (i / 16) * 55.6
-          box(darkTrim, mx, 5.2, 0.06, 0.34, 9.8, 0.38)
+          box(darkTrim, mx, 5.1, 0.06, 0.34, 9.6, 0.38)
           if (i < 16) {
-            const warmCol = mx > -22 ? 0xffe49a : 0xff5a66 // warm gym studio glow left (east), crimson cyber glow right (west)!
-            box(warmCol, mx + 1.72, 2.85, 0.65, 2.85, 3.2, 0.14, 110)
+            const warmCol = mx > -22 ? 0xffe49a : 0xff5a66
+            box(warmCol, mx + 1.72, 2.85, 0.65, 2.85, 3.1, 0.14, 110)
             box(mx > -22 ? 0xfff0c0 : 0x5878ff, mx + 1.72, 7.25, 0.65, 2.85, 2.1, 0.14, 110)
           }
         }
@@ -825,13 +825,23 @@
         box(0xe6242e, -35.5, 5.45, -0.24, 15.5, 0.20, 0.16, 110)
         sign('ХИТ!  ·  КАФЕ', -20.5, 5.45, -0.26, 9.2, 0.85, '#ffe038', '#1b1e23', PI)
 
-        // East facade windows facing пр. Пушкина roundabout
+        // East facade facing пр. Пушкина (Yandex 2026 step_22.png & step_28_shot_1.png: framed dark glass + mullions + РЕСТОРАН ЛАГУНА / Хит!, NOT a bright-blue square!)
         const [ewX, ewZ] = toW(1.68, 16.5)
-        pane(ctx, ewX, topY + 4.4, ewZ, 28.5, 6.2, GA - PI / 2, smokedGlass)
+        pane(ctx, ewX, topY + 2.7, ewZ, 29.0, 3.6, GA - PI / 2, shelterWindow)
+        pane(ctx, ewX, topY + 6.9, ewZ, 29.0, 2.4, GA - PI / 2, shelterWindow)
+        box(darkTrim, 1.72, 5.0, 16.5, 0.38, 0.65, 30.2, 56)
+        for (let mz = 2.5; mz <= 30.5; mz += 3.5) {
+          box(darkTrim, 1.74, 5.0, mz, 0.32, 9.4, 0.30)
+          if (mz < 29) box(0xffdfa0, 1.25, 2.7, mz + 1.75, 0.12, 2.6, 2.4, 110)
+        }
+        sign('РЕСТОРАН ЛАГУНА  ·  Хит!', 1.92, 5.05, 18.0, 16.5, 0.85, '#ffd54a', '#1e2126', PI / 2)
 
         // --- B. UPPER PAVED PROMENADE TERRACE + DARK TERRACE RAILINGS ---
         box(0x9a968c, -26.5, -0.35, -3.4, 63.0, 0.72, 7.2, 56)
-        box(0x7c8084, -26.5, -2.55, -6.95, 63.2, 4.9, 0.55, 56) // crisp concrete retaining wall under terrace edge
+        box(0x7c8084, -26.5, -1.85, -6.95, 63.2, 3.5, 0.55, 56)
+        // East terrace promenade alongside GYM24 east wall (for the real pr. Pushkina bus-stop staircase in step_22.png!)
+        box(0x9a968c, 4.2, -0.35, 9.5, 5.4, 0.72, 32.0, 56)
+        box(0x7c8084, 6.8, -1.85, 9.5, 0.55, 3.5, 32.2, 56)
         // Sleek dark-steel terrace railing overlooking Prytytskogo (with 6.8m clean opening at GYM24 stairs lx in [-8.0, -1.0]!)
         for (const [rx0, rx1] of [
           [-57.5, -8.1],
@@ -931,27 +941,37 @@
             return m
           })()
         const buildHillSlope = (xMin, xMax, eastTaper = false) => {
-          const sx = 18,
-            sz = 12
+          const sx = 22,
+            sz = eastTaper ? 20 : 12
+          const zTop = eastTaper ? 24.5 : -6.8
+          const zBot = -41.5
           const pos = [],
             col = [],
             idx = []
           for (let iz = 0; iz <= sz; iz++) {
-            const tz = iz / sz // 0 = top terrace edge (-6.8), 1 = bottom sidewalk (-41.5)
-            const lz = -6.8 - tz * 34.7
-            const sCurve = tz * tz * (3 - 2 * tz)
+            const uz = iz / sz
+            const lz = zTop + (zBot - zTop) * uz
+            // North taper down to Prytytskogo sidewalk (lz: -6.8 -> -41.5)
+            const tNorth = min(1, max(0, (-6.8 - lz) / 34.7))
+            const sNorth = tNorth * tNorth * (3 - 2 * tNorth)
+            // South taper down to Orbita/Green courtyard driveway (lz: +10 -> +24.5) so ZERO open/floating back edge!
+            const tSouth = eastTaper ? min(1, max(0, (lz - 10.0) / 14.5)) : 0
+            const sSouth = tSouth * tSouth * (3 - 2 * tSouth)
             for (let ix = 0; ix <= sx; ix++) {
               const tx = ix / sx
               const lx = xMin + tx * (xMax - xMin)
               const [wx, wz] = toW(lx, lz)
               const gY = ctx.H(wx, wz)
-              const endFade = eastTaper ? 1 - max(0, (tx - 0.65) / 0.35) ** 1.6 : 1
-              const hillTop = gY + max(0, (topY - 0.08 - gY) * endFade)
-              const wy = hillTop * (1 - sCurve) + (gY + 0.04) * sCurve
+              // Smooth east taper all the way from terrace edge (lx=6.8) down to pr. Pushkina sidewalk (lx=50)
+              const tEast = eastTaper ? min(1, max(0, (lx - 6.8) / max(1, xMax - 6.8))) : 0
+              const sEast = tEast * tEast * (3 - 2 * tEast)
+              const keepTop = (1 - sNorth) * (1 - sSouth) * (1 - sEast)
+              const lift = max(0, topY - 0.12 - gY) * keepTop
+              const wy = gY + 0.02 + lift
               pos.push(wx, wy, wz)
-              // Rich natural Belarusian summer green lawn tone matching Yandex 2026 panorama!
-              const shade = 0.88 + 0.16 * (1 - tz) + 0.06 * sin(lx * 0.32 + lz * 0.22)
-              col.push(0.112 * shade, 0.220 * shade, 0.052 * shade)
+              // Natural muted Belarusian lawn green matching native terrain grass shader (no neon lime!)
+              const shade = 0.84 + 0.12 * keepTop + 0.05 * sin(lx * 0.28 + lz * 0.22)
+              col.push(0.086 * shade, 0.156 * shade, 0.052 * shade)
             }
           }
           const stride = sx + 1
@@ -961,7 +981,6 @@
                 b = a + 1,
                 c = a + stride,
                 d = c + 1
-              // Upward-facing (+Y) normals!
               idx.push(a, b, c, b, d, c)
             }
           }
@@ -975,17 +994,37 @@
           ctx.group.add(m)
         }
         buildHillSlope(-57.5, -8.1, false) // West grassy slope toward Aurora (under COLIZEUM!)
-        buildHillSlope(-0.9, 54.0, true) // East grassy slope toward Pushkina roundabout!
+        buildHillSlope(6.6, 51.5, true) // Completely closed 3D east grassy hill tapering smoothly down to pr. Pushkina & Orbita driveway!
 
-        // Helper for local height on hillside slope
+        // Real East Concrete Staircase climbing from pr. Pushkina bus-stop sidewalk up to GYM24/Laguna terrace (Yandex 2026 step_22.png!)
+        {
+          const eStZ = 4.5, eStW = 4.4, eSteps = 22
+          const [ebWX, ebWZ] = toW(48.0, eStZ)
+          const ebY = ctx.H(ebWX, ebWZ) - topY
+          for (let si = 0; si < eSteps; si++) {
+            const f = si / eSteps
+            const sx = 7.2 + (si + 0.5) * ((48.0 - 7.2) / eSteps)
+            const sy = -f * abs(ebY)
+            box(si % 2 ? 0xa8a59d : 0xb6b3ab, sx, sy - 0.6, eStZ, 1.92, 1.25, eStW, 56)
+          }
+          for (const hz of [eStZ - eStW * 0.48, eStZ + eStW * 0.48]) {
+            g.bar({ c: silver }, [7.0, 0.92, hz], [48.0, ebY + 0.92, hz], 0.036, 6)
+          }
+        }
+
+        // Exact matching local height on the closed 3D hillside slope (so bushes & billboards NEVER float!)
         const hillY = (lx, lz) => {
           const [wx, wz] = toW(lx, lz)
           const gY = ctx.H(wx, wz)
-          const tz = min(1, max(0, (-lz - 6.8) / 34.7))
-          const sCurve = tz * tz * (3 - 2 * tz)
-          const eastFade = lx > 36 ? max(0, 1 - ((lx - 36) / 18) ** 1.6) : 1
-          const ht = gY + max(0, (topY - 0.12 - gY) * eastFade)
-          return ht * (1 - sCurve) + gY * sCurve - topY
+          const tNorth = min(1, max(0, (-6.8 - lz) / 34.7))
+          const sNorth = tNorth * tNorth * (3 - 2 * tNorth)
+          const isEast = lx >= 0
+          const tSouth = isEast ? min(1, max(0, (lz - 10.0) / 14.5)) : 0
+          const sSouth = tSouth * tSouth * (3 - 2 * tSouth)
+          const tEast = isEast ? min(1, max(0, (lx - 6.8) / (51.5 - 6.8))) : 0
+          const sEast = tEast * tEast * (3 - 2 * tEast)
+          const keepTop = (1 - sNorth) * (1 - sSouth) * (1 - sEast)
+          return gY + max(0, topY - 0.14 - gY) * keepTop - topY
         }
 
         // --- E. MANICURED LOW FLAT EVERGREEN JUNIPER CUSHIONS ON EAST SLOPE (matte flag 56 — exact Yandex 2026!) ---
@@ -1083,32 +1122,26 @@
             wood = 0xb87c3e,
             woodDark = 0x98622c,
             silver = 0xc2c8ce
-          // Sleek modern fast-food pavilion (19.5m × 9.2m × 4.35m) facing Prytytskogo (+Z) & Pushkina (+X)
-          box(dark, 0, 2.15, 0, 19.6, 4.3, 9.2, 56)
-          // Overhanging charcoal metal canopy roof with warm glowing soffit trim
-          box(0x181a1e, 0, 4.32, 0.35, 20.6, 0.62, 10.6, 56)
-          box(0xff9a24, 0, 4.02, 5.66, 20.4, 0.10, 0.08, 110) // warm amber LED neon edge strip!
-          // Warm vertical cedar wood-slat cladding across front & side corner pilasters (matte flag 56 — exact Photo 2!)
-          for (let i = -9; i <= 9; i++) {
-            const x = i * 1.02
-            if (abs(x) > 7.6 || abs(x - 1.5) < 0.7 || abs(x + 3.2) < 0.7) {
-              for (let s = -2; s <= 2; s++) {
-                box(s % 2 ? wood : woodDark, x + s * 0.18, 2.0, 4.66, 0.12, 3.85, 0.14, 56)
-              }
-            }
+          // Sleek modern matte dark-graphite fast-food pavilion (19.5m × 9.2m × 4.15m — exact Yandex 2026 step_52_shot_1.png, ZERO wide yellow hazard stripes!)
+          const graphitePanel = 0x282b30, trimBronze = 0x6e5438
+          box(graphitePanel, 0, 2.05, 0, 19.6, 4.1, 9.2, 56)
+          box(0x1b1d22, 0, 4.22, 0.25, 20.4, 0.56, 10.2, 56) // matte charcoal roof fascia
+          box(0xd99b26, 0, 3.94, 5.38, 20.2, 0.06, 0.06, 110) // subtle warm amber trim line
+          // Subtle slim dark-walnut/bronze architectural mullions (0.07m thin — NEVER wide yellow jail bars!)
+          for (const px0 of [-9.7, -3.2, 3.2, 9.7]) {
+            box(trimBronze, px0, 2.0, 4.64, 0.18, 3.8, 0.12, 56)
           }
-          // East & West side cedar slat panels (matte flag 56!)
           for (const sd of [-1, 1]) {
-            for (let j = -4; j <= 4; j++) {
-              box(j % 2 ? wood : woodDark, sd * 9.86, 2.0, j * 0.95, 0.14, 3.85, 0.52, 56)
-            }
+            for (const pz0 of [-4.5, 0, 4.5]) box(trimBronze, sd * 9.84, 2.0, pz0, 0.12, 3.8, 0.18, 56)
           }
-          // Floor-to-ceiling warm backlit fast-food counter windows & menu boards!
+          // Floor-to-ceiling panoramic storefront glazing on BOTH South (+Z) and East (+X facing Pushkinskaya roundabout!)
           const [gwX, gwZ] = [DX - sin(aPrit) * 4.66, DZ + cos(aPrit) * 4.66]
-          pane(ctx, gwX, base + 1.95, gwZ, 15.2, 3.1, aPrit, shelterWindow)
-          for (const wx of [-5.8, -1.0, 4.8]) {
-            box(0xfff0c8, wx, 2.15, 4.25, 3.6, 2.4, 0.14, 110) // glowing warm interior & menu boards!
-            box(0x3a281c, wx, 0.82, 4.35, 3.6, 1.05, 0.35) // dark serving counter
+          pane(ctx, gwX, base + 1.92, gwZ, 17.6, 3.05, aPrit, shelterWindow)
+          const [ewX2, ewZ2] = [DX + cos(aPrit) * 9.86, DZ + sin(aPrit) * 9.86]
+          pane(ctx, ewX2, base + 1.92, ewZ2, 7.8, 3.05, aPrit + PI / 2, shelterWindow)
+          for (const wx of [-5.8, -0.8, 4.8]) {
+            box(0xffe6b8, wx, 2.05, 4.25, 3.4, 2.2, 0.12, 110)
+            box(0x2c221b, wx, 0.80, 4.35, 3.4, 1.0, 0.35)
           }
 
           // Hero Illuminated Fascia Signs: DONER KING + АТОМ ДОНЕР + PAPA DONER + МАРАНИТА (Photo 2 + user request!)
